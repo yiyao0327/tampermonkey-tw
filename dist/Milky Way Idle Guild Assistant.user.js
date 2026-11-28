@@ -2,7 +2,7 @@
 // @name         公會助手
 // @name:en      Milky Way Idle Guild Assistant
 // @namespace    https://www.milkywayidle.com/
-// @version      1.2.83
+// @version      1.2.84
 // @author       柆雨
 // @license      MIT
 // @homepageURL  https://github.com/LaYuDr/milky-way-idle-guild-credit-optimizer
@@ -19,7 +19,7 @@
 // ==/UserScript==
 
 // MWI_GUILD_CREDIT_RUNTIME
-window.MwiGuildCreditVersion = "1.2.83";
+window.MwiGuildCreditVersion = "1.2.84";
 
 // SOURCE: src/vendor/lz-string.js
 /*
@@ -638,7 +638,8 @@ window.MwiGuildCreditVersion = "1.2.83";
         Object.prototype.hasOwnProperty.call(rawBook, "priceBandMin") || hasLevelValue(source.priceBandMins, level);
       const hasMax =
         Object.prototype.hasOwnProperty.call(rawBook, "priceBandMax") || hasLevelValue(source.priceBandMaxs, level);
-      const min = normalizeTradablePrice(rawBook.priceBandMin ?? levelValue(source.priceBandMins, level));
+      const rawMin = rawBook.priceBandMin ?? levelValue(source.priceBandMins, level);
+      const min = rawMin === 0 ? 0 : normalizeTradablePrice(rawMin);
       const max = normalizeTradablePrice(rawBook.priceBandMax ?? levelValue(source.priceBandMaxs, level));
       if (hasMin) quote.min = min ?? -1;
       if (hasMax) quote.max = max ?? -1;
@@ -697,7 +698,7 @@ window.MwiGuildCreditVersion = "1.2.83";
       }
       for (const field of ["min", "max"]) {
         if (!Object.prototype.hasOwnProperty.call(quote, field)) continue;
-        const price = normalizeTradablePrice(quote[field]);
+        const price = field === "min" && quote.min === 0 ? 0 : normalizeTradablePrice(quote[field]);
         if (price === null) delete mergedQuote[field];
         else mergedQuote[field] = price;
       }
@@ -892,7 +893,7 @@ window.MwiGuildCreditVersion = "1.2.83";
         }
         for (const field of ["min", "max"]) {
           if (!Object.prototype.hasOwnProperty.call(rawQuote, field)) continue;
-          const price = normalizeTradablePrice(rawQuote[field]);
+          const price = field === "min" && rawQuote.min === 0 ? 0 : normalizeTradablePrice(rawQuote[field]);
           if (price !== null) quote[field] = price;
         }
         if (!Object.keys(quote).length) continue;
@@ -948,12 +949,48 @@ window.MwiGuildCreditVersion = "1.2.83";
     };
   }
 
-  function resolveMarketPrice(snapshot, liveData, itemHrid, enhancementLevel, field) {
+  // The official price ladder has wider steps for enhanced equipment.
+  const PRICE_TIERS = [
+    [12, 4],
+    [15, 5],
+    [18, 6],
+    [24, 8],
+    [30, 10],
+    [36, 12],
+    [48, 16],
+    [60, 20],
+    [75, 25],
+    [90, 30]
+  ];
+  function priceStep(price, level) {
+    if (price < 100) return 1;
+    if (price < 1000) {
+      if (level > 0) return price < 200 ? 2 : price < 400 ? 5 : price < 800 ? 10 : 20;
+      return price < 400 ? 1 : price < 800 ? 2 : 4;
+    }
+    const scale = 10 ** (String(price).length - 4);
+    const prefix = Math.floor(price / (100 * scale));
+    const unit = PRICE_TIERS.find(([limit]) => prefix < limit)?.[1] ?? 40;
+    return unit * scale * (level > 0 ? 5 : 1);
+  }
+
+  function estimatedBidFloor(value, level) {
+    if (!Number.isSafeInteger(value) || value <= 0 || value > 1e12) return null;
+    const lower = Math.floor((value * 9) / 10);
+    const step = priceStep(lower, level);
+    const tick = Math.floor(lower / step) * step;
+    return Math.max(1, tick - priceStep(tick - 1, level));
+  }
+
+  function resolveMarketPrice(snapshot, liveData, itemHrid, enhancementLevel, field, marketValue) {
     const level = normalizeEnhancementLevel(enhancementLevel);
     if (!itemHrid || level === null || (field !== "a" && field !== "b")) return null;
     const liveQuote =
       liveData && liveData[itemHrid] && liveData[itemHrid].levels && liveData[itemHrid].levels[String(level)];
-    const minTradable = field === "b" ? resolveTradableRange(liveData, itemHrid, level).min : null;
+    const minTradable =
+      field === "b" && liveQuote?.min !== 0
+        ? (resolveTradableRange(liveData, itemHrid, level).min ?? estimatedBidFloor(marketValue, level))
+        : null;
     if (liveQuote && Object.prototype.hasOwnProperty.call(liveQuote, field)) {
       const livePrice = Number(liveQuote[field]);
       if (!Number.isFinite(livePrice) || livePrice <= 0) return null;
@@ -4711,7 +4748,7 @@ window.MwiGuildCreditVersion = "1.2.83";
       priceReferenceA: "左一",
       priceReferenceATitle: "左一：最低出售價，可立即買入",
       priceReferenceB: "右一",
-      priceReferenceBTitle: "右一：最高收購價；低於可交易區間的報價會忽略",
+      priceReferenceBTitle: "右一取最高收購價，低於下限的報價會忽略。未讀取實際下限時，按市場價值估算。",
       marketItem: "在市場中檢視{item}",
       openGuildCreditExchange: "開啟{credit}兌換頁面",
       guildCreditExchangeUnavailable: "暫時無法開啟兌換頁面，請先進入公會商店後重試。",
@@ -5534,7 +5571,8 @@ window.MwiGuildCreditVersion = "1.2.83";
       priceReferenceA: "Lowest ask",
       priceReferenceATitle: "Lowest ask: the current price to buy immediately",
       priceReferenceB: "Highest bid",
-      priceReferenceBTitle: "Highest bid: quotes below the tradable range are ignored",
+      priceReferenceBTitle:
+        "Highest bid. Quotes below the minimum are ignored. The minimum is estimated from market value when unavailable.",
       marketItem: "View {item} in Marketplace",
       openGuildCreditExchange: "Open {credit} exchange",
       guildCreditExchangeUnavailable: "Unable to open the exchange. Open the Guild Shop and try again.",
@@ -10207,6 +10245,12 @@ window.MwiGuildCreditVersion = "1.2.83";
       MARKETPLACE_SNAPSHOT_FORBIDDEN_BACKOFF_MS
     } = runtimeConfig;
     let snapshotLoadPromise = null;
+    let marketValues = null;
+    let marketValuesVersion = 0;
+    let marketValuesRaw;
+    let nextValuesRequestAt = 0;
+    let valuesRequest = null;
+    const valuesRefreshInterval = 60 * 60 * 1000;
     let initDataRaw = null;
     let initData = null;
 
@@ -10698,7 +10742,64 @@ window.MwiGuildCreditVersion = "1.2.83";
       return state.snapshot;
     }
 
+    function acceptMarketValues(payload, fromWire) {
+      const version = payload?.marketValuesVersion;
+      if (!Number.isSafeInteger(version) || version <= marketValuesVersion) return;
+      const values = Object.create(null);
+      for (const [key, levels] of Object.entries(payload.marketItemValues || {})) {
+        if (fromWire ? !Array.isArray(levels) : !key.startsWith("/items/")) continue;
+        const hrid = fromWire ? "/items/" + key : key;
+        for (const [level, price] of Object.entries(levels || {})) {
+          if (!/^\d{1,2}$/.test(level) || !Number.isSafeInteger(price) || price <= 0 || price > 1e12) continue;
+          (values[hrid] ??= Object.create(null))[level] = price;
+        }
+      }
+      if (!Object.keys(values).length) return;
+      marketValues = values;
+      marketValuesVersion = version;
+    }
+
+    async function loadMarketValues() {
+      const requestedAt = currentTime();
+      // The game stores the expanded official table as LZ-compressed JSON.
+      try {
+        const raw = pageWindow.localStorage?.getItem("marketItemValues");
+        if (raw !== marketValuesRaw) {
+          marketValuesRaw = raw;
+          if (raw) acceptMarketValues(JSON.parse(decompressFromUtf16(raw)), false);
+        }
+      } catch (_) {
+        // A cold, inaccessible or malformed game cache can use the public file.
+      }
+      if (marketValuesVersion > 0 && requestedAt - marketValuesVersion < valuesRefreshInterval) return;
+      if (valuesRequest) return valuesRequest;
+      if (requestedAt < nextValuesRequestAt || typeof fetchImpl !== "function") return;
+      nextValuesRequestAt = requestedAt + 60_000;
+      valuesRequest = (async () => {
+        try {
+          const response = await fetchImpl("/game_data/market_values.json", {
+            cache: "no-cache",
+            credentials: "omit",
+            signal: AbortSignal.timeout(5000)
+          });
+          if (response.ok) acceptMarketValues(await response.json(), true);
+        } catch (_) {
+          // Optional estimates must never prevent the order book from loading.
+        }
+      })();
+      try {
+        await valuesRequest;
+      } finally {
+        valuesRequest = null;
+      }
+    }
+
     async function loadSnapshot(force) {
+      const [snapshot] = await Promise.all([loadQuoteSnapshot(force), loadMarketValues()]);
+      return snapshot;
+    }
+
+    async function loadQuoteSnapshot(force) {
       const requestedAt = currentTime();
       if (snapshotCacheCanSatisfy(Boolean(force), requestedAt)) {
         if (hasActiveForbiddenBackoff(requestedAt)) {
@@ -10722,7 +10823,14 @@ window.MwiGuildCreditVersion = "1.2.83";
     }
 
     function snapshotPrice(itemHrid, field, enhancementLevel = 0) {
-      return marketDataApi.resolveMarketPrice(state.snapshot, state.marketLiveData, itemHrid, enhancementLevel, field);
+      return marketDataApi.resolveMarketPrice(
+        state.snapshot,
+        state.marketLiveData,
+        itemHrid,
+        enhancementLevel,
+        field,
+        marketValues?.[itemHrid]?.[enhancementLevel]
+      );
     }
 
     function snapshotImmediateSellPrice(itemHrid, enhancementLevel = 0) {
