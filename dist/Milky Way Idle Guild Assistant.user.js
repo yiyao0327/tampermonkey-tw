@@ -2,7 +2,7 @@
 // @name         公會助手
 // @name:en      Milky Way Idle Guild Assistant
 // @namespace    https://www.milkywayidle.com/
-// @version      1.2.89
+// @version      1.2.90
 // @author       柆雨
 // @license      MIT
 // @homepageURL  https://github.com/LaYuDr/milky-way-idle-guild-credit-optimizer
@@ -19,7 +19,7 @@
 // ==/UserScript==
 
 // MWI_GUILD_CREDIT_RUNTIME
-window.MwiGuildCreditVersion = "1.2.89";
+window.MwiGuildCreditVersion = "1.2.90";
 
 // SOURCE: src/vendor/lz-string.js
 /*
@@ -265,14 +265,14 @@ window.MwiGuildCreditVersion = "1.2.89";
     if (value === null || !value.startsWith(MARKER)) return value;
     if (!value.startsWith(PREFIX)) throw new Error("Unsupported compressed storage version");
     const lengthEnd = value.indexOf(":", PREFIX.length);
+    if (lengthEnd < 0) throw new Error("Invalid compressed storage header");
     const checksumEnd = value.indexOf(":", lengthEnd + 1);
+    if (checksumEnd < 0) throw new Error("Invalid compressed storage header");
     const lengthText = value.slice(PREFIX.length, lengthEnd);
     const length = Number(lengthText);
     const expectedChecksum = value.slice(lengthEnd + 1, checksumEnd);
     const data = value.slice(checksumEnd + 1);
     if (
-      lengthEnd < 0 ||
-      checksumEnd < 0 ||
       !/^[1-9][0-9]*$/.test(lengthText) ||
       !Number.isSafeInteger(length) ||
       length > MAX_LENGTH ||
@@ -306,11 +306,7 @@ window.MwiGuildCreditVersion = "1.2.89";
   }
 
   function isRegenerableCacheKey(key) {
-    return (
-      key === "mwi-guild-credit-live-market-v1" ||
-      key === "mwi-guild-credit-marketplace-snapshot-v1" ||
-      key === "mwi-guild-credit-official-item-names-v1"
-    );
+    return LARGE_CACHE_KEYS.has(key);
   }
 
   const GENERATION_KEY = "mwi-guild-storage-generation-v1";
@@ -427,11 +423,14 @@ window.MwiGuildCreditVersion = "1.2.89";
         remember(key, saved, text);
         return text;
       },
-      setItem(key, value) {
+      setItem(key, value, options) {
         const text = String(value);
-        const encoded = eligible(key)
-          ? encode(text, isRegenerableCacheKey(key) ? { trustedJson: true, verify: false } : undefined)
-          : text;
+        const encodeOptions = isRegenerableCacheKey(key)
+          ? { trustedJson: true, verify: false }
+          : options && options.trustedJson
+            ? { trustedJson: true }
+            : undefined;
+        const encoded = eligible(key) ? encode(text, encodeOptions) : text;
         // Propagate quota/access failures to the existing save/rollback handling.
         storage.setItem(key, encoded);
         remember(key, encoded, text);
@@ -571,24 +570,57 @@ window.MwiGuildCreditVersion = "1.2.89";
   }
 
   function countMissingMarketEntries(confirmedMarketData, incomingMarketData) {
-    const incomingItems = new Map(createMarketStructure(incomingMarketData));
+    if (!confirmedMarketData || typeof confirmedMarketData !== "object") return 0;
+    const incoming = incomingMarketData && typeof incomingMarketData === "object" ? incomingMarketData : null;
     let missingCount = 0;
-    for (const [itemHrid, confirmedLevels] of createMarketStructure(confirmedMarketData)) {
-      const incomingLevels = incomingItems.get(itemHrid);
-      if (!incomingLevels) {
-        missingCount += 1 + confirmedLevels.reduce((total, [, fields]) => total + 1 + fields.length, 0);
+    for (const itemHrid in confirmedMarketData) {
+      if (!Object.prototype.hasOwnProperty.call(confirmedMarketData, itemHrid)) continue;
+      const confirmedLevels = confirmedMarketData[itemHrid];
+      const hasIncomingItem = incoming !== null && Object.prototype.hasOwnProperty.call(incoming, itemHrid);
+      const incomingLevels = hasIncomingItem ? incoming[itemHrid] : null;
+      if (!hasIncomingItem) {
+        missingCount += 1;
+        if (confirmedLevels && typeof confirmedLevels === "object") {
+          for (const level in confirmedLevels) {
+            if (!Object.prototype.hasOwnProperty.call(confirmedLevels, level)) continue;
+            const quote = confirmedLevels[level];
+            if (!quote || typeof quote !== "object" || Array.isArray(quote)) continue;
+            missingCount += 1;
+            if (Object.prototype.hasOwnProperty.call(quote, "a") && Number.isFinite(Number(quote.a))) missingCount += 1;
+            if (Object.prototype.hasOwnProperty.call(quote, "b") && Number.isFinite(Number(quote.b))) missingCount += 1;
+          }
+        }
         continue;
       }
-      const incomingLevelsByHrid = new Map(incomingLevels);
-      for (const [level, confirmedFields] of confirmedLevels) {
-        const incomingFields = incomingLevelsByHrid.get(level);
-        if (!incomingFields) {
-          missingCount += 1 + confirmedFields.length;
+      if (!confirmedLevels || typeof confirmedLevels !== "object") continue;
+      const validIncomingLevels = incomingLevels && typeof incomingLevels === "object" ? incomingLevels : null;
+      for (const level in confirmedLevels) {
+        if (!Object.prototype.hasOwnProperty.call(confirmedLevels, level)) continue;
+        const quote = confirmedLevels[level];
+        if (!quote || typeof quote !== "object" || Array.isArray(quote)) continue;
+        const incomingQuote =
+          validIncomingLevels && Object.prototype.hasOwnProperty.call(validIncomingLevels, level)
+            ? validIncomingLevels[level]
+            : null;
+        const hasIncomingQuote = Boolean(
+          incomingQuote && typeof incomingQuote === "object" && !Array.isArray(incomingQuote)
+        );
+        const hasA = Object.prototype.hasOwnProperty.call(quote, "a") && Number.isFinite(Number(quote.a));
+        const hasB = Object.prototype.hasOwnProperty.call(quote, "b") && Number.isFinite(Number(quote.b));
+        if (!hasIncomingQuote) {
+          missingCount += 1 + (hasA ? 1 : 0) + (hasB ? 1 : 0);
           continue;
         }
-        for (const field of confirmedFields) {
-          if (!incomingFields.includes(field)) missingCount += 1;
-        }
+        if (
+          hasA &&
+          !(Object.prototype.hasOwnProperty.call(incomingQuote, "a") && Number.isFinite(Number(incomingQuote.a)))
+        )
+          missingCount += 1;
+        if (
+          hasB &&
+          !(Object.prototype.hasOwnProperty.call(incomingQuote, "b") && Number.isFinite(Number(incomingQuote.b)))
+        )
+          missingCount += 1;
       }
     }
     return missingCount;
@@ -648,6 +680,16 @@ window.MwiGuildCreditVersion = "1.2.89";
     return Object.keys(levels).length ? { itemHrid, levels } : null;
   }
 
+  function levelMetaNormalized(map, level, quote) {
+    const value = map && map[level];
+    if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+    if (Object.prototype.hasOwnProperty.call(quote, "a") && !Object.prototype.hasOwnProperty.call(value, "a"))
+      return false;
+    if (Object.prototype.hasOwnProperty.call(quote, "b") && !Object.prototype.hasOwnProperty.call(value, "b"))
+      return false;
+    return true;
+  }
+
   function applyLiveMarketUpdate(liveData, update, options) {
     if (!liveData || typeof liveData !== "object" || !update) return false;
     const revision = Number(options && options.revision);
@@ -662,13 +704,23 @@ window.MwiGuildCreditVersion = "1.2.89";
     const snapshotTimestampByLevel = { ...(existing.snapshotTimestampByLevel || {}) };
     const snapshotConflictDeferredByLevel = { ...(existing.snapshotConflictDeferredByLevel || {}) };
     const snapshotTimestamp = normalizeMarketTimestamp(options && options.snapshotTimestamp);
-    for (const [level, quote] of Object.entries(levels)) {
+    for (const level in levels) {
+      if (!Object.prototype.hasOwnProperty.call(levels, level)) continue;
+      const quote = levels[level] || {};
+      if (
+        levelMetaNormalized(revisionByLevel, level, quote) &&
+        levelMetaNormalized(receivedAtByLevel, level, quote) &&
+        levelMetaNormalized(snapshotTimestampByLevel, level, quote) &&
+        levelMetaNormalized(snapshotConflictDeferredByLevel, level, quote)
+      ) {
+        continue;
+      }
       const fieldRevisions = Object.create(null);
       const fieldTimes = Object.create(null);
       const fieldSnapshotTimestamps = Object.create(null);
       const fieldConflictDeferrals = Object.create(null);
       for (const field of ["a", "b"]) {
-        if (!Object.prototype.hasOwnProperty.call(quote || {}, field)) continue;
+        if (!Object.prototype.hasOwnProperty.call(quote, field)) continue;
         fieldRevisions[field] = Number(metadataFieldValue(revisionByLevel, level, field, existing.revision));
         fieldTimes[field] = Number(metadataFieldValue(receivedAtByLevel, level, field, existing.receivedAt));
         fieldSnapshotTimestamps[field] = normalizeMarketTimestamp(
@@ -733,29 +785,50 @@ window.MwiGuildCreditVersion = "1.2.89";
 
     let changed = false;
     let expired = false;
-    for (const [itemHrid, entry] of Object.entries(liveData)) {
-      const levels = { ...((entry && entry.levels) || {}) };
-      const revisionByLevel = { ...((entry && entry.revisionByLevel) || {}) };
-      const receivedAtByLevel = { ...((entry && entry.receivedAtByLevel) || {}) };
-      const snapshotTimestampByLevel = { ...((entry && entry.snapshotTimestampByLevel) || {}) };
-      const snapshotConflictDeferredByLevel = {
-        ...((entry && entry.snapshotConflictDeferredByLevel) || {})
-      };
+    for (const itemHrid of Object.keys(liveData)) {
+      const entry = liveData[itemHrid];
+      const existingLevels = (entry && entry.levels) || {};
+      const existingRevisions = (entry && entry.revisionByLevel) || {};
+      const existingTimes = (entry && entry.receivedAtByLevel) || {};
+      const existingSnapshotTimestamps = (entry && entry.snapshotTimestampByLevel) || {};
+      const existingConflictDeferrals = (entry && entry.snapshotConflictDeferredByLevel) || {};
       const snapshotLevels = snapshotData && snapshotData[itemHrid];
-      for (const [level, quote] of Object.entries(levels)) {
+      let levels = null;
+      let revisionByLevel = null;
+      let receivedAtByLevel = null;
+      let snapshotTimestampByLevel = null;
+      let snapshotConflictDeferredByLevel = null;
+      let remainingLevelCount = 0;
+      let maxRevision = -Infinity;
+      let maxReceivedAt = -Infinity;
+      const ensureCloned = () => {
+        if (levels) return;
+        levels = { ...existingLevels };
+        revisionByLevel = { ...existingRevisions };
+        receivedAtByLevel = { ...existingTimes };
+        snapshotTimestampByLevel = { ...existingSnapshotTimestamps };
+        snapshotConflictDeferredByLevel = { ...existingConflictDeferrals };
+      };
+      for (const level of Object.keys(existingLevels)) {
+        const quote = existingLevels[level];
         const fieldRevisions = Object.create(null);
         const fieldTimes = Object.create(null);
         const fieldSnapshotTimestamps = Object.create(null);
         const fieldConflictDeferrals = Object.create(null);
         const snapshotQuote = snapshotLevels && snapshotLevels[level];
+        let levelChanged =
+          !levelMetaNormalized(existingRevisions, level, quote || {}) ||
+          !levelMetaNormalized(existingTimes, level, quote || {}) ||
+          !levelMetaNormalized(existingSnapshotTimestamps, level, quote || {}) ||
+          !levelMetaNormalized(existingConflictDeferrals, level, quote || {});
         for (const field of ["a", "b"]) {
           if (!Object.prototype.hasOwnProperty.call(quote || {}, field)) continue;
-          const revision = Number(metadataFieldValue(revisionByLevel, level, field, entry.revision));
-          const receivedAt = Number(metadataFieldValue(receivedAtByLevel, level, field, entry.receivedAt));
+          const revision = Number(metadataFieldValue(existingRevisions, level, field, entry.revision));
+          const receivedAt = Number(metadataFieldValue(existingTimes, level, field, entry.receivedAt));
           const baselineTimestamp = normalizeMarketTimestamp(
-            metadataFieldValue(snapshotTimestampByLevel, level, field, entry.snapshotTimestamp ?? previousTimestamp)
+            metadataFieldValue(existingSnapshotTimestamps, level, field, entry.snapshotTimestamp ?? previousTimestamp)
           );
-          const conflictWasDeferred = metadataFieldValue(snapshotConflictDeferredByLevel, level, field, false) === true;
+          const conflictWasDeferred = metadataFieldValue(existingConflictDeferrals, level, field, false) === true;
           const snapshotHasField = Object.prototype.hasOwnProperty.call(snapshotQuote || {}, field);
           const snapshotMatchesLive = snapshotHasField && Number(snapshotQuote[field]) === Number(quote[field]);
           const arrivedDuringRequest = Number.isSafeInteger(revision) && revision > coveredRevision;
@@ -768,6 +841,7 @@ window.MwiGuildCreditVersion = "1.2.89";
             delete quote[field];
             changed = true;
             expired = true;
+            levelChanged = true;
             continue;
           }
           fieldRevisions[field] = revision;
@@ -779,44 +853,45 @@ window.MwiGuildCreditVersion = "1.2.89";
                 ? Math.max(baselineTimestamp, nextTimestamp)
                 : baselineTimestamp;
           fieldConflictDeferrals[field] = shouldDeferConflict || conflictWasDeferred;
+          if (Number.isSafeInteger(revision) && revision > maxRevision) maxRevision = revision;
+          if (Number.isFinite(receivedAt) && receivedAt > maxReceivedAt) maxReceivedAt = receivedAt;
           if (
             fieldSnapshotTimestamps[field] !== baselineTimestamp ||
             fieldConflictDeferrals[field] !== conflictWasDeferred
-          )
+          ) {
             changed = true;
+            levelChanged = true;
+          }
         }
-        if (!Object.keys(quote).length) {
+        if (!quote || !Object.keys(quote).length) {
+          ensureCloned();
           delete levels[level];
           delete revisionByLevel[level];
           delete receivedAtByLevel[level];
           delete snapshotTimestampByLevel[level];
           delete snapshotConflictDeferredByLevel[level];
         } else {
-          revisionByLevel[level] = fieldRevisions;
-          receivedAtByLevel[level] = fieldTimes;
-          snapshotTimestampByLevel[level] = fieldSnapshotTimestamps;
-          snapshotConflictDeferredByLevel[level] = fieldConflictDeferrals;
+          remainingLevelCount += 1;
+          if (levelChanged) {
+            ensureCloned();
+            revisionByLevel[level] = fieldRevisions;
+            receivedAtByLevel[level] = fieldTimes;
+            snapshotTimestampByLevel[level] = fieldSnapshotTimestamps;
+            snapshotConflictDeferredByLevel[level] = fieldConflictDeferrals;
+          }
         }
       }
-      if (!Object.keys(levels).length) {
+      if (!remainingLevelCount) {
         delete liveData[itemHrid];
-      } else {
-        const revisions = Object.values(revisionByLevel)
-          .flatMap((value) => Object.values(value || {}))
-          .map(Number)
-          .filter(Number.isSafeInteger);
-        const receivedTimes = Object.values(receivedAtByLevel)
-          .flatMap((value) => Object.values(value || {}))
-          .map(Number)
-          .filter(Number.isFinite);
+      } else if (levels) {
         liveData[itemHrid] = {
           levels,
           revisionByLevel,
           receivedAtByLevel,
           snapshotTimestampByLevel,
           snapshotConflictDeferredByLevel,
-          revision: revisions.length ? Math.max(...revisions) : entry.revision,
-          receivedAt: receivedTimes.length ? Math.max(...receivedTimes) : entry.receivedAt
+          revision: maxRevision > -Infinity ? maxRevision : entry.revision,
+          receivedAt: maxReceivedAt > -Infinity ? maxReceivedAt : entry.receivedAt
         };
       }
     }
@@ -989,7 +1064,7 @@ window.MwiGuildCreditVersion = "1.2.89";
       liveData && liveData[itemHrid] && liveData[itemHrid].levels && liveData[itemHrid].levels[String(level)];
     const minTradable =
       field === "b" && liveQuote?.min !== 0
-        ? (resolveTradableRange(liveData, itemHrid, level).min ?? estimatedBidFloor(marketValue, level))
+        ? (normalizeTradablePrice(liveQuote && liveQuote.min) ?? estimatedBidFloor(marketValue, level))
         : null;
     if (liveQuote && Object.prototype.hasOwnProperty.call(liveQuote, field)) {
       const livePrice = Number(liveQuote[field]);
@@ -1392,12 +1467,33 @@ window.MwiGuildCreditVersion = "1.2.89";
     );
   }
 
+  function deepEqual(left, right) {
+    if (left === right) return true;
+    if (!left || !right || typeof left !== "object" || typeof right !== "object") return false;
+    const leftIsArray = Array.isArray(left);
+    if (leftIsArray !== Array.isArray(right)) return false;
+    if (leftIsArray) {
+      if (left.length !== right.length) return false;
+      for (let i = 0; i < left.length; i += 1) {
+        if (!deepEqual(left[i], right[i])) return false;
+      }
+      return true;
+    }
+    const leftKeys = Object.keys(left);
+    const rightKeys = Object.keys(right);
+    if (leftKeys.length !== rightKeys.length) return false;
+    for (let i = 0; i < leftKeys.length; i += 1) {
+      const key = leftKeys[i];
+      if (!Object.hasOwn(right, key) || !deepEqual(left[key], right[key])) return false;
+    }
+    return true;
+  }
+
   function trialContextChanged(before, after) {
     if (before === after) return false;
-    const sameData = (left, right) => left === right || contentSignature(left) === contentSignature(right);
     if (
-      !sameData(before.guild, after.guild) ||
-      !sameData(before.weeklyTrialSet, after.weeklyTrialSet) ||
+      !deepEqual(before.guild, after.guild) ||
+      !deepEqual(before.weeklyTrialSet, after.weeklyTrialSet) ||
       !sameMemberFields(before.roster, after.roster, ["name"]) ||
       !sameMemberFields(before.signups, after.signups, [
         "signedUpSkillingTrialHrid",
@@ -1420,12 +1516,7 @@ window.MwiGuildCreditVersion = "1.2.89";
     return typeof value === "number" ? value : Date.parse(value);
   }
 
-  // Historical joins may belong to a previous membership period. Only use the
-  // current guild roster's evidence when displaying a member's joining time.
-  function currentMemberJoinedAt(context = {}, identity = {}) {
-    if (context.guild?.id == null || identity.id == null || !Object.hasOwn(context.roster || {}, identity.id))
-      return null;
-    const entry = context.membershipEvidence?.find((entry) => entry.characterId === String(identity.id));
+  function validJoinedAtEntry(entry) {
     return entry &&
       Number.isSafeInteger(entry.joinedAt) &&
       entry.joinedAt > 0 &&
@@ -1436,13 +1527,26 @@ window.MwiGuildCreditVersion = "1.2.89";
       : null;
   }
 
+  // Historical joins may belong to a previous membership period. Only use the
+  // current guild roster's evidence when displaying a member's joining time.
+  function currentMemberJoinedAt(context = {}, identity = {}) {
+    if (context.guild?.id == null || identity.id == null || !Object.hasOwn(context.roster || {}, identity.id))
+      return null;
+    const entry = context.membershipEvidence?.find((entry) => entry.characterId === String(identity.id));
+    return validJoinedAtEntry(entry);
+  }
+
   function currentMembershipRankings(context = {}) {
     if (context.guild?.id == null) return [];
+    const evidenceById = new Map();
+    for (const entry of context.membershipEvidence || []) {
+      if (entry && !evidenceById.has(entry.characterId)) evidenceById.set(entry.characterId, entry);
+    }
     return Object.entries(context.roster || {}).map(([id, member]) => ({
       key: JSON.stringify(["id", id]),
       id,
       name: member?.name || context.members?.[id]?.name || "",
-      joinedAt: currentMemberJoinedAt(context, { id })
+      joinedAt: validJoinedAtEntry(evidenceById.get(String(id)))
     }));
   }
 
@@ -1624,14 +1728,28 @@ window.MwiGuildCreditVersion = "1.2.89";
       typeof guild.currentWeekStartAt === "number" ? guild.currentWeekStartAt : Date.parse(guild.currentWeekStartAt);
     if (!Number.isSafeInteger(weekStartAt) || weekStartAt <= 0 || weekStartAt > capturedAt) return [];
     const trials = objectData(guild.currentTrialsData);
+    const rowsByTrial = new Map();
+    for (const row of message.guildTrialStatList) {
+      if (!row || !row.trialHrid) continue;
+      let list = rowsByTrial.get(row.trialHrid);
+      if (!list) {
+        list = [];
+        rowsByTrial.set(row.trialHrid, list);
+      }
+      list.push(row);
+    }
+    const weekTrials = {
+      skilling: Object.keys(trials.skilling?.parties || {}),
+      combat: Object.keys(trials.combat?.parties || {})
+    };
     const snapshots = [];
     for (const kind of ["skilling", "combat"]) {
       for (const [trialHrid, party] of Object.entries(trials[kind]?.parties || {})) {
         if (party?.done !== true) continue;
-        const rows = message.guildTrialStatList.filter((row) => row && row.trialHrid === trialHrid);
+        const rows = rowsByTrial.get(trialHrid);
         // Empty responses can occur while the server is publishing stats.
         // Never let them overwrite an already captured complete result.
-        if (!rows.length) continue;
+        if (!rows || !rows.length) continue;
         const members = {};
         for (const row of rows) {
           const member = context.members?.[row.characterId];
@@ -1650,9 +1768,7 @@ window.MwiGuildCreditVersion = "1.2.89";
                   trialHrid,
                   kind,
                   capturedAt,
-                  weekTrials: Object.fromEntries(
-                    ["skilling", "combat"].map((kind) => [kind, Object.keys(trials[kind]?.parties || {})])
-                  ),
+                  weekTrials,
                   points: trials.points?.[trialHrid] ?? null,
                   party,
                   rows,
@@ -1833,6 +1949,81 @@ window.MwiGuildCreditVersion = "1.2.89";
 
   function historyProjectKey(record) {
     return JSON.stringify([record.kind, record.trialHrid]);
+  }
+
+  function recordGuildScope(record) {
+    if (record?.guildId != null && String(record.guildId)) {
+      const guildId = String(record.guildId);
+      return {
+        key: JSON.stringify(["guild", guildId]),
+        kind: "guild",
+        guildId,
+        name: String(record.guildName || guildId)
+      };
+    }
+    const name = record?.guildName ? String(record.guildName) : "";
+    return {
+      key: JSON.stringify(["manual", name || null]),
+      kind: "manual",
+      guildId: null,
+      name
+    };
+  }
+
+  function guildScopes(records = [], context = {}) {
+    const liveGuildId = context?.guild?.id != null && String(context.guild.id) ? String(context.guild.id) : "";
+    const liveGuildName = typeof context?.guild?.name === "string" ? context.guild.name : "";
+    const byKey = new Map();
+    for (const record of records) {
+      const scope = recordGuildScope(record);
+      const time = snapshotTime(record);
+      const existing = byKey.get(scope.key);
+      if (!existing) {
+        byKey.set(scope.key, {
+          ...scope,
+          count: 1,
+          latestAt: time,
+          current: Boolean(liveGuildId && scope.kind === "guild" && scope.guildId === liveGuildId)
+        });
+      } else {
+        existing.count += 1;
+        if (time >= existing.latestAt) {
+          existing.latestAt = time;
+          if (scope.name) existing.name = scope.name;
+        }
+      }
+    }
+    if (liveGuildId) {
+      const key = JSON.stringify(["guild", liveGuildId]);
+      const existing = byKey.get(key);
+      if (existing) {
+        existing.current = true;
+        if (liveGuildName) existing.name = liveGuildName;
+      } else {
+        byKey.set(key, {
+          key,
+          kind: "guild",
+          guildId: liveGuildId,
+          name: liveGuildName || liveGuildId,
+          count: 0,
+          latestAt: Number.MAX_SAFE_INTEGER,
+          current: true
+        });
+      }
+    }
+    return [...byKey.values()].sort(
+      (a, b) =>
+        Number(b.current) - Number(a.current) ||
+        Number(a.kind === "manual") - Number(b.kind === "manual") ||
+        b.latestAt - a.latestAt ||
+        memberCollator.compare(a.name, b.name) ||
+        a.key.localeCompare(b.key)
+    );
+  }
+
+  function filterRecordsByGuildScope(records = [], scopeKey = "") {
+    if (!scopeKey) return records;
+    return records.filter((record) => recordGuildScope(record).key === scopeKey);
   }
 
   // Group records for display only: never combine member rows or discard duplicates.
@@ -2021,19 +2212,18 @@ window.MwiGuildCreditVersion = "1.2.89";
     )
       return null;
     const lineup = context.weeklyTrialSet;
-    const projects = [
-      ...new Set(
-        Array.isArray(lineup?.skillHrids) && Array.isArray(lineup?.combatHrids)
-          ? [...lineup.skillHrids, ...lineup.combatHrids].filter((hrid) => typeof hrid === "string" && hrid)
-          : ["skilling", "combat"].flatMap((kind) => Object.keys(trials[kind]?.parties || {}))
-      )
-    ];
-    if (!projects.length) return null;
+    const projectSet = new Set(
+      Array.isArray(lineup?.skillHrids) && Array.isArray(lineup?.combatHrids)
+        ? [...lineup.skillHrids, ...lineup.combatHrids].filter((hrid) => typeof hrid === "string" && hrid)
+        : ["skilling", "combat"].flatMap((kind) => Object.keys(trials[kind]?.parties || {}))
+    );
+    if (!projectSet.size) return null;
     const latest = new Map();
+    const guildIdString = String(guild.id);
     for (const record of records) {
       if (
-        record.guildId !== String(guild.id) ||
-        !projects.includes(record.trialHrid) ||
+        record.guildId !== guildIdString ||
+        !projectSet.has(record.trialHrid) ||
         record.party?.done !== true ||
         !Number.isFinite(record.weekStartAt) ||
         record.weekStartAt >= week ||
@@ -2051,12 +2241,12 @@ window.MwiGuildCreditVersion = "1.2.89";
     }
     const matched = latest.size;
     const sum = [...latest.values()].reduce((total, record) => total + record.points, 0);
-    const total = matched ? sum + (sum / matched) * (projects.length - matched) : null;
+    const total = matched ? sum + (sum / matched) * (projectSet.size - matched) : null;
     return {
       total: total !== null && Number.isFinite(total) ? total : null,
       matched,
-      missing: projects.length - matched,
-      count: projects.length
+      missing: projectSet.size - matched,
+      count: projectSet.size
     };
   }
 
@@ -2296,6 +2486,23 @@ window.MwiGuildCreditVersion = "1.2.89";
         }
       }
     }
+    const countInRange = (sorted, low, high) => {
+      let lo = 0;
+      let hi = sorted.length;
+      while (lo < hi) {
+        const mid = (lo + hi) >>> 1;
+        if (sorted[mid] < low) lo = mid + 1;
+        else hi = mid;
+      }
+      const start = lo;
+      hi = sorted.length;
+      while (lo < hi) {
+        const mid = (lo + hi) >>> 1;
+        if (sorted[mid] <= high) lo = mid + 1;
+        else hi = mid;
+      }
+      return lo - start;
+    };
     // Flag gaps before/between saved weeks without inventing zero contributions.
     for (const guild of guilds.values()) {
       const guildWeeks = [...weeks.values()].filter((week) => week.guild === guild && Number.isFinite(week.at));
@@ -2305,8 +2512,8 @@ window.MwiGuildCreditVersion = "1.2.89";
           ...new Set(
             guildWeeks.filter((week) => week.records.some((record) => record.kind === kind)).map((week) => week.at)
           )
-        ];
-        kindDates[kind] = dates.length ? { dates, latest: Math.max(...dates) } : null;
+        ].sort((a, b) => a - b);
+        kindDates[kind] = dates.length ? { dates, latest: dates[dates.length - 1] } : null;
       }
       for (const [key, evidence] of guild.evidence) {
         const player = players.get(key);
@@ -2322,10 +2529,7 @@ window.MwiGuildCreditVersion = "1.2.89";
             );
             const last = Math.min(info.latest, entry.observedAt);
             const expected = Math.max(0, Math.floor((last - first) / WEEK_MS) + 1);
-            let covered = 0;
-            for (const at of info.dates) {
-              if (at >= first && at <= last) covered += 1;
-            }
+            const covered = expected > 0 ? countInRange(info.dates, first, last) : 0;
             if (covered < expected) {
               hasGap = true;
               break;
@@ -2395,20 +2599,55 @@ window.MwiGuildCreditVersion = "1.2.89";
         trialDetail: { ...catalog.get(record.trialHrid)?.trialDetail, ...record.trialDetail }
       });
     const groups = new Map(historyProjects(captured, details).map((group) => [group.key, group.records]));
+    const targetId = identity.id != null ? String(identity.id) : null;
+    const targetName = identity.name;
     return historyProjects([...catalog.values()], details).map((group) => {
       const project = group.records[0];
-      const player = participationRankings(groups.get(group.key) || []).find((entry) =>
-        identity.id != null ? entry.id === String(identity.id) : entry.id === null && entry.name === identity.name
-      );
-      const average = player?.[group.kind].average ?? null;
-      const samples = player?.all.count || 0;
+      const projectRecords = groups.get(group.key) || [];
+      const seenRecords = new Set();
+      let participations = 0;
+      let samples = 0;
+      let average = null;
+      for (const record of projectRecords) {
+        if (seenRecords.has(record.key)) continue;
+        seenRecords.add(record.key);
+        let matchedRow = null;
+        for (const row of record.rows) {
+          const rowIdentity = memberIdentity(record, row);
+          if (rowIdentity.id === null && !rowIdentity.name) continue;
+          const matches =
+            targetId !== null
+              ? rowIdentity.id === targetId
+              : rowIdentity.id === null && rowIdentity.name === targetName;
+          if (matches) {
+            matchedRow = row;
+            break;
+          }
+        }
+        if (!matchedRow) continue;
+        participations += 1;
+        const fields =
+          record.kind === "skilling" ? ["workDone"] : ["damageDealt", "healingDone", "premitigatedDamageTaken"];
+        let multipleSum = 0;
+        let multipleCount = 0;
+        for (const field of fields) {
+          const value = metricAverageMultiple(record, matchedRow, field, summarizeMetric(record, field));
+          if (value !== null) {
+            multipleSum += value;
+            multipleCount += 1;
+          }
+        }
+        if (!multipleCount) continue;
+        samples += 1;
+        average = average === null ? multipleSum : average + (multipleSum - average) / samples;
+      }
       const total = average === null ? null : average * samples;
       return {
         key: group.key,
         kind: group.kind,
         trialHrid: project.trialHrid,
         trialDetail: details[project.trialHrid] || project.trialDetail,
-        participations: player?.participations || 0,
+        participations,
         average,
         samples,
         total: Number.isFinite(total) ? total : null
@@ -2432,27 +2671,28 @@ window.MwiGuildCreditVersion = "1.2.89";
     };
   }
 
+  const ALLOWED_SORT_FIELDS = new Set([
+    "member",
+    "level",
+    "workDone",
+    "workShare",
+    "workMultiple",
+    "damageDealt",
+    "healingDone",
+    "premitigatedDamageTaken",
+    "damageDealtShare",
+    "damageDealtMultiple",
+    "healingDoneShare",
+    "healingDoneMultiple",
+    "premitigatedDamageTakenShare",
+    "premitigatedDamageTakenMultiple"
+  ]);
+  const COMBAT_DERIVED_SORT_PATTERN = /^(damageDealt|healingDone|premitigatedDamageTaken)(Share|Multiple)$/;
+
   function sortEntries(entries, sort) {
     const result = [...entries];
-    if (
-      !sort ||
-      ![
-        "member",
-        "level",
-        "workDone",
-        "workShare",
-        "workMultiple",
-        "damageDealt",
-        "healingDone",
-        "premitigatedDamageTaken",
-        ...["damageDealt", "healingDone", "premitigatedDamageTaken"].flatMap((field) => [
-          field + "Share",
-          field + "Multiple"
-        ])
-      ].includes(sort.field)
-    )
-      return result;
-    const combatDerived = /^(damageDealt|healingDone|premitigatedDamageTaken)(Share|Multiple)$/.exec(sort.field);
+    if (!sort || !ALLOWED_SORT_FIELDS.has(sort.field)) return result;
+    const combatDerived = COMBAT_DERIVED_SORT_PATTERN.exec(sort.field);
     const summaries = new Map();
     if (combatDerived)
       for (const { record } of result)
@@ -2520,6 +2760,9 @@ window.MwiGuildCreditVersion = "1.2.89";
   }
 
   return {
+    recordGuildScope,
+    guildScopes,
+    filterRecordsByGuildScope,
     historyProjectKey,
     historyProjects,
     historyWeeks,
@@ -2572,17 +2815,25 @@ window.MwiGuildCreditVersion = "1.2.89";
 })(typeof globalThis !== "undefined" ? globalThis : this, function () {
   "use strict";
   const keyFor = (name) => (typeof name === "string" ? name.trim().toLowerCase() : "");
+  function profileName(profile) {
+    const character = profile?.sharableCharacter;
+    return character?.name || profile?.characterName || profile?.name || "";
+  }
+
   function profileIdentity(profile) {
     const character = profile?.sharableCharacter || {};
-    const skills = Object.values(profile?.characterSkills || {});
-    const id =
-      character.id ??
-      character.characterId ??
-      profile?.characterId ??
-      skills.find((skill) => skill?.characterId != null)?.characterId;
+    let id = character.id ?? character.characterId ?? profile?.characterId;
+    if (id == null && profile?.characterSkills && typeof profile.characterSkills === "object") {
+      for (const skill of Object.values(profile.characterSkills)) {
+        if (skill?.characterId != null) {
+          id = skill.characterId;
+          break;
+        }
+      }
+    }
     return {
       id: id == null ? null : String(id),
-      name: character.name || profile?.characterName || profile?.name || ""
+      name: profileName(profile)
     };
   }
 
@@ -2607,7 +2858,7 @@ window.MwiGuildCreditVersion = "1.2.89";
       hooks.delete(controller);
     }
     function remember(profile, ownerId) {
-      const key = keyFor(profileIdentity(profile).name);
+      const key = keyFor(profileName(profile));
       if (!key) return;
       cache.delete(key);
       cache.set(key, { profile, ownerId, at: Date.now() });
@@ -2620,7 +2871,7 @@ window.MwiGuildCreditVersion = "1.2.89";
         // The official profile_shared handler supplies this object. All unrelated
         // and functional state updates pass through unchanged.
         const profile = update && typeof update === "object" ? update.sharableProfile : null;
-        const key = keyFor(profileIdentity(profile).name);
+        const key = keyFor(profileName(profile));
         const entry = profile && hook.pending.get(key);
         if (!entry) return hook.original.apply(this, arguments);
         hook.pending.delete(key);
@@ -2661,7 +2912,7 @@ window.MwiGuildCreditVersion = "1.2.89";
         if (!force) {
           const current = controller?.state?.sharableProfile;
           if (cache.has(key) && cache.get(key).ownerId !== controller?.state?.character?.id) cache.delete(key);
-          if (!cache.has(key) && keyFor(profileIdentity(current).name) === key) {
+          if (!cache.has(key) && keyFor(profileName(current)) === key) {
             remember(current, controller?.state?.character?.id);
           }
           if (cache.has(key)) {
@@ -2796,38 +3047,54 @@ window.MwiGuildCreditVersion = "1.2.89";
 
   function createRenderer({ page, getController }) {
     let reactDOM = null;
+    let cachedRuntime = null;
+    let lastMissQueueLength = -1;
     const mounted = new Set();
     function resolveReactDOM() {
       if (reactDOM) return reactDOM;
       const queue = page.webpackJsonprpg_web;
       if (!Array.isArray(queue) || queue.push === Array.prototype.push) return null;
-      // Webpack 4 exposes no public require. Register one isolated local module to
-      // inspect already-loaded exports; do not execute or replace any game module.
-      const id = `mwi-profile-tooltip-${Date.now()}-${Math.random().toString(36).slice(2)}`;
-      let runtime;
-      queue.push([
-        [],
-        {
-          [id]: (_module, _exports, require) => {
-            runtime = require;
-          }
-        },
-        [[id]]
-      ]);
-      if (!runtime) return null;
-      try {
-        for (const module of Object.values(runtime.c || {})) {
-          const value = module?.exports;
-          if (typeof value?.render === "function" && typeof value?.unmountComponentAtNode === "function") {
-            reactDOM = value;
-            break;
+      if (queue.length === lastMissQueueLength) return null;
+      if (!cachedRuntime) {
+        // Webpack 4 exposes no public require. Register one isolated local module to
+        // inspect already-loaded exports; do not execute or replace any game module.
+        const id = `mwi-profile-tooltip-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+        let runtime;
+        try {
+          queue.push([
+            [],
+            {
+              [id]: (_module, _exports, require) => {
+                runtime = require;
+              }
+            },
+            [[id]]
+          ]);
+        } finally {
+          if (runtime) {
+            delete runtime.c?.[id];
+            delete runtime.m?.[id];
           }
         }
-      } finally {
-        delete runtime.c?.[id];
-        delete runtime.m?.[id];
+        if (!runtime) {
+          lastMissQueueLength = queue.length;
+          return null;
+        }
+        cachedRuntime = runtime;
       }
-      return reactDOM;
+      const cache = cachedRuntime.c;
+      if (cache && typeof cache === "object") {
+        for (const key in cache) {
+          if (!Object.prototype.hasOwnProperty.call(cache, key)) continue;
+          const value = cache[key]?.exports;
+          if (typeof value?.render === "function" && typeof value?.unmountComponentAtNode === "function") {
+            reactDOM = value;
+            return reactDOM;
+          }
+        }
+      }
+      lastMissQueueLength = queue.length;
+      return null;
     }
     function clear(container) {
       if (!mounted.delete(container)) return;
@@ -2883,28 +3150,38 @@ window.MwiGuildCreditVersion = "1.2.89";
       guildShrineLevels: null,
       guildShrineDetails: null,
       guildBuildingLevels: null,
+      guildBuildingLevelsComplete: false,
       guildBuildingDetails: null,
       guildPointSummary: null,
       guildWeekStartAt: null,
       guildCurrentWeekPoints: null,
+      guildStatus: "unknown",
+      guildId: "",
+      guildName: "",
       characterItems: null,
       characterItemsRevision: 0,
       guildBuffLevelsRevision: 0,
       guildPointSummaryRevision: 0,
+      guildContextRevision: 0,
       marketOrderBooks: Object.create(null),
       marketOrderBookRevision: 0
     });
   if (!("guildBuildingLevels" in bridge)) bridge.guildBuildingLevels = null;
+  if (bridge.guildBuildingLevelsComplete !== true) bridge.guildBuildingLevelsComplete = false;
   if (!("guildBuildingDetails" in bridge)) bridge.guildBuildingDetails = null;
   if (!("guildPointSummary" in bridge)) bridge.guildPointSummary = null;
   if (!("guildWeekStartAt" in bridge)) bridge.guildWeekStartAt = null;
   if (!("guildCurrentWeekPoints" in bridge)) bridge.guildCurrentWeekPoints = null;
+  if (!["unknown", "none", "member"].includes(bridge.guildStatus)) bridge.guildStatus = "unknown";
+  if (typeof bridge.guildId !== "string") bridge.guildId = "";
+  if (typeof bridge.guildName !== "string") bridge.guildName = "";
   if (!bridge.marketOrderBooks || typeof bridge.marketOrderBooks !== "object")
     bridge.marketOrderBooks = Object.create(null);
   if (!Number.isSafeInteger(bridge.marketOrderBookRevision)) bridge.marketOrderBookRevision = 0;
   if (!Number.isSafeInteger(bridge.characterItemsRevision)) bridge.characterItemsRevision = 0;
   if (!Number.isSafeInteger(bridge.guildBuffLevelsRevision)) bridge.guildBuffLevelsRevision = 0;
   if (!Number.isSafeInteger(bridge.guildPointSummaryRevision)) bridge.guildPointSummaryRevision = 0;
+  if (!Number.isSafeInteger(bridge.guildContextRevision)) bridge.guildContextRevision = 0;
   if (bridge.marketObserverActive !== true) bridge.marketObserverActive = false;
   bridge.trialHistoryContext = bridge.trialHistoryContext || {};
   bridge.pendingTrialSnapshots = bridge.pendingTrialSnapshots || [];
@@ -2958,7 +3235,9 @@ window.MwiGuildCreditVersion = "1.2.89";
     }
   }
   publishBridgeDiagnostics();
+  let domReadyDiagnosticsBound = false;
   if (window.document && !window.document.documentElement && typeof window.addEventListener === "function") {
+    domReadyDiagnosticsBound = true;
     window.addEventListener("DOMContentLoaded", publishBridgeDiagnostics, { once: true });
   }
 
@@ -2971,6 +3250,12 @@ window.MwiGuildCreditVersion = "1.2.89";
       publishBridgeDiagnostics();
     }, 250);
   }
+
+  const marketOrderBookOrder = new Set(
+    Object.keys(bridge.marketOrderBooks).sort(
+      (left, right) => (bridge.marketOrderBooks[left]?.revision || 0) - (bridge.marketOrderBooks[right]?.revision || 0)
+    )
+  );
 
   function keepMarketData(message, source) {
     if (!marketDataApi || !message || String(message.type || "") !== "market_item_order_books_updated") return;
@@ -2986,14 +3271,13 @@ window.MwiGuildCreditVersion = "1.2.89";
       receivedAt,
       source: normalizedSource
     };
-    const bookKeys = Object.keys(bridge.marketOrderBooks);
-    if (bookKeys.length > 500) {
-      bookKeys.sort(
-        (left, right) =>
-          (bridge.marketOrderBooks[left]?.revision || 0) - (bridge.marketOrderBooks[right]?.revision || 0)
-      );
-      for (let index = 0; index < bookKeys.length - 400; index += 1) {
-        delete bridge.marketOrderBooks[bookKeys[index]];
+    marketOrderBookOrder.delete(update.itemHrid);
+    marketOrderBookOrder.add(update.itemHrid);
+    if (marketOrderBookOrder.size > 500) {
+      for (const oldestKey of marketOrderBookOrder) {
+        marketOrderBookOrder.delete(oldestKey);
+        delete bridge.marketOrderBooks[oldestKey];
+        if (marketOrderBookOrder.size <= 400) break;
       }
     }
     diagnostics.lastMarketItemHrid = update.itemHrid;
@@ -3050,10 +3334,23 @@ window.MwiGuildCreditVersion = "1.2.89";
       inspected += 1;
       const stateNode = fiber.stateNode;
       if (stateNode && typeof stateNode[methodName] === "function") return stateNode;
-      if (fiber.current) pending.push(fiber.current);
-      if (fiber.child) pending.push(fiber.child);
-      if (fiber.sibling) pending.push(fiber.sibling);
       if (includeAlternates && fiber.alternate) pending.push(fiber.alternate);
+      if (fiber.sibling) pending.push(fiber.sibling);
+      if (fiber.child) pending.push(fiber.child);
+      if (fiber.current) pending.push(fiber.current);
+    }
+    return null;
+  }
+
+  function findControllerFromElement(element, methodName, maxDepth = 64) {
+    if (!element || typeof element !== "object") return null;
+    for (const key of Object.getOwnPropertyNames(element)) {
+      if (!key.startsWith("__reactFiber$") && !key.startsWith("__reactInternalInstance$")) continue;
+      let fiber = element[key];
+      for (let depth = 0; fiber && depth < maxDepth; depth += 1, fiber = fiber.return) {
+        const stateNode = fiber.stateNode;
+        if (stateNode && typeof stateNode[methodName] === "function") return stateNode;
+      }
     }
     return null;
   }
@@ -3130,14 +3427,17 @@ window.MwiGuildCreditVersion = "1.2.89";
       try {
         if (Date.now() >= expires || controller.state?.character?.id !== characterId)
           return bridge.cancelPurchasePrefill();
-        if (
-          typeof page.document?.querySelector === "function" &&
-          !page.document.querySelector('[class*="MarketplacePanel_"]')
-        ) {
+        const marketEl =
+          typeof page.document?.querySelector === "function"
+            ? page.document.querySelector('[class*="MarketplacePanel_"]')
+            : null;
+        if (typeof page.document?.querySelector === "function" && !marketEl) {
           if (seenTarget) bridge.cancelPurchasePrefill();
           return;
         }
-        const panel = findGameController("handleQuantityInputChanged", false);
+        const panel =
+          findControllerFromElement(marketEl, "handleQuantityInputChanged") ||
+          findGameController("handleQuantityInputChanged", false);
         if (!panel) {
           if (seenTarget) bridge.cancelPurchasePrefill();
           return;
@@ -3190,11 +3490,23 @@ window.MwiGuildCreditVersion = "1.2.89";
     clearTimeout: (timer) => window.clearTimeout(timer)
   });
   bridge.requestProfile = (name, listener, force = false) => profileReader?.request(name, listener, force) === true;
-  bridge.viewedForPlanner = (ownerId) => {
-    const state = findGameController("handleViewProfile")?.state;
+  bridge.viewedForPlanner = (ownerId, providedGame) => {
     const normalize = globalThis.MwiPlannerViewedFragment;
-    if (!ownerId || ownerId !== state?.character?.id || typeof normalize !== "function") return [];
-    const game = { state, character: state.character, host: page.location.hostname.replace(/^www\./, "") };
+    if (!ownerId || typeof normalize !== "function") return [];
+    let game = null;
+    if (
+      providedGame &&
+      typeof providedGame === "object" &&
+      providedGame.state &&
+      providedGame.character?.id === ownerId &&
+      typeof providedGame.host === "string"
+    ) {
+      game = providedGame;
+    } else {
+      const state = findGameController("handleViewProfile")?.state;
+      if (ownerId !== state?.character?.id) return [];
+      game = { state, character: state.character, host: page.location.hostname.replace(/^www\./, "") };
+    }
     return profileReader?.viewedForPlanner(game, normalize) || [];
   };
   bridge.disposeProfileReader = () => profileReader?.dispose();
@@ -3287,16 +3599,29 @@ window.MwiGuildCreditVersion = "1.2.89";
       const key = characterItemKey(record);
       if (key) itemMap.set(key, record);
     }
+    const touched = new Map();
     for (const record of incoming) {
       const key = characterItemKey(record);
       const count = characterItemCount(record);
       if (!key || count === null) continue;
+      if (!touched.has(key)) {
+        const existing = itemMap.get(key);
+        touched.set(key, existing === undefined ? null : characterItemCount(existing));
+      }
       if (count === 0) itemMap.delete(key);
       else itemMap.set(key, record);
     }
-    const next = Array.from(itemMap.values());
-    if (characterItemsEqual(bridge.characterItems, next)) return false;
-    bridge.characterItems = next;
+    let changed = false;
+    for (const [key, beforeCount] of touched) {
+      const after = itemMap.get(key);
+      const afterCount = after === undefined ? null : characterItemCount(after);
+      if (beforeCount !== afterCount) {
+        changed = true;
+        break;
+      }
+    }
+    if (!changed) return false;
+    bridge.characterItems = Array.from(itemMap.values());
     return true;
   }
 
@@ -3347,6 +3672,67 @@ window.MwiGuildCreditVersion = "1.2.89";
     }
   }
 
+  function publishGuildContextUpdate() {
+    bridge.guildContextRevision = Math.min(Number.MAX_SAFE_INTEGER, bridge.guildContextRevision + 1);
+    scheduleBridgeDiagnostics();
+    if (typeof bridge.onGuildContextUpdated === "function") {
+      try {
+        bridge.onGuildContextUpdated();
+      } catch (_) {
+        // The observer is optional and must never affect the game socket.
+      }
+    }
+  }
+
+  const guildPointSubtrees = new Set();
+  const guildPointNodes = new Set();
+
+  function resetBridgeGuildData() {
+    bridge.guildShrineLevels = null;
+    bridge.guildBuildingLevels = null;
+    bridge.guildBuildingLevelsComplete = false;
+    bridge.guildPointSummary = null;
+    bridge.guildWeekStartAt = null;
+    bridge.guildCurrentWeekPoints = null;
+    guildPointSubtrees.clear();
+    guildPointNodes.clear();
+  }
+
+  function applyBridgeGuildContext(status, guildId = "", guildName = "") {
+    if (status === "none") {
+      const hadGuildData =
+        bridge.guildStatus !== "none" ||
+        bridge.guildId !== "" ||
+        bridge.guildName !== "" ||
+        bridge.guildBuildingLevels !== null ||
+        bridge.guildShrineLevels !== null ||
+        bridge.guildPointSummary !== null ||
+        bridge.guildWeekStartAt !== null ||
+        bridge.guildCurrentWeekPoints !== null;
+      if (!hadGuildData) return false;
+      resetBridgeGuildData();
+      bridge.guildStatus = "none";
+      bridge.guildId = "";
+      bridge.guildName = "";
+      return true;
+    }
+    if (status !== "member" || !guildId) return false;
+    const normalizedId = String(guildId);
+    const switched = bridge.guildStatus === "none" || (Boolean(bridge.guildId) && bridge.guildId !== normalizedId);
+    if (switched) resetBridgeGuildData();
+    const normalizedName =
+      typeof guildName === "string" && guildName ? guildName : switched ? "" : bridge.guildName || "";
+    const changed =
+      switched ||
+      bridge.guildStatus !== "member" ||
+      bridge.guildId !== normalizedId ||
+      normalizedName !== bridge.guildName;
+    bridge.guildStatus = "member";
+    bridge.guildId = normalizedId;
+    bridge.guildName = normalizedName;
+    return changed;
+  }
+
   function weekStartTimestamp(value) {
     const numeric = Number(value);
     if (Number.isSafeInteger(numeric) && numeric > 0) return numeric;
@@ -3362,25 +3748,93 @@ window.MwiGuildCreditVersion = "1.2.89";
     "characterItems",
     "endCharacterItems"
   ]);
+  const GUILD_BUILDING_LEVEL_FIELDS = [
+    "guildBuildingMap",
+    "guildBuildingDict",
+    "guildBuildings",
+    "guildBuildingLevelMap",
+    "guildBuildingLevelDict",
+    "guildBuildingLevels"
+  ];
+  const GUILD_SHRINE_LEVEL_FIELDS = [
+    "guildShrineMap",
+    "guildShrineDict",
+    "guildShrines",
+    "guildShrineLevelMap",
+    "guildShrineLevelDict",
+    "guildShrineLevels",
+    ...GUILD_BUILDING_LEVEL_FIELDS
+  ];
+  const GUILD_BUILDING_DETAIL_FIELDS = ["guildBuildingDetailMap", "guildBuildingDetailDict", "guildBuildingDetails"];
+  const GUILD_SHRINE_DETAIL_FIELDS = [
+    "guildShrineDetailMap",
+    "guildShrineDetailDict",
+    "guildShrineDetails",
+    ...GUILD_BUILDING_DETAIL_FIELDS
+  ];
+  const GUILD_DATA_RAW_MARKERS = ["guild", "Guild", "itemDetail", "haracterItems", "currentWeek", "\\u"];
+
+  function sameGuildPointSummary(left, right) {
+    if (left === right) return true;
+    if (!left || !right) return false;
+    return (
+      left.guildId === right.guildId &&
+      left.lifetimePoints === right.lifetimePoints &&
+      left.availablePoints === right.availablePoints &&
+      left.currentWeekPoints === right.currentWeekPoints
+    );
+  }
 
   function keepGuildData(message) {
     if (!message || typeof message !== "object") return;
-    const visited = new Set();
+    let guildContextChanged = false;
+    let guildLeftInFrame = false;
+    if (Object.hasOwn(message, "guild")) {
+      if (message.guild == null) {
+        guildLeftInFrame = true;
+        guildContextChanged = applyBridgeGuildContext("none") || guildContextChanged;
+      } else if (typeof message.guild === "object") {
+        const topGuildId = message.guild.id ?? message.guild.guildID ?? message.guild.guildId;
+        const topGuildName =
+          typeof message.guild.name === "string"
+            ? message.guild.name
+            : typeof message.guild.guildName === "string"
+              ? message.guild.guildName
+              : "";
+        if (topGuildId != null && String(topGuildId)) {
+          guildContextChanged =
+            applyBridgeGuildContext("member", String(topGuildId), topGuildName) || guildContextChanged;
+        }
+      }
+    }
+    const isFullGuildFrame = message.type === "init_character_data" || message.type === "guild_updated";
+    let replacedShrineLevelsInFrame = false;
+    let replacedBuildingLevelsInFrame = false;
+    const visited = new Set([message]);
     const pending = [message];
     let head = 0;
-    let scanned = 0;
     let characterItemsChanged = false;
     let characterItemsSource = "";
     let guildBuffLevelsTouched = false;
-    let guildPointSummaryTouched = false;
+    let guildPointSummaryTouched = guildContextChanged;
     const initialGuildBuffLevels = bridge.guildBuffLevels;
     const initialGuildPointSummary = bridge.guildPointSummary;
     const initialGuildWeekStartAt = bridge.guildWeekStartAt;
-    while (head < pending.length && scanned < 400) {
+    while (head < pending.length) {
       const value = pending[head++];
-      if (!value || typeof value !== "object" || visited.has(value)) continue;
-      visited.add(value);
-      scanned += 1;
+      if (Array.isArray(value)) {
+        if (pending.length < 400) {
+          for (let index = 0; index < value.length; index += 1) {
+            const child = value[index];
+            if (child && typeof child === "object" && !visited.has(child)) {
+              visited.add(child);
+              pending.push(child);
+              if (pending.length >= 400) break;
+            }
+          }
+        }
+        continue;
+      }
       const itemDetails = value.itemDetailMap || value.itemDetailDict;
       const guildBuffDetails = value.guildBuffDetailMap || value.guildBuffDetailDict;
       const guildBuffLevels =
@@ -3389,41 +3843,6 @@ window.MwiGuildCreditVersion = "1.2.89";
         value.characterGuildBuffs ||
         value.characterGuildBuffLevelMap ||
         value.characterGuildBuffLevelDict;
-      const guildShrineLevelCandidates = [
-        value.guildShrineMap,
-        value.guildShrineDict,
-        value.guildShrines,
-        value.guildShrineLevelMap,
-        value.guildShrineLevelDict,
-        value.guildShrineLevels,
-        value.guildBuildingMap,
-        value.guildBuildingDict,
-        value.guildBuildings,
-        value.guildBuildingLevelMap,
-        value.guildBuildingLevelDict,
-        value.guildBuildingLevels
-      ];
-      const guildBuildingLevelCandidates = [
-        value.guildBuildingMap,
-        value.guildBuildingDict,
-        value.guildBuildings,
-        value.guildBuildingLevelMap,
-        value.guildBuildingLevelDict,
-        value.guildBuildingLevels
-      ];
-      const guildShrineDetailCandidates = [
-        value.guildShrineDetailMap,
-        value.guildShrineDetailDict,
-        value.guildShrineDetails,
-        value.guildBuildingDetailMap,
-        value.guildBuildingDetailDict,
-        value.guildBuildingDetails
-      ];
-      const guildBuildingDetailCandidates = [
-        value.guildBuildingDetailMap,
-        value.guildBuildingDetailDict,
-        value.guildBuildingDetails
-      ];
       const characterItems = value.characterItems;
       const endCharacterItems = value.endCharacterItems;
       const lifetimeGuildPoints = Number(value.lifetimeGuildPoints);
@@ -3436,7 +3855,15 @@ window.MwiGuildCreditVersion = "1.2.89";
         guildPoints >= 0;
       const explicitGuildId =
         value.guildID || value.guildId || ((hasGuildBalance || guildWeekStartAt || value.guildName) && value.id) || "";
-      const guildId = String(explicitGuildId || bridge.guildPointSummary?.guildId || "");
+      if (!guildLeftInFrame && hasGuildBalance && explicitGuildId) {
+        const nextName =
+          typeof value.name === "string" ? value.name : typeof value.guildName === "string" ? value.guildName : "";
+        if (applyBridgeGuildContext("member", String(explicitGuildId), nextName)) {
+          guildContextChanged = true;
+          guildPointSummaryTouched = true;
+        }
+      }
+      const guildId = String(explicitGuildId || bridge.guildPointSummary?.guildId || bridge.guildId || "");
       const guildChanged =
         hasGuildBalance && bridge.guildPointSummary?.guildId && guildId && bridge.guildPointSummary.guildId !== guildId;
       const staleGuildWeek =
@@ -3447,22 +3874,33 @@ window.MwiGuildCreditVersion = "1.2.89";
         bridge.guildBuffLevels = guildBuffLevels;
         guildBuffLevelsTouched = true;
       }
-      for (const guildShrineLevels of guildShrineLevelCandidates) {
-        if (guildShrineLevels && typeof guildShrineLevels === "object") {
-          bridge.guildShrineLevels = mergeGuildShrineLevels(bridge.guildShrineLevels, guildShrineLevels);
+      if (!guildLeftInFrame && bridge.guildStatus !== "none") {
+        for (const field of GUILD_SHRINE_LEVEL_FIELDS) {
+          const guildShrineLevels = value[field];
+          if (guildShrineLevels && typeof guildShrineLevels === "object") {
+            const base = isFullGuildFrame && !replacedShrineLevelsInFrame ? null : bridge.guildShrineLevels;
+            bridge.guildShrineLevels = mergeGuildShrineLevels(base, guildShrineLevels);
+            replacedShrineLevelsInFrame = true;
+          }
+        }
+        for (const field of GUILD_BUILDING_LEVEL_FIELDS) {
+          const guildBuildingLevels = value[field];
+          if (guildBuildingLevels && typeof guildBuildingLevels === "object") {
+            const base = isFullGuildFrame && !replacedBuildingLevelsInFrame ? null : bridge.guildBuildingLevels;
+            bridge.guildBuildingLevels = mergeGuildShrineLevels(base, guildBuildingLevels);
+            replacedBuildingLevelsInFrame = true;
+            if (isFullGuildFrame) bridge.guildBuildingLevelsComplete = true;
+          }
         }
       }
-      for (const guildBuildingLevels of guildBuildingLevelCandidates) {
-        if (guildBuildingLevels && typeof guildBuildingLevels === "object") {
-          bridge.guildBuildingLevels = mergeGuildShrineLevels(bridge.guildBuildingLevels, guildBuildingLevels);
-        }
-      }
-      for (const guildShrineDetails of guildShrineDetailCandidates) {
+      for (const field of GUILD_SHRINE_DETAIL_FIELDS) {
+        const guildShrineDetails = value[field];
         if (guildShrineDetails && typeof guildShrineDetails === "object") {
           bridge.guildShrineDetails = mergeGuildShrineLevels(bridge.guildShrineDetails, guildShrineDetails);
         }
       }
-      for (const guildBuildingDetails of guildBuildingDetailCandidates) {
+      for (const field of GUILD_BUILDING_DETAIL_FIELDS) {
+        const guildBuildingDetails = value[field];
         if (guildBuildingDetails && typeof guildBuildingDetails === "object") {
           bridge.guildBuildingDetails = mergeGuildShrineLevels(bridge.guildBuildingDetails, guildBuildingDetails);
         }
@@ -3475,56 +3913,60 @@ window.MwiGuildCreditVersion = "1.2.89";
         characterItemsChanged = true;
         characterItemsSource = "incremental";
       }
-      if (guildChanged || (!staleGuildWeek && guildWeekStartAt && guildWeekStartAt !== bridge.guildWeekStartAt)) {
-        bridge.guildCurrentWeekPoints = null;
-        bridge.guildWeekStartAt = guildWeekStartAt;
-        if (bridge.guildPointSummary) {
-          bridge.guildPointSummary = { ...bridge.guildPointSummary };
-          delete bridge.guildPointSummary.currentWeekPoints;
+      if (!guildLeftInFrame && bridge.guildStatus !== "none") {
+        if (guildChanged || (!staleGuildWeek && guildWeekStartAt && guildWeekStartAt !== bridge.guildWeekStartAt)) {
+          bridge.guildCurrentWeekPoints = null;
+          bridge.guildWeekStartAt = guildWeekStartAt;
+          if (bridge.guildPointSummary) {
+            bridge.guildPointSummary = { ...bridge.guildPointSummary };
+            delete bridge.guildPointSummary.currentWeekPoints;
+          }
+          guildPointSummaryTouched = true;
         }
-        guildPointSummaryTouched = true;
-      }
-      if (hasGuildBalance && !staleGuildWeek) {
-        bridge.guildPointSummary = {
-          guildId,
-          lifetimePoints: lifetimeGuildPoints,
-          availablePoints: guildPoints,
-          ...(Number.isSafeInteger(bridge.guildCurrentWeekPoints)
-            ? { currentWeekPoints: bridge.guildCurrentWeekPoints }
-            : {})
-        };
-        guildPointSummaryTouched = true;
-      }
-      // A balance is never a weekly earning, including on dated guild objects.
-      const rawWeekPoints = value.currentWeekGuildPoints ?? value.currentWeekPoints ?? value.weeklyGuildPoints;
-      const currentWeekGuildPoints =
-        typeof rawWeekPoints === "number" || (typeof rawWeekPoints === "string" && rawWeekPoints.trim())
-          ? Number(rawWeekPoints)
-          : NaN;
-      if (!staleGuildWeek && Number.isSafeInteger(currentWeekGuildPoints) && currentWeekGuildPoints >= 0) {
-        bridge.guildCurrentWeekPoints = currentWeekGuildPoints;
-        if (bridge.guildPointSummary)
-          bridge.guildPointSummary = { ...bridge.guildPointSummary, currentWeekPoints: currentWeekGuildPoints };
-        guildPointSummaryTouched = true;
-      }
-      if (Array.isArray(value)) {
-        for (const child of value) {
-          if (child && typeof child === "object" && !visited.has(child)) pending.push(child);
+        if (hasGuildBalance && !staleGuildWeek) {
+          bridge.guildPointSummary = {
+            guildId,
+            lifetimePoints: lifetimeGuildPoints,
+            availablePoints: guildPoints,
+            ...(Number.isSafeInteger(bridge.guildCurrentWeekPoints)
+              ? { currentWeekPoints: bridge.guildCurrentWeekPoints }
+              : {})
+          };
+          guildPointSummaryTouched = true;
         }
-      } else {
-        for (const [key, child] of Object.entries(value)) {
-          if (SKIP_TRAVERSE_KEYS.has(key)) continue;
-          if (child && typeof child === "object" && !visited.has(child)) pending.push(child);
+        // A balance is never a weekly earning, including on dated guild objects.
+        const rawWeekPoints = value.currentWeekGuildPoints ?? value.currentWeekPoints ?? value.weeklyGuildPoints;
+        const currentWeekGuildPoints =
+          typeof rawWeekPoints === "number" || (typeof rawWeekPoints === "string" && rawWeekPoints.trim())
+            ? Number(rawWeekPoints)
+            : NaN;
+        if (!staleGuildWeek && Number.isSafeInteger(currentWeekGuildPoints) && currentWeekGuildPoints >= 0) {
+          bridge.guildCurrentWeekPoints = currentWeekGuildPoints;
+          if (bridge.guildPointSummary)
+            bridge.guildPointSummary = { ...bridge.guildPointSummary, currentWeekPoints: currentWeekGuildPoints };
+          guildPointSummaryTouched = true;
+        }
+      }
+      if (pending.length < 400) {
+        for (const key in value) {
+          if (!Object.hasOwn(value, key) || SKIP_TRAVERSE_KEYS.has(key)) continue;
+          const child = value[key];
+          if (child && typeof child === "object" && !visited.has(child)) {
+            visited.add(child);
+            pending.push(child);
+            if (pending.length >= 400) break;
+          }
         }
       }
     }
     if (characterItemsChanged) publishCharacterItemsUpdate(characterItemsSource);
     if (guildBuffLevelsTouched && recordSignature(bridge.guildBuffLevels) !== recordSignature(initialGuildBuffLevels))
       publishGuildBuffLevelsUpdate();
+    if (guildContextChanged) publishGuildContextUpdate();
     if (
       guildPointSummaryTouched &&
-      recordSignature([bridge.guildPointSummary, bridge.guildWeekStartAt]) !==
-        recordSignature([initialGuildPointSummary, initialGuildWeekStartAt])
+      (bridge.guildWeekStartAt !== initialGuildWeekStartAt ||
+        !sameGuildPointSummary(bridge.guildPointSummary, initialGuildPointSummary))
     )
       publishGuildPointSummaryUpdate();
   }
@@ -3544,10 +3986,7 @@ window.MwiGuildCreditVersion = "1.2.89";
       // All fields read by keepGuildData contain one of these markers. This
       // conservative raw-text gate also accepts unknown message types/nesting.
       // Escaped keys take the full path so JSON Unicode escapes cannot hide data.
-      if (
-        ["guild", "Guild", "itemDetail", "haracterItems", "currentWeek", "\\u"].some((key) => rawMessage.includes(key))
-      )
-        keepGuildData(message);
+      if (GUILD_DATA_RAW_MARKERS.some((key) => rawMessage.includes(key))) keepGuildData(message);
       const trialApi = window.MwiGuildTrialHistory;
       if (trialApi) {
         const previousContext = bridge.trialHistoryContext;
@@ -3566,8 +4005,13 @@ window.MwiGuildCreditVersion = "1.2.89";
         if (
           typeof bridge.onTrialStatsUpdated === "function" &&
           (snapshots.length || trialApi.trialContextChanged(previousContext, bridge.trialHistoryContext))
-        )
-          bridge.onTrialStatsUpdated();
+        ) {
+          try {
+            bridge.onTrialStatsUpdated();
+          } catch (_) {
+            // The observer is optional and must never affect the game socket.
+          }
+        }
       }
     } catch (_) {
       diagnostics.lastMessageType = "non_json";
@@ -3577,12 +4021,15 @@ window.MwiGuildCreditVersion = "1.2.89";
   }
 
   let lastMarketDomSignature = "";
-  let marketDomScanScheduled = false;
+  let marketDomScanTimer = null;
   let marketDomObserver = null;
   let marketDomDirty = true;
-  const guildPointSubtrees = new Set();
-  const guildPointNodes = new Set();
   const MARKET_DOM_SELECTOR = '[class*="MarketplacePanel_"]';
+  const GUILD_POINT_PATTERNS = [
+    /^本週公會點數\s*[:：]\s*([\d,]+)$/,
+    /^(?:Guild Points This Week|This Week(?:'s)? Guild Points)\s*[:：]\s*([\d,]+)$/i
+  ];
+  const GUILD_POINT_HINT_PATTERN = /本週公會點數|Guild\s+Points\s+This\s+Week|This\s+Week(?:'s)?\s+Guild\s+Points/i;
 
   function shortGuildPointText(root) {
     if (!root) return "";
@@ -3593,30 +4040,32 @@ window.MwiGuildCreditVersion = "1.2.89";
     const walker = window.document.createTreeWalker(root, 4); // SHOW_TEXT
     let text = "";
     for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-      text = (text + node.nodeValue).replace(/\s+/g, " ");
+      text += node.nodeValue;
       // A matching label is at most 80 characters. Do not concatenate a whole
       // chat/member/icon panel just because one descendant changed its text.
-      if (text.trim().length > 80) return "";
+      if (text.length > 200 && text.replace(/\s+/g, " ").trim().length > 80) return "";
     }
-    return text.trim();
+    const normalized = text.replace(/\s+/g, " ").trim();
+    return normalized.length > 80 ? "" : normalized;
   }
 
   function currentWeekGuildPointsFromDom(root, descendants = true) {
     if (!root) return null;
-    const patterns = [
-      /^本週公會點數\s*[:：]\s*([\d,]+)$/,
-      /^(?:Guild Points This Week|This Week(?:'s)? Guild Points)\s*[:：]\s*([\d,]+)$/i
-    ];
     const textRoot = root === window.document ? root.body || root.documentElement : root;
     const rootText = descendants ? String(textRoot?.textContent || "") : shortGuildPointText(textRoot);
     // Switching native guild tabs can insert thousands of icon/member nodes.
     // Without a possible label, no descendant can match: avoid enumerating them.
-    if (!/本週公會點數|Guild\s+Points\s+This\s+Week|This\s+Week(?:'s)?\s+Guild\s+Points/i.test(rootText)) return null;
+    if (!GUILD_POINT_HINT_PATTERN.test(rootText)) return null;
     const elements = descendants && root.querySelectorAll ? root.querySelectorAll("div, span, p") : [];
     for (const element of [root, ...elements]) {
-      const text = (element === root ? rootText : shortGuildPointText(element)).replace(/\s+/g, " ").trim();
+      const text =
+        element === root
+          ? descendants
+            ? rootText.replace(/\s+/g, " ").trim()
+            : rootText
+          : shortGuildPointText(element);
       if (!text || text.length > 80) continue;
-      for (const pattern of patterns) {
+      for (const pattern of GUILD_POINT_PATTERNS) {
         const match = text.match(pattern);
         if (!match) continue;
         const points = Number(match[1].replaceAll(",", ""));
@@ -3627,7 +4076,7 @@ window.MwiGuildCreditVersion = "1.2.89";
   }
 
   function scanMarketDom() {
-    marketDomScanScheduled = false;
+    marketDomScanTimer = null;
     let changed = false;
     if (marketDomDirty && marketDomApi && typeof marketDomApi.readMarketDomSnapshot === "function") {
       const snapshot = marketDomApi.readMarketDomSnapshot(window.document);
@@ -3645,24 +4094,30 @@ window.MwiGuildCreditVersion = "1.2.89";
     let currentWeekPoints = null;
     // Initial discovery scans once. Later mutations inspect only inserted
     // subtrees and changed text/ancestors, never every div on an unrelated click.
-    for (const root of guildPointSubtrees) {
-      if (root.isConnected === false) continue;
-      let parent = root.parentNode;
-      while (parent && !guildPointSubtrees.has(parent)) parent = parent.parentNode;
-      if (parent) continue;
-      currentWeekPoints = currentWeekGuildPointsFromDom(root);
-      if (currentWeekPoints !== null) break;
-    }
-    if (currentWeekPoints === null) {
-      for (const node of guildPointNodes) {
-        if (node.isConnected === false) continue;
-        currentWeekPoints = currentWeekGuildPointsFromDom(node, false);
+    if (bridge.guildStatus !== "none") {
+      for (const root of guildPointSubtrees) {
+        if (root.isConnected === false) continue;
+        let parent = root.parentNode;
+        while (parent && !guildPointSubtrees.has(parent)) parent = parent.parentNode;
+        if (parent) continue;
+        currentWeekPoints = currentWeekGuildPointsFromDom(root);
         if (currentWeekPoints !== null) break;
+      }
+      if (currentWeekPoints === null) {
+        for (const node of guildPointNodes) {
+          if (node.isConnected === false) continue;
+          currentWeekPoints = currentWeekGuildPointsFromDom(node, false);
+          if (currentWeekPoints !== null) break;
+        }
       }
     }
     guildPointSubtrees.clear();
     guildPointNodes.clear();
-    if (currentWeekPoints !== null && currentWeekPoints !== bridge.guildCurrentWeekPoints) {
+    if (
+      bridge.guildStatus !== "none" &&
+      currentWeekPoints !== null &&
+      currentWeekPoints !== bridge.guildCurrentWeekPoints
+    ) {
       bridge.guildCurrentWeekPoints = currentWeekPoints;
       if (bridge.guildPointSummary) bridge.guildPointSummary = { ...bridge.guildPointSummary, currentWeekPoints };
       diagnostics.domSnapshotCount = Math.min(Number.MAX_SAFE_INTEGER, diagnostics.domSnapshotCount + 1);
@@ -3673,10 +4128,9 @@ window.MwiGuildCreditVersion = "1.2.89";
   }
 
   function scheduleMarketDomScan() {
-    if (marketDomScanScheduled) return;
-    marketDomScanScheduled = true;
+    if (marketDomScanTimer !== null) return;
     const schedule = typeof window.setTimeout === "function" ? window.setTimeout.bind(window) : setTimeout;
-    schedule(scanMarketDom, 40);
+    marketDomScanTimer = schedule(scanMarketDom, 40);
   }
 
   function isPluginOwnedNode(node) {
@@ -3688,19 +4142,23 @@ window.MwiGuildCreditVersion = "1.2.89";
   }
 
   function collectDomChanges(records) {
+    const trackGuildPoints = bridge.guildStatus !== "none";
     for (const record of records) {
       let element = record.target.nodeType === 1 ? record.target : record.target.parentElement;
       if (isPluginOwnedNode(element)) continue;
-      if (element?.closest?.(MARKET_DOM_SELECTOR)) marketDomDirty = true;
-      // Include parents for labels and values split across adjacent spans.
-      for (let depth = 0; element && depth < 3; depth += 1, element = element.parentElement) {
-        if (element === window.document.body || element === window.document.documentElement) break;
-        guildPointNodes.add(element);
+      if (!marketDomDirty && element?.closest?.(MARKET_DOM_SELECTOR)) marketDomDirty = true;
+      if (trackGuildPoints) {
+        // Include parents for labels and values split across adjacent spans.
+        for (let depth = 0; element && depth < 3; depth += 1, element = element.parentElement) {
+          if (element === window.document.body || element === window.document.documentElement) break;
+          guildPointNodes.add(element);
+        }
       }
       for (const node of record.addedNodes || []) {
         if (node.nodeType !== 1 || isPluginOwnedNode(node)) continue;
-        guildPointSubtrees.add(node);
-        if (node.matches?.(MARKET_DOM_SELECTOR) || node.querySelector?.(MARKET_DOM_SELECTOR)) marketDomDirty = true;
+        if (trackGuildPoints) guildPointSubtrees.add(node);
+        if (!marketDomDirty && (node.matches?.(MARKET_DOM_SELECTOR) || node.querySelector?.(MARKET_DOM_SELECTOR)))
+          marketDomDirty = true;
       }
     }
     if (marketDomDirty || guildPointNodes.size || guildPointSubtrees.size) scheduleMarketDomScan();
@@ -3721,7 +4179,9 @@ window.MwiGuildCreditVersion = "1.2.89";
     return true;
   }
 
+  let domReadyObserverBound = false;
   if (!installMarketDomObserver() && typeof window.addEventListener === "function") {
+    domReadyObserverBound = true;
     window.addEventListener("DOMContentLoaded", installMarketDomObserver, { once: true });
   }
 
@@ -3798,23 +4258,25 @@ window.MwiGuildCreditVersion = "1.2.89";
   }
 
   let pageSocketTapInstalled = false;
-  if (typeof window.addEventListener === "function") {
-    window.addEventListener(SOCKET_MESSAGE_EVENT, (event) => {
+  let socketMessageHandler = null;
+  let socketReadyHandler = null;
+  if (!loaderBridge && typeof window.addEventListener === "function") {
+    socketMessageHandler = (event) => {
       keepSocketMessage(event && event.detail);
-    });
-    window.addEventListener(
-      SOCKET_READY_EVENT,
-      (event) => {
+    };
+    window.addEventListener(SOCKET_MESSAGE_EVENT, socketMessageHandler);
+  }
+  if (typeof GM_addElement === "function" && !loaderBridge) {
+    if (typeof window.addEventListener === "function") {
+      socketReadyHandler = (event) => {
         pageSocketTapInstalled = Boolean(event && event.detail === "1");
         diagnostics.injectionReady = pageSocketTapInstalled;
         diagnostics.installMode = pageSocketTapInstalled ? "gm_add_element_main_world" : "gm_add_element_rejected";
         diagnostics.observerActive = pageSocketTapInstalled;
         publishBridgeDiagnostics();
-      },
-      { once: true }
-    );
-  }
-  if (typeof GM_addElement === "function" && !loaderBridge) {
+      };
+      window.addEventListener(SOCKET_READY_EVENT, socketReadyHandler, { once: true });
+    }
     diagnostics.injectionAttempted = true;
     diagnostics.installMode = "gm_add_element_pending";
     publishBridgeDiagnostics();
@@ -3829,6 +4291,49 @@ window.MwiGuildCreditVersion = "1.2.89";
       // Fall back to unsafeWindow for userscript managers without GM_addElement.
     }
   }
+
+  bridge.dispose = function () {
+    if (diagnosticsTimer !== null) {
+      if (typeof window.clearTimeout === "function") window.clearTimeout(diagnosticsTimer);
+      diagnosticsTimer = null;
+    }
+    if (marketDomScanTimer !== null) {
+      const clear = typeof window.clearTimeout === "function" ? window.clearTimeout.bind(window) : clearTimeout;
+      clear(marketDomScanTimer);
+      marketDomScanTimer = null;
+    }
+    if (marketDomObserver) {
+      marketDomObserver.disconnect();
+      marketDomObserver = null;
+      bridge.marketDomObserverActive = false;
+      diagnostics.domObserverActive = false;
+    }
+    if (typeof window.removeEventListener === "function") {
+      if (domReadyDiagnosticsBound) {
+        window.removeEventListener("DOMContentLoaded", publishBridgeDiagnostics);
+        domReadyDiagnosticsBound = false;
+      }
+      if (domReadyObserverBound) {
+        window.removeEventListener("DOMContentLoaded", installMarketDomObserver);
+        domReadyObserverBound = false;
+      }
+      if (socketMessageHandler) {
+        window.removeEventListener(SOCKET_MESSAGE_EVENT, socketMessageHandler);
+        socketMessageHandler = null;
+      }
+      if (socketReadyHandler) {
+        window.removeEventListener(SOCKET_READY_EVENT, socketReadyHandler);
+        socketReadyHandler = null;
+      }
+    }
+    guildPointSubtrees.clear();
+    guildPointNodes.clear();
+    bridge.cancelPurchasePrefill();
+    bridge.cancelGuildCreditNavigation();
+    bridge.disposeProfileTooltips();
+    bridge.disposeProfileReader();
+  };
+
   if (pageSocketTapInstalled) {
     bridge.marketObserverActive = true;
     diagnostics.observerActive = true;
@@ -3868,7 +4373,23 @@ window.MwiGuildCreditVersion = "1.2.89";
     return instrumentSocket(new NativeWebSocket(...args));
   }
   ObservedWebSocket.prototype = NativeWebSocket.prototype;
-  Object.setPrototypeOf(ObservedWebSocket, NativeWebSocket);
+  try {
+    Object.setPrototypeOf(ObservedWebSocket, NativeWebSocket);
+  } catch (_) {
+    // Static WebSocket constants are copied below when inheritance is blocked.
+  }
+  for (const constant of ["CONNECTING", "OPEN", "CLOSING", "CLOSED"]) {
+    if (constant in ObservedWebSocket) continue;
+    try {
+      Object.defineProperty(ObservedWebSocket, constant, {
+        configurable: true,
+        enumerable: true,
+        value: NativeWebSocket[constant]
+      });
+    } catch (_) {
+      // Missing constants do not affect socket construction or observation.
+    }
+  }
   ObservedWebSocket.__mwiGuildCreditBridge = true;
   page.WebSocket = ObservedWebSocket;
   bridge.runtimeSocketObserverActive = true;
@@ -3969,7 +4490,8 @@ window.MwiGuildCreditVersion = "1.2.89";
         if (!locale || typeof locale !== "object") continue;
         const translation = locale.translation && typeof locale.translation === "object" ? locale.translation : locale;
         if (translation.itemNames && typeof translation.itemNames === "object") maps.push(translation.itemNames);
-        if (locale.itemNames && typeof locale.itemNames === "object") maps.push(locale.itemNames);
+        if (locale.itemNames && typeof locale.itemNames === "object" && locale.itemNames !== translation.itemNames)
+          maps.push(locale.itemNames);
       }
     }
     return maps;
@@ -3992,9 +4514,12 @@ window.MwiGuildCreditVersion = "1.2.89";
   function extractOfficialItemNameCatalog(roots) {
     const candidates = Array.isArray(roots) ? roots : [roots];
     const names = Object.create(null);
+    const seenMaps = new Set();
     for (const root of candidates) {
       for (const candidate of i18nVariants(root)) {
         for (const itemNames of itemNameMapsFromI18n(candidate)) {
+          if (seenMaps.has(itemNames)) continue;
+          seenMaps.add(itemNames);
           Object.assign(names, catalogFromItemNames(itemNames));
         }
       }
@@ -4026,37 +4551,6 @@ window.MwiGuildCreditVersion = "1.2.89";
     return entries;
   }
 
-  function webpackLocaleModuleMap(entries) {
-    const moduleMap = new Map();
-    const anchorPattern = /["']\.\/(?:zh-CN|zh-TW|zh|zh-Hans)\/index\.js["']/i;
-    const pattern = /["']\.\/([^"'\\]+)\/index\.js["']\s*:\s*\[\s*(\d+)\s*,\s*(\d+)\s*\]/g;
-    let scanned = 0;
-    for (const entry of entries) {
-      for (const factory of Object.values(entry[1])) {
-        if (typeof factory !== "function" || scanned >= MAX_WEBPACK_FACTORIES) continue;
-        scanned += 1;
-        let source;
-        try {
-          source = Function.prototype.toString.call(factory);
-        } catch (_) {
-          continue;
-        }
-        if (!anchorPattern.test(source)) continue;
-        for (const match of source.matchAll(pattern)) {
-          const locale = String(match[1] || "")
-            .trim()
-            .toLowerCase()
-            .replaceAll("_", "-");
-          if (locale === "zh" || locale === "zh-cn" || locale === "zh-hans" || locale.startsWith("zh-hans-")) {
-            moduleMap.set("zh-CN", String(match[2]));
-            return moduleMap;
-          }
-        }
-      }
-    }
-    return moduleMap;
-  }
-
   function runWebpackLocaleFactory(factory) {
     const module = { exports: {} };
     const exports = module.exports;
@@ -4080,12 +4574,11 @@ window.MwiGuildCreditVersion = "1.2.89";
   }
 
   function validLocaleResourceMap(value, prefix) {
-    return Boolean(
-      value &&
-      typeof value === "object" &&
-      !Array.isArray(value) &&
-      Object.keys(value).some((key) => key.startsWith(prefix))
-    );
+    if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+    for (const key in value) {
+      if (Object.prototype.hasOwnProperty.call(value, key) && key.startsWith(prefix)) return true;
+    }
+    return false;
   }
 
   function validGameLocaleResources(resources) {
@@ -4099,29 +4592,51 @@ window.MwiGuildCreditVersion = "1.2.89";
     );
   }
 
+  const WEBPACK_LOCALE_ANCHOR = /["']\.\/(?:zh-CN|zh-TW|zh|zh-Hans)\/index\.js["']/i;
+  const WEBPACK_LOCALE_ENTRY = /["']\.\/([^"'\\]+)\/index\.js["']\s*:\s*\[\s*(\d+)\s*,\s*(\d+)\s*\]/g;
+
   function extractWebpackItemNameCatalog(pageWindow) {
     const entries = webpackChunkEntries(pageWindow);
     if (!entries.length) return { names: Object.create(null), entryCount: 0, valid: false, source: "webpack-locale" };
-    const expectedModuleId = webpackLocaleModuleMap(entries).get("zh-CN");
-    const preferred = [];
+    let expectedModuleId = null;
+    const factoriesById = new Map();
     const fallback = [];
     let scanned = 0;
     for (const entry of entries) {
-      for (const [moduleId, factory] of Object.entries(entry[1])) {
+      const modules = entry[1];
+      for (const moduleId in modules) {
+        if (!Object.prototype.hasOwnProperty.call(modules, moduleId)) continue;
+        const factory = modules[moduleId];
         if (typeof factory !== "function" || scanned >= MAX_WEBPACK_FACTORIES) continue;
         scanned += 1;
-        if (expectedModuleId && moduleId === expectedModuleId) {
-          preferred.push(factory);
-          continue;
+        let list = factoriesById.get(moduleId);
+        if (!list) {
+          list = [];
+          factoriesById.set(moduleId, list);
         }
-        if (expectedModuleId || fallback.length >= MAX_WEBPACK_CANDIDATES) continue;
+        list.push(factory);
+        if (expectedModuleId && fallback.length >= MAX_WEBPACK_CANDIDATES) continue;
         let source;
         try {
           source = Function.prototype.toString.call(factory);
         } catch (_) {
           continue;
         }
+        if (!expectedModuleId && WEBPACK_LOCALE_ANCHOR.test(source)) {
+          for (const match of source.matchAll(WEBPACK_LOCALE_ENTRY)) {
+            const locale = String(match[1] || "")
+              .trim()
+              .toLowerCase()
+              .replaceAll("_", "-");
+            if (locale === "zh" || locale === "zh-cn" || locale === "zh-hans" || locale.startsWith("zh-hans-")) {
+              expectedModuleId = String(match[2]);
+              break;
+            }
+          }
+        }
         if (
+          !expectedModuleId &&
+          fallback.length < MAX_WEBPACK_CANDIDATES &&
           source.includes("itemNames") &&
           source.includes("actionNames") &&
           source.includes("monsterNames") &&
@@ -4130,7 +4645,9 @@ window.MwiGuildCreditVersion = "1.2.89";
           fallback.push(factory);
       }
     }
-    for (const factory of [...preferred, ...fallback].slice(0, MAX_WEBPACK_CANDIDATES)) {
+    const preferred = expectedModuleId ? factoriesById.get(expectedModuleId) || [] : [];
+    const candidates = expectedModuleId ? preferred : fallback;
+    for (const factory of candidates.slice(0, MAX_WEBPACK_CANDIDATES)) {
       try {
         const resources = runWebpackLocaleFactory(factory);
         if (!validGameLocaleResources(resources)) continue;
@@ -4212,12 +4729,17 @@ window.MwiGuildCreditVersion = "1.2.89";
       for (const candidate of candidates) found.push(...i18nVariants(candidate));
     }
 
+    const visitedFibers = new Set();
     // The game page is below the i18n provider. Walking its parent chain is
     // dramatically cheaper than repeatedly traversing the entire React tree.
     for (const root of gamePageRoots) {
       for (const initialFiber of fibersFromRoot(root)) {
         let fiber = initialFiber;
-        for (let depth = 0; fiber && depth < 24; depth += 1, fiber = fiber.return) addFiberCandidates(fiber);
+        for (let depth = 0; fiber && depth < 24; depth += 1, fiber = fiber.return) {
+          if (visitedFibers.has(fiber)) break;
+          visitedFibers.add(fiber);
+          addFiberCandidates(fiber);
+        }
       }
     }
     if (found.length) return found;
@@ -4225,12 +4747,11 @@ window.MwiGuildCreditVersion = "1.2.89";
     const roots = [documentRef.getElementById && documentRef.getElementById("root"), documentRef.body].filter(Boolean);
     const fibers = [];
     for (const root of roots) fibers.push(...fibersFromRoot(root));
-    const visited = new Set();
     let scanned = 0;
     while (fibers.length && scanned < 1500) {
       const fiber = fibers.pop();
-      if (!fiber || typeof fiber !== "object" || visited.has(fiber)) continue;
-      visited.add(fiber);
+      if (!fiber || typeof fiber !== "object" || visitedFibers.has(fiber)) continue;
+      visitedFibers.add(fiber);
       scanned += 1;
       addFiberCandidates(fiber);
       if (fiber.current) fibers.push(fiber.current);
@@ -4309,12 +4830,20 @@ window.MwiGuildCreditVersion = "1.2.89";
     let lastRefreshChanged = false;
 
     function sameNames(left, right) {
-      const leftEntries = Object.entries(left || {});
-      const rightEntries = Object.entries(right || {});
-      return (
-        leftEntries.length === rightEntries.length &&
-        leftEntries.every(([itemHrid, name]) => right && right[itemHrid] === name)
-      );
+      if (left === right) return true;
+      const a = left || Object.create(null);
+      const b = right || Object.create(null);
+      let leftCount = 0;
+      for (const key in a) {
+        if (!Object.prototype.hasOwnProperty.call(a, key)) continue;
+        leftCount += 1;
+        if (b[key] !== a[key]) return false;
+      }
+      let rightCount = 0;
+      for (const key in b) {
+        if (Object.prototype.hasOwnProperty.call(b, key)) rightCount += 1;
+      }
+      return leftCount === rightCount;
     }
 
     function refresh() {
@@ -4374,10 +4903,11 @@ window.MwiGuildCreditVersion = "1.2.89";
     }
 
     function resolveItemName({ itemHrid, englishFallback, locale }) {
+      const isZh = locale === "zh-CN" || normalizeLocale(locale) === "zh-CN";
+      if (isZh && typeof itemHrid === "string" && current.names[itemHrid]) return current.names[itemHrid];
       const normalized = normalizeItemHrid(itemHrid);
-      const englishName = cleanName(englishFallback) || normalized || String(itemHrid || "");
-      if (normalizeLocale(locale) !== "zh-CN" || !normalized) return englishName;
-      return current.names[normalized] || englishName;
+      if (isZh && normalized && current.names[normalized]) return current.names[normalized];
+      return cleanName(englishFallback) || normalized || String(itemHrid || "");
     }
 
     function coverage(itemHrids) {
@@ -4455,20 +4985,20 @@ window.MwiGuildCreditVersion = "1.2.89";
             reject(new Error("更新檢查超時"));
           }, timeoutMs);
         });
-        const release = await Promise.race([
-          (async () => {
-            const response = await fetchImpl(source.url, {
-              cache: "no-store",
-              signal: controller && controller.signal
-            });
-            if (!response || !response.ok)
-              throw new Error(`更新資訊請求失敗 (${(response && response.status) || "未知"})`);
-            const latestVersion = parseUserScriptVersion(await response.text());
-            if (!latestVersion) throw new Error("未找到最新版本號");
-            return { latestVersion, installUrl: source.installUrl || source.url };
-          })(),
-          timeoutPromise
-        ]);
+        const fetchPromise = (async () => {
+          const response = await fetchImpl(source.url, {
+            cache: "no-store",
+            signal: controller && controller.signal
+          });
+          if (!response || !response.ok)
+            throw new Error(`更新資訊請求失敗 (${(response && response.status) || "未知"})`);
+          const latestVersion = parseUserScriptVersion(await response.text());
+          if (!latestVersion) throw new Error("未找到最新版本號");
+          return { latestVersion, installUrl: source.installUrl || source.url };
+        })();
+        // Prevent late rejections after timeout from becoming unhandled rejections.
+        fetchPromise.catch(() => {});
+        const release = await Promise.race([fetchPromise, timeoutPromise]);
         return release;
       } finally {
         if (timeout !== null) clearTimer(timeout);
@@ -4828,6 +5358,7 @@ window.MwiGuildCreditVersion = "1.2.89";
       targetSummaryMissing: "（未識別：{missing}）",
       shrineLevelsRead: "公會神龕等級已讀取：{summaries}。",
       shrineLevelsReading: "正在讀取當前公會神龕建築等級…",
+      shrineLevelsNoGuild: "當前未加入公會，無法讀取公會神龕上限。",
       shrine: "神龕",
       startLevel: "起始等級",
       targetLevel: "目標等級",
@@ -5099,6 +5630,7 @@ window.MwiGuildCreditVersion = "1.2.89";
       dragConstructionPlan: "調整 {building} 的施工順序",
       constructionQueueEmptyTitle: "施工計劃為空",
       constructionQueueEmpty: "選擇“新增建築”開始規劃。",
+      constructionNoGuild: "當前未加入公會。加入公會後將自動載入該公會的建設計劃與點數記錄，原公會的本機規劃已保留。",
       constructionGroupBudgetCutoff: "預算可升至 {level} 級 · 下一等級還差 {count}",
       constructionBudgetUnbudgeted: "待預算",
       constructionWithinBudget: "預算內",
@@ -5182,6 +5714,10 @@ window.MwiGuildCreditVersion = "1.2.89";
       guideReadyHint: "開啟後會根據規劃和即時庫存標出下一步，不會自動操作。",
       guideNoPlans: "尚未新增神龕計劃",
       guideNoPlansHint: "新增至少一項神龕升級後即可開始指引。",
+      guideNoGuild: "當前未加入公會",
+      guideNoGuildHint: "加入公會後才能進行公會兌換與神龕升級指引。",
+      guideAboveCap: "計劃目標超過當前公會神龕上限",
+      guideAboveCapHint: "當前公會神龕等級不足以繼續升級所選計劃，請調整目標等級或等待公會升級神龕。",
       guideLoading: "正在計算指引步驟",
       guideLoadingHint: "等待神龕規則、庫存或市場資料完成讀取。",
       guideComplete: "當前計劃已經完成",
@@ -5462,6 +5998,12 @@ window.MwiGuildCreditVersion = "1.2.89";
       trialHistoryHint:
         "試煉結束後，開啟遊戲中的“統計”即可自動歸檔本次返回的全部已完成專案。記錄儲存在當前瀏覽器，按伺服器和角色隔離；未採集的往期資料可通過手動整理檔案匯入。",
       trialHistoryEmpty: "暫無記錄。可匯入歷史檔案，或在試煉結束後開啟遊戲中的“統計”。",
+      trialGuildScopeEmpty:
+        "當前所選公會暫無試煉記錄。可在上方切換檢視其他公會的往期記錄，或在試煉結束後開啟遊戲中的“統計”。",
+      trialChooseGuild: "公會範圍",
+      trialCurrentGuildBadge: "當前公會",
+      trialManualGuildScope: "手動整理（未註明公會）",
+      trialExportGuild: "匯出當前公會 JSON",
       trialSavedCount: "{count} 條記錄",
       trialSaveFailed: "部分記錄尚未儲存到瀏覽器。請先匯出備份，再檢查瀏覽器儲存空間；當前頁面仍保留待儲存資料。",
       trialLoadFailed: "部分本地記錄讀取失敗，已保留原資料。當前僅顯示可讀取的記錄。",
@@ -5655,6 +6197,7 @@ window.MwiGuildCreditVersion = "1.2.89";
       targetSummaryMissing: " (unread: {missing})",
       shrineLevelsRead: "Guild shrine levels read: {summaries}.",
       shrineLevelsReading: "Reading current guild shrine building levels…",
+      shrineLevelsNoGuild: "Not in a guild; guild shrine caps are unavailable.",
       shrine: "Shrine",
       startLevel: "Starting level",
       targetLevel: "Target level",
@@ -5944,6 +6487,8 @@ window.MwiGuildCreditVersion = "1.2.89";
       dragConstructionPlan: "Reorder {building}",
       constructionQueueEmptyTitle: "Your construction plan is empty",
       constructionQueueEmpty: "Choose Add building to start planning.",
+      constructionNoGuild:
+        "You are not currently in a guild. Join a guild to load its construction plan and guild point history; previous guild plans remain saved locally.",
       constructionGroupBudgetCutoff: "Budget reaches level {level} · next level needs {count} more",
       constructionBudgetUnbudgeted: "No budget",
       constructionWithinBudget: "Within budget",
@@ -6028,6 +6573,11 @@ window.MwiGuildCreditVersion = "1.2.89";
       guideReadyHint: "It marks the next step from your plan and live inventory without taking actions.",
       guideNoPlans: "No shrine plan yet",
       guideNoPlansHint: "Add at least one shrine upgrade to start the guide.",
+      guideNoGuild: "Not in a guild",
+      guideNoGuildHint: "Join a guild to use guild credit exchange and shrine upgrade guidance.",
+      guideAboveCap: "Planned targets exceed current guild shrine caps",
+      guideAboveCapHint:
+        "Your current guild’s shrine levels cannot upgrade the selected plans further. Lower the targets or wait for guild shrine upgrades.",
       guideLoading: "Calculating the next step",
       guideLoadingHint: "Waiting for shrine rules, inventory, or market data.",
       guideComplete: "The current plan is complete",
@@ -6336,6 +6886,12 @@ window.MwiGuildCreditVersion = "1.2.89";
       trialHistoryHint:
         "After a trial ends, open the game’s Stats to archive every completed trial in its response. Records stay in this browser, separated by server and character. Past results can also be imported from manual transcripts.",
       trialHistoryEmpty: "No records yet. Import a history file or open the game’s Stats after a trial ends.",
+      trialGuildScopeEmpty:
+        "No trial records for the selected guild yet. Switch guilds above to view archived records, or open the game’s Stats after a trial ends.",
+      trialChooseGuild: "Guild scope",
+      trialCurrentGuildBadge: "Current",
+      trialManualGuildScope: "Manual transcript (unspecified guild)",
+      trialExportGuild: "Export guild JSON",
       trialSavedCount: "{count} records",
       trialSaveFailed:
         "Some records could not be saved. Export a backup before checking browser storage space; unsaved data is still available on this page.",
@@ -6496,8 +7052,10 @@ window.MwiGuildCreditVersion = "1.2.89";
   }
 
   function interpolate(template, values) {
-    return String(template).replace(/\{([a-zA-Z0-9_]+)\}/g, (_, key) =>
-      values && values[key] !== undefined ? String(values[key]) : `{${key}}`
+    const text = String(template);
+    if (!values || !text.includes("{")) return text;
+    return text.replace(/\{([a-zA-Z0-9_]+)\}/g, (_, key) =>
+      values[key] !== undefined ? String(values[key]) : `{${key}}`
     );
   }
 
@@ -6562,6 +7120,8 @@ window.MwiGuildCreditVersion = "1.2.89";
   }
 
   const DEFAULT_GUILD_TOKEN_BUDGET_SNAP_PERCENTAGES = [20, 40, 50, 60, 80, 100];
+  const zhCollator = new Intl.Collator("zh-CN");
+  const conversionsCache = new WeakMap();
 
   function guildTokenBudgetPercentage(value, maximum) {
     const max = Math.max(0, Math.floor(Number(maximum) || 0));
@@ -6664,11 +7224,11 @@ window.MwiGuildCreditVersion = "1.2.89";
       .sort((left, right) => {
         if (left.status === "ok" && right.status !== "ok") return -1;
         if (right.status === "ok" && left.status !== "ok") return 1;
-        if (left.status !== "ok" || right.status !== "ok") return left.itemName.localeCompare(right.itemName, "zh-CN");
+        if (left.status !== "ok" || right.status !== "ok") return zhCollator.compare(left.itemName, right.itemName);
         return (
           left.costPerCredit - right.costPerCredit ||
           left.cost - right.cost ||
-          left.itemName.localeCompare(right.itemName, "zh-CN")
+          zhCollator.compare(left.itemName, right.itemName)
         );
       });
   }
@@ -6744,17 +7304,23 @@ window.MwiGuildCreditVersion = "1.2.89";
   }
 
   function bestConversionForBudget(conversions, buyPrices, budget) {
-    const candidates = (Array.isArray(conversions) ? conversions : [])
-      .map((conversion) => evaluateBudgetConversion(conversion, buyPrices && buyPrices[conversion.itemHrid], budget))
-      .filter((result) => result.status === "ok")
-      .sort(
-        (left, right) =>
-          right.actualCredits - left.actualCredits ||
-          left.costPerCredit - right.costPerCredit ||
-          left.cost - right.cost ||
-          left.itemName.localeCompare(right.itemName, "zh-CN")
-      );
-    return candidates[0] || null;
+    let best = null;
+    for (const conversion of Array.isArray(conversions) ? conversions : []) {
+      const candidate = evaluateBudgetConversion(conversion, buyPrices && buyPrices[conversion.itemHrid], budget);
+      if (candidate.status !== "ok") continue;
+      if (
+        !best ||
+        candidate.actualCredits > best.actualCredits ||
+        (candidate.actualCredits === best.actualCredits &&
+          (candidate.costPerCredit < best.costPerCredit ||
+            (candidate.costPerCredit === best.costPerCredit &&
+              (candidate.cost < best.cost ||
+                (candidate.cost === best.cost && zhCollator.compare(candidate.itemName, best.itemName) < 0)))))
+      ) {
+        best = candidate;
+      }
+    }
+    return best;
   }
 
   function estimateSaleReplacement(options) {
@@ -7193,12 +7759,8 @@ window.MwiGuildCreditVersion = "1.2.89";
     const guildId = String(previousHistory.guildId || (lastObservation && lastObservation.guildId) || "");
     if (!observation) return { changed: false, history: { guildId, lastObservation, weeks, manualWeeks } };
 
-    const guildChanged = Boolean(
-      lastObservation &&
-      lastObservation.guildId &&
-      observation.guildId &&
-      lastObservation.guildId !== observation.guildId
-    );
+    const previousGuildId = String((lastObservation && lastObservation.guildId) || previousHistory.guildId || "");
+    const guildChanged = Boolean(previousGuildId && observation.guildId && previousGuildId !== observation.guildId);
     if (!lastObservation || guildChanged || observation.lifetimePoints < lastObservation.lifetimePoints) {
       return {
         changed: true,
@@ -7404,21 +7966,24 @@ window.MwiGuildCreditVersion = "1.2.89";
     const currentSample = forecast.forecastSamples.find((record) => record.weekStartAt === currentWeekStartAt);
     if (currentSample) samples.push(currentSample);
     const recordsByWeek = new Map(forecast.trackedWeeks.map((record) => [record.weekStartAt, record]));
+    const linearModel = fitLinearModel(samples);
     let estimatedCount = 0;
-    for (let index = 0; index < pastWeekCount; index += 1) {
-      const weekStartAt = firstTrial + index * GUILD_POINT_WEEK_MS;
-      if (recordsByWeek.has(weekStartAt)) continue;
-      const earnedPoints = guildPointModelPrediction(samples, weekStartAt, "linear");
-      if (earnedPoints === null) continue;
-      recordsByWeek.set(weekStartAt, {
-        weekStartAt,
-        earnedPoints,
-        complete: true,
-        coverage: "partial",
-        observedAt: observed,
-        source: "estimated"
-      });
-      estimatedCount += 1;
+    if (linearModel && linearModel.variance) {
+      for (let index = 0; index < pastWeekCount; index += 1) {
+        const weekStartAt = firstTrial + index * GUILD_POINT_WEEK_MS;
+        if (recordsByWeek.has(weekStartAt)) continue;
+        const earnedPoints = evaluateLinearModel(linearModel, weekStartAt);
+        if (earnedPoints === null) continue;
+        recordsByWeek.set(weekStartAt, {
+          weekStartAt,
+          earnedPoints,
+          complete: true,
+          coverage: "partial",
+          observedAt: observed,
+          source: "estimated"
+        });
+        estimatedCount += 1;
+      }
     }
     return {
       status: "ok",
@@ -7451,25 +8016,60 @@ window.MwiGuildCreditVersion = "1.2.89";
     );
   }
 
-  function guildPointModelPrediction(samples, targetWeekStartAt, method = "mean") {
-    if (samples.length < 2) return null;
-    const origin = samples[0].weekStartAt;
-    const xs = samples.map((record) => (record.weekStartAt - origin) / GUILD_POINT_WEEK_MS);
-    const meanX = xs.reduce((sum, x) => sum + x, 0) / samples.length;
-    const meanY = samples.reduce((sum, record) => sum + record.earnedPoints, 0) / samples.length;
-    let prediction = meanY;
-    if (method === "linear") {
-      const variance = xs.reduce((sum, x) => sum + (x - meanX) ** 2, 0);
-      if (!variance) return null;
-      const slope =
-        samples.reduce((sum, record, i) => sum + (xs[i] - meanX) * (record.earnedPoints - meanY), 0) / variance;
-      prediction += slope * ((targetWeekStartAt - origin) / GUILD_POINT_WEEK_MS - meanX);
-    } else if (method === "legacy") {
-      prediction =
-        samples.at(-1).earnedPoints + (samples.at(-1).earnedPoints - samples[0].earnedPoints) / (samples.length - 1);
-    }
+  function roundGuildPointPrediction(prediction) {
     const rounded = Math.max(0, Math.round(prediction));
     return Number.isSafeInteger(rounded) ? rounded : null;
+  }
+
+  function fitLinearModel(samples) {
+    if (samples.length < 2) return null;
+    const origin = samples[0].weekStartAt;
+    const count = samples.length;
+    const xs = new Array(count);
+    let sumX = 0;
+    let sumY = 0;
+    for (let i = 0; i < count; i += 1) {
+      const x = (samples[i].weekStartAt - origin) / GUILD_POINT_WEEK_MS;
+      xs[i] = x;
+      sumX += x;
+      sumY += samples[i].earnedPoints;
+    }
+    const meanX = sumX / count;
+    const meanY = sumY / count;
+    let variance = 0;
+    let covariance = 0;
+    for (let i = 0; i < count; i += 1) {
+      const dx = xs[i] - meanX;
+      variance += dx * dx;
+      covariance += dx * (samples[i].earnedPoints - meanY);
+    }
+    return {
+      origin,
+      meanX,
+      meanY,
+      variance,
+      slope: variance ? covariance / variance : null
+    };
+  }
+
+  function evaluateLinearModel(model, targetWeekStartAt) {
+    if (!model || !model.variance) return null;
+    return roundGuildPointPrediction(
+      model.meanY + model.slope * ((targetWeekStartAt - model.origin) / GUILD_POINT_WEEK_MS - model.meanX)
+    );
+  }
+
+  function guildPointModelPrediction(samples, targetWeekStartAt, method = "mean") {
+    if (samples.length < 2) return null;
+    if (method === "linear") return evaluateLinearModel(fitLinearModel(samples), targetWeekStartAt);
+    if (method === "legacy") {
+      const first = samples[0].earnedPoints;
+      const last = samples[samples.length - 1].earnedPoints;
+      return roundGuildPointPrediction(last + (last - first) / (samples.length - 1));
+    }
+    let sumY = 0;
+    for (let i = 0; i < samples.length; i += 1) sumY += samples[i].earnedPoints;
+    return roundGuildPointPrediction(sumY / samples.length);
   }
 
   // Rolling-origin evaluation: every training window ends before its target week.
@@ -7489,14 +8089,20 @@ window.MwiGuildCreditVersion = "1.2.89";
     const predictions = [];
     for (const target of records) {
       if (Number.isFinite(options.beforeWeekStartAt) && target.weekStartAt >= options.beforeWeekStartAt) continue;
+      const minWeekStartAt = forecastStartAt ?? target.weekStartAt - lookback * GUILD_POINT_WEEK_MS;
       const samples = records.filter(
-        (record) =>
-          record.weekStartAt < target.weekStartAt &&
-          record.weekStartAt >= (forecastStartAt ?? target.weekStartAt - lookback * GUILD_POINT_WEEK_MS)
+        (record) => record.weekStartAt < target.weekStartAt && record.weekStartAt >= minWeekStartAt
       );
+      const model = fitLinearModel(samples);
+      if (!model || !model.variance) continue;
+      const meanPred = roundGuildPointPrediction(model.meanY);
+      const linearPred = evaluateLinearModel(model, target.weekStartAt);
+      const first = samples[0].earnedPoints;
+      const last = samples[samples.length - 1].earnedPoints;
+      const legacyPred = roundGuildPointPrediction(last + (last - first) / (samples.length - 1));
+      if (meanPred === null || linearPred === null || legacyPred === null) continue;
       const row = { weekStartAt: target.weekStartAt, actual: target.earnedPoints };
-      const candidates = results.map((result) => guildPointModelPrediction(samples, target.weekStartAt, result.method));
-      if (candidates.some((value) => value === null)) continue;
+      const candidates = [meanPred, linearPred, legacyPred];
       for (let i = 0; i < results.length; i += 1) {
         const result = results[i];
         const predicted = candidates[i];
@@ -7567,17 +8173,13 @@ window.MwiGuildCreditVersion = "1.2.89";
         : forecastEndAt - forecastWeekCount * GUILD_POINT_WEEK_MS;
     const window = completedWeeks.filter((record) => record.weekStartAt >= forecastStartAt);
     const samples = window.filter(isGuildPointForecastSample);
-    const backtest = backtestGuildPointForecast(
-      { weeks: window },
-      { forecastWeekCount, forecastStartAt: options.forecastStartAt, beforeWeekStartAt: forecastEndAt }
-    );
     const forecastMethod = "linear";
-    const forecastPoints = guildPointModelPrediction(samples, currentWeekStartAt, forecastMethod);
-    const nextWeekForecastPoints = guildPointModelPrediction(
-      samples,
-      currentWeekStartAt + GUILD_POINT_WEEK_MS,
-      forecastMethod
-    );
+    const linearModel = fitLinearModel(samples);
+    const forecastPoints = evaluateLinearModel(linearModel, currentWeekStartAt);
+    const nextWeekForecastPoints = evaluateLinearModel(linearModel, currentWeekStartAt + GUILD_POINT_WEEK_MS);
+    const optionForecastStartAt = options.forecastStartAt;
+    let backtestComputed = false;
+    let cachedBacktest;
     return {
       trackedWeeks,
       weeks,
@@ -7596,7 +8198,16 @@ window.MwiGuildCreditVersion = "1.2.89";
       partialSampleCount: window.filter((record) => record.source !== "estimated" && !isReliableGuildPointWeek(record))
         .length,
       forecastMethod,
-      backtest,
+      get backtest() {
+        if (!backtestComputed) {
+          backtestComputed = true;
+          cachedBacktest = backtestGuildPointForecast(
+            { weeks: window },
+            { forecastWeekCount, forecastStartAt: optionForecastStartAt, beforeWeekStartAt: forecastEndAt }
+          );
+        }
+        return cachedBacktest;
+      },
       currentWeekStartAt,
       forecastStartAt,
       forecastEndAt
@@ -7940,24 +8551,45 @@ window.MwiGuildCreditVersion = "1.2.89";
   }
 
   function conversionsFromItemDetails(itemDetails, creditItemHrid) {
-    const details = Array.isArray(itemDetails)
-      ? itemDetails.map((detail) => [detail && (detail.itemHrid || detail.hrid), detail])
-      : Object.entries(itemDetails || {});
-    return details.flatMap(([itemKey, detail]) =>
-      (detail && Array.isArray(detail.guildCreditConversions) ? detail.guildCreditConversions : [])
-        .filter((conversion) => conversion.creditItemHrid === creditItemHrid)
-        .map((conversion) => ({
-          itemHrid: detail.itemHrid || detail.hrid || itemKey,
-          itemName: detail.name || detail.itemHrid || detail.hrid || itemKey,
-          creditItemHrid: conversion.creditItemHrid,
-          itemCount: conversion.itemCount,
-          creditCount: conversion.creditCount
-        }))
-        .filter(
-          (conversion) =>
-            conversion.itemHrid && positiveInteger(conversion.itemCount) && positiveInteger(conversion.creditCount)
-        )
-    );
+    if (!itemDetails || typeof itemDetails !== "object") return [];
+    let byCredit = conversionsCache.get(itemDetails);
+    if (!byCredit) {
+      byCredit = new Map();
+      const details = Array.isArray(itemDetails)
+        ? itemDetails.map((detail) => [detail && (detail.itemHrid || detail.hrid), detail])
+        : Object.entries(itemDetails);
+      for (const [itemKey, detail] of details) {
+        const list = detail && Array.isArray(detail.guildCreditConversions) ? detail.guildCreditConversions : null;
+        if (!list || !list.length) continue;
+        const itemHrid = detail.itemHrid || detail.hrid || itemKey;
+        if (!itemHrid) continue;
+        const itemName = detail.name || itemHrid;
+        for (const conversion of list) {
+          if (
+            !conversion ||
+            !conversion.creditItemHrid ||
+            !positiveInteger(conversion.itemCount) ||
+            !positiveInteger(conversion.creditCount)
+          )
+            continue;
+          let bucket = byCredit.get(conversion.creditItemHrid);
+          if (!bucket) {
+            bucket = [];
+            byCredit.set(conversion.creditItemHrid, bucket);
+          }
+          bucket.push({
+            itemHrid,
+            itemName,
+            creditItemHrid: conversion.creditItemHrid,
+            itemCount: conversion.itemCount,
+            creditCount: conversion.creditCount
+          });
+        }
+      }
+      conversionsCache.set(itemDetails, byCredit);
+    }
+    const cached = byCredit.get(creditItemHrid);
+    return cached ? cached.slice() : [];
   }
 
   // Official buffs use the base value at level 1, then a separate bonus per level.
@@ -8015,8 +8647,20 @@ window.MwiGuildCreditVersion = "1.2.89";
             merged.set(itemHrid, (merged.get(itemHrid) || 0) + count);
           }
           stepTotals = Array.from(merged.entries()).map(([itemHrid, count]) => ({ itemHrid, count }));
+        } else if (rawStep && typeof rawStep === "object") {
+          const merged = new Map();
+          const add = (itemHrid, count) => {
+            const quantity = Number(count);
+            if (!itemHrid || !Number.isFinite(quantity) || quantity <= 0) return;
+            merged.set(itemHrid, (merged.get(itemHrid) || 0) + quantity);
+          };
+          add("/items/guild_token", rawStep.guildTokenCost);
+          for (const creditCost of rawStep.creditCosts || []) add(creditCost.itemHrid, creditCost.count);
+          stepTotals = [...merged.entries()]
+            .map(([itemHrid, count]) => ({ itemHrid, count }))
+            .sort((left, right) => left.itemHrid.localeCompare(right.itemHrid));
         } else {
-          stepTotals = aggregateGuildBuffLevelCosts(levelCosts, level - 1, level).totals;
+          stepTotals = [];
         }
         return {
           level,
@@ -8087,10 +8731,11 @@ window.MwiGuildCreditVersion = "1.2.89";
   const responseEvent = "mwi:guild-upgrade-planning:response:v1";
   const allowed = /^\/guild_buffs\/(tempo|scholar)_(skilling|life)$/;
   const clone = (value) => JSON.parse(JSON.stringify(value));
-  function create({ core, capture, owner, hostname, now = Date.now, version = "" }) {
+  function create({ core, capture, owner, guildId = () => "", hostname, now = Date.now, version = "" }) {
     let sequence = 0;
     const snapshots = new Map();
     const checkOwner = (id) => Number.isSafeInteger(id) && id > 0 && owner() === id;
+    const currentGuildId = () => String(guildId() || "");
     async function take(characterId) {
       const source = await capture();
       if (!checkOwner(characterId)) throw Error("character_mismatch");
@@ -8100,6 +8745,7 @@ window.MwiGuildCreditVersion = "1.2.89";
         ...source,
         id,
         characterId,
+        guildId: currentGuildId(),
         host: hostname,
         schemaVersion: 1,
         providerVersion: version,
@@ -8111,7 +8757,12 @@ window.MwiGuildCreditVersion = "1.2.89";
     }
     function quote({ snapshotId, characterId, plans, inventory = {} }) {
       const snapshot = snapshots.get(snapshotId);
-      if (!snapshot || !checkOwner(characterId) || snapshot.characterId !== characterId)
+      if (
+        !snapshot ||
+        !checkOwner(characterId) ||
+        snapshot.characterId !== characterId ||
+        snapshot.guildId !== currentGuildId()
+      )
         throw Error("snapshot_unavailable");
       if (
         !Array.isArray(plans) ||
@@ -8236,6 +8887,7 @@ window.MwiGuildCreditVersion = "1.2.89";
     if (!plan || typeof plan.guildBuffHrid !== "string" || typeof plan.shrineHrid !== "string") return null;
     const targetLevel = positiveInteger(plan.targetLevel);
     const currentLevel = Math.max(0, Math.floor(Number(plan.currentLevel) || 0));
+    const cap = nonNegativeInteger(plan.cap);
     if (!targetLevel) return null;
     return {
       guildBuffHrid: plan.guildBuffHrid,
@@ -8244,6 +8896,7 @@ window.MwiGuildCreditVersion = "1.2.89";
       label: String(plan.label || plan.guildBuffHrid),
       currentLevel,
       targetLevel,
+      cap,
       complete: currentLevel >= targetLevel
     };
   }
@@ -8327,8 +8980,15 @@ window.MwiGuildCreditVersion = "1.2.89";
       activeCredit: null
     };
     if (!base.enabled) return base;
+    if (settings.guildStatus === "none") return { ...base, status: "no_guild" };
     if (!plans.length) return { ...base, status: "no_plans" };
     if (!base.targetPlans.length) return { ...base, status: "complete" };
+    if (
+      base.targetPlans.every(
+        (plan) => plan.cap !== null && plan.currentLevel >= plan.cap && plan.targetLevel > plan.cap
+      )
+    )
+      return { ...base, status: "above_cap" };
     if (!settings.estimate || !Array.isArray(settings.estimate.rows)) return { ...base, status: "loading" };
 
     const creditOrder = Array.isArray(settings.creditOrder) ? settings.creditOrder : [];
@@ -8727,6 +9387,7 @@ window.MwiGuildCreditVersion = "1.2.89";
       .map(([key, sort]) => [key, { field: sort.field, direction: sort.direction }]);
     return {
       mode: ["week", "project", "player"].includes(source.mode) ? source.mode : "week",
+      selectedGuildScope: shortText(source.selectedGuildScope, 500),
       selectedWeek: shortText(source.selectedWeek, 500),
       selectedProject: shortText(source.selectedProject, 500),
       selectedMember:
@@ -8771,16 +9432,75 @@ window.MwiGuildCreditVersion = "1.2.89";
     const rawStorage = storageCodec.guardStorage(options.storage);
     const storage = storageCodec.createStorage(rawStorage);
     const creditHrids = new Set(config.CREDIT_TYPES.map(([hrid]) => hrid));
+    let cachedPlannerKeyHref;
+    let cachedPlannerKeyHostname;
+    let cachedPlannerKey = "";
+    let cachedBuildingDefinitions = null;
+
+    function buildingDefinitionsByHrid() {
+      if (!cachedBuildingDefinitions) {
+        cachedBuildingDefinitions = new Map(buildingDataApi.definitions().map((entry) => [entry.hrid, entry]));
+      }
+      return cachedBuildingDefinitions;
+    }
 
     function guildBuildingPlannerStorageKey() {
+      const href = location && location.href;
+      const hostname = (location && location.hostname) || "game";
+      if (cachedPlannerKey && href === cachedPlannerKeyHref && hostname === cachedPlannerKeyHostname) {
+        return cachedPlannerKey;
+      }
       let characterId = "default";
       try {
-        characterId = new URL(location.href).searchParams.get("characterId") || characterId;
+        characterId = new URL(href).searchParams.get("characterId") || characterId;
       } catch (_) {
         // A per-host fallback still prevents plans from crossing game regions.
       }
-      const hostname = (location && location.hostname) || "game";
-      return `${config.GUILD_BUILDING_PLAN_STORAGE_PREFIX}:${hostname}:${characterId}`;
+      cachedPlannerKeyHref = href;
+      cachedPlannerKeyHostname = hostname;
+      cachedPlannerKey = `${config.GUILD_BUILDING_PLAN_STORAGE_PREFIX}:${hostname}:${characterId}`;
+      return cachedPlannerKey;
+    }
+
+    function guildBuildingPlannerGuildKey(guildId) {
+      const normalized = String(guildId || "").trim();
+      return normalized
+        ? `${guildBuildingPlannerStorageKey()}:guild:${encodeURIComponent(normalized)}`
+        : guildBuildingPlannerStorageKey();
+    }
+
+    function plannerRecordGuildId(stored) {
+      if (!stored || typeof stored !== "object") return "";
+      return String(
+        stored.guildId || stored.guildPointHistory?.guildId || stored.guildPointSnapshot?.guildId || ""
+      ).trim();
+    }
+
+    function savedGuildBuildingPlannerGuildId() {
+      try {
+        const raw = storage && storage.getItem(guildBuildingPlannerStorageKey());
+        return raw ? plannerRecordGuildId(JSON.parse(raw)) : "";
+      } catch (_) {
+        return "";
+      }
+    }
+
+    function archivePrimaryGuildBuildingPlanner(expectedGuildId = "") {
+      try {
+        if (!storage || typeof storage.getItem !== "function" || typeof storage.setItem !== "function") return false;
+        const primaryRaw = storage.getItem(guildBuildingPlannerStorageKey());
+        if (!primaryRaw) return false;
+        const stored = JSON.parse(primaryRaw);
+        const storedGuildId = plannerRecordGuildId(stored) || String(expectedGuildId || "").trim();
+        if (!storedGuildId) return false;
+        const bucketKey = guildBuildingPlannerGuildKey(storedGuildId);
+        if (storage.getItem(bucketKey) === null) {
+          setItemWithQuotaFallback(bucketKey, primaryRaw);
+        }
+        return true;
+      } catch (_) {
+        return false;
+      }
     }
 
     function trialHistoryPrefix() {
@@ -8847,10 +9567,11 @@ window.MwiGuildCreditVersion = "1.2.89";
     function loadTrialHistory() {
       const records = [];
       let failed = false;
+      const prefix = trialHistoryPrefix();
       try {
         for (let index = 0; index < storage.length; index += 1) {
           const key = storage.key(index);
-          if (!key || !key.startsWith(trialHistoryPrefix())) continue;
+          if (!key || !key.startsWith(prefix)) continue;
           try {
             let record;
             const text = storage.getItem(key, (value) => {
@@ -8909,9 +9630,10 @@ window.MwiGuildCreditVersion = "1.2.89";
 
     function trialRecoveryBackupCount() {
       let count = 0;
+      const prefix = trialRecoveryPrefix();
       try {
         for (let index = 0; index < rawStorage.length; index += 1)
-          if (rawStorage.key(index)?.startsWith(trialRecoveryPrefix())) count += 1;
+          if (rawStorage.key(index)?.startsWith(prefix)) count += 1;
       } catch (_) {
         // Counting is optional; failures must not interrupt history browsing.
       }
@@ -8929,9 +9651,9 @@ window.MwiGuildCreditVersion = "1.2.89";
       );
     }
 
-    function setItemWithQuotaFallback(key, value) {
+    function setItemWithQuotaFallback(key, value, options) {
       try {
-        storage.setItem(key, value);
+        storage.setItem(key, value, options);
       } catch (error) {
         if (!isQuotaError(error)) throw error;
         // Evict regenerable market caches before failing a core user save.
@@ -8944,21 +9666,23 @@ window.MwiGuildCreditVersion = "1.2.89";
             }
           }
         }
-        storage.setItem(key, value);
+        storage.setItem(key, value, options);
       }
     }
 
     function loadTrialRecoveryBackups() {
       const backups = [];
+      const recoveryPrefix = trialRecoveryPrefix();
+      const historyPrefix = trialHistoryPrefix();
       for (let index = 0; index < rawStorage.length; index += 1) {
         const key = rawStorage.key(index);
-        if (!key?.startsWith(trialRecoveryPrefix())) continue;
+        if (!key?.startsWith(recoveryPrefix)) continue;
         try {
           const backup = JSON.parse(storageCodec.decode(rawStorage.getItem(key)));
           if (
             backup?.schemaVersion !== 1 ||
             typeof backup.recordKey !== "string" ||
-            backup.storageKey !== trialHistoryPrefix() + encodeURIComponent(backup.recordKey) ||
+            backup.storageKey !== historyPrefix + encodeURIComponent(backup.recordKey) ||
             typeof backup.rawValue !== "string"
           )
             continue;
@@ -8971,7 +9695,9 @@ window.MwiGuildCreditVersion = "1.2.89";
     }
 
     function backupTrialValue(record, previousRaw) {
-      const prefix = trialRecoveryPrefix() + encodeURIComponent(record.key) + ":";
+      const encodedKey = encodeURIComponent(record.key);
+      const prefix = trialRecoveryPrefix() + encodedKey + ":";
+      const expectedStorageKey = trialHistoryPrefix() + encodedKey;
       // Retrying a failed recovery must not accumulate identical backup copies.
       for (let index = 0; index < rawStorage.length; index += 1) {
         const key = rawStorage.key(index);
@@ -8981,7 +9707,7 @@ window.MwiGuildCreditVersion = "1.2.89";
           if (
             previous.schemaVersion === 1 &&
             previous.recordKey === record.key &&
-            previous.storageKey === trialHistoryPrefix() + encodeURIComponent(record.key) &&
+            previous.storageKey === expectedStorageKey &&
             previous.rawValue === previousRaw
           )
             return;
@@ -8992,7 +9718,7 @@ window.MwiGuildCreditVersion = "1.2.89";
       const backup = {
         schemaVersion: 1,
         recordKey: record.key,
-        storageKey: trialHistoryPrefix() + encodeURIComponent(record.key),
+        storageKey: expectedStorageKey,
         rawValue: previousRaw,
         savedAt: Date.now()
       };
@@ -9000,7 +9726,7 @@ window.MwiGuildCreditVersion = "1.2.89";
       do {
         key = prefix + (globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random()}`);
       } while (rawStorage.getItem(key) !== null);
-      const text = storageCodec.encode(JSON.stringify(backup));
+      const text = storageCodec.encode(JSON.stringify(backup), { trustedJson: true });
       rawStorage.setItem(key, text);
       if (rawStorage.getItem(key) !== text) throw new Error("Trial recovery backup was not saved");
     }
@@ -9021,10 +9747,11 @@ window.MwiGuildCreditVersion = "1.2.89";
       const changed = () => {
         throw Object.assign(new Error("Local trial data changed"), { code: "trialImportChanged" });
       };
+      const historyPrefix = trialHistoryPrefix();
       try {
         const validated = trialHistoryApi.parseImport(JSON.stringify({ schemaVersion: 2, records: incoming }));
         for (const record of validated) {
-          const key = trialHistoryPrefix() + encodeURIComponent(record.key);
+          const key = historyPrefix + encodeURIComponent(record.key);
           const { status, previousRaw } = inspectTrialImport(record);
           if (status === "duplicate") {
             duplicates += 1;
@@ -9039,7 +9766,7 @@ window.MwiGuildCreditVersion = "1.2.89";
             if (approved.get(record.key) !== previousRaw) changed();
             backupTrialValue(record, previousRaw);
           }
-          const text = storageCodec.encode(JSON.stringify(record));
+          const text = storageCodec.encode(JSON.stringify(record), { trustedJson: true });
           if (rawStorage.getItem(key) !== previousRaw) changed();
           rawStorage.setItem(key, text);
           written.push({ key, text, previousRaw, mode });
@@ -9113,7 +9840,8 @@ window.MwiGuildCreditVersion = "1.2.89";
                   )
                 }
               : {})
-          })
+          }),
+          { trustedJson: true }
         );
         return true;
       } catch (_) {
@@ -9223,7 +9951,8 @@ window.MwiGuildCreditVersion = "1.2.89";
       }
     }
 
-    function loadSavedGuildBuildingPlannerState() {
+    function loadSavedGuildBuildingPlannerState(guildId = "") {
+      const normalizedGuildId = String(guildId || "").trim();
       const fallback = {
         plans: [],
         manualGuildPoints: null,
@@ -9234,15 +9963,39 @@ window.MwiGuildCreditVersion = "1.2.89";
         category: "all",
         search: "",
         constructionUi: normalizeConstructionUi(null),
-        guildPointHistory: normalizeGuildPointHistory(null),
+        guildPointHistory: normalizeGuildPointHistory(normalizedGuildId ? { guildId: normalizedGuildId } : null),
         guildPointSnapshot: null
       };
       try {
-        const raw = storage && storage.getItem(guildBuildingPlannerStorageKey());
+        let targetKey = guildBuildingPlannerStorageKey();
+        let raw = null;
+        let stored = null;
+        if (normalizedGuildId) {
+          const bucketKey = guildBuildingPlannerGuildKey(normalizedGuildId);
+          const bucketRaw = storage && storage.getItem(bucketKey);
+          if (bucketRaw) {
+            targetKey = bucketKey;
+            raw = bucketRaw;
+          } else {
+            const primaryRaw = storage && storage.getItem(targetKey);
+            if (!primaryRaw) return fallback;
+            const primaryStored = JSON.parse(primaryRaw);
+            const primaryGuildId = plannerRecordGuildId(primaryStored);
+            if (primaryGuildId && primaryGuildId !== normalizedGuildId) {
+              archivePrimaryGuildBuildingPlanner(primaryGuildId);
+              return fallback;
+            }
+            targetKey = bucketKey;
+            raw = primaryRaw;
+            stored = primaryStored;
+          }
+        } else {
+          raw = storage && storage.getItem(targetKey);
+        }
         if (!raw) return fallback;
-        const stored = JSON.parse(raw);
+        if (stored === null) stored = JSON.parse(raw);
         if (!stored || typeof stored !== "object") return fallback;
-        const definitions = new Map(buildingDataApi.definitions().map((entry) => [entry.hrid, entry]));
+        const definitions = buildingDefinitionsByHrid();
         const seenBuildingHrids = new Set();
         const plans = Array.isArray(stored.plans)
           ? stored.plans.flatMap((plan) => {
@@ -9301,7 +10054,7 @@ window.MwiGuildCreditVersion = "1.2.89";
         if (!validStart) {
           // Freeze the migrated boundary once without rewriting unrelated planner data.
           try {
-            storage.setItem(guildBuildingPlannerStorageKey(), JSON.stringify({ ...stored, guildPointForecastStartAt }));
+            storage.setItem(targetKey, JSON.stringify({ ...stored, guildPointForecastStartAt }));
           } catch (_) {
             forecastSaveFailed = true;
           }
@@ -9341,33 +10094,41 @@ window.MwiGuildCreditVersion = "1.2.89";
       }
     }
 
-    function persistGuildBuildingPlannerState(state) {
+    function persistGuildBuildingPlannerState(state, explicitGuildId) {
       try {
         if (!storage || typeof storage.setItem !== "function") return false;
-        setItemWithQuotaFallback(
-          guildBuildingPlannerStorageKey(),
-          JSON.stringify({
-            schemaVersion: GUILD_BUILDING_PLANNER_SCHEMA_VERSION,
-            rulesVersion: buildingDataApi.RULES_VERSION,
-            manualGuildPoints: state.manualGuildPoints,
-            guildPointForecastStartAt: state.guildPointForecastStartAt,
-            guildPointPlanningWeeks: state.guildPointPlanningWeeks,
-            category: state.buildingCategory,
-            search: shortText(state.buildingSearch),
-            constructionUi: normalizeConstructionUi(state.constructionUi, state.buildingPlans),
-            guildPointHistory: normalizeGuildPointHistory(state.guildPointHistory),
-            guildPointSnapshot: normalizeGuildPointSnapshot({
-              ...state.guildPointSummary,
-              weekStartAt: state.guildWeekStartAt,
-              observedAt: state.guildPointSummaryObservedAt
-            }),
-            plans: state.buildingPlans.map((plan) => ({
-              buildingHrid: plan.buildingHrid,
-              startLevel: plan.startLevel,
-              targetLevel: plan.targetLevel
-            }))
-          })
-        );
+        if (state && state.guildStatus === "none") return true;
+        const guildId = String(
+          explicitGuildId ??
+            state?.guildId ??
+            state?.guildPointSummary?.guildId ??
+            state?.guildPointHistory?.guildId ??
+            ""
+        ).trim();
+        const serialized = JSON.stringify({
+          schemaVersion: GUILD_BUILDING_PLANNER_SCHEMA_VERSION,
+          rulesVersion: buildingDataApi.RULES_VERSION,
+          ...(guildId ? { guildId } : {}),
+          manualGuildPoints: state.manualGuildPoints,
+          guildPointForecastStartAt: state.guildPointForecastStartAt,
+          guildPointPlanningWeeks: state.guildPointPlanningWeeks,
+          category: state.buildingCategory,
+          search: shortText(state.buildingSearch),
+          constructionUi: normalizeConstructionUi(state.constructionUi, state.buildingPlans),
+          guildPointHistory: normalizeGuildPointHistory(state.guildPointHistory),
+          guildPointSnapshot: normalizeGuildPointSnapshot({
+            ...state.guildPointSummary,
+            weekStartAt: state.guildWeekStartAt,
+            observedAt: state.guildPointSummaryObservedAt
+          }),
+          plans: state.buildingPlans.map((plan) => ({
+            buildingHrid: plan.buildingHrid,
+            startLevel: plan.startLevel,
+            targetLevel: plan.targetLevel
+          }))
+        });
+        setItemWithQuotaFallback(guildBuildingPlannerStorageKey(), serialized);
+        if (guildId) setItemWithQuotaFallback(guildBuildingPlannerGuildKey(guildId), serialized);
         return true;
       } catch (_) {
         // Keep the current page state when browser storage is unavailable.
@@ -9470,11 +10231,18 @@ window.MwiGuildCreditVersion = "1.2.89";
       }
     }
 
-    function persistMarketSnapshot(snapshot, fetchedAt) {
+    function persistMarketSnapshot(snapshot, fetchedAt, options) {
       try {
         if (!storage || typeof storage.setItem !== "function") return false;
         const timestamp = marketDataApi.normalizeMarketTimestamp(snapshot && snapshot.timestamp);
-        const marketData = marketDataApi.sanitizeMarketData(snapshot && snapshot.marketData);
+        const marketData =
+          options &&
+          options.sanitized === true &&
+          snapshot &&
+          snapshot.marketData &&
+          typeof snapshot.marketData === "object"
+            ? snapshot.marketData
+            : marketDataApi.sanitizeMarketData(snapshot && snapshot.marketData);
         const normalizedFetchedAt = Number(fetchedAt);
         if (
           timestamp <= 0 ||
@@ -9485,7 +10253,8 @@ window.MwiGuildCreditVersion = "1.2.89";
           return false;
         storage.setItem(
           config.MARKETPLACE_SNAPSHOT_STORAGE_KEY,
-          JSON.stringify({ schemaVersion: 1, fetchedAt: normalizedFetchedAt, timestamp, marketData })
+          JSON.stringify({ schemaVersion: 1, fetchedAt: normalizedFetchedAt, timestamp, marketData }),
+          { trustedJson: true }
         );
         return true;
       } catch (_) {
@@ -9559,6 +10328,9 @@ window.MwiGuildCreditVersion = "1.2.89";
 
     return {
       guildBuildingPlannerStorageKey,
+      guildBuildingPlannerGuildKey,
+      savedGuildBuildingPlannerGuildId,
+      archivePrimaryGuildBuildingPlanner,
       loadTrialHistory,
       loadTrialViewState,
       saveTrialViewState,
@@ -9626,6 +10398,7 @@ window.MwiGuildCreditVersion = "1.2.89";
   const planner = `${config.GUILD_BUILDING_PLAN_STORAGE_PREFIX}:[a-zA-Z0-9.-]+:[^:]+`;
   const scoped = [
     new RegExp(`^${planner}$`),
+    new RegExp(`^${planner}:guild:[^:]+$`),
     new RegExp(`^${config.TRIAL_DISPLAY_STORAGE_PREFIX}:${planner}(?::view|:ranking-order)?$`),
     new RegExp(`^${config.TRIAL_HISTORY_STORAGE_PREFIX}:${planner}:[^:]+$`),
     new RegExp(`^mwi-guild-trial-recovery-v1:${planner}:[^:]+:[^:]+$`)
@@ -9642,6 +10415,8 @@ window.MwiGuildCreditVersion = "1.2.89";
   function byteSize(entries) {
     return entries.reduce((sum, entry) => sum + 2 * (entry.key.length + entry.rawValue.length), 0);
   }
+  const compareByKey = (a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0);
+
   function fail(code) {
     throw Object.assign(new Error(code), { code });
   }
@@ -9694,7 +10469,8 @@ window.MwiGuildCreditVersion = "1.2.89";
         seen.add(entry.key);
         return { key: entry.key, rawValue: entry.rawValue };
       });
-      return { ...backup, entries: entries.sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0)) };
+      // Use the same code-unit order as Storage snapshots, regardless of locale.
+      return { ...backup, entries: entries.sort(compareByKey) };
     }
     function parse(text) {
       if (typeof text !== "string" || text.length > MAX_TEXT) fail("cacheFileTooLarge");
@@ -9704,10 +10480,7 @@ window.MwiGuildCreditVersion = "1.2.89";
       } catch (_) {
         fail("cacheInvalidBackup");
       }
-      const backup = validate(value);
-      // Use the same code-unit order as Storage snapshots, regardless of locale.
-      backup.entries.sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0));
-      return backup;
+      return validate(value);
     }
     function verifyFile(text, expected) {
       return sameEntries(parse(text).entries, expected.entries);
@@ -9753,9 +10526,7 @@ window.MwiGuildCreditVersion = "1.2.89";
           else desired.set(key, after);
         }
         const actual = snapshot().entries;
-        const target = [...desired]
-          .map(([key, rawValue]) => ({ key, rawValue }))
-          .sort((a, b) => (a.key < b.key ? -1 : 1));
+        const target = [...desired].map(([key, rawValue]) => ({ key, rawValue })).sort(compareByKey);
         if (storage.getItem(codec.GENERATION_KEY) !== generation || !sameEntries(target, actual))
           fail("cacheDataChanged");
         return { status: "applied", changed: changes.length, needsReload: true };
@@ -9950,6 +10721,22 @@ window.MwiGuildCreditVersion = "1.2.89";
     "guildBuildingLevelDict",
     "guildBuildingLevels"
   ];
+  const GUILD_SHRINE_LEVEL_FIELDS = [
+    "guildShrineMap",
+    "guildShrineDict",
+    "guildShrines",
+    "guildShrineLevelMap",
+    "guildShrineLevelDict",
+    "guildShrineLevels",
+    ...GUILD_BUILDING_LEVEL_FIELDS
+  ];
+  const GUILD_BUILDING_DETAIL_FIELDS = ["guildBuildingDetailMap", "guildBuildingDetailDict", "guildBuildingDetails"];
+  const GUILD_SHRINE_DETAIL_FIELDS = [
+    "guildShrineDetailMap",
+    "guildShrineDetailDict",
+    "guildShrineDetails",
+    ...GUILD_BUILDING_DETAIL_FIELDS
+  ];
 
   function guildWeekStartTimestamp(value) {
     const numeric = Number(value);
@@ -9962,6 +10749,64 @@ window.MwiGuildCreditVersion = "1.2.89";
     let currentWeekGuildPoints = Number.isSafeInteger(state.guildPointSummary?.currentWeekPoints)
       ? state.guildPointSummary.currentWeekPoints
       : undefined;
+
+    function resetGuildState() {
+      currentWeekGuildPoints = undefined;
+      state.guildShrineLevels = null;
+      state.guildBuildingLevels = null;
+      state.guildBuildingLevelsComplete = false;
+      state.guildPointSummary = null;
+      state.guildWeekStartAt = null;
+      state.guildPointSummaryObservedAt = null;
+      state.guildPointSummaryCached = false;
+    }
+
+    function applyGuildPointSnapshot(snapshotState) {
+      if (!snapshotState || typeof snapshotState !== "object") return false;
+      Object.assign(state, snapshotState);
+      currentWeekGuildPoints = Number.isSafeInteger(state.guildPointSummary?.currentWeekPoints)
+        ? state.guildPointSummary.currentWeekPoints
+        : undefined;
+      return true;
+    }
+
+    function setGuildContext(next) {
+      const previousStatus = state.guildStatus || "unknown";
+      const previousGuildId = String(state.guildId || "");
+      const previousGuildName = String(state.guildName || "");
+      if (!next || typeof next !== "object") {
+        return { changed: false, switched: false, status: previousStatus, guildId: previousGuildId, previousGuildId };
+      }
+      if (next.status === "none") {
+        const changed =
+          previousStatus !== "none" ||
+          previousGuildId !== "" ||
+          previousGuildName !== "" ||
+          state.guildBuildingLevels !== null ||
+          state.guildShrineLevels !== null ||
+          state.guildPointSummary !== null ||
+          state.guildWeekStartAt !== null;
+        if (changed) resetGuildState();
+        state.guildStatus = "none";
+        state.guildId = "";
+        state.guildName = "";
+        return { changed, switched: changed, status: "none", guildId: "", previousGuildId };
+      }
+      const nextId = String(next.guildId || "");
+      if (next.status !== "member" || !nextId) {
+        return { changed: false, switched: false, status: previousStatus, guildId: previousGuildId, previousGuildId };
+      }
+      const switched = previousStatus === "none" || (Boolean(previousGuildId) && previousGuildId !== nextId);
+      if (switched) resetGuildState();
+      const nextName =
+        typeof next.guildName === "string" && next.guildName ? next.guildName : switched ? "" : previousGuildName;
+      const changed =
+        switched || previousStatus !== "member" || previousGuildId !== nextId || nextName !== previousGuildName;
+      state.guildStatus = "member";
+      state.guildId = nextId;
+      state.guildName = nextName;
+      return { changed, switched, status: "member", guildId: nextId, previousGuildId };
+    }
 
     function setItemDetails(candidate) {
       if (!objectCollection(candidate)) return false;
@@ -10005,7 +10850,7 @@ window.MwiGuildCreditVersion = "1.2.89";
     }
 
     function setGuildPointSummaryFrom(source) {
-      if (!source || typeof source !== "object") return false;
+      if (!source || typeof source !== "object" || state.guildStatus === "none") return false;
       const lifetimePoints = Number(source.lifetimeGuildPoints ?? source.lifetimePoints);
       const availablePoints = Number(source.guildPoints ?? source.availablePoints);
       if (
@@ -10022,8 +10867,17 @@ window.MwiGuildCreditVersion = "1.2.89";
       if (!guildChanged && sourceWeekStartAt && state.guildWeekStartAt && sourceWeekStartAt < state.guildWeekStartAt)
         return false;
       if (guildChanged) {
-        currentWeekGuildPoints = undefined;
-        state.guildWeekStartAt = null;
+        resetGuildState();
+        if ("guildStatus" in state || "guildId" in state) {
+          state.guildStatus = "member";
+          state.guildId = guildId;
+          state.guildName =
+            typeof source.name === "string"
+              ? source.name
+              : typeof source.guildName === "string"
+                ? source.guildName
+                : "";
+        }
       }
       const weekChanged = setGuildWeekStartAtFrom(source);
       state.guildPointSummaryObservedAt = Date.now();
@@ -10046,7 +10900,7 @@ window.MwiGuildCreditVersion = "1.2.89";
     }
 
     function setGuildWeekStartAtFrom(source) {
-      if (!source || typeof source !== "object") return false;
+      if (!source || typeof source !== "object" || state.guildStatus === "none") return false;
       const weekStartAt = guildWeekStartTimestamp(source.currentWeekStartAt);
       if (weekStartAt && state.guildWeekStartAt && weekStartAt < state.guildWeekStartAt) return false;
       // Only explicitly weekly fields identify trial progress. guildPoints is
@@ -10104,39 +10958,11 @@ window.MwiGuildCreditVersion = "1.2.89";
     }
 
     function setGuildShrineLevelsFrom(source) {
-      return applyCandidates(
-        source,
-        [
-          "guildShrineMap",
-          "guildShrineDict",
-          "guildShrines",
-          "guildShrineLevelMap",
-          "guildShrineLevelDict",
-          "guildShrineLevels",
-          "guildBuildingMap",
-          "guildBuildingDict",
-          "guildBuildings",
-          "guildBuildingLevelMap",
-          "guildBuildingLevelDict",
-          "guildBuildingLevels"
-        ],
-        setGuildShrineLevels
-      );
+      return applyCandidates(source, GUILD_SHRINE_LEVEL_FIELDS, setGuildShrineLevels);
     }
 
     function setGuildShrineDetailsFrom(source) {
-      return applyCandidates(
-        source,
-        [
-          "guildShrineDetailMap",
-          "guildShrineDetailDict",
-          "guildShrineDetails",
-          "guildBuildingDetailMap",
-          "guildBuildingDetailDict",
-          "guildBuildingDetails"
-        ],
-        setGuildShrineDetails
-      );
+      return applyCandidates(source, GUILD_SHRINE_DETAIL_FIELDS, setGuildShrineDetails);
     }
 
     function setGuildBuildingLevelsFrom(source) {
@@ -10161,20 +10987,34 @@ window.MwiGuildCreditVersion = "1.2.89";
     }
 
     function setGuildBuildingDetailsFrom(source) {
-      return applyCandidates(
-        source,
-        ["guildBuildingDetailMap", "guildBuildingDetailDict", "guildBuildingDetails"],
-        setGuildBuildingDetails
-      );
+      return applyCandidates(source, GUILD_BUILDING_DETAIL_FIELDS, setGuildBuildingDetails);
+    }
+
+    function replaceGuildShrineLevels(candidate) {
+      if (!objectCollection(candidate)) return false;
+      state.guildShrineLevels = mergeGuildShrineLevels(null, candidate);
+      return true;
+    }
+
+    function replaceGuildBuildingLevels(candidate, complete = false) {
+      if (!objectCollection(candidate)) return false;
+      state.guildBuildingLevels = mergeGuildShrineLevels(null, candidate);
+      if (complete) state.guildBuildingLevelsComplete = true;
+      return true;
     }
 
     return {
+      resetGuildState,
+      applyGuildPointSnapshot,
+      setGuildContext,
       setItemDetails,
       setGuildBuffDetails,
       setGuildBuffLevels,
       setGuildShrineLevels,
+      replaceGuildShrineLevels,
       setGuildShrineDetails,
       setGuildBuildingLevels,
+      replaceGuildBuildingLevels,
       setGuildBuildingDetails,
       setGuildPointSummaryFrom,
       setGuildWeekStartAtFrom,
@@ -10231,12 +11071,17 @@ window.MwiGuildCreditVersion = "1.2.89";
       setCharacterItems,
       setGuildBuffLevelsFrom,
       setGuildShrineLevelsFrom,
+      replaceGuildShrineLevels,
       setGuildShrineDetailsFrom,
       setGuildBuildingLevelsFrom,
+      replaceGuildBuildingLevels,
       seedCompleteGuildBuildingLevelsFrom,
       setGuildBuildingDetailsFrom,
       setGuildPointSummaryFrom,
       setGuildWeekStartAtFrom,
+      setGuildContext,
+      resetGuildState,
+      onGuildContextChanged,
       persistLiveMarketData,
       scheduleMarketDataRefresh,
       scheduleInventoryDataRefresh,
@@ -10269,20 +11114,53 @@ window.MwiGuildCreditVersion = "1.2.89";
     const valuesRefreshInterval = 60 * 60 * 1000;
     let initDataRaw = null;
     let initData = null;
+    let lastInitGuildScanRaw = null;
+    let lastInitGuildScanKey = "";
+    let lastInitGuildScanHadResult = false;
+    let lastBridgeRef = null;
+    let lastBridgeItemDetails = null;
+    let lastBridgeGuildBuffDetails = null;
+    let lastBridgeGuildBuffLevels = null;
+    let lastBridgeGuildShrineDetails = null;
+    let lastBridgeGuildBuildingDetails = null;
+    let lastBridgeGuildShrineLevels = null;
+    let lastBridgeGuildBuildingLevels = null;
+    let lastBridgeGuildBuildingLevelsComplete = false;
+    let lastBridgeGuildPointSummary = null;
+    let lastBridgeGuildWeekStartAt = undefined;
+    let lastBridgeGuildCurrentWeekPoints = undefined;
 
-    function scanGuildPointFields(rootValue, maxDepth = 8, maxScanned = 400) {
+    function isScannableObject(value) {
+      return Boolean(value && typeof value === "object" && !value.$$typeof && typeof value.nodeType !== "number");
+    }
+
+    function scanGuildPointFields(rootValue, maxDepth = 8, maxScanned = 400, sharedVisited = null) {
+      if (!isScannableObject(rootValue)) return false;
+      const visited = sharedVisited || new Set();
+      if (visited.has(rootValue)) return false;
       const pending = [{ value: rootValue, depth: 0 }];
-      const visited = new Set();
       let scanned = 0;
       let found = false;
       while (pending.length && scanned < maxScanned) {
         const { value, depth } = pending.pop();
-        if (!value || typeof value !== "object" || visited.has(value) || depth > maxDepth) continue;
+        if (!isScannableObject(value) || visited.has(value)) continue;
         visited.add(value);
         scanned += 1;
         found = setGuildPointSummaryFrom(value) || found;
         found = setGuildWeekStartAtFrom(value) || found;
-        for (const child of Object.values(value)) pending.push({ value: child, depth: depth + 1 });
+        if (depth >= maxDepth) continue;
+        if (Array.isArray(value)) {
+          for (let index = 0; index < value.length; index += 1) {
+            const child = value[index];
+            if (isScannableObject(child) && !visited.has(child)) pending.push({ value: child, depth: depth + 1 });
+          }
+        } else {
+          for (const key in value) {
+            if (!Object.prototype.hasOwnProperty.call(value, key)) continue;
+            const child = value[key];
+            if (isScannableObject(child) && !visited.has(child)) pending.push({ value: child, depth: depth + 1 });
+          }
+        }
       }
       return found;
     }
@@ -10293,14 +11171,26 @@ window.MwiGuildCreditVersion = "1.2.89";
       return lz && typeof lz.decompressFromUTF16 === "function" ? lz.decompressFromUTF16(compressed) : null;
     }
 
+    function syncGuildContext(next) {
+      if (typeof setGuildContext !== "function") return { changed: false, switched: false };
+      const result = setGuildContext(next);
+      if (result.changed && typeof onGuildContextChanged === "function") onGuildContextChanged(result);
+      return result;
+    }
+
+    function guildIdFromObject(candidate) {
+      if (!candidate || typeof candidate !== "object") return "";
+      const raw = candidate.id ?? candidate.guildID ?? candidate.guildId;
+      return raw != null && String(raw) ? String(raw) : "";
+    }
+
     function hydrateLocalInitData() {
       if (
         state.itemDetails &&
         state.guildBuffDetails &&
         state.guildBuffLevels &&
-        state.guildShrineLevels &&
-        state.guildBuildingLevels &&
-        state.guildBuildingLevelsComplete === true &&
+        (state.guildStatus === "none" ||
+          (state.guildShrineLevels && state.guildBuildingLevels && state.guildBuildingLevelsComplete === true)) &&
         state.characterItems
       )
         return true;
@@ -10319,15 +11209,26 @@ window.MwiGuildCreditVersion = "1.2.89";
         if (raw !== initDataRaw) {
           initDataRaw = raw;
           initData = null;
+          lastInitGuildScanRaw = null;
           // Some clients store plain JSON. Do not try to decompress that text.
-          try {
-            initData = JSON.parse(raw);
-          } catch (_) {
-            initData = JSON.parse(decompressFromUtf16(raw) || raw);
+          if (raw.trimStart().startsWith("{")) {
+            try {
+              initData = JSON.parse(raw);
+            } catch (_) {
+              const decompressed = decompressFromUtf16(raw);
+              initData = decompressed ? JSON.parse(decompressed) : null;
+            }
+          } else {
+            const decompressed = decompressFromUtf16(raw);
+            initData = decompressed ? JSON.parse(decompressed) : null;
           }
         }
         const data = initData;
         if (!data || typeof data !== "object") return false;
+        const initGuildId = guildIdFromObject(data.guild);
+        const allowGuildInstanceData =
+          state.guildStatus !== "none" &&
+          !(state.guildStatus === "member" && state.guildId && initGuildId && initGuildId !== state.guildId);
         // initClientData is a durable fallback and can outlive a game data update.
         // Never let it overwrite values already captured from the current session.
         const hasItems = !state.itemDetails && setItemDetails(data.itemDetailMap || data.itemDetailDict);
@@ -10336,15 +11237,30 @@ window.MwiGuildCreditVersion = "1.2.89";
         const hasGuildBuffLevels =
           !state.guildBuffLevels && (setGuildBuffLevelsFrom(data) || setGuildBuffLevelsFrom(data.character));
         const hasGuildShrineLevels =
-          !state.guildShrineLevels && (setGuildShrineLevelsFrom(data) || setGuildShrineLevelsFrom(data.guild));
+          allowGuildInstanceData &&
+          !state.guildShrineLevels &&
+          (setGuildShrineLevelsFrom(data) || setGuildShrineLevelsFrom(data.guild));
         const hasGuildShrineDetails =
           !state.guildShrineDetails && (setGuildShrineDetailsFrom(data) || setGuildShrineDetailsFrom(data.guild));
-        const hasRootGuildBuildingLevels = seedCompleteGuildBuildingLevelsFrom(data);
-        const hasNestedGuildBuildingLevels = seedCompleteGuildBuildingLevelsFrom(data.guild);
+        const hasRootGuildBuildingLevels = allowGuildInstanceData && seedCompleteGuildBuildingLevelsFrom(data);
+        const hasNestedGuildBuildingLevels = allowGuildInstanceData && seedCompleteGuildBuildingLevelsFrom(data.guild);
         const hasGuildBuildingLevels = hasRootGuildBuildingLevels || hasNestedGuildBuildingLevels;
         const hasGuildBuildingDetails =
           !state.guildBuildingDetails && (setGuildBuildingDetailsFrom(data) || setGuildBuildingDetailsFrom(data.guild));
-        const hasGuildPointData = scanGuildPointFields(data);
+        let hasGuildPointData = false;
+        if (allowGuildInstanceData) {
+          const scanKey = `${state.guildStatus || ""}|${state.guildId || ""}`;
+          const alreadyScanned =
+            lastInitGuildScanRaw === raw &&
+            lastInitGuildScanKey === scanKey &&
+            (!lastInitGuildScanHadResult || Boolean(state.guildPointSummary));
+          if (!alreadyScanned) {
+            hasGuildPointData = scanGuildPointFields(data);
+            lastInitGuildScanRaw = raw;
+            lastInitGuildScanKey = scanKey;
+            lastInitGuildScanHadResult = hasGuildPointData;
+          }
+        }
         const hasCharacterItems =
           !state.characterItems && setCharacterItems(data.characterItems || (data.character && data.character.items));
         return (
@@ -10369,13 +11285,13 @@ window.MwiGuildCreditVersion = "1.2.89";
         state.itemDetails &&
         state.guildBuffDetails &&
         state.guildBuffLevels &&
-        state.guildShrineLevels &&
-        state.guildBuildingLevels &&
+        (state.guildStatus === "none" || (state.guildShrineLevels && state.guildBuildingLevels)) &&
         state.characterItems
       )
         return true;
       const roots = [document.getElementById("root"), document.body].filter(Boolean);
       const visited = new Set();
+      const guildPointVisited = new Set();
       const stack = [];
       for (const root of roots) {
         for (const key of Object.keys(root)) {
@@ -10398,32 +11314,63 @@ window.MwiGuildCreditVersion = "1.2.89";
         if (Number.isSafeInteger(stateValue?.character?.id) && stateValue.character.id > 0) {
           if (state.planningCharacterId && state.planningCharacterId !== stateValue.character.id) {
             state.guildBuffLevels = null;
-            state.guildShrineLevels = null;
-            state.guildBuildingLevels = null;
+            if (typeof resetGuildState === "function") resetGuildState();
+            else {
+              state.guildShrineLevels = null;
+              state.guildBuildingLevels = null;
+              state.guildBuildingLevelsComplete = false;
+              state.guildPointSummary = null;
+              state.guildWeekStartAt = null;
+            }
+            if ("guildStatus" in state) state.guildStatus = "unknown";
+            if ("guildId" in state) state.guildId = "";
+            if ("guildName" in state) state.guildName = "";
             state.characterItems = null;
           }
           state.planningCharacterId = stateValue.character.id;
+          if (Object.hasOwn(stateValue, "guild")) {
+            if (stateValue.guild == null) {
+              const ctx = syncGuildContext({ status: "none" });
+              if (ctx.changed) found = true;
+            } else {
+              const reactGuildId = guildIdFromObject(stateValue.guild);
+              if (reactGuildId) {
+                const ctx = syncGuildContext({
+                  status: "member",
+                  guildId: reactGuildId,
+                  guildName: typeof stateValue.guild.name === "string" ? stateValue.guild.name : ""
+                });
+                if (ctx.changed) found = true;
+              }
+            }
+          }
         }
-        const candidates = [fiber.memoizedProps, fiber.pendingProps, stateValue, fiber.memoizedState];
+        const candidates =
+          fiber.pendingProps === fiber.memoizedProps
+            ? [fiber.memoizedProps, stateValue, fiber.memoizedState]
+            : [fiber.memoizedProps, fiber.pendingProps, stateValue, fiber.memoizedState];
         for (const candidate of candidates) {
           if (!candidate || typeof candidate !== "object") continue;
           found = setItemDetails(candidate.itemDetailMap || candidate.itemDetailDict) || found;
           found = setGuildBuffDetails(candidate.guildBuffDetailMap || candidate.guildBuffDetailDict) || found;
           found = setGuildBuffLevelsFrom(candidate) || found;
-          found = setGuildShrineLevelsFrom(candidate) || found;
           found = setGuildShrineDetailsFrom(candidate) || found;
-          found = setGuildBuildingLevelsFrom(candidate) || found;
           found = setGuildBuildingDetailsFrom(candidate) || found;
-          found = scanGuildPointFields(candidate, 2, 40) || found;
+          if (state.guildStatus !== "none") {
+            found = setGuildShrineLevelsFrom(candidate) || found;
+            found = setGuildBuildingLevelsFrom(candidate) || found;
+            found = scanGuildPointFields(candidate, 2, 40, guildPointVisited) || found;
+          }
           found = setCharacterItems(candidate.characterItems) || found;
           if (
             state.itemDetails &&
             state.guildBuffDetails &&
             state.guildBuffLevels &&
-            state.guildShrineLevels &&
-            state.guildBuildingLevels &&
-            state.guildPointSummary &&
-            state.guildWeekStartAt &&
+            (state.guildStatus === "none" ||
+              (state.guildShrineLevels &&
+                state.guildBuildingLevels &&
+                state.guildPointSummary &&
+                state.guildWeekStartAt)) &&
             state.characterItems &&
             (!force || state.planningCharacterId)
           )
@@ -10501,18 +11448,128 @@ window.MwiGuildCreditVersion = "1.2.89";
       bridge.onCharacterItemsUpdated = hydrateBridgeData;
       bridge.onGuildBuffLevelsUpdated = hydrateBridgeData;
       bridge.onGuildPointSummaryUpdated = hydrateBridgeData;
-      setItemDetails(bridge.itemDetails);
-      setGuildBuffDetails(bridge.guildBuffDetails);
-      setGuildBuffLevelsFrom(bridge);
-      setGuildShrineLevelsFrom(bridge);
-      setGuildShrineDetailsFrom(bridge);
-      setGuildBuildingLevelsFrom(bridge);
-      setGuildBuildingDetailsFrom(bridge);
-      setGuildPointSummaryFrom(bridge.guildPointSummary);
-      setGuildWeekStartAtFrom({
-        currentWeekStartAt: bridge.guildWeekStartAt,
-        currentWeekGuildPoints: bridge.guildCurrentWeekPoints
-      });
+      bridge.onGuildContextUpdated = hydrateBridgeData;
+      let guildContextChanged = false;
+      if (bridge.guildStatus === "none") {
+        guildContextChanged = syncGuildContext({ status: "none" }).changed;
+      } else if (bridge.guildStatus === "member" && bridge.guildId) {
+        guildContextChanged = syncGuildContext({
+          status: "member",
+          guildId: bridge.guildId,
+          guildName: bridge.guildName || ""
+        }).changed;
+      } else if (bridge.trialHistoryContext && Object.hasOwn(bridge.trialHistoryContext, "guild")) {
+        const trialGuild = bridge.trialHistoryContext.guild;
+        if (trialGuild == null) {
+          guildContextChanged = syncGuildContext({ status: "none" }).changed;
+        } else if (guildIdFromObject(trialGuild)) {
+          guildContextChanged = syncGuildContext({
+            status: "member",
+            guildId: guildIdFromObject(trialGuild),
+            guildName: typeof trialGuild.name === "string" ? trialGuild.name : ""
+          }).changed;
+        }
+      }
+      if (bridge !== lastBridgeRef || guildContextChanged) {
+        lastBridgeRef = bridge;
+        lastBridgeItemDetails = null;
+        lastBridgeGuildBuffDetails = null;
+        lastBridgeGuildBuffLevels = null;
+        lastBridgeGuildShrineDetails = null;
+        lastBridgeGuildBuildingDetails = null;
+        lastBridgeGuildShrineLevels = null;
+        lastBridgeGuildBuildingLevels = null;
+        lastBridgeGuildBuildingLevelsComplete = false;
+        lastBridgeGuildPointSummary = null;
+        lastBridgeGuildWeekStartAt = undefined;
+        lastBridgeGuildCurrentWeekPoints = undefined;
+      }
+      if (bridge.itemDetails && (bridge.itemDetails !== lastBridgeItemDetails || !state.itemDetails)) {
+        if (setItemDetails(bridge.itemDetails)) lastBridgeItemDetails = bridge.itemDetails;
+      }
+      if (
+        bridge.guildBuffDetails &&
+        (bridge.guildBuffDetails !== lastBridgeGuildBuffDetails || !state.guildBuffDetails)
+      ) {
+        if (setGuildBuffDetails(bridge.guildBuffDetails)) lastBridgeGuildBuffDetails = bridge.guildBuffDetails;
+      }
+      if (bridge.guildBuffLevels !== lastBridgeGuildBuffLevels || !state.guildBuffLevels) {
+        if (setGuildBuffLevelsFrom(bridge)) lastBridgeGuildBuffLevels = bridge.guildBuffLevels;
+      }
+      if (
+        bridge.guildShrineDetails &&
+        (bridge.guildShrineDetails !== lastBridgeGuildShrineDetails || !state.guildShrineDetails)
+      ) {
+        if (setGuildShrineDetailsFrom(bridge)) lastBridgeGuildShrineDetails = bridge.guildShrineDetails;
+      }
+      if (
+        bridge.guildBuildingDetails &&
+        (bridge.guildBuildingDetails !== lastBridgeGuildBuildingDetails || !state.guildBuildingDetails)
+      ) {
+        if (setGuildBuildingDetailsFrom(bridge)) lastBridgeGuildBuildingDetails = bridge.guildBuildingDetails;
+      }
+      if (state.guildStatus !== "none") {
+        if (
+          bridge.guildShrineLevels !== lastBridgeGuildShrineLevels ||
+          bridge.guildBuildingLevelsComplete !== lastBridgeGuildBuildingLevelsComplete ||
+          !state.guildShrineLevels
+        ) {
+          if (
+            bridge.guildBuildingLevelsComplete === true &&
+            typeof replaceGuildShrineLevels === "function" &&
+            bridge.guildShrineLevels
+          ) {
+            if (replaceGuildShrineLevels(bridge.guildShrineLevels))
+              lastBridgeGuildShrineLevels = bridge.guildShrineLevels;
+          } else if (setGuildShrineLevelsFrom(bridge)) {
+            lastBridgeGuildShrineLevels = bridge.guildShrineLevels;
+          }
+        }
+        if (
+          bridge.guildBuildingLevels !== lastBridgeGuildBuildingLevels ||
+          bridge.guildBuildingLevelsComplete !== lastBridgeGuildBuildingLevelsComplete ||
+          !state.guildBuildingLevels
+        ) {
+          if (
+            bridge.guildBuildingLevelsComplete === true &&
+            typeof replaceGuildBuildingLevels === "function" &&
+            bridge.guildBuildingLevels
+          ) {
+            if (replaceGuildBuildingLevels(bridge.guildBuildingLevels, true))
+              lastBridgeGuildBuildingLevels = bridge.guildBuildingLevels;
+          } else if (setGuildBuildingLevelsFrom(bridge)) {
+            lastBridgeGuildBuildingLevels = bridge.guildBuildingLevels;
+          }
+        }
+        lastBridgeGuildBuildingLevelsComplete = bridge.guildBuildingLevelsComplete === true;
+        if (
+          bridge.guildPointSummary &&
+          (bridge.guildPointSummary !== lastBridgeGuildPointSummary || !state.guildPointSummary)
+        ) {
+          setGuildPointSummaryFrom(bridge.guildPointSummary);
+          lastBridgeGuildPointSummary = bridge.guildPointSummary;
+        }
+        if (
+          bridge.guildWeekStartAt !== lastBridgeGuildWeekStartAt ||
+          bridge.guildCurrentWeekPoints !== lastBridgeGuildCurrentWeekPoints
+        ) {
+          setGuildWeekStartAtFrom({
+            currentWeekStartAt: bridge.guildWeekStartAt,
+            currentWeekGuildPoints: bridge.guildCurrentWeekPoints
+          });
+          lastBridgeGuildWeekStartAt = bridge.guildWeekStartAt;
+          lastBridgeGuildCurrentWeekPoints = bridge.guildCurrentWeekPoints;
+        }
+      }
+      const guildContextRevision = Number(bridge.guildContextRevision);
+      if (
+        (Number.isSafeInteger(guildContextRevision) &&
+          guildContextRevision > (state.guildContextBridgeRevision || 0)) ||
+        guildContextChanged
+      ) {
+        if (Number.isSafeInteger(guildContextRevision)) state.guildContextBridgeRevision = guildContextRevision;
+        scheduleGuildDataRefresh();
+      }
       const characterItemsRevision = Number(bridge.characterItemsRevision);
       if (Number.isSafeInteger(characterItemsRevision)) {
         if (characterItemsRevision > state.characterItemsBridgeRevision) {
@@ -10542,11 +11599,26 @@ window.MwiGuildCreditVersion = "1.2.89";
       }
       const bridgeRevision = Number(bridge.marketOrderBookRevision);
       if (Number.isSafeInteger(bridgeRevision) && bridgeRevision > state.marketBridgeRevision) {
-        const records = Object.values(bridge.marketOrderBooks || {})
-          .filter((record) => record && Number(record.revision) > state.marketBridgeRevision)
-          .sort((left, right) => Number(left.revision) - Number(right.revision));
-        for (const record of records) {
-          marketChanged = rememberLiveMarketUpdate(record.update, record.receivedAt) || marketChanged;
+        const books = bridge.marketOrderBooks || {};
+        const lastHrid = bridge.diagnostics && bridge.diagnostics.lastMarketItemHrid;
+        const fastRecord =
+          bridgeRevision === state.marketBridgeRevision + 1 &&
+          bridgeRevision < Number.MAX_SAFE_INTEGER &&
+          lastHrid &&
+          books[lastHrid];
+        if (fastRecord && Number(fastRecord.revision) === bridgeRevision) {
+          marketChanged = rememberLiveMarketUpdate(fastRecord.update, fastRecord.receivedAt) || marketChanged;
+        } else {
+          const records = [];
+          for (const key in books) {
+            if (!Object.prototype.hasOwnProperty.call(books, key)) continue;
+            const record = books[key];
+            if (record && Number(record.revision) > state.marketBridgeRevision) records.push(record);
+          }
+          if (records.length > 1) records.sort((left, right) => Number(left.revision) - Number(right.revision));
+          for (const record of records) {
+            marketChanged = rememberLiveMarketUpdate(record.update, record.receivedAt) || marketChanged;
+          }
         }
         state.marketBridgeRevision = bridgeRevision;
       }
@@ -10753,7 +11825,8 @@ window.MwiGuildCreditVersion = "1.2.89";
       state.snapshot = snapshot;
       state.snapshotTimestamp = nextTimestamp || state.snapshotTimestamp;
       state.snapshotFetchedAt = requestedAt;
-      if (typeof persistMarketSnapshot === "function") persistMarketSnapshot(snapshot, requestedAt);
+      if (typeof persistMarketSnapshot === "function")
+        persistMarketSnapshot(snapshot, requestedAt, { sanitized: true });
       clearMarketSnapshotCandidate();
       return state.snapshot;
     }
@@ -10926,11 +11999,12 @@ window.MwiGuildCreditVersion = "1.2.89";
     return true;
   }
 
+  const ESCAPE_HTML_PATTERN = /[&<>'"]/g;
+  const ESCAPE_HTML_MAP = { "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" };
+  const SIMPLE_SPRITE_MARKER = /^[a-z0-9_.-]+$/i;
+
   function escapeHtml(value) {
-    return String(value).replace(
-      /[&<>'"]/g,
-      (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" })[character]
-    );
+    return String(value).replace(ESCAPE_HTML_PATTERN, (character) => ESCAPE_HTML_MAP[character]);
   }
 
   function renderHelpSummary(title, preview) {
@@ -10979,10 +12053,20 @@ window.MwiGuildCreditVersion = "1.2.89";
   }
 
   function findSpriteBaseHref(root, marker) {
-    if (!root || typeof root.querySelectorAll !== "function") return "";
+    if (!root) return "";
+    const trimmed = String(marker || "").trim();
+    if (!trimmed) return "";
+    if (typeof root.querySelector === "function" && SIMPLE_SPRITE_MARKER.test(trimmed)) {
+      const fast = root.querySelector(`use[href*="${trimmed}"],use[xlink\\:href*="${trimmed}"]`);
+      if (fast) {
+        const base = spriteBaseFromReference(fast.getAttribute("href") || fast.getAttribute("xlink:href"), trimmed);
+        if (base) return base;
+      }
+    }
+    if (typeof root.querySelectorAll !== "function") return "";
     for (const useElement of root.querySelectorAll("use")) {
       const reference = useElement.getAttribute("href") || useElement.getAttribute("xlink:href");
-      const base = spriteBaseFromReference(reference, marker);
+      const base = spriteBaseFromReference(reference, trimmed);
       if (base) return base;
     }
     return "";
@@ -11035,7 +12119,7 @@ window.MwiGuildCreditVersion = "1.2.89";
   const MAX_SIDEBAR_ANCESTORS = 12;
 
   function labelForTab(tab) {
-    return String(tab.textContent || tab.innerText || "")
+    return String(tab.textContent ?? tab.innerText ?? "")
       .replaceAll("\n", "")
       .trim();
   }
@@ -11084,9 +12168,15 @@ window.MwiGuildCreditVersion = "1.2.89";
   }
 
   function nativeTabs(tabBar) {
-    return Array.from(tabBar.children || [], (element) => ({ element, label: labelForTab(element) })).filter((tab) =>
-      EXPECTED_LABELS.has(tab.label)
-    );
+    const children = tabBar?.children;
+    if (!children || children.length < 4) return [];
+    const recognized = [];
+    for (let index = 0; index < children.length; index += 1) {
+      const element = children[index];
+      const label = labelForTab(element);
+      if (EXPECTED_LABELS.has(label)) recognized.push({ element, label });
+    }
+    return recognized;
   }
 
   function visibleTabBar(tabBar) {
@@ -11543,7 +12633,8 @@ window.MwiGuildCreditVersion = "1.2.89";
 
     function clickedTab(event) {
       const target = event.target?.nodeType === 1 ? event.target : event.target?.parentElement;
-      return Array.from(integration?.tabBar.children || []).find((tab) => tab.contains(target));
+      if (!target || !integration?.tabBar?.contains(target)) return null;
+      return Array.from(integration.tabBar.children || []).find((tab) => tab.contains(target));
     }
 
     function restoreFocusWrites() {
@@ -11618,6 +12709,7 @@ window.MwiGuildCreditVersion = "1.2.89";
       if (!integration || !state.creditTab?.isConnected || !state.panel?.isConnected) return true;
       return records.some(({ target, addedNodes, removedNodes }) => {
         const element = target.nodeType === 1 ? target : target.parentElement;
+        if (element && element !== state.panel && state.panel.contains?.(element)) return false;
         if (element?.closest?.('[data-mwi-internal-stage="true"]')) return false;
         if (
           element === integration.panelHost &&
@@ -11729,7 +12821,7 @@ window.MwiGuildCreditVersion = "1.2.89";
       if (!resume) options.onActivate?.(state.panel);
     }
 
-    function refresh() {
+    function refresh(refreshOptions) {
       if (destroyed) return false;
       if (state.creditTab?.dataset.mwiCreditSuperseded === "true") {
         destroy();
@@ -11742,11 +12834,6 @@ window.MwiGuildCreditVersion = "1.2.89";
       const { tabBar, tabPrototype, panelHost, detectedLocale } = found;
       if (detectedLocale) options.onLocale?.(detectedLocale);
       const locale = getLocale();
-      const staleSelected = dom.suppressStaleMounts(found, state.creditTab, state.panel) || resumeOpen;
-      const anotherSelected = Array.from(tabBar.children).some(
-        (tab) => tab !== state.creditTab && !tab.hidden && isSelected(tab)
-      );
-      resumeOpen = false;
       const localeChanged = Boolean(state.panel && state.panelLocale && state.panelLocale !== locale);
       const currentIntegrationMatches = Boolean(
         state.panel?.isConnected &&
@@ -11754,6 +12841,13 @@ window.MwiGuildCreditVersion = "1.2.89";
         state.creditTab?.isConnected &&
         state.creditTab.parentElement === tabBar
       );
+      const checkStale = refreshOptions?.periodic !== true || !currentIntegrationMatches || localeChanged || resumeOpen;
+      const staleSelected =
+        (checkStale ? dom.suppressStaleMounts(found, state.creditTab, state.panel) : false) || resumeOpen;
+      const anotherSelected = Array.from(tabBar.children).some(
+        (tab) => tab !== state.creditTab && !tab.hidden && isSelected(tab)
+      );
+      resumeOpen = false;
       if (currentIntegrationMatches && !localeChanged) {
         const label = getLabel();
         if (state.creditTab.textContent !== label) state.creditTab.textContent = label;
@@ -11820,7 +12914,7 @@ window.MwiGuildCreditVersion = "1.2.89";
       documentRef.dispatchEvent(new windowRef.CustomEvent(SIDEBAR_REPLACEMENT_EVENT, { detail: OWNER }));
       documentRef.addEventListener(SIDEBAR_REPLACEMENT_EVENT, replacementRequested);
       interval = windowRef.setInterval(() => {
-        if (!documentRef.hidden) refresh();
+        if (!documentRef.hidden) refresh({ periodic: true });
       }, 3000);
       documentRef.addEventListener("visibilitychange", schedule);
       windowRef.addEventListener("pageshow", schedule);
@@ -11861,16 +12955,19 @@ window.MwiGuildCreditVersion = "1.2.89";
 
   function normalizeOrder(order, allowed, fallback = allowed) {
     const allowedSet = new Set(allowed);
+    const seen = new Set();
     const normalized = [];
-    for (const value of Array.isArray(order) ? order : []) {
-      if (allowedSet.has(value) && !normalized.includes(value)) normalized.push(value);
-    }
-    for (const value of fallback) {
-      if (allowedSet.has(value) && !normalized.includes(value)) normalized.push(value);
-    }
-    for (const value of allowed) {
-      if (!normalized.includes(value)) normalized.push(value);
-    }
+    const append = (list, filterAllowed) => {
+      for (const value of list) {
+        if ((!filterAllowed || allowedSet.has(value)) && !seen.has(value)) {
+          seen.add(value);
+          normalized.push(value);
+        }
+      }
+    };
+    if (Array.isArray(order)) append(order, true);
+    append(fallback, true);
+    append(allowed, false);
     return normalized;
   }
 
@@ -11919,7 +13016,37 @@ window.MwiGuildCreditVersion = "1.2.89";
     const ownerWindow = ownerDocument && ownerDocument.defaultView;
     let drag = null;
     let suppressClick = false;
+    let suppressClickTimer = null;
+    let dragListenersAttached = false;
     root.querySelectorAll(containerSelector).forEach((container) => container.classList.add(`mwi-sort-axis-${axis}`));
+
+    function attachDragListeners() {
+      if (dragListenersAttached) return;
+      dragListenersAttached = true;
+      root.addEventListener("pointermove", pointerMove, { passive: false });
+      root.addEventListener("pointerup", pointerUp);
+      root.addEventListener("pointercancel", pointerCancel);
+      root.addEventListener("lostpointercapture", pointerCancel);
+      if (ownerWindow) ownerWindow.addEventListener("blur", windowBlur);
+    }
+
+    function detachDragListeners() {
+      if (!dragListenersAttached) return;
+      dragListenersAttached = false;
+      root.removeEventListener("pointermove", pointerMove);
+      root.removeEventListener("pointerup", pointerUp);
+      root.removeEventListener("pointercancel", pointerCancel);
+      root.removeEventListener("lostpointercapture", pointerCancel);
+      if (ownerWindow) ownerWindow.removeEventListener("blur", windowBlur);
+    }
+
+    function clearSuppressClickTimer() {
+      if (suppressClickTimer !== null) {
+        const clear = ownerWindow?.clearTimeout ? ownerWindow.clearTimeout.bind(ownerWindow) : clearTimeout;
+        clear(suppressClickTimer);
+        suppressClickTimer = null;
+      }
+    }
 
     function sortableItems(container) {
       return Array.from(container.querySelectorAll(itemSelector)).filter((item) => item.parentElement === container);
@@ -11927,7 +13054,7 @@ window.MwiGuildCreditVersion = "1.2.89";
 
     function clearMarkers() {
       if (!drag) return;
-      for (const item of sortableItems(drag.container)) {
+      for (const item of drag.items) {
         item.classList.remove("mwi-sort-drop-before", "mwi-sort-drop-after", "mwi-sort-dragging");
         item.style.removeProperty("transform");
         item.style.removeProperty("z-index");
@@ -11938,9 +13065,18 @@ window.MwiGuildCreditVersion = "1.2.89";
     function finish(commit) {
       if (!drag) return;
       const finished = drag;
+      detachDragListeners();
       clearMarkers();
       drag = null;
-      if (commit && finished.dragging) suppressClick = true;
+      if (commit && finished.dragging) {
+        suppressClick = true;
+        clearSuppressClickTimer();
+        const schedule = ownerWindow?.setTimeout ? ownerWindow.setTimeout.bind(ownerWindow) : setTimeout;
+        suppressClickTimer = schedule(() => {
+          suppressClickTimer = null;
+          suppressClick = false;
+        }, 0);
+      }
       if (commit && finished.dragging && finished.toIndex !== finished.fromIndex && typeof onCommit === "function") {
         onCommit({
           key: finished.key,
@@ -11951,24 +13087,23 @@ window.MwiGuildCreditVersion = "1.2.89";
       }
     }
 
-    function indexAtPointer(items, coordinate) {
-      let insertionIndex = items.length;
-      for (let index = 0; index < items.length; index += 1) {
-        const rect = items[index].getBoundingClientRect();
+    function updateDropTarget(event) {
+      const items = drag.items;
+      const candidates = drag.candidates;
+      const scrollContainer = drag.scrollContainer;
+      const coordinate = axis === "x" ? event.clientX : event.clientY;
+      // Batch all layout reads before any style or class writes to avoid reflow thrashing.
+      let insertionIndex = candidates.length;
+      for (let index = 0; index < candidates.length; index += 1) {
+        const rect = candidates[index].getBoundingClientRect();
         const midpoint = axis === "x" ? rect.left + rect.width / 2 : rect.top + rect.height / 2;
         if (coordinate < midpoint) {
           insertionIndex = index;
           break;
         }
       }
-      return insertionIndex;
-    }
+      const scrollRect = scrollContainer.getBoundingClientRect();
 
-    function updateDropTarget(event) {
-      const items = sortableItems(drag.container);
-      const candidates = items.filter((item) => item !== drag.item);
-      const coordinate = axis === "x" ? event.clientX : event.clientY;
-      const insertionIndex = indexAtPointer(candidates, coordinate);
       const toIndex = Math.max(0, Math.min(items.length - 1, insertionIndex));
       drag.toIndex = toIndex;
       for (const item of items) item.classList.remove("mwi-sort-drop-before", "mwi-sort-drop-after");
@@ -11982,15 +13117,11 @@ window.MwiGuildCreditVersion = "1.2.89";
       drag.item.style.transform = axis === "x" ? `translateX(${delta}px)` : `translateY(${delta}px)`;
       drag.item.style.zIndex = "8";
 
-      const scrollContainer =
-        (scrollContainerSelector && drag.container.closest(scrollContainerSelector)) ||
-        (axis === "y" ? root : drag.container);
-      const rect = scrollContainer.getBoundingClientRect();
       const edge = 36;
       const scrollDelta =
-        coordinate < (axis === "x" ? rect.left : rect.top) + edge
+        coordinate < (axis === "x" ? scrollRect.left : scrollRect.top) + edge
           ? -12
-          : coordinate > (axis === "x" ? rect.right : rect.bottom) - edge
+          : coordinate > (axis === "x" ? scrollRect.right : scrollRect.bottom) - edge
             ? 12
             : 0;
       if (scrollDelta && typeof scrollContainer.scrollBy === "function") {
@@ -12010,11 +13141,16 @@ window.MwiGuildCreditVersion = "1.2.89";
       const items = sortableItems(container);
       const fromIndex = items.indexOf(item);
       if (fromIndex < 0 || items.length < 2) return;
+      const scrollContainer =
+        (scrollContainerSelector && container.closest(scrollContainerSelector)) || (axis === "y" ? root : container);
       drag = {
         pointerId: event.pointerId,
         handle,
         item,
         container,
+        items,
+        candidates: items.filter((candidate) => candidate !== item),
+        scrollContainer,
         key: item.dataset.sortKey || "",
         startX: event.clientX,
         startY: event.clientY,
@@ -12022,6 +13158,7 @@ window.MwiGuildCreditVersion = "1.2.89";
         toIndex: fromIndex,
         dragging: false
       };
+      attachDragListeners();
     }
 
     function pointerMove(event) {
@@ -12080,6 +13217,7 @@ window.MwiGuildCreditVersion = "1.2.89";
     function click(event) {
       if (!suppressClick) return;
       suppressClick = false;
+      clearSuppressClickTimer();
       event.preventDefault();
       event.stopPropagation();
     }
@@ -12089,24 +13227,17 @@ window.MwiGuildCreditVersion = "1.2.89";
     }
 
     root.addEventListener("pointerdown", pointerDown);
-    root.addEventListener("pointermove", pointerMove, { passive: false });
-    root.addEventListener("pointerup", pointerUp);
-    root.addEventListener("pointercancel", pointerCancel);
-    root.addEventListener("lostpointercapture", pointerCancel);
     root.addEventListener("keydown", keyDown);
     root.addEventListener("click", click, true);
-    if (ownerWindow) ownerWindow.addEventListener("blur", windowBlur);
     return {
       destroy() {
         finish(false);
+        detachDragListeners();
+        clearSuppressClickTimer();
+        suppressClick = false;
         root.removeEventListener("pointerdown", pointerDown);
-        root.removeEventListener("pointermove", pointerMove);
-        root.removeEventListener("pointerup", pointerUp);
-        root.removeEventListener("pointercancel", pointerCancel);
-        root.removeEventListener("lostpointercapture", pointerCancel);
         root.removeEventListener("keydown", keyDown);
         root.removeEventListener("click", click, true);
-        if (ownerWindow) ownerWindow.removeEventListener("blur", windowBlur);
       }
     };
   }
@@ -12997,6 +14128,7 @@ window.MwiGuildCreditVersion = "1.2.89";
         #mwi-credit-optimizer .mwi-trial-overview dd{margin:2px 0 0;font-size:13px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
         #mwi-credit-optimizer .mwi-trial-overview p{margin:2px 0 4px;color:var(--trial-muted);overflow-wrap:anywhere}
         #mwi-credit-optimizer .mwi-trial-display-controls{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin:0 0 8px}
+        #mwi-credit-optimizer .mwi-trial-guild-scope{display:grid;gap:4px;min-width:0;margin:0 0 8px;font-size:12px;color:var(--trial-muted)}
         #mwi-credit-optimizer .mwi-trial-choice-field{display:grid;gap:4px;min-width:0;font-size:12px;color:var(--trial-muted)}
         #mwi-credit-optimizer .mwi-trial-project-choices{display:grid;gap:4px;min-width:0}
         #mwi-credit-optimizer .mwi-trial-choices{display:flex;gap:6px;max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;padding:2px 2px 4px}
@@ -13180,6 +14312,27 @@ window.MwiGuildCreditVersion = "1.2.89";
 })(typeof globalThis !== "undefined" ? globalThis : this, function () {
   "use strict";
 
+  const dateFormatterCache = new Map();
+  const segmentRegexCache = new Map();
+
+  function getMonthDayFormatter(locale) {
+    let formatter = dateFormatterCache.get(locale);
+    if (!formatter) {
+      formatter = new Intl.DateTimeFormat(locale, { month: "numeric", day: "numeric" });
+      dateFormatterCache.set(locale, formatter);
+    }
+    return formatter;
+  }
+
+  function getSegmentRegex(segment) {
+    let regex = segmentRegexCache.get(segment);
+    if (!regex) {
+      regex = new RegExp(`(^|[/_-])${segment}([/_-]|$)`);
+      segmentRegexCache.set(segment, regex);
+    }
+    return regex;
+  }
+
   function createConstructionView(dependencies) {
     const {
       state,
@@ -13276,6 +14429,18 @@ window.MwiGuildCreditVersion = "1.2.89";
       return Number.isSafeInteger(weeks) && weeks >= 0 && weeks <= 12 ? weeks : 0;
     }
 
+    let cachedDefsSource = null;
+    let cachedDefsByHrid = null;
+
+    function definitionsByHrid(definitions) {
+      if (definitions === cachedDefsSource && cachedDefsByHrid) return cachedDefsByHrid;
+      const map = new Map();
+      for (const definition of definitions || []) map.set(definition.hrid, definition);
+      cachedDefsSource = definitions;
+      cachedDefsByHrid = map;
+      return map;
+    }
+
     function guildBuildingDefinitions() {
       return buildingDataApi.definitions();
     }
@@ -13292,10 +14457,11 @@ window.MwiGuildCreditVersion = "1.2.89";
         .pop()
         .toLowerCase();
       if (!segment) return false;
+      const pattern = getSegmentRegex(segment);
       const candidates = shrineIdentityValues(record, fallbackHrid).filter((value) => typeof value === "string");
       return candidates.some((value) => {
         const normalized = value.toLowerCase();
-        return normalized === buildingHrid || new RegExp(`(^|[/_-])${segment}([/_-]|$)`).test(normalized);
+        return normalized === buildingHrid || pattern.test(normalized);
       });
     }
 
@@ -13333,7 +14499,7 @@ window.MwiGuildCreditVersion = "1.2.89";
     }
 
     function reconcileGuildBuildingPlans(definitions) {
-      const byHrid = new Map(definitions.map((definition) => [definition.hrid, definition]));
+      const byHrid = definitionsByHrid(definitions);
       let changed = false;
       let adjustedCount = 0;
       let removedCount = 0;
@@ -13386,7 +14552,7 @@ window.MwiGuildCreditVersion = "1.2.89";
 
     function guildBuildingPlan(definitions, historySummary) {
       reconcileGuildBuildingPlans(definitions);
-      const byHrid = new Map(definitions.map((definition) => [definition.hrid, definition]));
+      const byHrid = definitionsByHrid(definitions);
       const planning = guildPointPlanningBudget(historySummary);
       return {
         ...core.buildGuildConstructionPlan(
@@ -13402,7 +14568,7 @@ window.MwiGuildCreditVersion = "1.2.89";
 
     function syncGuildPointHistory() {
       const summary = state.guildPointSummary;
-      if (!summary || state.guildPointSummaryCached) return guildPointHistorySummary();
+      if (state.guildStatus === "none" || !summary || state.guildPointSummaryCached) return guildPointHistorySummary();
       const update = core.recordGuildPointObservation(state.guildPointHistory, {
         guildId: summary.guildId,
         lifetimePoints: summary.lifetimePoints,
@@ -13474,9 +14640,7 @@ window.MwiGuildCreditVersion = "1.2.89";
 
     function guildPointWeekLabel(weekStartAt) {
       try {
-        const date = new Intl.DateTimeFormat(ui().locale, { month: "numeric", day: "numeric" }).format(
-          new Date(weekStartAt)
-        );
+        const date = getMonthDayFormatter(ui().locale).format(new Date(weekStartAt));
         const ordinal = Math.floor((Number(weekStartAt) - guildTrialFirstStartAt) / (7 * 24 * 60 * 60 * 1000)) + 1;
         return Number.isSafeInteger(ordinal) && ordinal > 0
           ? t("guildPointWeekWithDate", { count: formatNumber(ordinal), date })
@@ -13499,6 +14663,7 @@ window.MwiGuildCreditVersion = "1.2.89";
     }
 
     function guildPointForecastBasis(historySummary) {
+      if (historySummary && historySummary.forecastSource === "tracked") return historySummary;
       const history = historySummary || guildPointHistorySummary();
       const hasConflict = history.supplemented?.status === "known_points_exceed_total";
       const effectiveForecastPoints = hasConflict ? null : history.forecastPoints;
@@ -14065,7 +15230,7 @@ window.MwiGuildCreditVersion = "1.2.89";
     }
 
     function renderGuildConstructionQueue(plan, definitions, spriteBaseHref) {
-      const byHrid = new Map(definitions.map((definition) => [definition.hrid, definition]));
+      const byHrid = definitionsByHrid(definitions);
       const groups = plan.plans.map((buildingPlan, planIndex) => {
         const definition = byHrid.get(buildingPlan.buildingHrid);
         const label = guildBuildingLabel(definition);
@@ -14150,7 +15315,7 @@ window.MwiGuildCreditVersion = "1.2.89";
       const results = panel && panel.querySelector('[data-role="construction-results"]');
       if (!results) return;
       const definitions = guildBuildingDefinitions();
-      const historySummary = guildPointHistorySummary();
+      const historySummary = guildPointForecastBasis(guildPointHistorySummary());
       const plan = guildBuildingPlan(definitions, historySummary);
       const budget = results.querySelector(".mwi-construction-budget");
       if (budget) {
@@ -14178,7 +15343,7 @@ window.MwiGuildCreditVersion = "1.2.89";
       }
       const queuePane = results.querySelector(".mwi-construction-queue-pane");
       if (queuePane)
-        queuePane.innerHTML = renderGuildConstructionQueue(plan, definitions, guildBuildingSpriteBaseHref());
+        updateRenderedMarkup(queuePane, renderGuildConstructionQueue(plan, definitions, guildBuildingSpriteBaseHref()));
       const eta = results.querySelector(".mwi-guild-point-eta");
       if (eta) eta.outerHTML = renderGuildPointEta(plan, historySummary);
       const planningSummary = results.querySelector('[data-role="guild-point-planning-summary"]');
@@ -14191,17 +15356,56 @@ window.MwiGuildCreditVersion = "1.2.89";
       }
     }
 
+    function applyGuildPlannerState(saved) {
+      const next = saved && typeof saved === "object" ? saved : {};
+      discardGuildBuildingClearUndo();
+      constructionUi.trackedGuildPointEditWeekStarts.clear();
+      constructionUi.trackedGuildPointEditWarning = null;
+      const plans = Array.isArray(next.plans)
+        ? next.plans.map((plan, index) => ({ id: `building-plan-${index + 1}`, ...plan }))
+        : [];
+      state.buildingPlans = plans;
+      state.nextBuildingPlanId = plans.length + 1;
+      state.manualGuildPoints = next.manualGuildPoints ?? null;
+      state.guildPointHistory = next.guildPointHistory || {
+        guildId: String(state.guildId || ""),
+        lastObservation: null,
+        weeks: [],
+        manualWeeks: []
+      };
+      state.buildingCategory = next.category || "all";
+      state.buildingSearch = next.search || "";
+      state.guildPointForecastStartAt = next.guildPointSettings?.guildPointForecastStartAt ?? guildTrialFirstStartAt;
+      state.guildPointPlanningWeeks = next.guildPointSettings?.guildPointPlanningWeeks ?? 0;
+      state.guildPointForecastSaveFailed = next.guildPointSettings?.guildPointForecastSaveFailed === true;
+      state.buildingPlanNotice = "";
+      constructionUi.pickerOpen = next.constructionUi?.pickerOpen ?? plans.length === 0;
+      constructionUi.guildPointHistoryOpen = next.constructionUi?.guildPointHistoryOpen === true;
+      constructionUi.expandedBuildingHrids = new Set(next.constructionUi?.expandedBuildingHrids || []);
+    }
+
     function refreshGuildConstruction(panel) {
       hydrateBridgeData();
       extractItemDetailsFromReact();
       hydrateLocalInitData();
-      const definitions = guildBuildingDefinitions();
-      const historySummary = syncGuildPointHistory();
-      const plan = guildBuildingPlan(definitions, historySummary);
       const status = panel.querySelector('[data-role="construction-status"]');
       const results = panel.querySelector('[data-role="construction-results"]');
       const statusText = status && status.querySelector('[data-role="construction-status-text"]');
       const undoButton = status && status.querySelector('[data-role="undo-clear-building-plans"]');
+      if (state.guildStatus === "none") {
+        if (statusText) statusText.textContent = "";
+        else if (status) status.textContent = "";
+        if (undoButton) undoButton.hidden = true;
+        if (status) status.hidden = true;
+        updateRenderedMarkup(
+          results,
+          `<div class="mwi-empty" data-role="construction-no-guild">${escapeHtml(t("constructionNoGuild"))}</div>`
+        );
+        return;
+      }
+      const definitions = guildBuildingDefinitions();
+      const historySummary = guildPointForecastBasis(syncGuildPointHistory());
+      const plan = guildBuildingPlan(definitions, historySummary);
       if (statusText) statusText.textContent = state.buildingPlanNotice || "";
       else if (status) status.textContent = state.buildingPlanNotice || "";
       if (undoButton) undoButton.hidden = !hasGuildBuildingClearUndo();
@@ -14211,7 +15415,7 @@ window.MwiGuildCreditVersion = "1.2.89";
     }
 
     function guildConstructionText(plan, definitions) {
-      const byHrid = new Map(definitions.map((definition) => [definition.hrid, definition]));
+      const byHrid = definitionsByHrid(definitions);
       const budget = plan.availableGuildPoints === null ? "-" : formatNumber(plan.availableGuildPoints);
       const remaining = plan.remainingGuildPoints === null ? "-" : formatNumber(plan.remainingGuildPoints);
       return [
@@ -14243,13 +15447,19 @@ window.MwiGuildCreditVersion = "1.2.89";
       } catch (_) {
         state.buildingPlanNotice = t("buildingPlanCopyFailed");
       }
-      refreshGuildConstruction(panel);
+      const status = panel && panel.querySelector('[data-role="construction-status"]');
+      const statusText = status && status.querySelector('[data-role="construction-status-text"]');
+      const undoButton = status && status.querySelector('[data-role="undo-clear-building-plans"]');
+      if (statusText) statusText.textContent = state.buildingPlanNotice || "";
+      else if (status) status.textContent = state.buildingPlanNotice || "";
+      if (undoButton) undoButton.hidden = !hasGuildBuildingClearUndo();
+      if (status) status.hidden = !state.buildingPlanNotice && !hasGuildBuildingClearUndo();
     }
 
     function exportGuildConstructionCsv() {
       const definitions = guildBuildingDefinitions();
       const plan = guildBuildingPlan(definitions);
-      const byHrid = new Map(definitions.map((definition) => [definition.hrid, definition]));
+      const byHrid = definitionsByHrid(definitions);
       const escapeCsv = (value) => `"${String(value).replaceAll('"', '""')}"`;
       const rows = [
         [
@@ -14292,11 +15502,13 @@ window.MwiGuildCreditVersion = "1.2.89";
       const escapeCsv = (value) => `"${String(value).replaceAll('"', '""')}"`;
       const rows = [[t("guildPointCsvWeekStart"), t("guildPointCsvEarned"), t("guildPointCsvStatus")]];
       const exported = new Map(history.trackedWeeks.map((record) => [record.weekStartAt, record]));
+      const rawByWeek = new Map();
       for (const raw of state.guildPointHistory?.weeks || []) {
+        if (!rawByWeek.has(raw.weekStartAt)) rawByWeek.set(raw.weekStartAt, raw);
         if (raw.source !== "estimated" && !exported.has(raw.weekStartAt)) exported.set(raw.weekStartAt, raw);
       }
       for (const entry of [...exported.values()].sort((left, right) => left.weekStartAt - right.weekStartAt)) {
-        const raw = (state.guildPointHistory?.weeks || []).find((record) => record.weekStartAt === entry.weekStartAt);
+        const raw = rawByWeek.get(entry.weekStartAt);
         const partial =
           raw &&
           raw.source !== "estimated" &&
@@ -14361,15 +15573,19 @@ window.MwiGuildCreditVersion = "1.2.89";
     function saveManualGuildPointHistory(entries) {
       const originalHistory = state.guildPointHistory;
       let nextHistory = originalHistory;
+      const trackedByWeek = new Map();
+      for (const record of originalHistory?.weeks || []) {
+        if (record.complete && !trackedByWeek.has(record.weekStartAt)) trackedByWeek.set(record.weekStartAt, record);
+      }
+      const manualByWeek = new Map();
+      for (const record of originalHistory?.manualWeeks || []) {
+        if (!manualByWeek.has(record.weekStartAt)) manualByWeek.set(record.weekStartAt, record);
+      }
       for (const entry of Array.isArray(entries) ? entries : []) {
         const weekStartAt = Number(entry && entry.weekStartAt);
         const rawPoints = String((entry && entry.earnedPoints) ?? "").trim();
-        const trackedRecord = (originalHistory?.weeks || []).find(
-          (record) => record.complete && record.weekStartAt === weekStartAt
-        );
-        const existingManualRecord = (originalHistory?.manualWeeks || []).find(
-          (record) => record.weekStartAt === weekStartAt
-        );
+        const trackedRecord = trackedByWeek.get(weekStartAt);
+        const existingManualRecord = manualByWeek.get(weekStartAt);
         if (rawPoints === "") {
           nextHistory = core.removeManualGuildPointWeek(nextHistory, weekStartAt, {
             discardZeroTracked:
@@ -14472,6 +15688,7 @@ window.MwiGuildCreditVersion = "1.2.89";
       saveManualGuildPointHistory,
       removeManualGuildPointWeek,
       resetGuildPointHistory,
+      applyGuildPlannerState,
       dispose
     };
   }
@@ -14603,20 +15820,40 @@ window.MwiGuildCreditVersion = "1.2.89";
     };
   }
 
+  const CHARACTER_NAME_CLASS_PATTERN = /\.(CharacterName_([A-Za-z0-9_]+?)__[A-Za-z0-9_-]+)/g;
+  const CHAT_ICON_HRID_PATTERN = /^\/chat_icons\/[a-z0-9_]+$/;
+  const NAME_COLOR_HRID_PATTERN = /^\/name_colors\/[a-z0-9_]+$/;
+  const ACTION_TYPE_PATTERN = /^\/action_types\/([a-z_]+)$/;
+  const rankingCollator = new Intl.Collator(undefined, { numeric: true, sensitivity: "base" });
+  const sheetClassCache = new WeakMap();
+  const rawProfileJsonCache = new WeakMap();
+
   // Resolve CSS-module hashes from the loaded game stylesheet, so custom
   // gradients, shadows and pseudo-elements keep the game's own implementation.
   function nativeNameClasses(document) {
     const classes = new Map();
-    const visit = (rules) => {
+    const visit = (rules, target) => {
       for (const rule of rules || []) {
-        for (const match of (rule.selectorText || "").matchAll(/\.(CharacterName_([A-Za-z0-9_]+?)__[A-Za-z0-9_-]+)/g))
-          classes.set(match[2], match[1]);
-        if (rule.cssRules) visit(rule.cssRules);
+        const selectorText = rule.selectorText;
+        if (selectorText && selectorText.includes("CharacterName_")) {
+          for (const match of selectorText.matchAll(CHARACTER_NAME_CLASS_PATTERN)) target.set(match[2], match[1]);
+        }
+        if (rule.cssRules) visit(rule.cssRules, target);
       }
     };
     for (const sheet of document.styleSheets || []) {
       try {
-        visit(sheet.cssRules);
+        const rules = sheet.cssRules;
+        if (!rules) continue;
+        const ruleCount = rules.length;
+        let cached = typeof sheet === "object" && sheet !== null ? sheetClassCache.get(sheet) : null;
+        if (!cached || cached.ruleCount !== ruleCount) {
+          const sheetClasses = new Map();
+          visit(rules, sheetClasses);
+          cached = { ruleCount, sheetClasses };
+          if (typeof sheet === "object" && sheet !== null) sheetClassCache.set(sheet, cached);
+        }
+        for (const [key, value] of cached.sheetClasses) classes.set(key, value);
       } catch (_) {
         // Cross-origin stylesheets may be unreadable; names remain usable.
       }
@@ -14627,18 +15864,18 @@ window.MwiGuildCreditVersion = "1.2.89";
   function createMemberNameRenderer({ escapeHtml: e, formatMemberName, isPlain, gameIcon, document }) {
     let classes = new Map();
     let cosmetics = new Map();
-    const validHrid = (value, type) => typeof value === "string" && new RegExp(`^/${type}/[a-z0-9_]+$`).test(value);
     const render = (member, saved) => {
       const name = formatMemberName(member);
       if (isPlain()) return `<span class="mwi-trial-member-name">${e(name)}</span>`;
       const appearance = member.id == null ? saved : cosmetics.get(String(member.id)) || saved;
       const icons = [appearance?.specialChatIconHrid, appearance?.chatIconHrid]
-        .filter((hrid) => validHrid(hrid, "chat_icons"))
+        .filter((hrid) => typeof hrid === "string" && CHAT_ICON_HRID_PATTERN.test(hrid))
         .map((hrid) => gameIcon("chat_icons_sprite", hrid.split("/").pop(), "mwi-trial-name-icon"))
         .join("");
-      const color = validHrid(appearance?.nameColorHrid, "name_colors")
-        ? classes.get(appearance.nameColorHrid.split("/").pop())
-        : null;
+      const color =
+        typeof appearance?.nameColorHrid === "string" && NAME_COLOR_HRID_PATTERN.test(appearance.nameColorHrid)
+          ? classes.get(appearance.nameColorHrid.split("/").pop())
+          : null;
       // Ranking overlays identify every native name, including names without a color.
       const native = classes.get("characterName") && classes.get("name");
       return `<span class="mwi-trial-member-name${native ? ` ${e(classes.get("characterName"))}` : ""}" translate="no">${icons}<span class="mwi-trial-name-text${native ? ` ${e(classes.get("name"))}${color ? ` ${e(color)}` : ""}` : ""}"${native ? ` data-name="${e(name)}"` : ""}><span>${e(name)}</span></span></span>`;
@@ -14819,8 +16056,7 @@ window.MwiGuildCreditVersion = "1.2.89";
     }
     function activityMarkup(profile) {
       const character = profile?.sharableCharacter;
-      const action =
-        typeof character?.actionType === "string" && /^\/action_types\/([a-z_]+)$/.exec(character.actionType)?.[1];
+      const action = typeof character?.actionType === "string" && ACTION_TYPE_PATTERN.exec(character.actionType)?.[1];
       const activity = SKILL_ROWS.slice(0, 2).flat().includes(action)
         ? t(`trialName_${action}`)
         : ["combat", "labyrinth", "special"].includes(action)
@@ -14865,8 +16101,14 @@ window.MwiGuildCreditVersion = "1.2.89";
         if (values.length)
           html += `<h4>${e(t(heading))}</h4><dl class="mwi-trial-profile-facts">${values.map((item) => metric(label(item[hrid]), number(item.level))).join("")}</dl>`;
       }
-      if (!isScreenshotMode())
-        html += `<details class="mwi-trial-raw"><summary>${e(t("trialProfileRaw"))}</summary><pre>${e(JSON.stringify(profile, null, 2))}</pre></details>`;
+      if (!isScreenshotMode()) {
+        let escapedRaw = profile && typeof profile === "object" ? rawProfileJsonCache.get(profile) : null;
+        if (escapedRaw == null) {
+          escapedRaw = e(JSON.stringify(profile, null, 2));
+          if (profile && typeof profile === "object") rawProfileJsonCache.set(profile, escapedRaw);
+        }
+        html += `<details class="mwi-trial-raw"><summary>${e(t("trialProfileRaw"))}</summary><pre>${escapedRaw}</pre></details>`;
+      }
       return html;
     }
     function historyMarkup(weeks) {
@@ -14909,15 +16151,14 @@ window.MwiGuildCreditVersion = "1.2.89";
             : scope === "all"
               ? entry.all.total
               : entry[scope].average;
-      const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: "base" });
       entries.sort((a, b) => {
         const left = score(a),
           right = score(b);
         if (left === null || right === null)
-          return left === right ? collator.compare(a.name, b.name) : left === null ? 1 : -1;
+          return left === right ? rankingCollator.compare(a.name, b.name) : left === null ? 1 : -1;
         return (
           (metric === "joinedAt" ? left - right : right - left) ||
-          collator.compare(a.name, b.name) ||
+          rankingCollator.compare(a.name, b.name) ||
           a.key.localeCompare(b.key)
         );
       });
@@ -14947,9 +16188,15 @@ window.MwiGuildCreditVersion = "1.2.89";
       return `<article class="mwi-trial-column" data-sort-key="${key}" data-trial-ranking-column="${key}"><h4>${e(title)}</h4>${controls}${entries.length ? `<table class="mwi-trial-table mwi-trial-ranking-table"><caption>${e(title)}</caption><thead><tr><th scope="col">${e(t("trialRankingRank"))}</th><th scope="col">${e(t("trialMember"))}</th><th scope="col">${e(t(metric === "joinedAt" ? "trialProfileJoinedAt" : metric === "participations" ? "trialRankingCount" : scope === "all" ? "trialRankingTotalMultiple" : "trialRankingMultiple"))}</th>${metric === "average" ? `<th scope="col">${e(t("trialRankingSamples"))}</th>` : ""}</tr></thead><tbody>${rows}</tbody></table>` : `<p class="mwi-trial-empty">${e(t(metric === "joinedAt" ? "trialRankingRosterEmpty" : "trialPlayerEmpty"))}</p>`}</article>`;
     }
 
-    function renderRankings({ records, rankingOrder, orderSaveFailed }) {
-      const players = api.playerRankings(records);
-      const members = api.currentMembershipRankings(getBridge()?.trialHistoryContext);
+    function renderRankings({
+      records,
+      players: precomputedPlayers,
+      rankingOrder,
+      orderSaveFailed,
+      showCurrentMembership = true
+    }) {
+      const players = precomputedPlayers || api.playerRankings(records);
+      const members = showCurrentMembership ? api.currentMembershipRankings(getBridge()?.trialHistoryContext) : [];
       const columns = rankingOrder
         .map((key, index) =>
           renderRankingColumn(
@@ -15008,13 +16255,49 @@ window.MwiGuildCreditVersion = "1.2.89";
       if (hideTimer !== null) pageWindow.clearTimeout(hideTimer);
       hideTimer = null;
     }
+    function scheduleHide() {
+      cancelHide();
+      hideTimer = pageWindow.setTimeout(hide, 120);
+    }
     const listeners = [];
     const on = (node, type, handler, capture = false) => {
       node.addEventListener(type, handler, capture);
       listeners.push(() => node.removeEventListener(type, handler, capture));
     };
+    const observer = new pageWindow.MutationObserver(() => {
+      if (anchor && (!anchor.isConnected || !anchor.checkVisibility())) hide();
+    });
+    let activeListenersAttached = false;
+    const onKeydown = (event) => {
+      if (event.key === "Escape") hide();
+    };
+    const onScroll = (event) => {
+      if (!tooltip?.contains(event.target)) hide();
+    };
+    function attachActiveListeners() {
+      if (activeListenersAttached) return;
+      activeListenersAttached = true;
+      document.addEventListener("keydown", onKeydown, false);
+      document.addEventListener("scroll", onScroll, true);
+      pageWindow.addEventListener("resize", hide, false);
+      observer.observe(host.closest("#mwi-credit-optimizer") || host, {
+        attributes: true,
+        subtree: true,
+        childList: true,
+        attributeFilter: ["hidden", "open", "style", "class"]
+      });
+    }
+    function detachActiveListeners() {
+      if (!activeListenersAttached) return;
+      activeListenersAttached = false;
+      document.removeEventListener("keydown", onKeydown, false);
+      document.removeEventListener("scroll", onScroll, true);
+      pageWindow.removeEventListener("resize", hide, false);
+      observer.disconnect();
+    }
     function hide() {
       cancelHide();
+      detachActiveListeners();
       if (anchor) {
         anchor.removeAttribute("aria-describedby");
         if (originalTitle !== null) anchor.setAttribute("title", originalTitle);
@@ -15071,6 +16354,7 @@ window.MwiGuildCreditVersion = "1.2.89";
         if (!anchor?.contains(event.relatedTarget)) hide();
       });
       tooltip.addEventListener("mouseenter", cancelHide);
+      attachActiveListeners();
       position();
     }
     on(host, "mouseover", (event) => show(event.target));
@@ -15081,23 +16365,11 @@ window.MwiGuildCreditVersion = "1.2.89";
         !anchor.contains(event.relatedTarget) &&
         !tooltip?.contains(event.relatedTarget)
       )
-        hideTimer = pageWindow.setTimeout(hide, 120);
+        scheduleHide();
     });
     on(host, "focusout", (event) => {
       if (anchor?.contains(event.target)) hide();
     });
-    on(document, "keydown", (event) => {
-      if (event.key === "Escape") hide();
-    });
-    on(
-      document,
-      "scroll",
-      (event) => {
-        if (!tooltip?.contains(event.target)) hide();
-      },
-      true
-    );
-    on(pageWindow, "resize", hide);
     on(
       host,
       "toggle",
@@ -15106,15 +16378,6 @@ window.MwiGuildCreditVersion = "1.2.89";
       },
       true
     );
-    const observer = new pageWindow.MutationObserver(() => {
-      if (anchor && (!anchor.isConnected || !anchor.checkVisibility())) hide();
-    });
-    observer.observe(host.closest("#mwi-credit-optimizer") || host, {
-      attributes: true,
-      subtree: true,
-      childList: true,
-      attributeFilter: ["hidden", "open", "style", "class"]
-    });
     function dispose() {
       hide();
       observer.disconnect();
@@ -15157,7 +16420,89 @@ window.MwiGuildCreditVersion = "1.2.89";
     "grid-template-rows grid-area"
   ).split(" ");
 
+  const INHERITED_STYLE_PROPERTIES = new Set([
+    "color",
+    "font-family",
+    "font-size",
+    "font-weight",
+    "font-style",
+    "font-variant-numeric",
+    "line-height",
+    "letter-spacing",
+    "text-align",
+    "text-transform",
+    "text-indent",
+    "white-space",
+    "word-break",
+    "overflow-wrap",
+    "visibility",
+    "text-shadow",
+    "-webkit-text-fill-color",
+    "border-collapse",
+    "border-spacing",
+    "fill",
+    "stroke",
+    "stroke-width"
+  ]);
+  const INHERIT_SAFE_TAGS = new Set([
+    "DIV",
+    "SPAN",
+    "P",
+    "SECTION",
+    "ARTICLE",
+    "HEADER",
+    "DL",
+    "DT",
+    "DD",
+    "TR",
+    "TBODY",
+    "THEAD",
+    "TFOOT",
+    "LI",
+    "UL",
+    "OL",
+    "TIME",
+    "ASIDE"
+  ]);
+  const DEFAULT_STYLE_VALUES = {
+    opacity: "1",
+    position: "static",
+    top: "auto",
+    right: "auto",
+    bottom: "auto",
+    left: "auto",
+    "z-index": "auto",
+    "max-width": "none",
+    "max-height": "none",
+    "background-image": "none",
+    "text-shadow": "none",
+    filter: "none",
+    transform: "none",
+    "clip-path": "none",
+    "grid-template-columns": "none",
+    "grid-template-rows": "none",
+    "grid-column": "auto",
+    "grid-row": "auto",
+    "grid-area": "auto",
+    gap: "normal"
+  };
+
+  function serializeComputedStyle(computed, parentValues, canInheritFromParent) {
+    let css = "";
+    for (let index = 0; index < STYLE_PROPERTIES.length; index += 1) {
+      const name = STYLE_PROPERTIES[index];
+      const value = computed.getPropertyValue(name);
+      if (!value) continue;
+      if (canInheritFromParent && INHERITED_STYLE_PROPERTIES.has(name) && parentValues[name] === value) continue;
+      if (DEFAULT_STYLE_VALUES[name] === value) continue;
+      css += `${name}:${value};`;
+    }
+    return css;
+  }
+
   function snapshot(host, document, pageWindow) {
+    if (!host || !host.parentElement)
+      throw Object.assign(new Error("Screenshot host is detached"), { code: "trialScreenshotFailed" });
     const stage = document.createElement("div");
     stage.dataset.trialScreenshotStage = "";
     stage.dataset.mwiInternalStage = "true";
@@ -15255,9 +16600,15 @@ window.MwiGuildCreditVersion = "1.2.89";
           else element.append(layer);
       }
       const nodes = [copy, ...copy.querySelectorAll("*")];
+      const computedByNode = new Map();
       const styles = nodes.map((element) => {
         const computed = pageWindow.getComputedStyle(element);
-        return STYLE_PROPERTIES.map((name) => `${name}:${computed.getPropertyValue(name)};`).join("");
+        const parentValues = element !== copy ? computedByNode.get(element.parentElement) : null;
+        const canInherit = Boolean(parentValues && INHERIT_SAFE_TAGS.has(element.tagName));
+        const inheritedSnapshot = {};
+        for (const prop of INHERITED_STYLE_PROPERTIES) inheritedSnapshot[prop] = computed.getPropertyValue(prop);
+        computedByNode.set(element, inheritedSnapshot);
+        return serializeComputedStyle(computed, parentValues, canInherit);
       });
       nodes.forEach((element, index) => {
         element.style.cssText = styles[index];
@@ -15294,8 +16645,8 @@ window.MwiGuildCreditVersion = "1.2.89";
       if (!sources.has(url.href)) sources.set(url.href, []);
       sources.get(url.href).push({ use, id });
     }
-    let index = 0;
-    for (const [url, entries] of sources) {
+    const sourceEntries = [...sources.entries()];
+    for (const [url] of sourceEntries) {
       if (!spriteCache.has(url)) {
         const pending = (async () => {
           const controller = new pageWindow.AbortController();
@@ -15313,12 +16664,17 @@ window.MwiGuildCreditVersion = "1.2.89";
         spriteCache.set(url, pending);
         pending.catch(() => spriteCache.delete(url));
       }
-      let source;
-      try {
-        source = await spriteCache.get(url);
-      } catch (error) {
-        throw Object.assign(error, { code: "trialScreenshotIconFailed" });
-      }
+    }
+    let resolvedSources;
+    try {
+      resolvedSources = await Promise.all(sourceEntries.map(([url]) => spriteCache.get(url)));
+    } catch (error) {
+      throw Object.assign(error, { code: "trialScreenshotIconFailed" });
+    }
+    let index = 0;
+    for (let sourceIndex = 0; sourceIndex < sourceEntries.length; sourceIndex += 1) {
+      const [, entries] = sourceEntries[sourceIndex];
+      const source = resolvedSources[sourceIndex];
       const prefix = `mwi-image-${index++}-`;
       const defs = image.createElementNS("http://www.w3.org/2000/svg", "defs");
       const included = new Set();
@@ -15451,6 +16807,8 @@ window.MwiGuildCreditVersion = "1.2.89";
   function create({ document, pageWindow, trialHistoryApi, getRecords, getContext, t }) {
     const marked = new Map();
     let observer = null;
+    let modalObserver = null;
+    const observedModals = new Set();
     let frame = null;
     let active = false;
     function restore(node, old) {
@@ -15461,35 +16819,76 @@ window.MwiGuildCreditVersion = "1.2.89";
           else node.setAttribute(key, old[key]);
         }
     }
+    function syncModalObservers(modals) {
+      let same = modals.length === observedModals.size;
+      if (same) {
+        for (const modal of modals) {
+          if (!observedModals.has(modal)) {
+            same = false;
+            break;
+          }
+        }
+      }
+      if (same) return;
+      modalObserver?.disconnect();
+      observedModals.clear();
+      if (!modals.length) return;
+      modalObserver ||= new pageWindow.MutationObserver(() => {
+        if (frame === null) schedule();
+      });
+      for (const modal of modals) {
+        observedModals.add(modal);
+        modalObserver.observe(modal, { childList: true, subtree: true, characterData: true });
+      }
+    }
+    function headingMatchesProject(hrid, heading, context) {
+      const suffix = hrid.split("/").pop();
+      const key = `trialName_${suffix}`;
+      if (t(key) === heading) return true;
+      const strings = globalThis.MwiGuildCreditLocalization?.STRINGS;
+      if (strings && (strings["zh-CN"]?.[key] === heading || strings.en?.[key] === heading)) return true;
+      const detailName = context.details?.[hrid]?.name;
+      return typeof detailName === "string" && detailName.trim() === heading;
+    }
     function refresh() {
       frame = null;
       if (!active) return;
-      const context = getContext() || {};
+      const modals = [...document.querySelectorAll(MODAL)];
+      syncModalObservers(modals);
       const wanted = new Map();
-      for (const modal of document.querySelectorAll(MODAL)) {
-        const heading = modal.querySelector('[class*="GuildPanel_name__"]')?.textContent.trim();
-        // Resolve the project using the visible native title and known skilling
-        // signups. Combat titles never enter this candidate set.
-        const projects = [
-          ...new Set(Object.values(context.signups || {}).map((s) => s?.signedUpSkillingTrialHrid))
-        ].filter((hrid) => hrid && t(`trialName_${hrid.split("/").pop()}`) === heading);
-        if (projects.length !== 1) continue;
-        const warnings = trialHistoryApi.signupWorkWarnings(getRecords(), context, projects[0]);
+      if (modals.length) {
+        const context = getContext() || {};
+        const signupProjects = [
+          ...new Set(
+            Object.values(context.signups || {})
+              .map((s) => s?.signedUpSkillingTrialHrid)
+              .filter(Boolean)
+          )
+        ];
         const byName = new Map();
         for (const [id, member] of Object.entries(context.roster || {})) {
           const name = member?.name || context.members?.[id]?.name;
           if (name) byName.set(name, byName.has(name) ? null : id);
         }
-        for (const node of modal.querySelectorAll(NAME)) {
-          const warning = warnings.get(byName.get(node.textContent.trim()));
-          if (warning)
-            wanted.set(
-              node,
-              t("trialSignupLowWork", {
-                share: Math.floor(warning.share * 10000) / 10000,
-                week: trialHistoryApi.weekNumber(warning.weekStartAt)
-              })
-            );
+        const records = getRecords();
+        for (const modal of modals) {
+          const heading = modal.querySelector('[class*="GuildPanel_name__"]')?.textContent.trim();
+          // Resolve the project using the visible native title and known skilling
+          // signups. Combat titles never enter this candidate set.
+          const projects = signupProjects.filter((hrid) => headingMatchesProject(hrid, heading, context));
+          if (projects.length !== 1) continue;
+          const warnings = trialHistoryApi.signupWorkWarnings(records, context, projects[0]);
+          for (const node of modal.querySelectorAll(NAME)) {
+            const warning = warnings.get(byName.get(node.textContent.trim()));
+            if (warning)
+              wanted.set(
+                node,
+                t("trialSignupLowWork", {
+                  share: Math.floor(warning.share * 10000) / 10000,
+                  week: trialHistoryApi.weekNumber(warning.weekStartAt)
+                })
+              );
+          }
         }
       }
       for (const [node, old] of marked) {
@@ -15516,27 +16915,35 @@ window.MwiGuildCreditVersion = "1.2.89";
       if (active) return;
       active = true;
       observer = new pageWindow.MutationObserver((changes) => {
-        if (
-          changes.some((change) => {
-            const target = change.target.nodeType === 1 ? change.target : change.target.parentElement;
-            return (
-              target?.closest?.(MODAL) ||
-              [...change.addedNodes, ...change.removedNodes].some(
-                (node) => node.nodeType === 1 && (node.matches(MODAL) || node.querySelector(MODAL))
-              )
-            );
-          })
-        )
-          schedule();
+        if (frame !== null) return;
+        for (const change of changes) {
+          const target = change.target.nodeType === 1 ? change.target : change.target.parentElement;
+          if (target?.closest?.(MODAL)) {
+            schedule();
+            return;
+          }
+          for (const list of [change.addedNodes, change.removedNodes]) {
+            if (!list) continue;
+            for (let index = 0; index < list.length; index += 1) {
+              const node = list[index];
+              if (node.nodeType === 1 && (node.matches(MODAL) || node.querySelector(MODAL))) {
+                schedule();
+                return;
+              }
+            }
+          }
+        }
       });
       // The development runtime can arrive at document-start, before body exists.
       // Watching the document also catches the initial body and later replacements.
-      observer.observe(document, { childList: true, subtree: true, characterData: true });
+      observer.observe(document, { childList: true, subtree: true });
       refresh();
     }
     function dispose() {
       active = false;
       observer?.disconnect();
+      modalObserver?.disconnect();
+      observedModals.clear();
       if (frame !== null) pageWindow.cancelAnimationFrame(frame);
       frame = null;
       for (const [node, old] of marked) restore(node, old);
@@ -15640,6 +17047,11 @@ window.MwiGuildCreditVersion = "1.2.89";
       isPlain: () => screenshotMode || simpleNames,
       gameIcon
     });
+    let selectedGuildScope = savedView.selectedGuildScope || "";
+    let lastObservedGuildId = "";
+    let guildScopes = [];
+    let activeGuildScope = null;
+    let scopedRecords = [];
     let selectedWeek = savedView.selectedWeek || "";
     let selectedProject = savedView.selectedProject || "";
     let resetScroll = false;
@@ -15662,7 +17074,12 @@ window.MwiGuildCreditVersion = "1.2.89";
     let displaySettings = displayApi.normalize(pluginStorage.loadTrialDisplay());
     const unsaved = new Map();
     const spriteBases = {};
+    const spriteDomChecked = new Set();
     let spriteLoadPromise = null;
+    let cachedMembersRecords = null;
+    let cachedMembers = null;
+    let cachedRankingsRecords = null;
+    let cachedRankings = null;
     let disposed = false;
     let displayedMembers = [];
     let highlightedMember = null;
@@ -15694,20 +17111,47 @@ window.MwiGuildCreditVersion = "1.2.89";
       return gameIcon(sprite, symbol, "mwi-trial-profile-icon");
     }
 
+    function getHistoryMembers() {
+      if (cachedMembersRecords !== scopedRecords) {
+        cachedMembersRecords = scopedRecords;
+        cachedMembers = trialHistoryApi.historyMembers(scopedRecords);
+      }
+      return cachedMembers;
+    }
+
+    function getPlayerRankings() {
+      if (cachedRankingsRecords !== scopedRecords) {
+        cachedRankingsRecords = scopedRecords;
+        cachedRankings = trialHistoryApi.playerRankings(scopedRecords);
+      }
+      return cachedRankings;
+    }
+
     function gameIcon(sprite, symbol, className) {
       if (!/^[a-z0-9_]+$/.test(symbol || "")) return "";
-      const nativeChatBase =
-        sprite === "chat_icons_sprite"
-          ? domApi.findSpriteBaseHref(document.querySelector('[class*="CharacterName_chatIcon__"]'), sprite)
-          : "";
-      let base = nativeChatBase || spriteBases[sprite] || domApi.findSpriteBaseHref(document, sprite);
-      if (base) spriteBases[sprite] = base;
-      else if (!spriteLoadPromise && pageWindow.fetch && pageWindow.location?.origin) {
+      let base = spriteBases[sprite] || "";
+      if (!spriteDomChecked.has(sprite)) {
+        spriteDomChecked.add(sprite);
+        if (sprite === "chat_icons_sprite") {
+          const nativeChatBase = domApi.findSpriteBaseHref(
+            document.querySelector('[class*="CharacterName_chatIcon__"]'),
+            sprite
+          );
+          if (nativeChatBase) base = nativeChatBase;
+        }
+        if (!base) base = domApi.findSpriteBaseHref(document, sprite);
+        if (base) spriteBases[sprite] = base;
+      }
+      if (!base && !spriteLoadPromise && pageWindow.fetch && pageWindow.location?.origin) {
         spriteLoadPromise = pageWindow
           .fetch(new URL("/asset-manifest.json", pageWindow.location.origin).href, { cache: "force-cache" })
-          .then((response) => (response.ok ? response.json() : null))
+          .then((response) => {
+            if (!response.ok) throw new Error("manifest unavailable");
+            return response.json();
+          })
           .then((manifest) => {
-            for (const sprite of [
+            if (!manifest || typeof manifest !== "object") throw new Error("invalid manifest");
+            for (const spriteName of [
               "skills_sprite",
               "items_sprite",
               "abilities_sprite",
@@ -15715,17 +17159,19 @@ window.MwiGuildCreditVersion = "1.2.89";
               "misc_sprite",
               "chat_icons_sprite"
             ]) {
-              const reference = domApi.spriteBaseFromAssetManifest(manifest, sprite);
+              const reference = domApi.spriteBaseFromAssetManifest(manifest, spriteName);
               // A cached manifest can predate the running game. Never replace a
               // sprite URL already observed in the native DOM with that cache.
-              if (reference && !spriteBases[sprite])
-                spriteBases[sprite] = new URL(reference, pageWindow.location.origin).href;
+              if (reference && !spriteBases[spriteName])
+                spriteBases[spriteName] = new URL(reference, pageWindow.location.origin).href;
             }
             const panel = getPanel();
             if (!disposed && panel?.isConnected && !panel.hidden && panel.dataset.activeView === "trials")
               refresh(panel, { skipCapture: true });
           })
-          .catch(() => {});
+          .catch(() => {
+            spriteLoadPromise = null;
+          });
       }
       return base
         ? `<svg class="${className}" width="20" height="20" aria-hidden="true" focusable="false"><use href="${escapeHtml(`${base}#${symbol}`)}" width="100%" height="100%"></use></svg>`
@@ -15749,18 +17195,37 @@ window.MwiGuildCreditVersion = "1.2.89";
       getContext: () => getBridge()?.trialHistoryContext
     });
 
+    function syncGuildScopes() {
+      const context = getBridge()?.trialHistoryContext;
+      const liveGuildId = context?.guild?.id != null && String(context.guild.id) ? String(context.guild.id) : "";
+      if (liveGuildId && liveGuildId !== lastObservedGuildId) {
+        selectedGuildScope = JSON.stringify(["guild", liveGuildId]);
+        lastObservedGuildId = liveGuildId;
+      } else if (!liveGuildId && lastObservedGuildId) {
+        lastObservedGuildId = "";
+      }
+      guildScopes = trialHistoryApi.guildScopes(records, context);
+      activeGuildScope =
+        guildScopes.find((scope) => scope.key === selectedGuildScope) ||
+        guildScopes.find((scope) => scope.current) ||
+        guildScopes[0] ||
+        null;
+      selectedGuildScope = activeGuildScope?.key || "";
+      scopedRecords = activeGuildScope
+        ? trialHistoryApi.filterRecordsByGuildScope(records, activeGuildScope.key)
+        : records;
+      multipleGuilds = guildScopes.length > 1;
+    }
+
     function reload() {
       const loaded = pluginStorage.loadTrialHistory();
       loadFailed = loaded.failed;
       const merged = new Map(loaded.records.map((record) => [record.key, record]));
       for (const [key, record] of unsaved) merged.set(key, record);
       records = Array.from(merged.values()).sort(trialHistoryApi.compareSnapshots);
+      syncGuildScopes();
       signupWarning.refresh();
       onRecordsChanged();
-      multipleGuilds =
-        new Set(
-          records.map((record) => JSON.stringify([record.guildId, record.guildId == null ? record.guildName : null]))
-        ).size > 1;
     }
 
     function capture() {
@@ -15851,8 +17316,8 @@ window.MwiGuildCreditVersion = "1.2.89";
         conflicts: count("conflict")
       };
       let markup = `<div class="mwi-trial-fullscreen-bar"><strong>${escapeHtml(t("trialHistory"))}</strong><button type="button" data-trial-fullscreen aria-pressed="${isFullscreen()}"${fullscreenBusy ? " disabled" : ""}>${escapeHtml(t("trialFullscreenExit"))}</button></div><section class="mwi-trial-import" aria-label="${escapeHtml(t("trialDataTransfer"))}" aria-busy="${importBusy}">
-        <header class="mwi-trial-toolbar"><div class="mwi-trial-heading"><h2>${escapeHtml(t("trialHistory"))}</h2><p class="mwi-trial-notice" data-state="${unsaved.size || loadFailed ? "warning" : "saved"}" role="status" aria-live="polite">${escapeHtml(t(unsaved.size ? "trialSaveFailed" : loadFailed ? "trialLoadFailed" : "trialSavedCount", { count: records.length }))}</p></div><div class="mwi-trial-controls"><button type="button" data-trial-fullscreen aria-pressed="${isFullscreen()}"${fullscreenBusy ? " disabled" : ""}>${escapeHtml(t(isFullscreen() ? "trialFullscreenExit" : "trialFullscreenEnter"))}</button><button type="button" data-trial-simple-names aria-pressed="${simpleNames}">${escapeHtml(t("trialSimpleNames"))}</button><button type="button" data-trial-screenshot-mode aria-pressed="${screenshotMode}">${escapeHtml(t(screenshotMode ? "trialScreenshotExit" : "trialScreenshotMode"))}</button><button type="button" data-trial-image="copy"${screenshotBusy || !records.length ? " disabled" : ""}>${escapeHtml(t("trialScreenshotCopy"))}</button><button type="button" data-trial-image="download"${screenshotBusy || !records.length ? " disabled" : ""}>${escapeHtml(t("trialScreenshotDownload"))}</button><button type="button" data-role="trial-import-open"${importBusy ? " disabled" : ""}>${escapeHtml(t("trialImport"))}</button>
-        <button type="button" data-role="trial-export"${records.length ? "" : ` disabled title="${escapeHtml(t("trialHistoryEmpty"))}"`}>${escapeHtml(t("trialExport"))}</button>${pluginStorage.trialRecoveryBackupCount?.() ? `<button type="button" data-role="trial-recovery-export">${escapeHtml(t("trialRecoveryExport"))}</button>` : ""}</div></header>
+        <header class="mwi-trial-toolbar"><div class="mwi-trial-heading"><h2>${escapeHtml(t("trialHistory"))}</h2><p class="mwi-trial-notice" data-state="${unsaved.size || loadFailed ? "warning" : "saved"}" role="status" aria-live="polite">${escapeHtml(t(unsaved.size ? "trialSaveFailed" : loadFailed ? "trialLoadFailed" : "trialSavedCount", { count: scopedRecords.length }))}</p></div><div class="mwi-trial-controls"><button type="button" data-trial-fullscreen aria-pressed="${isFullscreen()}"${fullscreenBusy ? " disabled" : ""}>${escapeHtml(t(isFullscreen() ? "trialFullscreenExit" : "trialFullscreenEnter"))}</button><button type="button" data-trial-simple-names aria-pressed="${simpleNames}">${escapeHtml(t("trialSimpleNames"))}</button><button type="button" data-trial-screenshot-mode aria-pressed="${screenshotMode}">${escapeHtml(t(screenshotMode ? "trialScreenshotExit" : "trialScreenshotMode"))}</button><button type="button" data-trial-image="copy"${screenshotBusy || !scopedRecords.length ? " disabled" : ""}>${escapeHtml(t("trialScreenshotCopy"))}</button><button type="button" data-trial-image="download"${screenshotBusy || !scopedRecords.length ? " disabled" : ""}>${escapeHtml(t("trialScreenshotDownload"))}</button><button type="button" data-role="trial-import-open"${importBusy ? " disabled" : ""}>${escapeHtml(t("trialImport"))}</button>
+        <button type="button" data-role="trial-export"${scopedRecords.length ? "" : ` disabled title="${escapeHtml(t("trialHistoryEmpty"))}"`}>${escapeHtml(t(multipleGuilds ? "trialExportGuild" : "trialExport"))}</button>${multipleGuilds ? `<button type="button" data-role="trial-export-all"${records.length ? "" : ` disabled title="${escapeHtml(t("trialHistoryEmpty"))}"`}>${escapeHtml(t("trialExport"))}</button>` : ""}${pluginStorage.trialRecoveryBackupCount?.() ? `<button type="button" data-role="trial-recovery-export">${escapeHtml(t("trialRecoveryExport"))}</button>` : ""}</div></header>
 
         <p class="mwi-trial-help" data-trial-fullscreen-status role="status" aria-live="polite">${escapeHtml(fullscreenNotice ? t(fullscreenNotice) : "")}</p>
         <p class="mwi-trial-help" data-trial-image-status role="status" aria-live="polite">${escapeHtml(screenshotBusy ? t("trialScreenshotWorking") : screenshotNotice ? t(screenshotNotice) : "")}</p>
@@ -15877,7 +17342,7 @@ window.MwiGuildCreditVersion = "1.2.89";
       importPreview = null;
       importNotice = null;
       importBusy = true;
-      refresh(panel);
+      refresh(panel, { skipCapture: true });
       try {
         if (file.size > trialHistoryApi.MAX_IMPORT_BYTES)
           throw Object.assign(new Error(), { code: "trialImportTooLarge" });
@@ -15896,7 +17361,7 @@ window.MwiGuildCreditVersion = "1.2.89";
       }
       if (revision !== importRevision) return;
       importBusy = false;
-      refresh(panel);
+      refresh(panel, { skipCapture: true });
       const next =
         panel.querySelector('[data-role="trial-import-confirm"]:not(:disabled)') ||
         panel.querySelector('[data-role="trial-import-cancel"]') ||
@@ -15940,6 +17405,7 @@ window.MwiGuildCreditVersion = "1.2.89";
       result.conflicts += plan.filter((entry) => entry.status === "conflict").length;
       if (result.status === "imported") {
         if (result.added + result.dated + result.recovered) {
+          selectedGuildScope = trialHistoryApi.recordGuildScope(additions[0]).key;
           selectedWeek = trialHistoryApi.historyWeeks([additions[0]])[0].key;
           selectedProject = trialHistoryApi.historyProjectKey(additions[0]);
           resetScroll = true;
@@ -15977,6 +17443,7 @@ window.MwiGuildCreditVersion = "1.2.89";
       viewSaveFailed =
         pluginStorage.saveTrialViewState?.({
           mode,
+          selectedGuildScope,
           screenshotMode,
           simpleNames,
           selectedWeek,
@@ -16027,8 +17494,9 @@ window.MwiGuildCreditVersion = "1.2.89";
     function readPlayerProfile(panel, force = false) {
       const revision = ++profileRevision;
       const member = selectedMember;
+      let settledSync = false;
+      let inRequest = true;
       profileState = { status: "loading" };
-      refresh(panel);
       const receive = (result) => {
         if (disposed || revision !== profileRevision || mode !== "player" || selectedMember !== member) return;
         if (result.status === "ready") {
@@ -16036,11 +17504,15 @@ window.MwiGuildCreditVersion = "1.2.89";
           if (member.id !== null && identity.id !== null && member.id !== identity.id) result = { status: "mismatch" };
         }
         profileState = result;
-        refresh(panel);
+        if (inRequest) settledSync = true;
+        else refresh(panel, { skipCapture: true });
       };
       const name =
         member.id != null ? getBridge()?.trialHistoryContext?.members?.[member.id]?.name || member.name : member.name;
-      if (getBridge()?.requestProfile?.(name, receive, force) !== true) receive({ status: "unavailable" });
+      const requested = getBridge()?.requestProfile?.(name, receive, force) === true;
+      inRequest = false;
+      if (!requested && !settledSync) profileState = { status: "unavailable" };
+      refresh(panel, { skipCapture: true });
     }
 
     function leavePlayer() {
@@ -16134,7 +17606,7 @@ window.MwiGuildCreditVersion = "1.2.89";
       displaySettingsOpen = true;
       // Once hidden, an old sort must not silently reappear when a column is restored.
       for (const [key, sort] of tableSorts) if (!displaySettings[sort.field]) tableSorts.delete(key);
-      refresh(panel);
+      refresh(panel, { skipCapture: true });
       panel.querySelector(focusSelector)?.focus({ preventScroll: true });
     }
 
@@ -16276,12 +17748,30 @@ window.MwiGuildCreditVersion = "1.2.89";
       return `<details class="mwi-trial-player-picker mwi-trial-choice-field" ${playerPickerOpen ? "open" : ""}><summary>${escapeHtml(selectedMember ? t("trialPlayerSwitch", { name: formatMemberName(selectedMember) }) : t("trialPlayerFind"))}</summary>${searchForm}<div id="mwi-trial-player-results">${renderPlayerResults(members, current)}</div></details>`;
     }
 
+    function renderGuildScopeSwitcher() {
+      if (guildScopes.length <= 1) return "";
+      const buttons = guildScopes
+        .map((scope) => {
+          const baseName =
+            scope.kind === "manual"
+              ? scope.name
+                ? `${scope.name} · ${t("trialManualSource")}`
+                : t("trialManualGuildScope")
+              : scope.name || t("trialUnknownGuild");
+          const currentSuffix = scope.current ? ` · ${t("trialCurrentGuildBadge")}` : "";
+          const label = `${baseName}${currentSuffix} (${scope.count})`;
+          return `<button type="button" data-trial-guild-scope="${escapeHtml(scope.key)}" aria-pressed="${scope.key === selectedGuildScope}"><span>${escapeHtml(label)}</span></button>`;
+        })
+        .join("");
+      return `<div class="mwi-trial-guild-scope" data-role="trial-guild-scope-field"><span id="mwi-trial-guild-scope-label">${escapeHtml(t("trialChooseGuild"))}</span><div class="mwi-trial-choices" data-role="trial-guild-scope" data-trial-scroll-id="choice-guild" role="group" aria-labelledby="mwi-trial-guild-scope-label">${buttons}</div></div>`;
+    }
+
     function filterPlayerResults(host) {
       const input = host.querySelector("[data-trial-player-search]");
       if (!input) return;
       playerSearch = input.value;
       persistView();
-      const members = trialHistoryApi.historyMembers(records);
+      const members = getHistoryMembers();
       const current =
         host.querySelector('[data-trial-choice="player"][aria-pressed="true"]')?.value ||
         members.find((member) => selectedMember && trialHistoryApi.sameMember(member, selectedMember))?.key ||
@@ -16303,7 +17793,7 @@ window.MwiGuildCreditVersion = "1.2.89";
       if (fromIndex < 0 || fromIndex === toIndex || toIndex < 0 || toIndex >= rankingOrder.length) return;
       rankingOrder = sortableApi.reorderByIndex(rankingOrder, fromIndex, toIndex);
       rankingOrderSaveFailed = !pluginStorage.saveTrialRankingOrder(rankingOrder);
-      refresh(panel);
+      refresh(panel, { skipCapture: true });
       const handle = panel.querySelector(`[data-trial-ranking-drag="${key}"]`);
       handle?.focus({ preventScroll: true });
       handle?.scrollIntoView({ block: "nearest", inline: "nearest" });
@@ -16327,8 +17817,10 @@ window.MwiGuildCreditVersion = "1.2.89";
       // Cancel detached drags before a native update replaces the view.
       bindRankingSortable(panel);
       profileTooltip?.hide();
+      spriteDomChecked.clear();
       if (!options?.skipCapture) capture();
-      renderMemberName.refresh(records, getBridge()?.trialHistoryContext);
+      else syncGuildScopes();
+      renderMemberName.refresh(scopedRecords, getBridge()?.trialHistoryContext);
       const host = panel?.querySelector('[data-role="trials-view"]');
       if (!host) return;
       for (const section of host.querySelectorAll("[data-trial-profile-section]"))
@@ -16345,22 +17837,24 @@ window.MwiGuildCreditVersion = "1.2.89";
           [el.scrollLeft, el.scrollTop]
         ])
       );
-      const weeks = trialHistoryApi.historyWeeks(records);
+      const isCurrentGuildScope = !activeGuildScope || activeGuildScope.current;
       const details = getBridge()?.trialHistoryContext?.details || {};
-      const projects = trialHistoryApi.historyProjects(records, details);
-      const week = weeks.find((entry) => entry.key === selectedWeek) || weeks[0];
-      const project = projects.find((entry) => entry.key === selectedProject) || projects[0];
-      selectedWeek = week?.key || "";
-      selectedProject = project?.key || "";
-      // Restore navigation only to identities present in the saved history or current guild.
+      const weeks = mode === "week" ? trialHistoryApi.historyWeeks(scopedRecords) : null;
+      const projects = mode === "project" ? trialHistoryApi.historyProjects(scopedRecords, details) : null;
+      const week = weeks ? weeks.find((entry) => entry.key === selectedWeek) || weeks[0] : null;
+      const project = projects ? projects.find((entry) => entry.key === selectedProject) || projects[0] : null;
+      if (weeks) selectedWeek = week?.key || "";
+      if (projects) selectedProject = project?.key || "";
+      // Restore navigation only to identities present in the selected guild scope or current guild.
       // Profile contents remain live reads: a reload does not silently request a profile.
       if (
         selectedMember &&
-        records.length &&
-        !trialHistoryApi.historyMembers(records).some((member) => trialHistoryApi.sameMember(member, selectedMember)) &&
-        !Object.entries(getBridge()?.trialHistoryContext?.members || {}).some(([id, member]) =>
-          trialHistoryApi.sameMember({ id, name: member.name }, selectedMember)
-        )
+        (scopedRecords.length || !isCurrentGuildScope) &&
+        !getHistoryMembers().some((member) => trialHistoryApi.sameMember(member, selectedMember)) &&
+        (!isCurrentGuildScope ||
+          !Object.entries(getBridge()?.trialHistoryContext?.members || {}).some(([id, member]) =>
+            trialHistoryApi.sameMember({ id, name: member.name }, selectedMember)
+          ))
       ) {
         selectedMember = null;
         playerPickerOpen = true;
@@ -16368,9 +17862,10 @@ window.MwiGuildCreditVersion = "1.2.89";
       persistView();
       let markup = renderImport();
       if (viewSaveFailed) markup += `<p role="status">${escapeHtml(t("trialDisplaySaveFailed"))}</p>`;
+      markup += renderGuildScopeSwitcher();
       markup += `<div class="mwi-trial-display-controls"><div class="mwi-trial-mode" role="group" aria-label="${escapeHtml(t("trialDisplayMode"))}">${["week", "project", "player"].map((value) => `<button type="button" data-trial-mode="${value}" aria-pressed="${mode === value}">${escapeHtml(t(value === "week" ? "trialByWeek" : value === "project" ? "trialByProject" : "trialByPlayer"))}</button>`).join("")}</div>`;
       if (mode === "player") {
-        const members = trialHistoryApi.historyMembers(records);
+        const members = getHistoryMembers();
         const selectedKey = selectedMember
           ? JSON.stringify([selectedMember.id === null ? "name" : "id", selectedMember.id ?? selectedMember.name])
           : "";
@@ -16381,9 +17876,11 @@ window.MwiGuildCreditVersion = "1.2.89";
         markup += "</div>";
         if (!selectedMember)
           markup += playerRenderer.renderRankings({
-            records,
+            records: scopedRecords,
+            players: getPlayerRankings(),
             rankingOrder,
-            orderSaveFailed: rankingOrderSaveFailed
+            orderSaveFailed: rankingOrderSaveFailed,
+            showCurrentMembership: isCurrentGuildScope
           });
         markup += renderPlayerPicker(members, current) + (selectedMember ? renderDisplaySettings() : "");
         host.innerHTML =
@@ -16392,11 +17889,11 @@ window.MwiGuildCreditVersion = "1.2.89";
             ? playerRenderer.render({
                 member: selectedMember,
                 projects: trialHistoryApi.playerProjectOverview(
-                  records,
+                  scopedRecords,
                   selectedMember,
                   getBridge()?.trialHistoryContext?.details || {}
                 ),
-                weeks: trialHistoryApi.memberHistory(records, selectedMember),
+                weeks: trialHistoryApi.memberHistory(scopedRecords, selectedMember),
                 profileState,
                 profileSectionsOpen
               })
@@ -16416,8 +17913,10 @@ window.MwiGuildCreditVersion = "1.2.89";
         }
         return;
       }
-      if (!records.length) {
-        host.innerHTML = markup + `</div><p class="mwi-status">${escapeHtml(t("trialHistoryEmpty"))}</p>`;
+      if (!scopedRecords.length) {
+        host.innerHTML =
+          markup +
+          `</div><p class="mwi-status">${escapeHtml(t(records.length && activeGuildScope ? "trialGuildScopeEmpty" : "trialHistoryEmpty"))}</p>`;
         return;
       }
       if (mode === "week") {
@@ -16505,12 +18004,13 @@ window.MwiGuildCreditVersion = "1.2.89";
       document.body.appendChild(anchor);
       anchor.click();
       anchor.remove();
-      pageWindow.setTimeout(() => pageWindow.URL.revokeObjectURL(url), 0);
+      pageWindow.setTimeout(() => pageWindow.URL.revokeObjectURL(url), 10000);
     }
 
-    function exportHistory() {
+    function exportHistory(all = false) {
       capture();
-      downloadHistoryJson({ schemaVersion: 2, records }, "guild-trial-history.json");
+      const targetRecords = all || !multipleGuilds ? records : scopedRecords;
+      downloadHistoryJson({ schemaVersion: 2, records: targetRecords }, "guild-trial-history.json");
     }
 
     function exportRecoveryBackups(panel) {
@@ -16525,7 +18025,7 @@ window.MwiGuildCreditVersion = "1.2.89";
         );
       } catch (_) {
         importNotice = { key: "trialRecoveryExportFailed", values: {} };
-        refresh(panel);
+        refresh(panel, { skipCapture: true });
       }
     }
 
@@ -16536,7 +18036,7 @@ window.MwiGuildCreditVersion = "1.2.89";
       const update = () => {
         if (disposed || !host.isConnected) return;
         for (const button of host.querySelectorAll("[data-trial-image]"))
-          button.disabled = screenshotBusy || !records.length;
+          button.disabled = screenshotBusy || !scopedRecords.length;
         const status = host.querySelector("[data-trial-image-status]");
         if (status) status.textContent = t(screenshotBusy ? "trialScreenshotWorking" : screenshotNotice);
       };
@@ -16708,7 +18208,7 @@ window.MwiGuildCreditVersion = "1.2.89";
           if (mode === "week") selectedWeek = next.value;
           else selectedProject = next.value;
           resetScroll = true;
-          refresh(panel);
+          refresh(panel, { skipCapture: true });
           // Keep the gesture latched across the render and land at the near edge.
           edgeGesture.key = `${mode}:${selectedWeek}:${selectedProject}:${railId}`;
           const destination = host.querySelector(`#${railId}`);
@@ -16718,7 +18218,13 @@ window.MwiGuildCreditVersion = "1.2.89";
         },
         { passive: false }
       );
-      host.addEventListener("scroll", () => updateScrollButtons(host), true);
+      host.addEventListener(
+        "scroll",
+        (event) => {
+          if (event.target?.classList?.contains("mwi-trial-rail")) updateScrollButtons(host);
+        },
+        true
+      );
       host.addEventListener("click", (event) => {
         if (event.target.closest("[data-trial-fullscreen]")) {
           void toggleFullscreen(host);
@@ -16744,7 +18250,7 @@ window.MwiGuildCreditVersion = "1.2.89";
         }
         if (event.target.closest("[data-trial-simple-names]")) {
           simpleNames = !simpleNames;
-          refresh(panel);
+          refresh(panel, { skipCapture: true });
           host.querySelector("[data-trial-simple-names]")?.focus({ preventScroll: true });
           return;
         }
@@ -16752,8 +18258,21 @@ window.MwiGuildCreditVersion = "1.2.89";
           screenshotMode = !screenshotMode;
           playerSearch = "";
           playerSearchComposing = false;
-          refresh(panel);
+          refresh(panel, { skipCapture: true });
           host.querySelector("[data-trial-screenshot-mode]")?.focus({ preventScroll: true });
+          return;
+        }
+        const guildScopeButton = event.target.closest("[data-trial-guild-scope]");
+        if (guildScopeButton) {
+          const nextScope = guildScopeButton.dataset.trialGuildScope || "";
+          if (nextScope !== selectedGuildScope) {
+            selectedGuildScope = nextScope;
+            leavePlayer();
+            profileState = { status: "unavailable" };
+            resetScroll = true;
+            refresh(panel, { skipCapture: true });
+          }
+          host.querySelector('[data-trial-guild-scope][aria-pressed="true"]')?.focus({ preventScroll: true });
           return;
         }
         const rankingPlayer = event.target.closest("[data-trial-ranking-player]");
@@ -16761,7 +18280,7 @@ window.MwiGuildCreditVersion = "1.2.89";
           const member = (
             rankingPlayer.closest('[data-trial-ranking-column="joinedAt"]')
               ? trialHistoryApi.currentMembershipRankings(getBridge()?.trialHistoryContext)
-              : trialHistoryApi.playerRankings(records)
+              : getPlayerRankings()
           ).find((entry) => entry.key === rankingPlayer.dataset.trialRankingPlayer);
           if (!member?.name) return;
           playerReturn = {
@@ -16792,7 +18311,7 @@ window.MwiGuildCreditVersion = "1.2.89";
         if (sortButton) {
           const { trialSort: field, trialSortKey: key, trialSortNext: direction } = sortButton.dataset;
           tableSorts.set(key, { field, direction });
-          refresh(panel);
+          refresh(panel, { skipCapture: true });
           [...host.querySelectorAll("[data-trial-sort]")]
             .find((button) => button.dataset.trialSortKey === key && button.dataset.trialSort === field)
             ?.focus({ preventScroll: true });
@@ -16835,7 +18354,7 @@ window.MwiGuildCreditVersion = "1.2.89";
         if (event.target.closest("[data-trial-player-back]")) {
           leavePlayer();
           mode = playerReturn?.mode || "week";
-          refresh(panel);
+          refresh(panel, { skipCapture: true });
           for (const [key, left, top] of playerReturn?.scroll || []) {
             const element = [...host.querySelectorAll("[data-trial-scroll-id]")].find(
               (el) => el.dataset.trialScrollId === key
@@ -16870,7 +18389,7 @@ window.MwiGuildCreditVersion = "1.2.89";
             selectedProject = jump.dataset.trialJumpProject;
           }
           resetScroll = true;
-          refresh(panel);
+          refresh(panel, { skipCapture: true });
           host.querySelector('[data-trial-choice][aria-pressed="true"]')?.focus({ preventScroll: true });
           return;
         }
@@ -16878,7 +18397,7 @@ window.MwiGuildCreditVersion = "1.2.89";
         if (choice) {
           resetScroll = true;
           if (choice.dataset.trialChoice === "player") {
-            const member = trialHistoryApi.historyMembers(records).find((entry) => entry.key === choice.value);
+            const member = getHistoryMembers().find((entry) => entry.key === choice.value);
             if (!member) return;
             selectedMember = { id: member.id, name: member.name };
             playerPickerOpen = false;
@@ -16888,11 +18407,12 @@ window.MwiGuildCreditVersion = "1.2.89";
           } else {
             if (choice.dataset.trialChoice === "week") selectedWeek = choice.value;
             else selectedProject = choice.value;
-            refresh(panel);
+            refresh(panel, { skipCapture: true });
           }
           const active = host.querySelector('[data-trial-choice][aria-pressed="true"]');
           active?.focus({ preventScroll: true });
           revealChoice(active);
+          return;
         }
         const modeButton = event.target.closest("[data-trial-mode]");
         if (modeButton) {
@@ -16911,28 +18431,45 @@ window.MwiGuildCreditVersion = "1.2.89";
             mode = nextMode;
           } else if (mode === "player" && selectedMember) leavePlayer();
           resetScroll = true;
-          refresh(panel);
+          refresh(panel, { skipCapture: true });
           host.querySelector(`[data-trial-mode="${mode}"]`)?.focus();
+          return;
         }
         const scrollButton = event.target.closest("[data-trial-scroll]");
         if (scrollButton) {
           const rail = host.querySelector(`#mwi-trial-rail-${scrollButton.dataset.trialScroll}`);
           rail?.scrollBy({ left: Number(scrollButton.dataset.step) * rail.clientWidth * 0.85 });
           updateScrollButtons(host);
+          return;
         }
-        if (event.target.closest('[data-role="trial-import-open"]'))
+        if (event.target.closest('[data-role="trial-import-open"]')) {
           host.querySelector('[data-role="trial-import-file"]').click();
-        if (event.target.closest('[data-role="trial-import-confirm"]')) confirmImport(panel);
+          return;
+        }
+        if (event.target.closest('[data-role="trial-import-confirm"]')) {
+          confirmImport(panel);
+          return;
+        }
         if (event.target.closest('[data-role="trial-import-cancel"]')) {
           importRevision += 1;
           importPreview = null;
           importBusy = false;
           importNotice = null;
-          refresh(panel);
+          refresh(panel, { skipCapture: true });
           host.querySelector('[data-role="trial-import-open"]')?.focus();
+          return;
         }
-        if (event.target.closest('[data-role="trial-export"]')) exportHistory();
-        if (event.target.closest('[data-role="trial-recovery-export"]')) exportRecoveryBackups(panel);
+        if (event.target.closest('[data-role="trial-export"]')) {
+          exportHistory(false);
+          return;
+        }
+        if (event.target.closest('[data-role="trial-export-all"]')) {
+          exportHistory(true);
+          return;
+        }
+        if (event.target.closest('[data-role="trial-recovery-export"]')) {
+          exportRecoveryBackups(panel);
+        }
       });
     }
     const onStats = () => {
@@ -16983,66 +18520,78 @@ window.MwiGuildCreditVersion = "1.2.89";
   root.MwiGuildShrineEffects = api;
 })(typeof globalThis !== "undefined" ? globalThis : this, function () {
   "use strict";
-  function createFormatter({ core, t, ui }) {
-    const effectNameKeys = {
-      action_speed: "shrineEffectActionSpeed",
-      attack_speed: "shrineEffectAttackSpeed",
-      cast_speed: "shrineEffectCastSpeed",
-      efficiency: "shrineEffectEfficiency",
-      damage: "shrineEffectDamage",
-      essence_find: "shrineEffectEssenceFind",
-      max_hitpoints: "shrineEffectMaxHp",
-      max_manapoints: "shrineEffectMaxMp",
-      rare_find: "shrineEffectRareFind",
-      wisdom: "shrineEffectExperience",
-      skilling_experience: "shrineEffectExperience",
-      combat_experience: "shrineEffectExperience"
-    };
-    const flatPercentTypes = new Set([
-      "action_speed",
-      "cast_speed",
-      "efficiency",
-      "essence_find",
-      "rare_find",
-      "wisdom",
-      "skilling_experience",
-      "combat_experience",
-      "damage",
-      "critical_rate",
-      "critical_damage",
-      "physical_amplify",
-      "water_amplify",
-      "nature_amplify",
-      "fire_amplify",
-      "healing_amplify",
-      "life_steal",
-      "physical_thorns",
-      "elemental_thorns",
-      "retaliation",
-      "hp_regen",
-      "mp_regen",
-      "combat_drop_rate",
-      "combat_drop_quantity",
-      "gathering",
-      "task_action_speed",
-      "gourmet",
-      "processing",
-      "artisan",
-      "blessed"
-    ]);
+  const EFFECT_NAME_KEYS = {
+    action_speed: "shrineEffectActionSpeed",
+    attack_speed: "shrineEffectAttackSpeed",
+    cast_speed: "shrineEffectCastSpeed",
+    efficiency: "shrineEffectEfficiency",
+    damage: "shrineEffectDamage",
+    essence_find: "shrineEffectEssenceFind",
+    max_hitpoints: "shrineEffectMaxHp",
+    max_manapoints: "shrineEffectMaxMp",
+    rare_find: "shrineEffectRareFind",
+    wisdom: "shrineEffectExperience",
+    skilling_experience: "shrineEffectExperience",
+    combat_experience: "shrineEffectExperience"
+  };
+  const FLAT_PERCENT_TYPES = new Set([
+    "action_speed",
+    "cast_speed",
+    "efficiency",
+    "essence_find",
+    "rare_find",
+    "wisdom",
+    "skilling_experience",
+    "combat_experience",
+    "damage",
+    "critical_rate",
+    "critical_damage",
+    "physical_amplify",
+    "water_amplify",
+    "nature_amplify",
+    "fire_amplify",
+    "healing_amplify",
+    "life_steal",
+    "physical_thorns",
+    "elemental_thorns",
+    "retaliation",
+    "hp_regen",
+    "mp_regen",
+    "combat_drop_rate",
+    "combat_drop_quantity",
+    "gathering",
+    "task_action_speed",
+    "gourmet",
+    "processing",
+    "artisan",
+    "blessed"
+  ]);
+  const SHRINE_BUFF_PATTERN = /^\/guild_buffs\/(tempo|spirit|force|rarity|scholar)_(skilling|life|combat)$/;
+  const numberFormatCache = new Map();
 
-    function name(effect) {
-      const type = effect.typeHrid.split("/").pop();
-      return effectNameKeys[type] ? t(effectNameKeys[type]) : effect.typeHrid;
-    }
-    function value(effect, number) {
-      if (number === null || !Number.isFinite(number)) return "—";
-      const percent = effect.kind === "ratio" || flatPercentTypes.has(effect.typeHrid.split("/").pop());
-      return new Intl.NumberFormat(ui().locale, {
+  function getNumberFormatter(locale, percent) {
+    const key = `${locale}|${percent ? "p" : "d"}`;
+    let formatter = numberFormatCache.get(key);
+    if (!formatter) {
+      formatter = new Intl.NumberFormat(locale, {
         style: percent ? "percent" : "decimal",
         maximumFractionDigits: 3,
         signDisplay: "always"
-      }).format(number);
+      });
+      numberFormatCache.set(key, formatter);
+    }
+    return formatter;
+  }
+
+  function createFormatter({ core, t, ui }) {
+    function name(effect) {
+      const type = effect.typeHrid.split("/").pop();
+      return EFFECT_NAME_KEYS[type] ? t(EFFECT_NAME_KEYS[type]) : effect.typeHrid;
+    }
+    function value(effect, number) {
+      if (number === null || !Number.isFinite(number)) return "—";
+      const percent = effect.kind === "ratio" || FLAT_PERCENT_TYPES.has(effect.typeHrid.split("/").pop());
+      return getNumberFormatter(ui().locale, percent).format(number);
     }
     function perLevel(detail, separator = " · ") {
       const effects = core.guildBuffLevelEffects(detail);
@@ -17075,7 +18624,7 @@ window.MwiGuildCreditVersion = "1.2.89";
         .join("\n");
     }
     function profileSummary(entries, hrid, level) {
-      const match = /^\/guild_buffs\/(tempo|spirit|force|rarity|scholar)_(skilling|life|combat)$/.exec(hrid || "");
+      const match = SHRINE_BUFF_PATTERN.exec(hrid || "");
       const exact = entries.find((entry) => entry.hrid === hrid);
       const entry =
         exact ||
@@ -17143,15 +18692,19 @@ window.MwiGuildCreditVersion = "1.2.89";
         const group = option.parentElement.tagName === "OPTGROUP" ? option.parentElement : null;
         if (group !== previousGroup) {
           previousGroup = group;
-          groupNode = doc.createElement("div");
-          groupNode.setAttribute("role", "group");
-          const heading = doc.createElement("div");
-          heading.className = "mwi-shrine-picker-group";
-          heading.id = `${popup.id}-group-${index}`;
-          heading.textContent = group.label;
-          groupNode.setAttribute("aria-labelledby", heading.id);
-          groupNode.append(heading);
-          popup.append(groupNode);
+          if (group) {
+            groupNode = doc.createElement("div");
+            groupNode.setAttribute("role", "group");
+            const heading = doc.createElement("div");
+            heading.className = "mwi-shrine-picker-group";
+            heading.id = `${popup.id}-group-${index}`;
+            heading.textContent = group.label;
+            groupNode.setAttribute("aria-labelledby", heading.id);
+            groupNode.append(heading);
+            popup.append(groupNode);
+          } else {
+            groupNode = popup;
+          }
         }
         const item = doc.createElement("div");
         const details = describe(select, option);
@@ -17186,7 +18739,7 @@ window.MwiGuildCreditVersion = "1.2.89";
       let typed = "";
       let typedAt = 0;
       function activate(item) {
-        if (!item || !enabled.includes(item)) return;
+        if (!item || items[activeIndex] === item || !enabled.includes(item)) return;
         items[activeIndex]?.removeAttribute("data-active");
         activeIndex = items.indexOf(item);
         item.dataset.active = "true";
@@ -17294,7 +18847,12 @@ window.MwiGuildCreditVersion = "1.2.89";
         { ...events, capture: true, passive: true }
       );
       win.addEventListener("resize", position, { ...events, passive: true });
-      observer.observe(doc.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["hidden"] });
+      observer.observe(host.closest("#mwi-credit-optimizer") || doc.body, {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: ["hidden"]
+      });
     }
 
     function capture() {
@@ -17374,6 +18932,17 @@ window.MwiGuildCreditVersion = "1.2.89";
 })(typeof globalThis !== "undefined" ? globalThis : this, function (effectApi, pickerApi) {
   "use strict";
 
+  const shrineKeyRegexCache = new Map();
+
+  function getShrineKeyRegex(shrineKey) {
+    let regex = shrineKeyRegexCache.get(shrineKey);
+    if (!regex) {
+      regex = new RegExp(`(^|[/_-])${shrineKey}([/_-]|$)`);
+      shrineKeyRegexCache.set(shrineKey, regex);
+    }
+    return regex;
+  }
+
   function createUpgradeView(dependencies) {
     const {
       core,
@@ -17415,6 +18984,11 @@ window.MwiGuildCreditVersion = "1.2.89";
 
     const effects = effectApi.createFormatter({ core, t, ui });
     const pickers = new WeakMap();
+    const creditColorByHrid = new Map(CREDIT_TYPES);
+    const creditOrderByHrid = new Map(CREDIT_TYPES.map(([hrid], index) => [hrid, index]));
+    const tokenCreditTargets = Object.fromEntries(
+      GUILD_TOKEN_CREDIT_CONVERSIONS.map((rule) => [rule.creditItemHrid, rule.creditCount])
+    );
 
     function guildBuffEntries() {
       hydrateBridgeData();
@@ -17466,8 +19040,8 @@ window.MwiGuildCreditVersion = "1.2.89";
     function materialOrder(left, right) {
       if (left.itemHrid === "/items/guild_token") return -1;
       if (right.itemHrid === "/items/guild_token") return 1;
-      const leftCredit = CREDIT_TYPES.findIndex(([hrid]) => hrid === left.itemHrid);
-      const rightCredit = CREDIT_TYPES.findIndex(([hrid]) => hrid === right.itemHrid);
+      const leftCredit = creditOrderByHrid.has(left.itemHrid) ? creditOrderByHrid.get(left.itemHrid) : -1;
+      const rightCredit = creditOrderByHrid.has(right.itemHrid) ? creditOrderByHrid.get(right.itemHrid) : -1;
       if (leftCredit >= 0 && rightCredit >= 0) return leftCredit - rightCredit;
       if (leftCredit >= 0) return -1;
       if (rightCredit >= 0) return 1;
@@ -17488,15 +19062,20 @@ window.MwiGuildCreditVersion = "1.2.89";
       return counts;
     }
 
-    function bestCreditConversions(targetCreditsByHrid) {
+    function bestCreditConversions(targetCreditsByHrid, booksByCredit = null) {
       return Object.fromEntries(
         CREDIT_TYPES.map(([creditItemHrid]) => {
           const targetCredits = targetCreditsByHrid ? Number(targetCreditsByHrid[creditItemHrid]) : 1;
           if (!Number.isSafeInteger(targetCredits) || targetCredits <= 0) return [creditItemHrid, null];
           const conversions = allConversions(creditItemHrid);
-          const books = Object.fromEntries(
-            conversions.map((conversion) => [conversion.itemHrid, snapshotOrderBook(conversion.itemHrid)])
-          );
+          let books = booksByCredit && booksByCredit.get(creditItemHrid);
+          if (!books) {
+            books = Object.create(null);
+            for (const conversion of conversions) {
+              if (!(conversion.itemHrid in books)) books[conversion.itemHrid] = snapshotOrderBook(conversion.itemHrid);
+            }
+            if (booksByCredit) booksByCredit.set(creditItemHrid, books);
+          }
           return [
             creditItemHrid,
             core.rankConversions(conversions, books, targetCredits).find((row) => row.status === "ok") || null
@@ -17505,23 +19084,20 @@ window.MwiGuildCreditVersion = "1.2.89";
       );
     }
 
-    function bestCreditUnitCosts() {
-      const tokenCreditTargets = Object.fromEntries(
-        GUILD_TOKEN_CREDIT_CONVERSIONS.map((rule) => [rule.creditItemHrid, rule.creditCount])
-      );
+    function bestCreditUnitCosts(booksByCredit = null) {
       return Object.fromEntries(
-        Object.entries(bestCreditConversions(tokenCreditTargets)).map(([creditItemHrid, best]) => [
+        Object.entries(bestCreditConversions(tokenCreditTargets, booksByCredit)).map(([creditItemHrid, best]) => [
           creditItemHrid,
           best ? best.costPerCredit : null
         ])
       );
     }
 
-    function bestCreditMaterialPlans(estimate) {
+    function bestCreditMaterialPlans(estimate, booksByCredit = null) {
       const missingCredits = Object.fromEntries(
         ((estimate && estimate.rows) || []).map((row) => [row.itemHrid, row.remainingMissing ?? row.missing])
       );
-      return bestCreditConversions(missingCredits);
+      return bestCreditConversions(missingCredits, booksByCredit);
     }
 
     function currentGuildBuffLevel(entry) {
@@ -17584,13 +19160,14 @@ window.MwiGuildCreditVersion = "1.2.89";
       const candidates = [...shrineIdentityValues(record, fallbackHrid), ...shrineIdentityValues(detail, "")].filter(
         (value) => typeof value === "string"
       );
+      const pattern = getShrineKeyRegex(shrineKey);
       return candidates.some((value) => {
         const normalized = value.toLowerCase();
         // Older and newer game payloads use both `tempo_shrine` and simply
         // `tempo` as guild-building IDs. This value is only inspected inside
         // the captured guild-shrine/building maps, so an exact HRID segment is
         // sufficient and avoids silently omitting valid shrine levels.
-        return normalized === shrineHrid || new RegExp(`(^|[/_-])${shrineKey}([/_-]|$)`).test(normalized);
+        return normalized === shrineHrid || pattern.test(normalized);
       });
     }
 
@@ -17613,12 +19190,25 @@ window.MwiGuildCreditVersion = "1.2.89";
       return source ? 0 : null;
     }
 
-    function guildShrineTargetLevels(entries) {
+    function buildShrineLevelsMap(entries) {
+      const byShrine = new Map();
+      for (const entry of entries) {
+        const shrineHrid = entry && entry.detail && entry.detail.shrineHrid;
+        if (!shrineHrid || byShrine.has(shrineHrid)) continue;
+        byShrine.set(shrineHrid, guildShrineLevelByHrid(shrineHrid));
+      }
+      return byShrine;
+    }
+
+    function guildShrineTargetLevels(entries, shrineLevelsByHrid = null) {
       const targets = Object.create(null);
       for (const entry of entries) {
         const shrineHrid = entry && entry.detail && entry.detail.shrineHrid;
         if (!shrineHrid || Object.hasOwn(targets, shrineHrid)) continue;
-        const level = guildShrineLevelByHrid(shrineHrid);
+        const level =
+          shrineLevelsByHrid && shrineLevelsByHrid.has(shrineHrid)
+            ? shrineLevelsByHrid.get(shrineHrid)
+            : guildShrineLevelByHrid(shrineHrid);
         if (level !== null) targets[shrineHrid] = Math.min(level, entry.maxLevel);
       }
       return targets;
@@ -17725,8 +19315,9 @@ window.MwiGuildCreditVersion = "1.2.89";
         .join("");
     }
 
-    function updateGuildShrineTargetActions(panel, entries) {
-      const targets = guildShrineTargetLevels(entries);
+    function updateGuildShrineTargetActions(panel, entries, shrineLevelsByHrid = null) {
+      const levelsMap = shrineLevelsByHrid || buildShrineLevelsMap(entries);
+      const targets = guildShrineTargetLevels(entries, levelsMap);
       const summaries = [];
       const excludedDomainNotices = [];
       for (const domain of ["life", "combat"]) {
@@ -17739,7 +19330,7 @@ window.MwiGuildCreditVersion = "1.2.89";
           domain,
           excludedGuildBuffHrids: state.guildShrineAutofillExcludedBuffHrids
         });
-        const eligibleTargets = guildShrineTargetLevels(eligibleEntries);
+        const eligibleTargets = guildShrineTargetLevels(eligibleEntries, levelsMap);
         const ready =
           eligibleEntries.length > 0 &&
           eligibleEntries.every((entry) => Object.hasOwn(eligibleTargets, entry.detail.shrineHrid));
@@ -17782,9 +19373,12 @@ window.MwiGuildCreditVersion = "1.2.89";
       }
       const status = panel.querySelector('[data-role="guild-shrine-target-status"]');
       if (status) {
-        const levelStatus = state.guildShrineLevels
-          ? t("shrineLevelsRead", { summaries: summaries.join(" · ") })
-          : t("shrineLevelsReading");
+        const levelStatus =
+          state.guildStatus === "none"
+            ? t("shrineLevelsNoGuild")
+            : state.guildShrineLevels
+              ? t("shrineLevelsRead", { summaries: summaries.join(" · ") })
+              : t("shrineLevelsReading");
         status.textContent = [levelStatus, ...excludedDomainNotices].join(" ");
       }
     }
@@ -17809,7 +19403,7 @@ window.MwiGuildCreditVersion = "1.2.89";
       return `<dl class="mwi-shrine-effect-comparison">${preview.effects.map((effect) => `<div><dt>${escapeHtml(effects.name(effect))}</dt><dd><span>${escapeHtml(effects.value(effect, effect.start))}</span><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4"/></svg><strong>${escapeHtml(effects.value(effect, effect.target))}</strong><small>${escapeHtml(t("shrineGain", { value: effects.value(effect, effect.gain) }))}</small></dd></div>`).join("")}</dl>`;
     }
 
-    function renderGuildUpgradePlans(panel, entries) {
+    function renderGuildUpgradePlans(panel, entries, shrineLevelsByHrid = null) {
       const list = panel.querySelector('[data-role="upgrade-plan-list"]');
       let picker = pickers.get(list);
       if (!picker) {
@@ -17818,6 +19412,8 @@ window.MwiGuildCreditVersion = "1.2.89";
       }
       const pickerSnapshot = picker.capture();
       const plannedHrids = new Set(state.upgradePlans.map((plan) => plan.guildBuffHrid));
+      const entriesByHrid = new Map(entries.map((entry) => [entry.hrid, entry]));
+      const levelsMap = shrineLevelsByHrid || buildShrineLevelsMap(entries);
       const openPlans = new Set(state.upgradePlans.filter((plan) => plan.stepsExpanded).map((plan) => plan.id));
       for (const node of list.querySelectorAll("details[data-shrine-steps]")) {
         const id = node.closest("[data-plan-id]").dataset.planId;
@@ -17831,7 +19427,7 @@ window.MwiGuildCreditVersion = "1.2.89";
       const sprite = guildBuildingSpriteBaseHref?.() || "";
       const plansMarkup = state.upgradePlans
         .map((plan) => {
-          const entry = entries.find((candidate) => candidate.hrid === plan.guildBuffHrid);
+          const entry = entriesByHrid.get(plan.guildBuffHrid);
           if (!entry) return "";
           const buffOptions = [false, true]
             .map(
@@ -17846,7 +19442,7 @@ window.MwiGuildCreditVersion = "1.2.89";
             )
             .join("");
           const shrineHrid = entry.detail.shrineHrid || "";
-          const cap = guildShrineLevelByHrid(shrineHrid);
+          const cap = levelsMap.has(shrineHrid) ? levelsMap.get(shrineHrid) : guildShrineLevelByHrid(shrineHrid);
           const preview = core.guildBuffUpgradePreview(entry.detail, plan.startLevel, plan.targetLevel);
           const knownLevel = state.guildBuffLevels != null;
           const current = knownLevel ? formatNumber(currentGuildBuffLevel(entry)) : t("notRead");
@@ -17879,7 +19475,7 @@ window.MwiGuildCreditVersion = "1.2.89";
       picker.sync(
         (select, option) => {
           if (select.dataset.role !== "plan-buff") return {};
-          const candidate = entries.find((item) => item.hrid === option.value);
+          const candidate = entriesByHrid.get(option.value);
           if (!candidate) return {};
           const start = option.selected
             ? Number(select.closest("[data-plan-id]").querySelector('[data-role="plan-start"]').value)
@@ -17924,7 +19520,7 @@ window.MwiGuildCreditVersion = "1.2.89";
       }
       const count = panel.querySelector('[data-role="upgrade-plan-count"]');
       if (count) count.textContent = t("selectedUpgradePlanCount", { count: formatNumber(state.upgradePlans.length) });
-      updateGuildShrineTargetActions(panel, entries);
+      updateGuildShrineTargetActions(panel, entries, levelsMap);
     }
 
     function guildTokenCreditSelectionState() {
@@ -18098,13 +19694,13 @@ window.MwiGuildCreditVersion = "1.2.89";
           const inventoryText = row
             ? `${escapeHtml(t("inventory", { count: formatNumber(row.owned) }))} · ${item.itemHrid === "/items/guild_token" && row.missing > 0 ? `<span class="mwi-material-shortfall">${escapeHtml(t("missingCount", { count: formatNumber(row.missing) }))}</span>` : escapeHtml(t("missingCount", { count: formatNumber(row.missing) }))}`
             : escapeHtml(t("inventoryNotRead"));
-          const credit = CREDIT_TYPES.find(([creditItemHrid]) => creditItemHrid === item.itemHrid);
-          const isGuildCredit = Boolean(credit);
+          const creditColor = creditColorByHrid.get(item.itemHrid);
+          const isGuildCredit = creditColor !== undefined;
           const useGuildTokens = isGuildCredit && state.guildTokenCreditHrids.has(item.itemHrid);
           const plan = creditMaterialPlans && creditMaterialPlans[item.itemHrid];
           const tokenExchange = row && row.guildTokenExchange;
           const autoTokenExchange = row && row.autoGuildTokenExchange;
-          const accent = credit ? credit[1] : item.itemHrid === "/items/guild_token" ? "#e65d68" : "#7778b4";
+          const accent = creditColor || (item.itemHrid === "/items/guild_token" ? "#e65d68" : "#7778b4");
           const exchangeMode = useGuildTokens ? t("guildTokenCreditMode") : t("optimalItemCreditMode");
           const exchangeModeMarkup = isGuildCredit
             ? `<button class="mwi-material-exchange-mode" data-role="toggle-credit-token-mode" data-credit-hrid="${escapeHtml(item.itemHrid)}" data-active="${String(useGuildTokens)}" type="button" aria-pressed="${String(useGuildTokens)}">${escapeHtml(exchangeMode)}</button>`
@@ -18147,19 +19743,22 @@ window.MwiGuildCreditVersion = "1.2.89";
       return `<div class="mwi-plan-summary">${planSummary}</div>${renderUpgradeCostSummary(estimate, hasInventory)}<div class="mwi-material-list">${materials}</div>`;
     }
 
-    function shrineGuidePlans(entries) {
+    function shrineGuidePlans(entries, shrineLevelsByHrid = null) {
       const byHrid = new Map(entries.map((entry) => [entry.hrid, entry]));
+      const levelsMap = shrineLevelsByHrid || buildShrineLevelsMap(entries);
       return state.upgradePlans.flatMap((plan) => {
         const entry = byHrid.get(plan.guildBuffHrid);
         if (!entry || !entry.detail || !entry.detail.shrineHrid) return [];
+        const shrineHrid = entry.detail.shrineHrid;
         return [
           {
             guildBuffHrid: entry.hrid,
-            shrineHrid: entry.detail.shrineHrid,
+            shrineHrid,
             domain: isCombatGuildBuff(entry) ? "combat" : "life",
             label: guildBuffLabel(entry.detail, entry.hrid),
             currentLevel: currentGuildBuffLevel(entry),
-            targetLevel: plan.targetLevel
+            targetLevel: plan.targetLevel,
+            cap: levelsMap.has(shrineHrid) ? levelsMap.get(shrineHrid) : guildShrineLevelByHrid(shrineHrid)
           }
         ];
       });
@@ -18186,8 +19785,9 @@ window.MwiGuildCreditVersion = "1.2.89";
         updateRenderedMarkup(results, "");
         return;
       }
+      const shrineLevelsByHrid = buildShrineLevelsMap(entries);
       ensureGuildUpgradePlans(entries);
-      renderGuildUpgradePlans(panel, entries);
+      renderGuildUpgradePlans(panel, entries, shrineLevelsByHrid);
       if (!state.upgradePlans.length) {
         const hasAvailableUpgrade = entries.some((entry) => currentGuildBuffLevel(entry) < entry.maxLevel);
         const emptyStatus =
@@ -18200,14 +19800,19 @@ window.MwiGuildCreditVersion = "1.2.89";
         return;
       }
 
+      const entriesByHrid = new Map(entries.map((entry) => [entry.hrid, entry]));
       const result = core.aggregateGuildBuffPlans(
         state.upgradePlans.map((plan) => {
-          const entry = entries.find((candidate) => candidate.hrid === plan.guildBuffHrid);
+          const entry = entriesByHrid.get(plan.guildBuffHrid);
           return { ...plan, levelCosts: entry && entry.detail.levelCosts };
         })
       );
       if (result.status !== "ok") {
-        setShrineGuideContext({ plans: shrineGuidePlans(entries), estimate: null, creditMaterialPlans: {} });
+        setShrineGuideContext({
+          plans: shrineGuidePlans(entries, shrineLevelsByHrid),
+          estimate: null,
+          creditMaterialPlans: {}
+        });
         const failed = result.result || {};
         status.textContent =
           failed.status === "missing_cost"
@@ -18223,14 +19828,15 @@ window.MwiGuildCreditVersion = "1.2.89";
       let snapshotFailed = false;
       const requiredCreditHrids = result.totals
         .map((item) => item.itemHrid)
-        .filter((itemHrid) => CREDIT_TYPES.some(([creditItemHrid]) => creditItemHrid === itemHrid));
+        .filter((itemHrid) => creditColorByHrid.has(itemHrid));
       const needsMarketSnapshot = requiredCreditHrids.some((itemHrid) => !state.guildTokenCreditHrids.has(itemHrid));
       let creditUnitCosts = {};
+      const booksByCredit = new Map();
       try {
         if (needsMarketSnapshot) {
           await loadSnapshot(false);
           if (refreshId !== state.upgradeRefreshId) return;
-          creditUnitCosts = bestCreditUnitCosts();
+          creditUnitCosts = bestCreditUnitCosts(booksByCredit);
         }
       } catch (_) {
         snapshotFailed = true;
@@ -18243,11 +19849,12 @@ window.MwiGuildCreditVersion = "1.2.89";
         autoGuildTokenBudget: state.autoGuildTokenBudget
       });
       updateGuildTokenBudgetControl(panel, estimate, hasInventory);
-      if (!snapshotFailed && needsMarketSnapshot) creditMaterialPlans = bestCreditMaterialPlans(estimate);
+      if (!snapshotFailed && needsMarketSnapshot)
+        creditMaterialPlans = bestCreditMaterialPlans(estimate, booksByCredit);
       let guideEstimate = estimate;
       let guideCreditMaterialPlans = creditMaterialPlans;
       const activeGuidePlanInputs = state.upgradePlans.flatMap((plan) => {
-        const entry = entries.find((candidate) => candidate.hrid === plan.guildBuffHrid);
+        const entry = entriesByHrid.get(plan.guildBuffHrid);
         if (!entry) return [];
         const currentLevel = currentGuildBuffLevel(entry);
         if (currentLevel >= plan.targetLevel) return [];
@@ -18269,14 +19876,15 @@ window.MwiGuildCreditVersion = "1.2.89";
             autoGuildTokenBudget: state.autoGuildTokenBudget
           });
           guideCreditMaterialPlans =
-            !snapshotFailed && needsMarketSnapshot ? bestCreditMaterialPlans(guideEstimate) : null;
+            !snapshotFailed && needsMarketSnapshot ? bestCreditMaterialPlans(guideEstimate, booksByCredit) : null;
         } else {
           guideEstimate = null;
           guideCreditMaterialPlans = null;
         }
       }
       setShrineGuideContext({
-        plans: shrineGuidePlans(entries),
+        guildStatus: state.guildStatus,
+        plans: shrineGuidePlans(entries, shrineLevelsByHrid),
         estimate: guideEstimate,
         creditMaterialPlans: guideCreditMaterialPlans || {}
       });
@@ -18326,17 +19934,18 @@ window.MwiGuildCreditVersion = "1.2.89";
       return {
         shrines: entries
           .filter((e) => /^\/guild_buffs\/(tempo|scholar)_(skilling|life)$/.test(e.hrid))
-          .map((e) => ({
-            hrid: e.hrid,
-            level: state.guildBuffLevels == null ? null : currentGuildBuffLevel(e),
-            maxLevel:
-              guildShrineLevelByHrid(e.detail.shrineHrid) === null
-                ? currentGuildBuffLevel(e)
-                : Math.min(e.maxLevel, guildShrineLevelByHrid(e.detail.shrineHrid)),
-            capacityKnown: guildShrineLevelByHrid(e.detail.shrineHrid) !== null,
-            detail: JSON.parse(JSON.stringify(e.detail)),
-            effects: core.guildBuffLevelEffects(e.detail)
-          })),
+          .map((e) => {
+            const cap = guildShrineLevelByHrid(e.detail.shrineHrid);
+            const currentLevel = currentGuildBuffLevel(e);
+            return {
+              hrid: e.hrid,
+              level: state.guildBuffLevels == null ? null : currentLevel,
+              maxLevel: cap === null ? currentLevel : Math.min(e.maxLevel, cap),
+              capacityKnown: cap !== null,
+              detail: JSON.parse(JSON.stringify(e.detail)),
+              effects: core.guildBuffLevelEffects(e.detail)
+            };
+          }),
         inventoryKnown: Array.isArray(state.characterItems),
         inventory: inventoryItemCounts(),
         unitCosts,
@@ -18409,8 +20018,8 @@ window.MwiGuildCreditVersion = "1.2.89";
     }
     const label = (key, values) => escapeHtml(t(key, values));
     const size = (entries) => `${(transferApi.byteSize(entries) / 1024).toFixed(1)} KiB`;
-    function render() {
-      let markup = `<section class="mwi-settings-block" data-cache-transfer aria-labelledby="mwi-cache-title" aria-busy="${busy}"><div class="mwi-settings-block-heading"><h4 id="mwi-cache-title">${label("cacheTitle")}</h4></div><p class="mwi-trial-help">${label("cacheScope")}</p><p class="mwi-trial-help">${label("cacheBoundary")}</p>`;
+    function renderBody() {
+      let markup = `<div class="mwi-settings-block-heading"><h4 id="mwi-cache-title">${label("cacheTitle")}</h4></div><p class="mwi-trial-help">${label("cacheScope")}</p><p class="mwi-trial-help">${label("cacheBoundary")}</p>`;
       if (phase === "verify" || phase === "import") markup += `<p class="mwi-trial-notice">${label("cachePaused")}</p>`;
       if (phase === "done") {
         markup += `<button type="button" data-cache-action="reload">${label("cacheReload")}</button>`;
@@ -18419,22 +20028,36 @@ window.MwiGuildCreditVersion = "1.2.89";
       } else {
         markup += `<div class="mwi-trial-controls"><button type="button" data-cache-action="export"${busy ? " disabled" : ""}>${label("cacheExport")}</button><button type="button" data-cache-action="export-clear"${busy ? " disabled" : ""}>${label("cacheExportClear")}</button></div><label class="mwi-settings-switch-copy" for="mwi-cache-import">${label("cacheImport")}</label><input id="mwi-cache-import" data-cache-file="import" type="file" style="width:100%;max-width:100%;min-width:0" accept=".json,application/json"${busy ? " disabled" : ""}>`;
         if (phase === "import") {
-          const count = (status) => plan.entries.filter((entry) => entry.status === status).length;
-          markup += `<div data-cache-preview><p class="mwi-trial-meta">${label("cacheImportSummary", { added: count("new"), duplicates: count("duplicate"), conflicts: count("conflict"), size: size(plan.entries) })}</p><p class="mwi-trial-help">${label("cacheImportHint")}</p><ul class="mwi-trial-import-list" tabindex="0" aria-label="${label("cacheImportPreview")}">${plan.entries.map((entry) => `<li><strong>${label(`cacheStatus_${entry.status}`)}</strong><span style="overflow-wrap:anywhere">${escapeHtml(entry.key)}</span></li>`).join("")}</ul>${count("conflict") ? `<label class="mwi-settings-switch"><span class="mwi-settings-switch-copy">${label("cacheOverwrite")}</span><input data-cache-overwrite type="checkbox"${overwrite ? " checked" : ""}${busy ? " disabled" : ""}></label>` : ""}<div class="mwi-trial-controls"><button type="button" data-cache-action="import"${busy || !(count("new") + (overwrite ? count("conflict") : 0)) ? " disabled" : ""}>${label(overwrite && count("conflict") ? "cachePrepareReplace" : "cacheConfirmImport")}</button><button type="button" data-cache-action="cancel"${busy ? " disabled" : ""}>${label("cacheCancel")}</button></div></div>`;
+          let added = 0;
+          let duplicates = 0;
+          let conflicts = 0;
+          for (const entry of plan.entries) {
+            if (entry.status === "new") added += 1;
+            else if (entry.status === "duplicate") duplicates += 1;
+            else if (entry.status === "conflict") conflicts += 1;
+          }
+          markup += `<div data-cache-preview><p class="mwi-trial-meta">${label("cacheImportSummary", { added, duplicates, conflicts, size: size(plan.entries) })}</p><p class="mwi-trial-help">${label("cacheImportHint")}</p><ul class="mwi-trial-import-list" tabindex="0" aria-label="${label("cacheImportPreview")}">${plan.entries.map((entry) => `<li><strong>${label(`cacheStatus_${entry.status}`)}</strong><span style="overflow-wrap:anywhere">${escapeHtml(entry.key)}</span></li>`).join("")}</ul>${conflicts ? `<label class="mwi-settings-switch"><span class="mwi-settings-switch-copy">${label("cacheOverwrite")}</span><input data-cache-overwrite type="checkbox"${overwrite ? " checked" : ""}${busy ? " disabled" : ""}></label>` : ""}<div class="mwi-trial-controls"><button type="button" data-cache-action="import"${busy || !(added + (overwrite ? conflicts : 0)) ? " disabled" : ""}>${label(overwrite && conflicts ? "cachePrepareReplace" : "cacheConfirmImport")}</button><button type="button" data-cache-action="cancel"${busy ? " disabled" : ""}>${label("cacheCancel")}</button></div></div>`;
         }
       }
       return (
         markup +
-        `<p class="mwi-settings-status" data-cache-status role="status" aria-live="polite" aria-atomic="true">${notice.key ? label(notice.key, notice.values) : ""}</p></section>`
+        `<p class="mwi-settings-status" data-cache-status role="status" aria-live="polite" aria-atomic="true">${notice.key ? label(notice.key, notice.values) : ""}</p>`
       );
+    }
+    function render() {
+      return `<section class="mwi-settings-block" data-cache-transfer aria-labelledby="mwi-cache-title" aria-busy="${busy}">${renderBody()}</section>`;
     }
     function refresh() {
       const host = document.querySelector("[data-cache-transfer]");
       if (!host) return;
       const focused = document.activeElement;
-      const action = host.contains(focused) ? focused?.dataset?.cacheAction : null;
-      host.outerHTML = render();
-      if (action) document.querySelector(`[data-cache-action="${action}"]`)?.focus({ preventScroll: true });
+      const inHost = host.contains(focused);
+      const action = inHost ? focused?.dataset?.cacheAction : null;
+      const overwriteFocused = inHost && Boolean(focused?.matches?.("[data-cache-overwrite]"));
+      host.setAttribute("aria-busy", String(busy));
+      host.innerHTML = renderBody();
+      if (overwriteFocused) host.querySelector("[data-cache-overwrite]")?.focus({ preventScroll: true });
+      else if (action) host.querySelector(`[data-cache-action="${action}"]`)?.focus({ preventScroll: true });
     }
     function report(error) {
       notice = {
@@ -18615,11 +20238,12 @@ window.MwiGuildCreditVersion = "1.2.89";
 // SOURCE: src/ui/settings-view.js
 (function (root, factory) {
   const api = factory(
-    typeof module !== "undefined" && module.exports ? require("./shrine-effects.js") : root.MwiGuildShrineEffects
+    typeof module !== "undefined" && module.exports ? require("./shrine-effects.js") : root.MwiGuildShrineEffects,
+    typeof module !== "undefined" && module.exports ? require("./dom.js") : root.MwiGuildCreditDom
   );
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   root.MwiGuildCreditSettingsView = api;
-})(typeof globalThis !== "undefined" ? globalThis : this, function (effectApi) {
+})(typeof globalThis !== "undefined" ? globalThis : this, function (effectApi, domApi) {
   "use strict";
 
   const HELP_SECTIONS = [
@@ -18785,17 +20409,10 @@ window.MwiGuildCreditVersion = "1.2.89";
 
     function renderHelp() {
       const sections = HELP_SECTIONS.map(([title, topics]) => {
-        const body = topics
-          .map(
-            ([heading, keys]) =>
-              `<div><dt>${escapeHtml(t(heading))}</dt><dd>${keys
-                .flatMap((key) => t(key).split("\n"))
-                .filter(Boolean)
-                .map((paragraph) => `<p>${escapeHtml(paragraph)}</p>`)
-                .join("")}</dd></div>`
-          )
-          .join("");
-        return `<details class="mwi-context-help" data-settings-help-topic="${title}"${state.openHelpTopics?.includes(title) ? " open" : ""}><summary class="mwi-help-toggle" id="mwi-help-${title}">${escapeHtml(t(title))}</summary><dl class="mwi-help-sections">${body}</dl></details>`;
+        const body = domApi.renderHelpSections(
+          topics.map(([heading, keys]) => [t(heading), keys.map((key) => t(key)).join("\n")])
+        );
+        return `<details class="mwi-context-help" data-settings-help-topic="${title}"${state.openHelpTopics?.includes(title) ? " open" : ""}><summary class="mwi-help-toggle" id="mwi-help-${title}">${escapeHtml(t(title))}</summary>${body}</details>`;
       }).join("");
       return `<section class="mwi-settings-block mwi-settings-help" data-role="settings-help" aria-labelledby="mwi-settings-help-heading"><div class="mwi-settings-block-heading"><h4 id="mwi-settings-help-heading">${escapeHtml(t("settingsHelp"))}</h4></div>${sections}</section>`;
     }
@@ -18803,7 +20420,7 @@ window.MwiGuildCreditVersion = "1.2.89";
     function renderSettingsContent(snapshot) {
       return `<section class="mwi-settings-block" aria-labelledby="mwi-settings-autofill-heading"><div class="mwi-settings-block-heading"><h4 id="mwi-settings-autofill-heading">${escapeHtml(t("shrineAutofillRange"))}</h4></div>${renderShrineAutofillSettings(snapshot)}</section>
       <section class="mwi-settings-block" aria-labelledby="mwi-settings-interface-heading"><div class="mwi-settings-block-heading"><h4 id="mwi-settings-interface-heading">${escapeHtml(t("interfaceVisibility"))}</h4></div>
-      <form class="mwi-settings-name" data-role="settings-sidebar-name-form"><label for="mwi-settings-sidebar-name">${escapeHtml(t("sidebarDisplayName"))}</label><div class="mwi-settings-name-controls"><input id="mwi-settings-sidebar-name" data-role="settings-sidebar-name" type="text" value="${escapeHtml(state.sidebarDisplayName || "")}" placeholder="${escapeHtml(t("sidebarCredit"))}" autocomplete="off"><button id="mwi-settings-sidebar-name-save" type="submit">${escapeHtml(t("sidebarNameSave"))}</button><button id="mwi-settings-sidebar-name-reset" type="button">${escapeHtml(t("sidebarNameReset"))}</button></div></form>
+      <form class="mwi-settings-name" data-role="settings-sidebar-name-form"><label for="mwi-settings-sidebar-name">${escapeHtml(t("sidebarDisplayName"))}</label><div class="mwi-settings-name-controls"><input id="mwi-settings-sidebar-name" data-role="settings-sidebar-name" type="text" value="${escapeHtml(state.sidebarDisplayName || "")}" placeholder="${escapeHtml(t("sidebarCredit"))}" autocomplete="off"><button id="mwi-settings-sidebar-name-save" type="submit">${escapeHtml(t("sidebarNameSave"))}</button><button id="mwi-settings-sidebar-name-reset" data-role="settings-sidebar-name-reset" type="button">${escapeHtml(t("sidebarNameReset"))}</button></div></form>
       <label class="mwi-settings-switch"><span class="mwi-settings-switch-copy"><strong>${escapeHtml(t("showConstructionView"))}</strong></span><input id="mwi-settings-show-construction" class="mwi-settings-switch-input" data-role="settings-show-construction" type="checkbox" role="switch"></label>
       <label class="mwi-settings-switch"><span class="mwi-settings-switch-copy"><strong>${escapeHtml(t("showTrialHistoryView"))}</strong></span><input id="mwi-settings-show-trials" class="mwi-settings-switch-input" data-role="settings-show-trials" type="checkbox" role="switch"></label></section>${renderStorageTransfer()}${renderHelp()}`;
     }
@@ -18910,6 +20527,7 @@ window.MwiGuildCreditVersion = "1.2.89";
 
     const SHRINE_GUIDE_STYLE_ID = "mwi-shrine-guide-native-style";
     const SHRINE_GUIDE_QUANTITY_HINT_ID = "mwi-shrine-guide-quantity-hint";
+    const creditColorByHrid = new Map(CREDIT_TYPES);
     let autofillInput = null;
     let autofillSignature = "";
 
@@ -19070,16 +20688,8 @@ window.MwiGuildCreditVersion = "1.2.89";
       scheduleGuildExchangeAdvisor();
     }
 
-    function markShrineGuideNode(node, role, color) {
-      if (!node || !node.setAttribute) return false;
-      node.setAttribute("data-mwi-shrine-guide", role);
-      if (node.style) node.style.setProperty("--mwi-guide-color", color || "#63e6c8");
-      state.shrineGuideObservedNodes.add(node);
-      return true;
-    }
-
     function guideCreditColor(itemHrid) {
-      return CREDIT_TYPES.find(([candidate]) => candidate === itemHrid)?.[1] || "#63e6c8";
+      return creditColorByHrid.get(itemHrid) || "#63e6c8";
     }
 
     function visibleGuideNode(node) {
@@ -19089,28 +20699,46 @@ window.MwiGuildCreditVersion = "1.2.89";
       return rect.width > 0 && rect.height > 0 && style.display !== "none" && style.visibility !== "hidden";
     }
 
-    function nativeUseNodes(fragment) {
+    function buildUseIndex() {
+      const byFragment = new Map();
+      for (const use of document.querySelectorAll("use")) {
+        const href = use.getAttribute("href") || use.getAttribute("xlink:href") || "";
+        const hash = href.lastIndexOf("#");
+        if (hash < 0) continue;
+        const fragment = href.slice(hash + 1);
+        let list = byFragment.get(fragment);
+        if (!list) {
+          list = [];
+          byFragment.set(fragment, list);
+        }
+        list.push(use);
+      }
+      return byFragment;
+    }
+
+    function nativeUseNodes(fragment, useIndex) {
+      if (useIndex) return useIndex.get(fragment) || [];
       return Array.from(document.querySelectorAll("use")).filter((use) => {
         const href = use.getAttribute("href") || use.getAttribute("xlink:href") || "";
         return href.endsWith(`#${fragment}`);
       });
     }
 
-    function nativeCreditCards(itemHrid) {
+    function nativeCreditCards(itemHrid, useIndex) {
       const fragment = String(itemHrid || "")
         .split("/")
         .pop();
-      return nativeUseNodes(fragment).flatMap((use) => {
+      return nativeUseNodes(fragment, useIndex).flatMap((use) => {
         const tile = use.closest('[class*="GuildPanel_guildTile"]');
         return tile && visibleGuideNode(tile) ? [tile] : [];
       });
     }
 
-    function nativeRecommendedItems(itemHrid) {
+    function nativeRecommendedItems(itemHrid, useIndex) {
       const fragment = String(itemHrid || "")
         .split("/")
         .pop();
-      return nativeUseNodes(fragment).flatMap((use) => {
+      return nativeUseNodes(fragment, useIndex).flatMap((use) => {
         const item = use.closest('[class*="Item_item"]');
         const exchangeSurface =
           item &&
@@ -19119,13 +20747,13 @@ window.MwiGuildCreditVersion = "1.2.89";
       });
     }
 
-    function nativeShrineCards(plan) {
+    function nativeShrineCards(plan, useIndex) {
       const fragment = `guild_shrine_${String(plan.shrineHrid || "")
         .split("/")
         .pop()}`;
       const domainAliases =
         plan.domain === "combat" ? [t("domainCombat"), "Combat"] : [t("domainLife"), "Life", "Skilling"];
-      const cards = nativeUseNodes(fragment).flatMap((use) => {
+      const cards = nativeUseNodes(fragment, useIndex).flatMap((use) => {
         const tile = use.closest('[class*="GuildPanel_guildTile"]');
         return tile && visibleGuideNode(tile) ? [tile] : [];
       });
@@ -19152,7 +20780,9 @@ window.MwiGuildCreditVersion = "1.2.89";
 
     function shrineGuideStatusCopy(model) {
       if (!model || model.status === "inactive") return { title: t("guideReady"), detail: "" };
+      if (model.status === "no_guild") return { title: t("guideNoGuild"), detail: t("guideNoGuildHint") };
       if (model.status === "no_plans") return { title: t("guideNoPlans"), detail: "" };
+      if (model.status === "above_cap") return { title: t("guideAboveCap"), detail: t("guideAboveCapHint") };
       if (model.status === "loading") return { title: t("guideLoading"), detail: t("guideLoadingHint") };
       if (model.status === "complete") return { title: t("guideComplete"), detail: t("guideCompleteHint") };
       if (model.status === "choose_credit") {
@@ -19229,24 +20859,40 @@ window.MwiGuildCreditVersion = "1.2.89";
     }
 
     function applyShrineGuide(model, modal) {
-      clearShrineGuideHighlights();
       updateShrineGuideUi(model);
       if (!state.shrineGuideEnabled || !model || model.status !== "set_quantity") {
         resetShrineGuideAutofill();
         removeShrineGuideQuantityHint();
       }
-      if (!state.shrineGuideEnabled || !model || ["inactive", "no_plans", "complete"].includes(model.status)) return;
+      if (
+        !state.shrineGuideEnabled ||
+        !model ||
+        ["inactive", "no_guild", "no_plans", "above_cap", "complete"].includes(model.status)
+      ) {
+        clearShrineGuideHighlights();
+        return;
+      }
       ensureShrineGuideStyle();
 
+      const desiredNodes = new Map();
+      const stageMark = (node, role, color) => {
+        if (!node || !node.setAttribute) return;
+        desiredNodes.set(node, { role, color: color || "#63e6c8" });
+      };
+      const useIndex = buildUseIndex();
+
+      let foundNativeShrine = false;
       for (const plan of model.targetPlans) {
         const selector = `.mwi-upgrade-plan[data-guild-buff-hrid="${guideAttributeSelectorValue(plan.guildBuffHrid)}"]`;
-        markShrineGuideNode(
+        stageMark(
           state.panel && state.panel.querySelector(selector),
           model.status === "upgrade_shrine" ? "active" : "goal",
           "#9b8cff"
         );
-        for (const card of nativeShrineCards(plan))
-          markShrineGuideNode(card, model.status === "upgrade_shrine" ? "active" : "goal", "#9b8cff");
+        for (const card of nativeShrineCards(plan, useIndex)) {
+          foundNativeShrine = true;
+          stageMark(card, model.status === "upgrade_shrine" ? "active" : "goal", "#9b8cff");
+        }
       }
 
       let foundNativeCredit = false;
@@ -19255,15 +20901,15 @@ window.MwiGuildCreditVersion = "1.2.89";
         const role = active ? "active" : "pending";
         const color = guideCreditColor(step.creditItemHrid);
         const selector = `.mwi-material-row[data-item-hrid="${guideAttributeSelectorValue(step.creditItemHrid)}"]`;
-        markShrineGuideNode(state.panel && state.panel.querySelector(selector), role, color);
-        for (const card of nativeCreditCards(step.creditItemHrid)) {
+        stageMark(state.panel && state.panel.querySelector(selector), role, color);
+        for (const card of nativeCreditCards(step.creditItemHrid, useIndex)) {
           foundNativeCredit = true;
-          markShrineGuideNode(card, role, color);
+          stageMark(card, role, color);
         }
       }
 
       if (model.missingCredits.length && !foundNativeCredit && !modal) {
-        markShrineGuideNode(nativeGuildTab([t("nativeGuildShopTab"), "Shop"]), "active", "#63e6c8");
+        stageMark(nativeGuildTab([t("nativeGuildShopTab"), "Shop"]), "active", "#63e6c8");
       }
       if (model.activeCredit) {
         const step = model.activeCredit;
@@ -19273,19 +20919,34 @@ window.MwiGuildCreditVersion = "1.2.89";
           state.panel.querySelector(
             `[data-guide-item-hrid="${guideAttributeSelectorValue(step.recommendedItemHrid)}"]`
           );
-        markShrineGuideNode(pluginItem, "active", color);
+        stageMark(pluginItem, "active", color);
         if (step.recommendedItemHrid) {
-          for (const item of nativeRecommendedItems(step.recommendedItemHrid))
-            markShrineGuideNode(item, "active", color);
+          for (const item of nativeRecommendedItems(step.recommendedItemHrid, useIndex))
+            stageMark(item, "active", color);
         }
         if (model.status === "set_quantity" && modal && modal.quantityInput) {
-          markShrineGuideNode(modal.quantityInput, "active", color);
+          stageMark(modal.quantityInput, "active", color);
           prefillShrineGuideQuantityInput(modal, step);
           updateShrineGuideQuantityHint(modal, step, color);
         }
       }
-      if (model.status === "upgrade_shrine" && !model.targetPlans.some((plan) => nativeShrineCards(plan).length)) {
-        markShrineGuideNode(nativeGuildTab([t("nativeGuildShopTab"), "Shop"]), "active", "#9b8cff");
+      if (model.status === "upgrade_shrine" && !foundNativeShrine) {
+        stageMark(nativeGuildTab([t("nativeGuildShopTab"), "Shop"]), "active", "#9b8cff");
+      }
+
+      for (const node of state.shrineGuideObservedNodes) {
+        if (desiredNodes.has(node)) continue;
+        if (node && node.removeAttribute) {
+          node.removeAttribute("data-mwi-shrine-guide");
+          if (node.style) node.style.removeProperty("--mwi-guide-color");
+        }
+        state.shrineGuideObservedNodes.delete(node);
+      }
+      for (const [node, { role, color }] of desiredNodes) {
+        if (node.getAttribute?.("data-mwi-shrine-guide") !== role) node.setAttribute("data-mwi-shrine-guide", role);
+        if (node.style && node.style.getPropertyValue?.("--mwi-guide-color") !== color)
+          node.style.setProperty("--mwi-guide-color", color);
+        state.shrineGuideObservedNodes.add(node);
       }
     }
 
@@ -19294,6 +20955,7 @@ window.MwiGuildCreditVersion = "1.2.89";
       const context = state.shrineGuideContext || {};
       const model = shrineGuideApi.deriveShrineGuide({
         enabled: state.shrineGuideEnabled,
+        guildStatus: context.guildStatus ?? state.guildStatus,
         plans: context.plans || [],
         estimate: context.estimate || null,
         creditMaterialPlans: context.creditMaterialPlans || {},
@@ -19343,14 +21005,26 @@ window.MwiGuildCreditVersion = "1.2.89";
         if (Observer) {
           state.shrineGuideObserver = new Observer((mutations) => {
             if (document.hidden) return;
-            if (
-              mutations.some((mutation) =>
-                [...Array.from(mutation.addedNodes || []), ...Array.from(mutation.removedNodes || [])].some(
-                  guideMutationMayMatter
-                )
-              )
-            )
-              scheduleShrineGuide();
+            for (const mutation of mutations) {
+              const added = mutation.addedNodes;
+              if (added) {
+                for (let index = 0; index < added.length; index += 1) {
+                  if (guideMutationMayMatter(added[index])) {
+                    scheduleShrineGuide();
+                    return;
+                  }
+                }
+              }
+              const removed = mutation.removedNodes;
+              if (removed) {
+                for (let index = 0; index < removed.length; index += 1) {
+                  if (guideMutationMayMatter(removed[index])) {
+                    scheduleShrineGuide();
+                    return;
+                  }
+                }
+              }
+            }
           });
           state.shrineGuideObserver.observe(document.body, { childList: true, subtree: true });
         }
@@ -19565,20 +21239,26 @@ window.MwiGuildCreditVersion = "1.2.89";
       exchangeAdvisorFrameTask
     } = dependencies;
 
-    function isVisible(node) {
+    const creditColorByHrid = new Map(CREDIT_TYPES);
+
+    function visibleModalRect(node) {
       const modal = (node && node.closest && node.closest('[class*="Modal_modal"]')) || node;
-      if (!modal || !modal.isConnected || modal.hidden || modal.getAttribute("aria-hidden") === "true") return false;
+      if (!modal || !modal.isConnected || modal.hidden || modal.getAttribute("aria-hidden") === "true") return null;
       const rect = modal.getBoundingClientRect();
       const style = getComputedStyle(modal);
       const opacity = Number(style.opacity);
-      return (
-        rect.width > 0 &&
+      return rect.width > 0 &&
         rect.height > 0 &&
         style.display !== "none" &&
         style.visibility !== "hidden" &&
         style.pointerEvents !== "none" &&
         (!Number.isFinite(opacity) || opacity > 0.01)
-      );
+        ? rect
+        : null;
+    }
+
+    function isVisible(node) {
+      return visibleModalRect(node) !== null;
     }
 
     function findGuildExchangeModal() {
@@ -19594,8 +21274,8 @@ window.MwiGuildCreditVersion = "1.2.89";
             enhancementLevel: enhancementLevelFromIcon(icon)
           }))
           .filter((item) => item.itemHrid);
-        const credit = icons.find((item) => CREDIT_TYPES.some(([hrid]) => hrid === item.itemHrid));
-        const selected = icons.find((item) => !CREDIT_TYPES.some(([hrid]) => hrid === item.itemHrid));
+        const credit = icons.find((item) => creditColorByHrid.has(item.itemHrid));
+        const selected = icons.find((item) => !creditColorByHrid.has(item.itemHrid));
         const { paymentInput, quantityInput } = guildExchangeQuantityInputs(element);
         const paymentQuantity = Number(paymentInput && paymentInput.value);
         const targetQuantity = Number(quantityInput && quantityInput.value);
@@ -19672,7 +21352,8 @@ window.MwiGuildCreditVersion = "1.2.89";
     function positionGuildExchangeAdvisor(ui, modal) {
       const surface = ui && ui.surface;
       if (!surface) return false;
-      if (!modal || !modal.isConnected || !isVisible(modal)) {
+      const modalRect = modal ? visibleModalRect(modal) : null;
+      if (!modalRect) {
         surface.hidden = true;
         return false;
       }
@@ -19685,9 +21366,8 @@ window.MwiGuildCreditVersion = "1.2.89";
         surface.style.visibility = "hidden";
         surface.hidden = false;
       }
-      const modalRect = modal.getBoundingClientRect();
       const surfaceRect = surface.getBoundingClientRect();
-      if (modalRect.width <= 0 || modalRect.height <= 0 || surfaceRect.width <= 0 || surfaceRect.height <= 0) {
+      if (surfaceRect.width <= 0 || surfaceRect.height <= 0) {
         surface.hidden = true;
         surface.style.removeProperty("visibility");
         return false;
@@ -19887,7 +21567,7 @@ window.MwiGuildCreditVersion = "1.2.89";
         modalData,
         {
           creditName,
-          color: CREDIT_TYPES.find(([hrid]) => hrid === modalData.creditItemHrid)?.[1] || "#4fcdb5",
+          color: creditColorByHrid.get(modalData.creditItemHrid) || "#4fcdb5",
           best: replacement ? replacement.best : best,
           selected,
           selectedOptimal,
@@ -19940,6 +21620,22 @@ window.MwiGuildCreditVersion = "1.2.89";
       });
     }
 
+    let repositionFrame = null;
+    function scheduleRepositionGuildExchangeAdvisor() {
+      if (repositionFrame !== null) return;
+      const ui = state.exchangeAdvisorUi;
+      if (!ui || !ui.modal) return;
+      const requestFrame =
+        typeof window.requestAnimationFrame === "function"
+          ? window.requestAnimationFrame.bind(window)
+          : (handler) => window.setTimeout(handler, 0);
+      repositionFrame = requestFrame(() => {
+        repositionFrame = null;
+        const currentUi = state.exchangeAdvisorUi;
+        if (currentUi && currentUi.modal) positionGuildExchangeAdvisor(currentUi, currentUi.modal);
+      });
+    }
+
     function watchGuildExchangeModals() {
       if (!document.body || state.exchangeAdvisorRootObserver) return;
       const Observer = guildExchangeMutationObserver();
@@ -19950,12 +21646,16 @@ window.MwiGuildCreditVersion = "1.2.89";
           scheduleGuildExchangeAdvisor();
           return;
         }
-        if (
-          Array.from(mutations || []).some((mutation) =>
-            Array.from(mutation.addedNodes || []).some(nodeMayContainGuildExchangeModal)
-          )
-        ) {
-          scheduleGuildExchangeAdvisor();
+        if (!mutations) return;
+        for (const mutation of mutations) {
+          const added = mutation.addedNodes;
+          if (!added) continue;
+          for (let index = 0; index < added.length; index += 1) {
+            if (nodeMayContainGuildExchangeModal(added[index])) {
+              scheduleGuildExchangeAdvisor();
+              return;
+            }
+          }
         }
       });
       state.exchangeAdvisorRootObserver.observe(document.body, {
@@ -19964,7 +21664,7 @@ window.MwiGuildCreditVersion = "1.2.89";
       });
       if (!state.exchangeAdvisorListenersInstalled) {
         const reposition = () => {
-          if (state.exchangeAdvisorUi && state.exchangeAdvisorUi.modal) scheduleGuildExchangeAdvisor();
+          if (state.exchangeAdvisorUi && state.exchangeAdvisorUi.modal) scheduleRepositionGuildExchangeAdvisor();
         };
         window.addEventListener("resize", reposition, { passive: true });
         window.addEventListener("orientationchange", reposition, { passive: true });
@@ -20074,6 +21774,16 @@ window.MwiGuildCreditVersion = "1.2.89";
     } = dependencies;
     const sortableControllers = [];
     const numberStepperCleanups = [];
+    const creditTypeSet = new Set(CREDIT_TYPES.map(([hrid]) => hrid));
+
+    function refreshPriceSensitiveViews(panel) {
+      if (state.activeView === "upgrade") {
+        refreshGuildUpgrade(panel);
+      } else {
+        if (state.activeView === "credit") refreshPanel(panel);
+        if (state.shrineGuideEnabled) refreshGuildUpgrade(panel);
+      }
+    }
 
     const panelViewLabels = {
       upgrade: "shrineUpgrade",
@@ -20351,8 +22061,7 @@ window.MwiGuildCreditVersion = "1.2.89";
       state.maxConversionItemUnitPrice = nextValue;
       const persisted = persistPluginUiState();
       setMaxItemUnitPriceError(panel, persisted === false ? "maxItemUnitPriceSaveFailed" : "");
-      refreshPanel(panel);
-      refreshGuildUpgrade(panel);
+      refreshPriceSensitiveViews(panel);
       refreshGuildExchangeAdvisor(true);
       return true;
     }
@@ -20652,8 +22361,7 @@ window.MwiGuildCreditVersion = "1.2.89";
         if (!button || button.dataset.priceReference === state.priceReference) return;
         setPriceReference(button.dataset.priceReference);
         updatePriceReferenceButtons(panel);
-        refreshPanel(panel);
-        refreshGuildUpgrade(panel);
+        refreshPriceSensitiveViews(panel);
         refreshGuildExchangeAdvisor();
       });
       updatePriceReferenceButtons(panel);
@@ -20806,7 +22514,6 @@ window.MwiGuildCreditVersion = "1.2.89";
           constructionView.setGuildPointHistoryOpen(!disclosure.open);
         const button = event.target.closest("button");
         if (!button) return;
-        const definitions = guildBuildingDefinitions();
         if (button.matches('[data-role="toggle-building-picker"]')) {
           const open = button.getAttribute("aria-expanded") !== "true";
           setGuildBuildingPickerOpen(open);
@@ -20815,7 +22522,7 @@ window.MwiGuildCreditVersion = "1.2.89";
         }
         if (button.matches('[data-role="building-tile"]')) {
           const buildingHrid = button.dataset.buildingHrid;
-          const result = addGuildBuildingPlan(definitions, buildingHrid);
+          const result = addGuildBuildingPlan(guildBuildingDefinitions(), buildingHrid);
           if (result.status === "added") {
             refreshConstructionAndFocus(panel, { role: "building-target", buildingHrid });
             return;
@@ -20833,6 +22540,7 @@ window.MwiGuildCreditVersion = "1.2.89";
           return;
         }
         if (button.matches('[data-role="adjust-building-target"]')) {
+          const definitions = guildBuildingDefinitions();
           const definition = definitions.find((entry) => entry.hrid === button.dataset.buildingHrid);
           if (!definition) return;
           const existing = state.buildingPlans.find((plan) => plan.buildingHrid === definition.hrid);
@@ -20848,7 +22556,7 @@ window.MwiGuildCreditVersion = "1.2.89";
           return;
         }
         if (button.matches('[data-role="remove-building-plan"]')) {
-          const result = removeGuildBuildingPlan(definitions, button.dataset.buildingHrid);
+          const result = removeGuildBuildingPlan(guildBuildingDefinitions(), button.dataset.buildingHrid);
           if (result.status !== "removed") return;
           const neighbor = state.buildingPlans[Math.min(result.removedIndex, state.buildingPlans.length - 1)];
           refreshConstructionAndFocus(
@@ -20867,7 +22575,7 @@ window.MwiGuildCreditVersion = "1.2.89";
         }
         if (button.matches('[data-role="toggle-building-steps"]')) {
           const buildingHrid = button.dataset.buildingHrid;
-          const definition = definitions.find((entry) => entry.hrid === buildingHrid);
+          const definition = guildBuildingDefinitions().find((entry) => entry.hrid === buildingHrid);
           if (!definition) return;
           const expanded = toggleGuildBuildingSteps(buildingHrid);
           const group = button.closest(".mwi-construction-group");
@@ -20878,9 +22586,7 @@ window.MwiGuildCreditVersion = "1.2.89";
           button.setAttribute(
             "aria-label",
             t(expanded ? "collapseBuildingSteps" : "expandBuildingSteps", {
-              building: definitions.find((entry) => entry.hrid === buildingHrid)?.nameKey
-                ? t(definition.nameKey)
-                : buildingHrid
+              building: definition.nameKey ? t(definition.nameKey) : buildingHrid
             })
           );
           button.setAttribute("title", button.getAttribute("aria-label"));
@@ -20983,7 +22689,8 @@ window.MwiGuildCreditVersion = "1.2.89";
           state[key] = !state[key];
           section.dataset.collapsed = String(state[key]);
           tokenToggle.setAttribute("aria-expanded", String(!state[key]));
-          tokenToggle.querySelector(".mwi-collapse-icon").textContent = state[key] ? "▸" : "▾";
+          const icon = tokenToggle.querySelector(".mwi-collapse-icon");
+          if (icon) icon.textContent = state[key] ? "▸" : "▾";
           body.hidden = state[key];
           persistPluginUiState();
           return;
@@ -20998,7 +22705,7 @@ window.MwiGuildCreditVersion = "1.2.89";
         const modeButton = event.target.closest('[data-role="toggle-credit-token-mode"]');
         if (modeButton) {
           const creditItemHrid = modeButton.dataset.creditHrid;
-          if (!CREDIT_TYPES.some(([hrid]) => hrid === creditItemHrid)) return;
+          if (!creditTypeSet.has(creditItemHrid)) return;
           if (state.guildTokenCreditHrids.has(creditItemHrid)) state.guildTokenCreditHrids.delete(creditItemHrid);
           else state.guildTokenCreditHrids.add(creditItemHrid);
           updateGuildTokenCreditPlanButton(panel);
@@ -21277,14 +22984,21 @@ window.MwiGuildCreditVersion = "1.2.89";
       return `<section class="mwi-token-value-section" data-token-values-context="${context}" data-collapsed="${String(collapsed)}">${heading}<div class="mwi-token-value-body mwi-token-value-list"${collapsed ? " hidden" : ""}>${rows}</div></section>`;
     }
 
-    function guildTokenValues(groups = creditConversionGroups()) {
+    const tokenRuleByCredit = new Map(GUILD_TOKEN_CREDIT_CONVERSIONS.map((rule) => [rule.creditItemHrid, rule]));
+
+    function buildBooksForConversions(conversions) {
+      const books = Object.create(null);
+      for (const conversion of conversions) {
+        if (!(conversion.itemHrid in books)) books[conversion.itemHrid] = snapshotOrderBook(conversion.itemHrid);
+      }
+      return books;
+    }
+
+    function guildTokenValues(groups = creditConversionGroups(), booksByCredit = null) {
       const ranked = groups.map((group) => {
-        const rule = GUILD_TOKEN_CREDIT_CONVERSIONS.find(
-          (candidate) => candidate.creditItemHrid === group.creditItemHrid
-        );
-        const books = Object.fromEntries(
-          group.conversions.map((conversion) => [conversion.itemHrid, snapshotOrderBook(conversion.itemHrid)])
-        );
+        const rule = tokenRuleByCredit.get(group.creditItemHrid);
+        const books =
+          (booksByCredit && booksByCredit.get(group.creditItemHrid)) || buildBooksForConversions(group.conversions);
         return [group.creditItemHrid, core.rankConversions(group.conversions, books, rule.creditCount)];
       });
       return core.rankGuildTokenCreditValues(GUILD_TOKEN_CREDIT_CONVERSIONS, Object.fromEntries(ranked));
@@ -21359,17 +23073,17 @@ window.MwiGuildCreditVersion = "1.2.89";
         const unfilteredConversionCounts = new Map(
           unfilteredCreditGroups.map((group) => [group.creditItemHrid, group.conversions.length])
         );
+        const booksByCredit = new Map();
         const rankedGroups = creditGroups.map((group) => {
-          const books = Object.fromEntries(
-            group.conversions.map((conversion) => [conversion.itemHrid, snapshotOrderBook(conversion.itemHrid)])
-          );
+          const books = buildBooksForConversions(group.conversions);
+          booksByCredit.set(group.creditItemHrid, books);
           return {
             ...group,
             priceLimited: group.conversions.length < (unfilteredConversionCounts.get(group.creditItemHrid) || 0),
             ranked: core.rankConversions(group.conversions, books, target)
           };
         });
-        const tokenValues = guildTokenValues(creditGroups);
+        const tokenValues = guildTokenValues(creditGroups, booksByCredit);
         status.textContent = "";
         status.hidden = true;
         updateRenderedMarkup(
@@ -21408,7 +23122,6 @@ window.MwiGuildCreditVersion = "1.2.89";
 
 // SOURCE: src/ui/planner-game-reader.js
 // Generated from the planning assistant's web/game-reader.js by scripts/sync-plugin-game-reader.mjs.
-/* eslint-disable no-unused-vars */
 (function () {
   "use strict";
   const userscriptPage = typeof unsafeWindow === "undefined" ? globalThis : unsafeWindow;
@@ -21431,6 +23144,55 @@ window.MwiGuildCreditVersion = "1.2.89";
     }
     return result;
   }
+  var KNOWN_HRIDS = {},
+    UNIQUE_TO_BUFF = {};
+  for (const [u, k, base, step] of [
+    ["experience", "experience", 0.2, 0.005],
+    ["combat", "combat_drop_quantity", 0.2, 0.005],
+    ["gathering", "gathering_quantity", 0.2, 0.005],
+    ["production", "production_efficiency", 0.14, 0.003],
+    ["enhancing", "enhancing_speed", 0.2, 0.005]
+  ]) {
+    const hrid = (KNOWN_HRIDS[k] = "/community_buff_types/" + k);
+    UNIQUE_TO_BUFF["/buff_uniques/" + u + "_community_buff"] = { hrid, base, step };
+  }
+  var ALLOWED_SLOTS = new Set(
+    "head,body,legs,feet,hands,weapon,off_hand,pouch,back,neck,earrings,ring,charm".split(",")
+  );
+  var ks = new Set([...ALLOWED_SLOTS, "trinket"]);
+  var MONSTER_TAILS =
+    "cyclops,dryad,frost_sniper,giant_mantis,giant_scorpion,mimic,pyre_hunter,salamander,shadow_archer,siren".split(
+      ","
+    );
+  var upgradeFieldMap =
+    "damage:CombatDamage,attack_speed:AttackSpeed,cast_speed:CastSpeed,critical_rate:CriticalRate,experience:Experience"
+      .split(",")
+      .map((p) => {
+        const [k, f] = p.split(":");
+        return [k, "labyrinth" + f + "Level"];
+      });
+  var TIER_KEYS = "beginner,novice,adept,veteran,elite,champion".split(",");
+  var achTierSet = new Set(TIER_KEYS);
+  var achRe = /^\/buff_uniques\/achievement_(beginner|novice|adept|veteran|elite|champion)_/;
+  var shRe = /^\/guild_buffs\/([a-z0-9_]+)_(?:combat|skilling)$/;
+  var shaK = (() => {
+    const k = [];
+    for (let n = 2; k.length < 64; n++) {
+      let p = 1;
+      for (let d = 2; d * d <= n; d++)
+        if (n % d === 0) {
+          p = 0;
+          break;
+        }
+      if (p) k.push(Math.floor((Math.cbrt(n) % 1) * 4294967296));
+    }
+    return k;
+  })();
+  var mEnc = mEnc || null,
+    mFib = mFib || null,
+    mNod = mNod || null,
+    mPrf = mPrf || new Map();
+
   function plannerCharacterName(character) {
     return (
       [
@@ -21462,10 +23224,7 @@ window.MwiGuildCreditVersion = "1.2.89";
     const host = String(location.hostname || "")
       .toLowerCase()
       .replace(/^www\./, "");
-    if (
-      location.protocol !== "https:" ||
-      !["milkywayidle.com", "milkywayidlecn.com", "test.milkywayidle.com", "test.milkywayidlecn.com"].includes(host)
-    )
+    if (location.protocol !== "https:" || !/^(?:test\.)?milkywayidle(?:cn)?\.com$/.test(host))
       throw Error(english ? "Open this bookmark on a Milky Way Idle game page." : "請在銀河奶牛遊戲頁面讀取。");
     const doc = pageWindow.document || document;
     const characterOf = (s) => s?.character ?? s?.characterDTO ?? s?.characterInfo;
@@ -21480,12 +23239,26 @@ window.MwiGuildCreditVersion = "1.2.89";
         : null;
     };
     let state;
-    for (const node of doc.querySelectorAll('[class*="GamePage_gamePage"], [class^="GamePage"]')) {
-      for (let f of gameFibers(node)) {
-        for (let depth = 0; f && depth < 64; depth++, f = f.return) if ((state = valid(f))) break;
+    const cf = mFib?.deref?.();
+    if (cf && !(mNod?.deref?.()?.isConnected === true && (state = valid(cf)))) mFib = mNod = null;
+    const cache = (f, n) => {
+      if (typeof WeakRef < "u" && n?.isConnected === true) {
+        mFib = new WeakRef(f);
+        mNod = new WeakRef(n);
+      }
+    };
+    if (!state) {
+      for (const node of doc.querySelectorAll('[class*="GamePage_gamePage"], [class^="GamePage"]')) {
+        for (let f of gameFibers(node)) {
+          for (let depth = 0; f && depth < 64; depth++, f = f.return)
+            if ((state = valid(f))) {
+              cache(f, node);
+              break;
+            }
+          if (state) break;
+        }
         if (state) break;
       }
-      if (state) break;
     }
     for (const game of state ? [] : [pageWindow.mwiHelper?.game, pageWindow.mwi?.game]) {
       state = valid({ stateNode: { state: game?.state ?? game } });
@@ -21498,17 +23271,23 @@ window.MwiGuildCreditVersion = "1.2.89";
       const queue = [
         ...gameFibers(root),
         rawRoot?._reactRootContainer,
-        rawRoot?._reactRootContainer?._internalRoot,
-        ...Array.from(doc.querySelectorAll("div"), (el) => (el?.wrappedJSObject || el)?._reactRootContainer).filter(
-          Boolean
-        )
-      ];
-      while (queue.length && seen.size < 50000) {
-        const f = queue.pop();
+        rawRoot?._reactRootContainer?._internalRoot
+      ].filter(Boolean);
+      if (!queue.length && doc.querySelectorAll) {
+        for (const el of doc.querySelectorAll("div")) {
+          const c = (el?.wrappedJSObject || el)?._reactRootContainer;
+          if (c) queue.push(c);
+        }
+      }
+      for (let i = 0; i < queue.length && seen.size < 50000; i++) {
+        const f = queue[i];
         if (!f || seen.has(f)) continue;
         seen.add(f);
-        if ((state = valid(f))) break;
-        queue.push(f.child, f.sibling, f.current, f.stateNode?.current);
+        if ((state = valid(f))) {
+          cache(f, root);
+          break;
+        }
+        for (const n of [f.child, f.sibling, f.current, f.stateNode?.current]) if (n) queue.push(n);
       }
     }
     if (!state)
@@ -21543,20 +23322,6 @@ window.MwiGuildCreditVersion = "1.2.89";
       if (typeof v === "number" && Number.isFinite(v)) return v;
       if (typeof v === "string" && /^\d+(?:\.\d+)?$/.test(v.trim())) return Number(v.trim());
       return null;
-    };
-    const KNOWN_HRIDS = {
-      experience: "/community_buff_types/experience",
-      combat_drop_quantity: "/community_buff_types/combat_drop_quantity",
-      gathering_quantity: "/community_buff_types/gathering_quantity",
-      production_efficiency: "/community_buff_types/production_efficiency",
-      enhancing_speed: "/community_buff_types/enhancing_speed"
-    };
-    const UNIQUE_TO_BUFF = {
-      "/buff_uniques/experience_community_buff": { hrid: KNOWN_HRIDS.experience, base: 0.2, step: 0.005 },
-      "/buff_uniques/combat_community_buff": { hrid: KNOWN_HRIDS.combat_drop_quantity, base: 0.2, step: 0.005 },
-      "/buff_uniques/gathering_community_buff": { hrid: KNOWN_HRIDS.gathering_quantity, base: 0.2, step: 0.005 },
-      "/buff_uniques/production_community_buff": { hrid: KNOWN_HRIDS.production_efficiency, base: 0.14, step: 0.003 },
-      "/buff_uniques/enhancing_community_buff": { hrid: KNOWN_HRIDS.enhancing_speed, base: 0.2, step: 0.005 }
     };
     const byHrid = new Map();
     const record = (rawHrid, level, expireTime = null) => {
@@ -21594,7 +23359,8 @@ window.MwiGuildCreditVersion = "1.2.89";
       }
     }
 
-    const actMap = state?.communityActionTypeBuffsMap || state?.communityActionTypeBuffs;
+    const actMap =
+      state?.communityActionTypeBuffsDict || state?.communityActionTypeBuffsMap || state?.communityActionTypeBuffs;
     if (actMap) {
       for (const [, list] of gameEntries(actMap, true)) {
         for (const b of Array.isArray(list) ? list : []) {
@@ -21615,13 +23381,11 @@ window.MwiGuildCreditVersion = "1.2.89";
     }
 
     let mooPass = null;
-    const mpMap = state?.mooPassActionTypeBuffsMap || state?.mooPassBuffsMap;
-    if (mpMap != null) {
-      const vals = gameEntries(mpMap, true).map(([, v]) => v);
-      mooPass = vals.some((list) => Array.isArray(list) && list.length > 0);
-    }
+    const mpMap = state?.mooPassActionTypeBuffsDict || state?.mooPassActionTypeBuffsMap || state?.mooPassBuffsMap;
+    if (mpMap != null) mooPass = gameEntries(mpMap, true).some(([, v]) => Array.isArray(v) && v.length > 0);
+    if (mooPass === null && Array.isArray(state?.mooPassBuffs)) mooPass = state.mooPassBuffs.length > 0;
     if (mooPass === null) {
-      for (const src of [state, character, state?.user, state?.account]) {
+      for (const src of [state, state?.characterInfo, character, state?.user, state?.account]) {
         const exp = src?.mooPassExpireTime || src?.mooPassExpiresAt;
         if (typeof exp === "string" && exp) {
           const ts = Date.parse(exp);
@@ -21636,15 +23400,14 @@ window.MwiGuildCreditVersion = "1.2.89";
       }
     }
 
-    if (
-      (byHrid.size === 0 || mooPass === null) &&
-      typeof document !== "undefined" &&
-      typeof document.querySelectorAll === "function"
-    ) {
-      const icons = document.querySelectorAll("svg use[href], svg use[xlink\\:href]") || [];
+    const doc = pageWindow.document || (typeof document < "u" ? document : null);
+    if ((byHrid.size === 0 || mooPass === null) && doc?.querySelectorAll) {
+      const icons =
+        doc.querySelectorAll('[class*="Header_"] svg use,[class*="Buff"] svg use,[class*="buff"] svg use') || [];
       for (const useEl of icons) {
         if (typeof useEl?.getAttribute !== "function") continue;
         const href = String(useEl.getAttribute("href") || useEl.getAttribute("xlink:href") || "");
+        if (!href) continue;
         const container =
           (typeof useEl.closest === "function" &&
             useEl.closest('[class*="Buff"], [class*="buff"], [class*="Header_"]')) ||
@@ -21770,9 +23533,6 @@ window.MwiGuildCreditVersion = "1.2.89";
     if (!source || typeof source !== "object") return undefined;
     const ca = "/action_types/combat";
     const lv = new Map((abilities || []).map((r) => [r.abilityHrid, r.level]));
-    const ks = new Set(
-      "head,body,legs,feet,hands,weapon,off_hand,pouch,back,neck,earrings,ring,charm,trinket".split(",")
-    );
     const best = new Map();
     for (const { itemHrid: h, itemLocationHrid: l, enhancementLevel: e, count: c } of items) {
       if (c > 0 && !String(l).includes("market")) best.set(h, Math.max(best.get(h) || 0, e || 0));
@@ -21789,7 +23549,7 @@ window.MwiGuildCreditVersion = "1.2.89";
     const rr = gameEntries(source),
       doc = pageWindow.document || document,
       da = "data-loadout-id";
-    const dm = !rr.some(([, e]) => ord(e) !== undefined) && doc?.querySelectorAll ? new Map() : null;
+    const dm = rr.length > 1 && !rr.some(([, e]) => ord(e) !== undefined) && doc?.querySelectorAll ? new Map() : null;
     if (dm)
       for (const el of doc.querySelectorAll("[" + da + "]")) {
         const i = +(el.getAttribute?.(da) ?? el.dataset?.loadoutId);
@@ -21858,13 +23618,6 @@ window.MwiGuildCreditVersion = "1.2.89";
   }
 
   function extractLabyrinthProfile(state, character, items, abilities) {
-    const MONSTER_TAILS =
-      "cyclops,dryad,frost_sniper,giant_mantis,giant_scorpion,mimic,pyre_hunter,salamander,shadow_archer,siren".split(
-        ","
-      );
-    const ALLOWED_SLOTS = new Set(
-      "head,body,legs,feet,hands,weapon,off_hand,pouch,back,neck,earrings,ring,charm".split(",")
-    );
     const num = (v) => {
       if (typeof v === "number" && Number.isFinite(v)) return v;
       if (typeof v === "string" && /^[+-]?\d+(?:\.\d+)?$/.test(v.trim())) return Number(v.trim());
@@ -21895,13 +23648,6 @@ window.MwiGuildCreditVersion = "1.2.89";
       critical_rate: 0,
       experience: 0
     };
-    const upgradeFieldMap = [
-      ["damage", "labyrinthCombatDamageLevel"],
-      ["attack_speed", "labyrinthAttackSpeedLevel"],
-      ["cast_speed", "labyrinthCastSpeedLevel"],
-      ["critical_rate", "labyrinthCriticalRateLevel"],
-      ["experience", "labyrinthExperienceLevel"]
-    ];
     for (const [key, field] of upgradeFieldMap) {
       const val = clampUpgrade(info?.[field] ?? character?.[field]);
       if (val !== null) {
@@ -21932,7 +23678,7 @@ window.MwiGuildCreditVersion = "1.2.89";
     let coffeeCrate = "";
     let foodCrate = "";
     let cratesDetected = false;
-    if (!runActive && hasSettingCrates) {
+    if (hasSettingCrates && (!runActive || !hasLabCrates)) {
       coffeeCrate = String(setting.labyrinthCoffeeCrateHrid || "");
       foodCrate = String(setting.labyrinthFoodCrateHrid || "");
       cratesDetected = true;
@@ -21942,18 +23688,13 @@ window.MwiGuildCreditVersion = "1.2.89";
       foodCrate = String(lab.foodCrateItemHrid || "");
       cratesDetected = true;
       if (coffeeCrate || foodCrate) detected = true;
-    } else if (hasSettingCrates) {
-      coffeeCrate = String(setting.labyrinthCoffeeCrateHrid || "");
-      foodCrate = String(setting.labyrinthFoodCrateHrid || "");
-      cratesDetected = true;
-      detected = true;
     }
     const crates = { coffee: coffeeCrate, food: foodCrate };
 
     const maxEnhByItem = new Map();
     for (const it of Array.isArray(items) ? items : []) {
-      if (!it?.itemHrid || !(Number(it.count) > 0)) continue;
-      const enh = Math.max(0, Math.floor(Number(it.enhancementLevel || 0)));
+      if (!it?.itemHrid || !(Number(it.count) > 0) || String(it.itemLocationHrid || "").includes("market")) continue;
+      const enh = Math.max(0, Math.min(20, Math.floor(Number(it.enhancementLevel || 0))));
       const prev = maxEnhByItem.get(it.itemHrid);
       if (prev === undefined || enh > prev) maxEnhByItem.set(it.itemHrid, enh);
     }
@@ -21988,6 +23729,7 @@ window.MwiGuildCreditVersion = "1.2.89";
     const skipThresholds = {};
 
     if (setting) {
+      let curAb = null;
       for (const tail of MONSTER_TAILS) {
         const monsterHrid = "/monsters/" + tail;
         const suffix = toPascal(tail);
@@ -22010,6 +23752,7 @@ window.MwiGuildCreditVersion = "1.2.89";
         detected = true;
         if (!rawLoadout) continue;
         const equipment = {};
+        let th = false;
         for (const [locKey, rawRef] of gameEntries(rawLoadout.wearableMap, true)) {
           const parsed = parseGameWearable(rawRef);
           if (!parsed || typeof parsed.itemHrid !== "string" || !parsed.itemHrid) continue;
@@ -22018,23 +23761,35 @@ window.MwiGuildCreditVersion = "1.2.89";
             .replace(/^\/item_locations\//, "")
             .replace(/^\/equipment_types\//, "");
           const slot = rawSlot === "main_hand" || rawSlot === "two_hand" ? "weapon" : rawSlot;
-          if (!ALLOWED_SLOTS.has(slot)) continue;
+          if (!ALLOWED_SLOTS.has(slot) || (slot === "weapon" && th)) continue;
           const enh = rawLoadout.useExactEnhancement
             ? parsed.enhancementLevel
             : (maxEnhByItem.get(parsed.itemHrid) ?? parsed.enhancementLevel);
-          equipment[slot] = { itemHrid: parsed.itemHrid, enhancementLevel: Math.max(0, Math.floor(enh)) };
+          equipment[slot] = { itemHrid: parsed.itemHrid, enhancementLevel: Math.max(0, Math.min(20, Math.floor(enh))) };
+          if (rawSlot === "two_hand") th = true;
         }
-        const abMap = rawLoadout.abilityMap || {};
+        if (th) delete equipment.off_hand;
+        const rawAbMap = rawLoadout.abilityMap || {};
+        const useCurrentAbilities = rawLoadout.actionTypeHrid === "" && gameEntries(rawAbMap, true).length === 0;
+        if (useCurrentAbilities && !curAb) {
+          curAb = {};
+          const rawCur = state?.characterAbilityMap ?? state?.characterAbilityDict ?? state?.characterAbilities;
+          for (const [, v] of gameEntries(rawCur, true)) {
+            const sn = Number(v?.slotNumber || 0);
+            if (sn >= 1 && sn <= 5 && v?.abilityHrid) curAb[sn] = String(v.abilityHrid);
+          }
+        }
+        const abMap = useCurrentAbilities ? curAb : rawAbMap;
         const abList = [];
         for (let slot = 1; slot <= 5; slot += 1) {
-          const abHrid = String(abMap[slot] || abMap[String(slot)] || "");
+          const abHrid = String(gameEntry(abMap, slot) || "");
           if (!abHrid) {
             abList.push({ abilityHrid: "", level: 1 });
           } else {
             abList.push({ abilityHrid: abHrid, level: abilityLevelByHrid.get(abHrid) || 1 });
           }
         }
-        const rawTrigMap = rawLoadout.abilityCombatTriggersMap;
+        const rawTrigMap = useCurrentAbilities ? null : rawLoadout.abilityCombatTriggersMap;
         const rawTrigEntries = gameEntries(rawTrigMap, true);
         const triggerMap = {};
         if (rawTrigEntries.length > 0) {
@@ -22080,7 +23835,6 @@ window.MwiGuildCreditVersion = "1.2.89";
   }
 
   function extractCharacterAchievements(state, character) {
-    const TIER_KEYS = ["beginner", "novice", "adept", "veteran", "elite", "champion"];
     const achievements = {};
     const achievementTiers = {};
     let foundAnySource = false;
@@ -22093,6 +23847,8 @@ window.MwiGuildCreditVersion = "1.2.89";
       state?.achievementMap,
       character?.achievements
     ];
+    const isDone = (o) =>
+      o?.isCompleted === true || o?.completed === true || Boolean(o?.completedTime || o?.completedAt);
     for (const src of sources) {
       if (!src) continue;
       foundAnySource = true;
@@ -22102,9 +23858,7 @@ window.MwiGuildCreditVersion = "1.2.89";
             achievements[item] = true;
           } else if (item && typeof item === "object") {
             const hrid = String(item.achievementHrid || item.hrid || "");
-            const done =
-              item.isCompleted === true || item.completed === true || Boolean(item.completedTime || item.completedAt);
-            if (hrid.startsWith("/achievements/") && done) achievements[hrid] = true;
+            if (hrid.startsWith("/achievements/") && isDone(item)) achievements[hrid] = true;
           }
         }
       } else {
@@ -22113,8 +23867,7 @@ window.MwiGuildCreditVersion = "1.2.89";
             if (String(k).startsWith("/achievements/")) achievements[String(k)] = true;
           } else if (v && typeof v === "object") {
             const hrid = String(v.achievementHrid || v.hrid || k || "");
-            const done = v.isCompleted === true || v.completed === true || Boolean(v.completedTime || v.completedAt);
-            if (hrid.startsWith("/achievements/") && done) achievements[hrid] = true;
+            if (hrid.startsWith("/achievements/") && isDone(v)) achievements[hrid] = true;
           }
         }
       }
@@ -22127,7 +23880,7 @@ window.MwiGuildCreditVersion = "1.2.89";
       for (const [, list] of gameEntries(buffMap, true)) {
         for (const b of Array.isArray(list) ? list : []) {
           const u = String(b?.uniqueHrid || "");
-          const m = u.match(/^\/buff_uniques\/achievement_(beginner|novice|adept|veteran|elite|champion)_/);
+          const m = achRe.exec(u);
           if (m) achievementTiers[m[1]] = true;
         }
       }
@@ -22141,7 +23894,7 @@ window.MwiGuildCreditVersion = "1.2.89";
         const tail = String(v?.achievementTierHrid || v?.tierHrid || k || "")
           .replace(/^\/achievement_tiers\//, "")
           .toLowerCase();
-        if (!TIER_KEYS.includes(tail)) continue;
+        if (!achTierSet.has(tail)) continue;
         if (v === true || v === 1 || v?.isCompleted === true || v?.completed === true || v?.enabled === true) {
           achievementTiers[tail] = true;
         }
@@ -22160,23 +23913,14 @@ window.MwiGuildCreditVersion = "1.2.89";
   function mwiSha256Hex(input) {
     const str = String(input ?? "");
     let bytes;
-    if (typeof TextEncoder === "function") {
-      bytes = new TextEncoder().encode(str);
+    if (typeof TextEncoder < "u") {
+      bytes = (mEnc || (mEnc = new TextEncoder())).encode(str);
     } else {
       const utf8 = unescape(encodeURIComponent(str));
       bytes = new Uint8Array(utf8.length);
       for (let i = 0; i < utf8.length; i++) bytes[i] = utf8.charCodeAt(i);
     }
-    const K = [
-      0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5, 0xd807aa98,
-      0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174, 0xe49b69c1, 0xefbe4786,
-      0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da, 0x983e5152, 0xa831c66d, 0xb00327c8,
-      0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967, 0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13,
-      0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85, 0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819,
-      0xd6990624, 0xf40e3585, 0x106aa070, 0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a,
-      0x5b9cca4f, 0x682e6ff3, 0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7,
-      0xc67178f2
-    ];
+    const K = shaK;
     let h0 = 0x6a09e667,
       h1 = 0xbb67ae85,
       h2 = 0x3c6ef372,
@@ -22255,7 +23999,13 @@ window.MwiGuildCreditVersion = "1.2.89";
     }
     const env = host.startsWith("test.") ? "test" : "live";
     const scope = account ? "account-proof-v1|" + env : "owner-proof-v1|" + env + "|" + charId;
-    return "v1:" + mwiSha256Hex("mwi-" + scope + "|" + userId + "|" + userCreatedAt);
+    const ck = scope + "|" + userId + "|" + userCreatedAt,
+      hit = mPrf.get(ck);
+    if (hit) return hit;
+    const p = "v1:" + mwiSha256Hex("mwi-" + ck);
+    if (mPrf.size >= 32) mPrf.delete(mPrf.keys().next().value);
+    mPrf.set(ck, p);
+    return p;
   }
 
   function capturePlannerCharacter(lang, game = findMwiGameState(lang)) {
@@ -22276,18 +24026,9 @@ window.MwiGuildCreditVersion = "1.2.89";
     }
     let buffs;
     for (const source of [state, character, state.guild]) {
-      for (const k of [
-        "characterGuildBuffMap",
-        "characterGuildBuffDict",
-        "characterGuildBuffs",
-        "characterGuildBuffLevelMap",
-        "characterGuildBuffLevelDict",
-        "guildBuffLevelMap",
-        "guildBuffLevelDict",
-        "guildBuffLevels",
-        "guildBuffMap",
-        "guildBuffDict"
-      ])
+      for (const k of "characterGuildBuffMap,characterGuildBuffDict,characterGuildBuffs,characterGuildBuffLevelMap,characterGuildBuffLevelDict,guildBuffLevelMap,guildBuffLevelDict,guildBuffLevels,guildBuffMap,guildBuffDict".split(
+        ","
+      ))
         if (source?.[k] != null) {
           buffs = source[k];
           break;
@@ -22353,6 +24094,8 @@ window.MwiGuildCreditVersion = "1.2.89";
       cleanedGameMode === "standard" || cleanedGameMode === "ironcow" || cleanedGameMode === "legacy_ironcow"
         ? cleanedGameMode
         : null;
+    const gb = state.guildBuildingLevelDict ?? state.guildBuildingLevelMap,
+      hasGb = hasGameEntries(gb);
     return {
       schema: "mwi-planner-character-v1",
       server: "api." + host,
@@ -22371,7 +24114,15 @@ window.MwiGuildCreditVersion = "1.2.89";
       ...(currentCombat ? { currentCombat } : {}),
       abilities,
       rooms: levels(state.characterHouseRoomDict ?? state.characterHouseRoomMap, "houseRoomHrid"),
-      shrines: levels(buffs ?? ([null, 0].includes(character.guildId) ? [] : null), "guildBuffHrid"),
+      shrines: [null, 0].includes(character.guildId)
+        ? []
+        : (levels(buffs ?? null, "guildBuffHrid")?.map((r) => {
+            const m = hasGb && shRe.exec(r.guildBuffHrid || "");
+            if (!m) return r;
+            const rc = gameEntry(gb, "/guild_shrines/" + m[1]);
+            const cap = number(typeof rc === "object" && rc !== null ? (rc.level ?? rc.currentLevel) : rc);
+            return { ...r, level: Math.min(r.level || 0, Math.max(0, Math.floor(cap ?? 0))) };
+          }) ?? null),
       ...(ach ? { achievements: ach.achievements, achievementTiers: ach.achievementTiers } : {}),
       communityBuffs: extractLiveCommunityBuffs(state, character),
       ...(labyrinth ? { labyrinth } : {})
@@ -22559,7 +24310,15 @@ window.MwiGuildCreditVersion = "1.2.89";
     const worn = Object.fromEntries(items.map((i) => [i.itemLocationHrid, i]));
     const equipment =
       extractGameLoadouts(
-        { 1: { name: "1", actionTypeHrid: "/action_types/combat", wearableMap: worn, useExactEnhancement: true } },
+        {
+          1: {
+            name: "1",
+            ordinal: 0,
+            actionTypeHrid: "/action_types/combat",
+            wearableMap: worn,
+            useExactEnhancement: true
+          }
+        },
         [],
         []
       )?.[0]?.equipment || {};
@@ -22689,101 +24448,6 @@ window.MwiGuildCreditVersion = "1.2.89";
     return { ...meta, player };
   }
 
-  function findMwiAccountState(host = location.hostname) {
-    const cleanHost = String(host || location.hostname || "")
-      .toLowerCase()
-      .replace(/^www\./, "");
-    const root = (pageWindow.document || document).getElementById("root");
-    const start =
-      root && Object.keys(root).find((k) => k.startsWith("__reactContainer") || k.startsWith("__reactFiber"));
-    const queue = start ? [root[start]] : [];
-    const seen = new Set();
-    let user = null;
-    let characters = null;
-    const pickUser = (obj) => {
-      const u = obj?.user;
-      if (
-        u &&
-        typeof u === "object" &&
-        Number.isSafeInteger(Number(u.id)) &&
-        Number(u.id) > 0 &&
-        typeof u.createdAt === "string" &&
-        u.createdAt.trim()
-      )
-        return u;
-      return null;
-    };
-    const pickChars = (obj) => {
-      for (const key of ["characters", "characterList", "accountCharacters"]) {
-        const list = obj?.[key];
-        if (!Array.isArray(list) || !list.length) continue;
-        const valid = list.filter(
-          (c) => c && typeof c === "object" && Number.isSafeInteger(Number(c.id)) && Number(c.id) > 0
-        );
-        if (valid.length) return valid;
-      }
-      return null;
-    };
-    while (queue.length && seen.size < 2500 && (!user || !characters)) {
-      const f = queue.pop();
-      if (!f || seen.has(f)) continue;
-      seen.add(f);
-      for (const bag of [f.stateNode?.state, f.stateNode?.props, f.memoizedProps, f.memoizedState]) {
-        if (!bag || typeof bag !== "object") continue;
-        if (!user) user = pickUser(bag);
-        if (!characters) characters = pickChars(bag);
-        if (bag.memoizedState && typeof bag.memoizedState === "object") {
-          if (!user) user = pickUser(bag.memoizedState);
-          if (!characters) characters = pickChars(bag.memoizedState);
-        }
-      }
-      queue.push(f.child, f.sibling, f.current, f.stateNode?.current);
-    }
-    return user ? { host: cleanHost, user, characters } : null;
-  }
-
-  // Observe /characterSelect (or /v1/characters) to bind all characters on the same account.
-  async function plannerCharacterSelectProofs(host = location.hostname, fetchCharacters = globalThis.fetch) {
-    const account = findMwiAccountState(host);
-    if (!account?.user?.createdAt) return null;
-    const userId = Number(account.user.id);
-    let chars = Array.isArray(account.characters) ? account.characters : [];
-    if (!chars.length && fetchCharacters) {
-      const test = account.host.startsWith("test.");
-      const domain = account.host.replace(/^test\./, "");
-      const response = await fetchCharacters("https://" + (test ? "api-test." : "api.") + domain + "/v1/characters", {
-        credentials: "include"
-      });
-      if (response.ok) {
-        const body = await response.json();
-        if (Array.isArray(body?.characters)) chars = body.characters;
-      }
-    }
-    const valid = chars
-      .filter((c) => {
-        const id = Number(c?.id);
-        const uid = c?.userID ?? c?.userId;
-        return Number.isSafeInteger(id) && id > 0 && (!uid || Number(uid) === userId);
-      })
-      .slice(0, 4);
-    if (!valid.length) return null;
-    const state = { user: account.user };
-    const accountProof = computeOwnerProof(account.host, state, { id: Number(valid[0].id), userID: userId }, true);
-    if (!accountProof) return null;
-    const proofs = Object.fromEntries(
-      valid
-        .map((c) => [Number(c.id), computeOwnerProof(account.host, state, { id: Number(c.id), userID: userId })])
-        .filter(([, proof]) => Boolean(proof))
-    );
-    if (!Object.keys(proofs).length) return null;
-    return {
-      accountProof,
-      proofs,
-      env: account.host.startsWith("test.") ? "test" : "live",
-      characterIds: Object.keys(proofs).map(Number)
-    };
-  }
-
   // Only the game's own character-selection endpoint is used for legacy account verification.
   async function plannerSiblingProofs(game, fetchCharacters = globalThis.fetch) {
     if (!fetchCharacters || !game.state.user?.createdAt) return {};
@@ -22801,332 +24465,6 @@ window.MwiGuildCreditVersion = "1.2.89";
         .filter((c) => Number.isSafeInteger(c.id) && c.id > 0)
         .map((c) => [c.id, computeOwnerProof(game.host, game.state, { ...game.character, id: c.id })])
     );
-  }
-
-  const PLANNER_COMBAT_ACTION_RE = /^\/actions\/combat\/[a-z0-9_]+$/;
-  const PLANNER_COMBAT_SLOTS = new Set([
-    "head",
-    "body",
-    "legs",
-    "feet",
-    "hands",
-    "weapon",
-    "off_hand",
-    "pouch",
-    "back",
-    "neck",
-    "earrings",
-    "ring",
-    "charm",
-    "trinket"
-  ]);
-  const PLANNER_COMBAT_SKILLS = new Set(["stamina", "intelligence", "attack", "melee", "defense", "ranged", "magic"]);
-
-  function plannerNormalizeTier(raw) {
-    if (raw == null || raw === "") return null;
-    const n = Number(raw);
-    return Number.isInteger(n) && n >= 0 && n <= 5 ? n : null;
-  }
-
-  function plannerExtractBattleUnits(players) {
-    const list = Array.isArray(players) ? players : gameEntries(players).map(([, v]) => v);
-    const out = [];
-    for (const unit of list) {
-      if (!unit || typeof unit !== "object") continue;
-      const cid = Number(unit.character?.id ?? unit.characterId ?? unit.characterID ?? unit.id);
-      const name = plannerCharacterName(unit.character || unit);
-      if (!(Number.isSafeInteger(cid) && cid > 0) && !name) continue;
-      const maxHp = Math.floor(Number(unit.maxHitpoints ?? unit.combatDetails?.maxHitpoints));
-      const maxMp = Math.floor(Number(unit.maxManapoints ?? unit.combatDetails?.maxManapoints));
-      const combatLevel = Math.floor(Number(unit.combatDetails?.combatStats?.combatLevel ?? unit.combatLevel));
-      const rawAbilities = Array.isArray(unit.combatAbilities) ? unit.combatAbilities : unit.abilities;
-      const abilities = Array.isArray(rawAbilities)
-        ? rawAbilities
-            .map((a) => {
-              const hrid = typeof a === "string" ? a : a?.abilityHrid;
-              if (typeof hrid !== "string" || !hrid.startsWith("/abilities/")) return null;
-              const lv = Math.floor(Number(a?.level));
-              return Number.isFinite(lv) && lv > 0 ? { abilityHrid: hrid, level: lv } : { abilityHrid: hrid };
-            })
-            .filter(Boolean)
-            .slice(0, 5)
-        : [];
-      out.push({
-        ...(Number.isSafeInteger(cid) && cid > 0 ? { characterId: cid } : {}),
-        ...(name ? { name } : {}),
-        ...(Number.isFinite(maxHp) && maxHp > 0 ? { maxHitpoints: maxHp } : {}),
-        ...(Number.isFinite(maxMp) && maxMp > 0 ? { maxManapoints: maxMp } : {}),
-        ...(Number.isFinite(combatLevel) && combatLevel > 0 ? { combatLevel } : {}),
-        ...(abilities.length ? { abilities } : {})
-      });
-    }
-    return out;
-  }
-
-  function plannerActiveCombatAction(game, recentActions) {
-    const sources = [
-      game?.state?.characterActions,
-      recentActions,
-      game?.state?.currentActions,
-      game?.state?.currentAction ? [game.state.currentAction] : null
-    ];
-    for (const src of sources) {
-      const rows = Array.isArray(src) ? src : gameEntries(src).map(([, v]) => v);
-      const active = rows.find((row) => row && typeof row === "object" && row.isDone !== true);
-      if (!active) continue;
-      const actionHrid = typeof active.actionHrid === "string" ? active.actionHrid : "";
-      if (!PLANNER_COMBAT_ACTION_RE.test(actionHrid)) return null;
-      const difficultyTier = plannerNormalizeTier(active.difficultyTier ?? active.tier);
-      const partyId = Number(active.partyId ?? active.partyID ?? 0);
-      return {
-        actionHrid,
-        difficultyTier,
-        partyId: Number.isSafeInteger(partyId) && partyId > 0 ? partyId : 0
-      };
-    }
-    return null;
-  }
-
-  // Only returns a result when the player has genuinely started combat (never idle or draft party lobby).
-  function plannerActiveCombat(game, { battleEvent = null, recentActions = null, partyInfo = undefined } = {}) {
-    if (!game?.character?.id) return null;
-    const ownerId = Number(game.character.id);
-    const ownerName = plannerCharacterName(game.character);
-    const info = partyInfo !== undefined ? partyInfo : plannerPartyInfo(game);
-    const party = info ? plannerCurrentParty(game, info) : { id: 0, members: [] };
-    const activeAction = plannerActiveCombatAction(game, recentActions);
-    const isBattleMsg = battleEvent?.type === "new_battle";
-    const battleAction = isBattleMsg
-      ? [battleEvent?.actionHrid, battleEvent?.combatActionHrid, battleEvent?.zoneHrid].find(
-          (v) => typeof v === "string" && PLANNER_COMBAT_ACTION_RE.test(v)
-        )
-      : undefined;
-    const battleMatchesAction = !activeAction || !battleAction || battleAction === activeAction.actionHrid;
-    const battleUnits = isBattleMsg && battleMatchesAction ? plannerExtractBattleUnits(battleEvent.players) : [];
-    const ownerInBattle =
-      isBattleMsg &&
-      battleMatchesAction &&
-      (!battleUnits.length ||
-        battleUnits.some((u) => (u.characterId && u.characterId === ownerId) || (ownerName && u.name === ownerName)));
-    if (!activeAction && !ownerInBattle) return null;
-
-    const partyStatus = String(info?.party?.status || info?.party?.partyStatus || "").toLowerCase();
-    const partyInCombat = Boolean(
-      party.id > 0 &&
-      (activeAction?.partyId === party.id ||
-        (activeAction &&
-          !activeAction.partyId &&
-          party.actionHrid &&
-          party.actionHrid === activeAction.actionHrid &&
-          (battleUnits.length > 1 || info?.party?.isInCombat === true || partyStatus.includes("combat"))) ||
-        (ownerInBattle &&
-          (battleUnits.length > 1 || info?.party?.isInCombat === true || partyStatus.includes("combat"))))
-    );
-
-    const actionHrid = activeAction?.actionHrid || battleAction || (partyInCombat ? party.actionHrid : "");
-    if (!PLANNER_COMBAT_ACTION_RE.test(actionHrid || "")) return null;
-
-    const difficultyTier =
-      activeAction?.difficultyTier ??
-      (battleMatchesAction ? plannerNormalizeTier(battleEvent?.difficultyTier ?? battleEvent?.tier) : null) ??
-      (partyInCombat ? plannerNormalizeTier(party.difficultyTier) : null) ??
-      0;
-
-    return {
-      roomType: partyInCombat || battleUnits.length > 1 ? "party" : "solo",
-      partyId: partyInCombat ? party.id : activeAction?.partyId || 0,
-      actionHrid,
-      difficultyTier,
-      trigger: ownerInBattle ? "new_battle" : "active_action",
-      battleUnits
-    };
-  }
-
-  function plannerExtractWornEquipmentFromSnapshot(snap) {
-    const eq = {};
-    let twoHand = false;
-    for (const row of Array.isArray(snap?.items) ? snap.items : []) {
-      const loc = String(row?.itemLocationHrid || "");
-      if (!loc.startsWith("/item_locations/") || loc === "/item_locations/inventory" || loc.includes("market"))
-        continue;
-      const rawSlot = loc.slice("/item_locations/".length);
-      const slot = rawSlot === "main_hand" || rawSlot === "two_hand" ? "weapon" : rawSlot;
-      if (!PLANNER_COMBAT_SLOTS.has(slot)) continue;
-      if (!isGameItemHrid(row.itemHrid) || !(Number(row.count) > 0)) continue;
-      if (rawSlot === "two_hand") twoHand = true;
-      eq[slot] = {
-        itemHrid: row.itemHrid,
-        enhancementLevel: Math.max(0, Math.min(20, Math.floor(Number(row.enhancementLevel) || 0)))
-      };
-    }
-    if (twoHand) delete eq.off_hand;
-    return eq;
-  }
-
-  function plannerCanonicalObject(obj) {
-    if (!obj || typeof obj !== "object" || Array.isArray(obj)) return obj;
-    const out = {};
-    for (const key of Object.keys(obj).sort()) out[key] = plannerCanonicalObject(obj[key]);
-    return out;
-  }
-
-  function plannerCombatRoomRecord(game, snap, partyRecord, activeCombat, now = Date.now()) {
-    if (!snap || !activeCombat || !PLANNER_COMBAT_ACTION_RE.test(activeCombat.actionHrid || "")) return null;
-    const env = /test[.-]/.test(String(snap.server || game?.host || "")) ? "test" : "live";
-    const characterId = Number(snap.characterId);
-    if (!Number.isSafeInteger(characterId) || characterId <= 0) return null;
-    const ownerKey = env + ":" + characterId;
-
-    const levels = {};
-    for (const row of Array.isArray(snap.skills) ? snap.skills : []) {
-      const sk = String(row?.id || "")
-        .split("/")
-        .pop();
-      const lv = Math.floor(Number(row?.level));
-      if (PLANNER_COMBAT_SKILLS.has(sk) && Number.isFinite(lv) && lv > 0) levels[sk] = lv;
-    }
-    if (!Object.keys(levels).length) return null;
-
-    const abilityLevels = {};
-    for (const row of Array.isArray(snap.abilities) ? snap.abilities : []) {
-      const lv = Math.floor(Number(row?.level));
-      if (typeof row?.abilityHrid === "string" && row.abilityHrid.startsWith("/abilities/") && lv > 0) {
-        abilityLevels[row.abilityHrid] = lv;
-      }
-    }
-    const houseRooms = {};
-    for (const row of Array.isArray(snap.rooms) ? snap.rooms : []) {
-      const lv = Math.floor(Number(row?.level));
-      if (typeof row?.houseRoomHrid === "string" && row.houseRoomHrid.startsWith("/house_rooms/") && lv >= 0) {
-        houseRooms[row.houseRoomHrid] = lv;
-      }
-    }
-    const guildBuffs = {};
-    for (const row of Array.isArray(snap.shrines) ? snap.shrines : []) {
-      const lv = Math.floor(Number(row?.level));
-      if (typeof row?.guildBuffHrid === "string" && row.guildBuffHrid.endsWith("_combat") && lv >= 0) {
-        guildBuffs[row.guildBuffHrid] = lv;
-      }
-    }
-    const achievements =
-      snap.achievements && typeof snap.achievements === "object"
-        ? Object.fromEntries(
-            Object.entries(snap.achievements).filter(([k, v]) => k.startsWith("/achievements/") && v === true)
-          )
-        : {};
-
-    const equipment = plannerExtractWornEquipmentFromSnapshot(snap);
-    const currentCombat = snap.currentCombat && typeof snap.currentCombat === "object" ? snap.currentCombat : {};
-
-    const membersById = new Map();
-    if (activeCombat.roomType === "party") {
-      const partyMembers =
-        partyRecord?.ownerKey === ownerKey &&
-        (!activeCombat.partyId || partyRecord.id === activeCombat.partyId) &&
-        Array.isArray(partyRecord.members)
-          ? partyRecord.members
-          : [];
-      for (const row of partyMembers) {
-        const cid = Number(row?.characterId);
-        if (!Number.isSafeInteger(cid) || cid <= 0 || cid === characterId) continue;
-        membersById.set(cid, {
-          characterId: cid,
-          name: String(row.name || "")
-            .trim()
-            .slice(0, 64),
-          loadoutId: Number(row.loadoutId) || 0,
-          expectsSelectedLoadout: Number(row.loadoutId) > 0,
-          ...(row.loadoutStatus ? { loadoutStatus: row.loadoutStatus } : {}),
-          observed: {
-            hasProfile: Boolean(row.profile?.player),
-            hasLoadout: Boolean(row.loadout?.preset),
-            inBattle: false
-          },
-          ...(row.profile?.player
-            ? { profile: { observedAt: row.profile.observedAt || now, player: row.profile.player } }
-            : {}),
-          ...(row.loadout?.preset
-            ? {
-                loadout: {
-                  observedAt: row.loadoutViewedAt || row.loadout.observedAt || now,
-                  preset: row.loadout.preset
-                }
-              }
-            : {})
-        });
-      }
-      for (const unit of Array.isArray(activeCombat.battleUnits) ? activeCombat.battleUnits : []) {
-        const cid =
-          Number(unit.characterId) ||
-          [...membersById.values()].find((m) => unit.name && m.name === unit.name)?.characterId ||
-          0;
-        if (!Number.isSafeInteger(cid) || cid <= 0 || cid === characterId) continue;
-        const existing = membersById.get(cid) || {
-          characterId: cid,
-          name: String(unit.name || "")
-            .trim()
-            .slice(0, 64),
-          loadoutId: 0,
-          expectsSelectedLoadout: false,
-          observed: { hasProfile: false, hasLoadout: false, inBattle: true }
-        };
-        existing.name =
-          existing.name ||
-          String(unit.name || "")
-            .trim()
-            .slice(0, 64);
-        existing.observed.inBattle = true;
-        const { characterId: _dropCid, ...safeUnit } = unit;
-        if (Object.keys(safeUnit).length) existing.battleUnit = safeUnit;
-        membersById.set(cid, existing);
-      }
-    }
-    const members = [...membersById.values()].sort((a, b) => a.characterId - b.characterId).slice(0, 4);
-    const roomType =
-      activeCombat.roomType === "party" || members.length > 0 || activeCombat.partyId > 0 ? "party" : "solo";
-
-    const signature = JSON.stringify(
-      plannerCanonicalObject({
-        ownerKey,
-        roomType,
-        actionHrid: activeCombat.actionHrid,
-        difficultyTier: activeCombat.difficultyTier,
-        equipment,
-        currentCombat,
-        levels,
-        members: members.map((m) => ({ characterId: m.characterId, loadoutId: m.loadoutId }))
-      })
-    );
-    const id = "cr_" + mwiSha256Hex(signature).slice(0, 20);
-
-    return {
-      schema: "mwi-combat-room-v1",
-      id,
-      ownerKey,
-      server: snap.server,
-      characterId,
-      characterName: snap.name,
-      roomType,
-      partyId: activeCombat.partyId || 0,
-      actionHrid: activeCombat.actionHrid,
-      difficultyTier: activeCombat.difficultyTier,
-      trigger: activeCombat.trigger,
-      firstSeenAt: now,
-      lastSeenAt: now,
-      battleCount: 1,
-      ...(snap.communityBuffs ? { communityBuffs: snap.communityBuffs } : {}),
-      self: {
-        gameMode: snap.gameMode || "standard",
-        levels,
-        abilityLevels,
-        equipment,
-        currentCombat,
-        houseRooms,
-        guildBuffs,
-        achievements
-      },
-      members
-    };
   }
 
   // Invite history also contains passive roster observations. Only read confirmed profile views.
@@ -23250,6 +24588,14 @@ window.MwiGuildCreditVersion = "1.2.89";
     readerOptions = { itemKinds, supplyFields };
     return readerOptions;
   }
+  function fetchWithTimeout(url, options, timeoutMs) {
+    if (typeof AbortController !== "function") return pageWindow.fetch(url, options);
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    return Promise.resolve(pageWindow.fetch(url, { ...options, signal: controller.signal })).finally(() =>
+      clearTimeout(timer)
+    );
+  }
   globalThis.MwiPlannerViewedFragment = (game, raw, loadout, at) =>
     plannerViewedFragment(game, raw, loadout, at, linkReaderOptions());
   function captureStableLinkGame() {
@@ -23282,8 +24628,9 @@ window.MwiGuildCreditVersion = "1.2.89";
     }
     const teammates = teammate ? [teammate] : [];
     let party;
-    if ("partyInfo" in game.state) {
-      const current = plannerCurrentParty(game);
+    const partyInfo = plannerPartyInfo(game);
+    if (partyInfo !== undefined) {
+      const current = plannerCurrentParty(game, partyInfo);
       const ownerKey = (game.host.startsWith("test.") ? "test:" : "live:") + game.character.id;
       const members = current.members.map((row) => {
         const member = {
@@ -23313,7 +24660,7 @@ window.MwiGuildCreditVersion = "1.2.89";
     }
     // The guild reader only returns minimized records belonging to this character.
     try {
-      teammates.push(...(pageWindow.__mwiGuildCreditBridge?.viewedForPlanner?.(game.character.id) || []));
+      teammates.push(...(pageWindow.__mwiGuildCreditBridge?.viewedForPlanner?.(game.character.id, game) || []));
     } catch {
       /* Optional assistant. */
     }
@@ -23322,9 +24669,7 @@ window.MwiGuildCreditVersion = "1.2.89";
       .catch(() => []);
     if (snapshot.accountProof) {
       try {
-        const proofs = await plannerSiblingProofs(game, (url, options) =>
-          pageWindow.fetch(url, { ...options, signal: AbortSignal.timeout(3000) })
-        );
+        const proofs = await plannerSiblingProofs(game, (url, options) => fetchWithTimeout(url, options, 3000));
         if (Object.keys(proofs).length) snapshot.siblingProofs = proofs;
       } catch {
         /* The current character still has its own proof. */
@@ -23435,9 +24780,14 @@ window.MwiGuildCreditVersion = "1.2.89";
   network.watch((origin) => {
     plannerUrl = origin + "/";
     for (const link of document.querySelectorAll("a[" + linkAttribute + "]")) {
-      const target = new URL(link.href);
-      if (!["https://layu.love", "https://layu.shapez.ltd"].includes(target.origin)) continue;
-      link.href = origin + target.pathname + target.search + target.hash;
+      try {
+        const target = new URL(link.href);
+        if (!["https://layu.love", "https://layu.shapez.ltd"].includes(target.origin)) continue;
+        const next = origin + target.pathname + target.search + target.hash;
+        if (link.href !== next) link.href = next;
+      } catch {
+        // Ignore malformed hrefs.
+      }
     }
   });
 
@@ -23468,18 +24818,31 @@ window.MwiGuildCreditVersion = "1.2.89";
       // Fall through to DOM and Clipboard API fallbacks.
     }
     let copied = false;
+    const prevActive = document.activeElement;
     try {
       const ta = document.createElement("textarea");
       ta.value = text;
       ta.setAttribute("readonly", "");
       ta.style.cssText = "position:fixed;top:-9999px;left:-9999px;opacity:0";
       (document.body || document.documentElement)?.appendChild(ta);
-      ta.focus();
+      try {
+        ta.focus({ preventScroll: true });
+      } catch {
+        ta.focus();
+      }
       ta.select();
       copied = Boolean(document.execCommand?.("copy"));
       ta.remove();
     } catch {
       // Fall through to Clipboard API fallback.
+    } finally {
+      try {
+        if (prevActive && prevActive.isConnected !== false && typeof prevActive.focus === "function") {
+          prevActive.focus({ preventScroll: true });
+        }
+      } catch {
+        // Ignore focus restoration errors.
+      }
     }
     if (!copied) {
       try {
@@ -23528,13 +24891,20 @@ window.MwiGuildCreditVersion = "1.2.89";
     if (copied && link) {
       link.href = `${plannerUrl}?mwi_entry=${route}&mwi_clip=1#${route}`;
       flashCopiedHint(link);
-      window.setTimeout(() => {
+      window.clearTimeout(Number(link.dataset?.layuClipTimer || 0));
+      const clipTimer = window.setTimeout(() => {
+        if (link.dataset) delete link.dataset.layuClipTimer;
         if (link.href.includes("mwi_clip=1")) {
-          const target = new URL(link.href);
-          target.searchParams.delete("mwi_clip");
-          link.href = target.href;
+          try {
+            const target = new URL(link.href);
+            target.searchParams.delete("mwi_clip");
+            link.href = target.href;
+          } catch {
+            // Ignore malformed hrefs.
+          }
         }
       }, 5000);
+      if (link.dataset) link.dataset.layuClipTimer = String(clipTimer);
     }
     return copied;
   }
@@ -23564,23 +24934,37 @@ window.MwiGuildCreditVersion = "1.2.89";
         return;
       stop();
       const data = await payload;
-      if (data && !tab.closed)
-        tab.postMessage({ type: "mwi-planner-delivery", id, kind, payload: data }, target.origin);
+      if (data && !tab.closed) {
+        try {
+          tab.postMessage({ type: "mwi-planner-delivery", id, kind, payload: data }, target.origin);
+        } catch {
+          // Ignore closed or unreachable target tab.
+        }
+      }
     }
     const deadline = Date.now() + 60000;
     const timer = window.setInterval(() => {
       if (tab.closed || Date.now() > deadline) return stop();
-      if (target) tab.postMessage({ type: "mwi-planner-offer", id }, target.origin);
+      if (target) {
+        try {
+          tab.postMessage({ type: "mwi-planner-offer", id }, target.origin);
+        } catch {
+          stop();
+        }
+      }
     }, 300);
     window.addEventListener("message", ready);
-    network.resolve().then((origin) => {
-      if (tab.closed) return stop();
-      target = new URL(origin);
-      target.hash = route;
-      if (kind === "bundle") target.searchParams.set("mwi_entry", route);
-      target.searchParams.set("handoff", id);
-      tab.location.replace(target.href);
-    });
+    network
+      .resolve()
+      .then((origin) => {
+        if (tab.closed) return stop();
+        target = new URL(origin);
+        target.hash = route;
+        if (kind === "bundle") target.searchParams.set("mwi_entry", route);
+        target.searchParams.set("handoff", id);
+        tab.location.replace(target.href);
+      })
+      .catch(() => stop());
     return true;
   }
 
@@ -23619,8 +25003,12 @@ window.MwiGuildCreditVersion = "1.2.89";
         if (network.isFresh()) return;
         event.preventDefault();
         network.resolve().then((origin) => {
-          const target = new URL(link.href);
-          link.href = origin + target.pathname + target.search + target.hash;
+          try {
+            const target = new URL(link.href);
+            link.href = origin + target.pathname + target.search + target.hash;
+          } catch {
+            // Keep existing href if malformed.
+          }
           link.click();
         });
       };
@@ -23651,14 +25039,45 @@ window.MwiGuildCreditVersion = "1.2.89";
     if (root.hasAttribute(ownerAttribute)) {
       if (!root.hasAttribute("data-layu-planner-sidebar-arrival")) {
         root.setAttribute("data-layu-planner-sidebar-arrival", "");
+        const linkSel = "a[" + linkAttribute + "]";
+        let upgradeQueued = false;
         const upgrade = () => {
-          for (const link of root.querySelectorAll("a[" + linkAttribute + "]")) {
+          upgradeQueued = false;
+          for (const link of root.querySelectorAll(linkSel)) {
             const route = link.getAttribute(linkAttribute);
-            if (["labyrinth", "simulator"].includes(route))
-              link.href = plannerUrl + "?mwi_entry=" + route + "#" + route;
+            if (!["labyrinth", "simulator"].includes(route)) continue;
+            if (link.href.includes("mwi_clip=1")) continue;
+            const next = plannerUrl + "?mwi_entry=" + route + "#" + route;
+            if (link.href !== next) link.href = next;
           }
         };
-        new MutationObserver(upgrade).observe(root, { childList: true, subtree: true });
+        const scheduleUpgrade = () => {
+          if (upgradeQueued) return;
+          upgradeQueued = true;
+          if (typeof window.requestAnimationFrame === "function") {
+            window.requestAnimationFrame(upgrade);
+          } else {
+            Promise.resolve().then(upgrade);
+          }
+        };
+        const hasPlannerLink = (nodes) => {
+          if (!nodes || !nodes.length) return false;
+          for (let i = 0; i < nodes.length; i++) {
+            const node = nodes[i];
+            if (node?.nodeType === 1 && (node.matches?.(linkSel) || node.querySelector?.(linkSel))) {
+              return true;
+            }
+          }
+          return false;
+        };
+        new MutationObserver((records) => {
+          for (let i = 0; i < records.length; i++) {
+            if (hasPlannerLink(records[i].addedNodes) || hasPlannerLink(records[i].removedNodes)) {
+              scheduleUpgrade();
+              return;
+            }
+          }
+        }).observe(root, { childList: true, subtree: true });
         upgrade();
       }
       return;
@@ -23678,8 +25097,11 @@ window.MwiGuildCreditVersion = "1.2.89";
     });
     const [labyrinth, simulator] = entries;
 
+    let lastLocale = "";
     function localize() {
       const locale = readLocale();
+      if (locale === lastLocale) return;
+      lastLocale = locale;
       const [hint, ...names] = /^zh-(?:tw|hk|mo|hant)(?:-|$)/i.test(locale)
         ? ["在新分頁開啟", "迷宮配裝最佳化 LAYU", "超級戰鬥模擬器 LAYU"]
         : /^zh(?:-|$)/i.test(locale)
@@ -23691,11 +25113,45 @@ window.MwiGuildCreditVersion = "1.2.89";
         if (!link.dataset?.layuHintTimer && link.textContent !== name) {
           link.textContent = name;
         }
-        link.setAttribute("aria-label", `${name} (${hint})`);
+        const ariaLabel = `${name} (${hint})`;
+        if (link.getAttribute?.("aria-label") !== ariaLabel) {
+          link.setAttribute("aria-label", ariaLabel);
+        }
       });
     }
 
-    const localeObserver = new MutationObserver(localize);
+    const isOwnEntry = (node) => {
+      const el = node?.nodeType === 1 ? node : node?.parentElement;
+      return Boolean(el && entries.some((entry) => entry === el || entry.contains?.(el)));
+    };
+    const localeObserver = new MutationObserver((records) => {
+      if (records.every((record) => isOwnEntry(record.target))) return;
+      localize();
+    });
+
+    let observingRoot = false;
+    const sidebarObserver = new MutationObserver((records) => {
+      if (!sidebar?.isConnected || records.some((record) => record.target === sidebar)) mount();
+    });
+
+    function watchSidebar() {
+      if (sidebar?.isConnected) {
+        if (observingRoot) {
+          sidebarObserver.disconnect();
+          observingRoot = false;
+        } else {
+          sidebarObserver.disconnect();
+        }
+        sidebarObserver.observe(sidebar, { childList: true });
+        for (let ancestor = sidebar.parentElement; ancestor; ancestor = ancestor.parentElement) {
+          sidebarObserver.observe(ancestor, { childList: true });
+        }
+      } else if (!observingRoot) {
+        sidebarObserver.disconnect();
+        sidebarObserver.observe(root, { childList: true, subtree: true });
+        observingRoot = true;
+      }
+    }
 
     function mount() {
       const nextSidebar = sidebar?.isConnected ? sidebar : document.querySelector(sidebarSelector);
@@ -23703,6 +25159,7 @@ window.MwiGuildCreditVersion = "1.2.89";
         localeObserver.disconnect();
         if (nextSidebar) localeObserver.observe(nextSidebar, { characterData: true, childList: true, subtree: true });
         sidebar = nextSidebar;
+        watchSidebar();
       }
       if (!sidebar) return;
 
@@ -23722,10 +25179,7 @@ window.MwiGuildCreditVersion = "1.2.89";
       }
     }
 
-    const sidebarObserver = new MutationObserver((records) => {
-      if (!sidebar?.isConnected || records.some((record) => record.target === sidebar)) mount();
-    });
-    sidebarObserver.observe(root, { childList: true, subtree: true });
+    watchSidebar();
     mount();
   }
 
@@ -23843,6 +25297,11 @@ window.MwiGuildCreditVersion = "1.2.89";
     guildBuffDetails: null,
     guildBuffLevels: null,
     ...storageApi.guildPointStateFromSnapshot(savedBuildingPlannerState.guildPointSnapshot),
+    guildStatus: "unknown",
+    guildId: "",
+    guildName: "",
+    guildContextBridgeRevision: 0,
+    loadedPlannerGuildId: pluginStorage.savedGuildBuildingPlannerGuildId(),
     guildPointSummaryBridgeRevision: 0,
     ...savedBuildingPlannerState.guildPointSettings,
     guildShrineLevels: null,
@@ -23926,13 +25385,18 @@ window.MwiGuildCreditVersion = "1.2.89";
   const gameState = gameStateApi.createGameStateAdapter(state);
   const { guildShrineLevelRecordKey } = gameStateApi;
   const {
+    resetGuildState,
+    applyGuildPointSnapshot,
+    setGuildContext,
     setItemDetails,
     setGuildBuffDetails,
     setCharacterItems,
     setGuildBuffLevelsFrom,
     setGuildShrineLevelsFrom,
+    replaceGuildShrineLevels,
     setGuildShrineDetailsFrom,
     setGuildBuildingLevelsFrom,
+    replaceGuildBuildingLevels,
     seedCompleteGuildBuildingLevelsFrom,
     setGuildBuildingDetailsFrom,
     setGuildPointSummaryFrom,
@@ -23984,11 +25448,14 @@ window.MwiGuildCreditVersion = "1.2.89";
   });
   const guildDataRefreshTask = schedulerApi.createDebouncedTask({
     task: () => {
-      constructionView.syncGuildPointHistory();
-      persistGuildBuildingPlannerState();
+      if (state.guildStatus !== "none") {
+        constructionView.syncGuildPointHistory();
+        persistGuildBuildingPlannerState();
+      }
       if (isPanelVisible()) {
         if (state.panel.dataset.activeView === "upgrade") refreshGuildUpgrade(state.panel);
         else if (state.panel.dataset.activeView === "construction") refreshGuildConstruction(state.panel);
+        else if (state.panel.dataset.activeView === "trials") refreshTrialHistory(state.panel);
         else scheduleShrineGuide();
         if (state.settingsOpen) refreshSettings(state.panel);
       } else {
@@ -24034,8 +25501,17 @@ window.MwiGuildCreditVersion = "1.2.89";
     pluginStorage.persistPriceReference(reference);
   }
 
+  const CREDIT_TYPE_SET = new Set(CREDIT_TYPES.map(([hrid]) => hrid));
+  let cachedUiLocale = null;
+  let cachedUiLocalizer = null;
+
   function ui() {
-    return localizationApi.createLocalizer(currentGameLocale());
+    const locale = currentGameLocale();
+    if (locale !== cachedUiLocale || !cachedUiLocalizer) {
+      cachedUiLocale = locale;
+      cachedUiLocalizer = localizationApi.createLocalizer(locale);
+    }
+    return cachedUiLocalizer;
   }
   function t(key, values) {
     return ui().t(key, values);
@@ -24067,13 +25543,17 @@ window.MwiGuildCreditVersion = "1.2.89";
     if (detected) return detected;
     const candidates = [];
     try {
-      candidates.push(
+      const i18nCandidates = [
         pageWindow.i18next && pageWindow.i18next.resolvedLanguage,
         pageWindow.i18next && pageWindow.i18next.language,
         pageWindow.i18n && pageWindow.i18n.resolvedLanguage,
-        pageWindow.i18n && pageWindow.i18n.language,
-        pageWindow.localStorage && pageWindow.localStorage.getItem("i18nextLng")
-      );
+        pageWindow.i18n && pageWindow.i18n.language
+      ];
+      for (const candidate of i18nCandidates) {
+        const supported = localizationApi.supportedLocale(candidate);
+        if (supported) return supported;
+      }
+      candidates.push(pageWindow.localStorage && pageWindow.localStorage.getItem("i18nextLng"));
     } catch (_) {}
     candidates.push(document.documentElement.lang);
     return localizationApi.resolveLocaleCandidates(candidates, "zh-CN");
@@ -24099,6 +25579,55 @@ window.MwiGuildCreditVersion = "1.2.89";
     });
   }
 
+  let constructionView = null;
+
+  function handleGuildContextChanged(change) {
+    if (!change || !change.changed) return;
+    if (change.status === "none") {
+      pluginStorage.archivePrimaryGuildBuildingPlanner(change.previousGuildId || state.loadedPlannerGuildId);
+      if (constructionView) {
+        constructionView.applyGuildPlannerState({
+          plans: [],
+          manualGuildPoints: null,
+          guildPointSettings: {
+            guildPointForecastStartAt: configApi.GUILD_TRIAL_FIRST_START_AT,
+            guildPointPlanningWeeks: 0
+          },
+          category: "all",
+          search: "",
+          constructionUi: storageApi.normalizeConstructionUi(null),
+          guildPointHistory: storageApi.normalizeGuildPointHistory(null),
+          guildPointSnapshot: null
+        });
+      }
+      state.loadedPlannerGuildId = "";
+      return;
+    }
+    if (change.status === "member" && change.guildId) {
+      if (state.loadedPlannerGuildId !== change.guildId) {
+        if (state.loadedPlannerGuildId) {
+          pluginStorage.archivePrimaryGuildBuildingPlanner(state.loadedPlannerGuildId);
+        }
+        const loaded = pluginStorage.loadSavedGuildBuildingPlannerState(change.guildId);
+        if (constructionView) constructionView.applyGuildPlannerState(loaded);
+        if (
+          !state.guildPointSummary &&
+          loaded.guildPointSnapshot &&
+          (!loaded.guildPointSnapshot.guildId || loaded.guildPointSnapshot.guildId === change.guildId)
+        ) {
+          applyGuildPointSnapshot(storageApi.guildPointStateFromSnapshot(loaded.guildPointSnapshot));
+        }
+        state.loadedPlannerGuildId = change.guildId;
+      } else if (
+        state.guildPointSummaryCached &&
+        state.guildPointSummary?.guildId &&
+        state.guildPointSummary.guildId !== change.guildId
+      ) {
+        applyGuildPointSnapshot(storageApi.guildPointStateFromSnapshot(null));
+      }
+    }
+  }
+
   // The game persists initClientData with LZString.compressToUTF16. Reading it
   // avoids depending on the timing of the one-time WebSocket initialization.
   const gameData = gameDataApi.createGameData({
@@ -24107,13 +25636,18 @@ window.MwiGuildCreditVersion = "1.2.89";
     document,
     marketDataApi,
     core,
+    resetGuildState,
+    setGuildContext,
+    onGuildContextChanged: handleGuildContextChanged,
     setItemDetails,
     setGuildBuffDetails,
     setCharacterItems,
     setGuildBuffLevelsFrom,
     setGuildShrineLevelsFrom,
+    replaceGuildShrineLevels,
     setGuildShrineDetailsFrom,
     setGuildBuildingLevelsFrom,
+    replaceGuildBuildingLevels,
     seedCompleteGuildBuildingLevelsFrom,
     setGuildBuildingDetailsFrom,
     setGuildPointSummaryFrom,
@@ -24157,14 +25691,14 @@ window.MwiGuildCreditVersion = "1.2.89";
     const icon = href
       ? `<svg class="mwi-item-icon" role="img" aria-label="${escapeHtml(label)}"><use href="${escapeHtml(href)}"></use></svg>`
       : '<span class="mwi-item-icon mwi-item-icon-fallback" aria-hidden="true"></span>';
-    if (!CREDIT_TYPES.some(([hrid]) => hrid === itemHrid)) return icon;
+    if (!CREDIT_TYPE_SET.has(itemHrid)) return icon;
     const action = t("openGuildCreditExchange", { credit: label });
     return `<button class="mwi-credit-icon-link" data-role="guild-credit-link" data-credit-hrid="${escapeHtml(itemHrid)}" type="button" title="${escapeHtml(action)}" aria-label="${escapeHtml(action)}">${icon}</button>`;
   }
 
   let guildCreditNavigationRequest = 0;
   async function openGuildCreditExchange(itemHrid) {
-    if (!CREDIT_TYPES.some(([hrid]) => hrid === itemHrid)) return;
+    if (!CREDIT_TYPE_SET.has(itemHrid)) return;
     const request = ++guildCreditNavigationRequest;
     const status = state.panel?.querySelector('[data-role="credit-navigation-status"]');
     if (status) status.hidden = true;
@@ -24225,7 +25759,7 @@ window.MwiGuildCreditVersion = "1.2.89";
   }
 
   function marketItemIconMarkup(itemHrid, label, className = "", purchaseQuantity = null) {
-    if (CREDIT_TYPES.some(([hrid]) => hrid === itemHrid)) return iconMarkup(itemHrid, label);
+    if (CREDIT_TYPE_SET.has(itemHrid)) return iconMarkup(itemHrid, label);
     const marketLabel = t("marketItem", { item: label });
     return `<button class="mwi-market-item-link ${escapeHtml(className)}" data-role="market-item-link" data-item-hrid="${escapeHtml(itemHrid)}" data-item-name="${escapeHtml(label)}" data-purchase-quantity="${Number.isSafeInteger(purchaseQuantity) && purchaseQuantity > 0 ? purchaseQuantity : ""}" type="button" title="${escapeHtml(marketLabel)}" aria-label="${escapeHtml(marketLabel)}">${iconMarkup(itemHrid, label)}</button>`;
   }
@@ -24241,7 +25775,16 @@ window.MwiGuildCreditVersion = "1.2.89";
     );
   }
 
+  let marketplaceFallbackTimer = null;
+  function cancelMarketplaceFallback() {
+    if (marketplaceFallbackTimer !== null) {
+      window.clearTimeout(marketplaceFallbackTimer);
+      marketplaceFallbackTimer = null;
+    }
+  }
+
   function openMarketplaceFallback(itemHrid, itemName) {
+    cancelMarketplaceFallback();
     const searchText = resolveItemName(itemHrid, itemName);
     const navigate = Array.from(document.querySelectorAll("button,[role='button'],a,div")).find((element) => {
       if (element.closest("#mwi-credit-optimizer")) return false;
@@ -24250,9 +25793,10 @@ window.MwiGuildCreditVersion = "1.2.89";
     if (navigate) navigate.click();
     let attempts = 0;
     const search = () => {
+      marketplaceFallbackTimer = null;
       const input = marketplaceSearchInput();
       if (!input && attempts++ < 20) {
-        window.setTimeout(search, 80);
+        marketplaceFallbackTimer = window.setTimeout(search, 80);
         return;
       }
       if (!input) return;
@@ -24263,10 +25807,11 @@ window.MwiGuildCreditVersion = "1.2.89";
       input.dispatchEvent(new Event("change", { bubbles: true }));
       input.focus();
     };
-    window.setTimeout(search, navigate ? 80 : 0);
+    marketplaceFallbackTimer = window.setTimeout(search, navigate ? 80 : 0);
   }
 
   function openMarketplaceForItem(itemHrid, itemName, purchaseQuantity) {
+    cancelMarketplaceFallback();
     const bridge = window.__mwiGuildCreditBridge;
     bridge?.cancelPurchasePrefill?.();
     try {
@@ -24288,12 +25833,21 @@ window.MwiGuildCreditVersion = "1.2.89";
     return ui().number(value, digits);
   }
 
+  let cachedPluginUpdatePromise = null;
   async function checkPluginUpdate(panel) {
     const status = panel.querySelector('[data-role="version-status"]');
     if (!status) return;
-    status.textContent = t("updateChecking", { current: PLUGIN_VERSION });
-    try {
-      const { latestVersion, installUrl } = await updateChecker.latestRelease();
+    if (!cachedPluginUpdatePromise) {
+      status.textContent = t("updateChecking", { current: PLUGIN_VERSION });
+      cachedPluginUpdatePromise = updateChecker.latestRelease().then(
+        (release) => ({ ok: true, release }),
+        () => ({ ok: false })
+      );
+    }
+    const result = await cachedPluginUpdatePromise;
+    if (!status.isConnected) return;
+    if (result.ok) {
+      const { latestVersion, installUrl } = result.release;
       if (core.compareVersions(PLUGIN_VERSION, latestVersion) < 0) {
         status.classList.add("mwi-update-available");
         status.replaceChildren(t("updateAvailable", { current: PLUGIN_VERSION, latest: latestVersion }));
@@ -24308,7 +25862,7 @@ window.MwiGuildCreditVersion = "1.2.89";
         status.classList.remove("mwi-update-available");
         status.textContent = t("updateLatest", { current: PLUGIN_VERSION, latest: latestVersion });
       }
-    } catch (_) {
+    } else {
       status.classList.remove("mwi-update-available");
       status.textContent = t("updateUnavailable", { current: PLUGIN_VERSION });
     }
@@ -24376,6 +25930,7 @@ window.MwiGuildCreditVersion = "1.2.89";
       core,
       capture: upgradeView.captureUpgradePlanning,
       owner: () => state.planningCharacterId,
+      guildId: () => (state.guildStatus === "none" ? "__none__" : String(state.guildId || "")),
       hostname: pageWindow.location.hostname,
       version: PLUGIN_VERSION
     });
@@ -24409,7 +25964,7 @@ window.MwiGuildCreditVersion = "1.2.89";
     updateRenderedMarkup
   });
   const { renderSettingsMarkup, refreshSettings } = settingsView;
-  const constructionView = constructionViewApi.createConstructionView({
+  constructionView = constructionViewApi.createConstructionView({
     getTrialPointEstimate: () => trialHistoryView.estimateCurrentTrialPoints(),
     getTrialContext: () => window.__mwiGuildCreditBridge?.trialHistoryContext,
     state,
@@ -24666,6 +26221,7 @@ window.MwiGuildCreditVersion = "1.2.89";
   }
 
   function exchangeModalInteractionHandler(event) {
+    if (!state.exchangeAdvisorObservedModal) return;
     const target = event.target && (event.target.nodeType === 1 ? event.target : event.target.parentElement);
     if (target && target.closest && target.closest('[class*="GuildPanel_exchangeModalContent"]'))
       scheduleGuildExchangeAdvisor();
@@ -24681,6 +26237,7 @@ window.MwiGuildCreditVersion = "1.2.89";
     if (event?.persisted) return;
     window.removeEventListener("pagehide", disposeRuntime);
     document.removeEventListener("visibilitychange", flushMarketStorage);
+    cancelMarketplaceFallback();
     marketStorageTask.dispose();
     storageTransferView.dispose();
     disposeUpgradePlanning?.();
@@ -24689,6 +26246,7 @@ window.MwiGuildCreditVersion = "1.2.89";
     disposeConstructionView();
     guildTokenBudgetRefreshTask.dispose();
     marketDataRefreshTask.dispose();
+    window.__mwiGuildCreditBridge?.dispose?.();
     window.__mwiGuildCreditBridge?.cancelPurchasePrefill?.();
     window.__mwiGuildCreditBridge?.cancelGuildCreditNavigation?.();
     guildCreditNavigationRequest += 1;
