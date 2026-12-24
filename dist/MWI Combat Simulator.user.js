@@ -3,7 +3,7 @@
 // @name:zh      MWI Combat Simulator 主站一鍵匯入
 // @name:zh-CN   MWI Combat Simulator 主站一鍵匯入
 // @namespace    https://azhu949.github.io/MWICombatSimulator
-// @version      0.1.51
+// @version      0.1.58
 // @license      ISC
 // @description  Import the current Milky Way Idle character or cached team into the combat simulator, enhancement simulator, or skilling planner.
 // @description:zh      將 Milky Way Idle 主站當前角色或快取隊伍匯入戰鬥模擬器、強化模擬器或生活技能規劃器。
@@ -16,6 +16,8 @@
 // @match        https://mwi-combatsi-mulator.pages.dev/*
 // @match        http://localhost:5173/*
 // @match        http://127.0.0.1:5173/*
+// @grant        GM_listValues
+// @grant        GM_deleteValue
 // @grant        GM_getValue
 // @grant        GM_setValue
 // @grant        GM_addValueChangeListener
@@ -36,12 +38,22 @@
 
   const REQUEST_KEY = 'mwi.tm.import.request.v1';
   const RESPONSE_KEY = 'mwi.tm.import.response.v1';
+  const ACCOUNT_KEY_PREFIX = 'mwi.tm.import.account.v1.';
+  const ACCOUNT_HEARTBEAT_MS = 5000;
+  const ACCOUNT_TTL_MS = 90000;
+  // Per-page identity: never reuse sessionStorage IDs copied by duplicated tabs.
+  const MAIN_SITE_TAB_ID = createRequestId();
+  let lastAccountHeartbeat = 0;
+  let accountPageHidden = false;
+  const targetedRequests = new Set();
   const APP_BRIDGE_CHANNEL = 'mwi-tm-bridge';
   const BUTTON_ID = 'mwi-tm-import-button';
   const CONTROL_ID = 'mwi-tm-import-control';
   const STATUS_ID = 'mwi-tm-import-status';
   const TEAM_ROSTER_CACHE_KEY = 'mwi.tm.import.teamRosterCache.v1';
   const PROFILE_CACHE_KEY = 'mwi.tm.import.profileCache.v1';
+  const VIEW_LOADOUT_CACHE_KEY = 'mwi.tm.import.viewLoadoutCache.v2';
+  const VIEW_LOADOUT_MAX_AGE_MS = 10 * 60 * 1000;
   const DEBUG_STORAGE_KEY = 'mwi.tm.import.debug';
   const DEBUG_QUERY_PARAM = 'mwiImportDebug';
   const MAIN_SITE_SHORTCUT_ID = 'mwi-tm-main-site-simulator-link';
@@ -89,7 +101,24 @@
       mainSiteTabTimeout: 'Timed out waiting for the main-site tab response.',
       currentCharacterNotInitialized: 'Current character not initialized. Refresh the main-site tab once.',
       unableToReadCurrentProfile: 'Unable to read the current profile.',
-      openProfileInGameFirst: 'Open profile in game first.',
+      openProfileInGameFirst: 'Open View Loadout for this character in the game first.',
+      loadoutNotSelectedNoProfile:
+        'This character has no selected loadout, and no character profile has been captured yet. Open the character profile, then retry.',
+      loadoutIncompleteNonCombat:
+        'A loadout was received, but its combat setup is incomplete or it is not a combat loadout. Open View Loadout in the party again and retry; personal equipment was not used as a substitute.',
+      loadoutMissingMetadata:
+        'A combat loadout was captured, but this character has no captured levels, house rooms, achievements or shrine data. Open the character profile to capture them, then retry; the captured combat loadout is kept.',
+      ownPartyLoadoutIdInvalid:
+        'The ID of the party loadout selected for your own character is invalid. Wait for the main-site party data to update, then retry.',
+      ownPartyLoadoutNotSynced:
+        'Party loadout {loadoutId} selected for your own character has not been synced or was deleted. Wait for the main-site loadout data to update, or select the loadout again, then retry.',
+      ownPartyLoadoutIdentityMismatch:
+        'The party loadout selected for your own character does not match its identity, so the import was cancelled. Refresh the main-site tab, then retry.',
+      ownPartyLoadoutIncomplete:
+        'The party combat loadout selected for your own character is incomplete. Wait for the main-site data to update, then retry; the current equipment or an old cache was not used as a substitute.',
+      viewLoadoutCacheExpired: 'The loadout cache has expired. Open View Loadout again, then retry.',
+      teammateLoadoutNotCaptured:
+        "This teammate's party loadout has not been captured, or the loadout cache has expired. Open this teammate's View Loadout, then retry; personal equipment was not used as a substitute.",
       mainSiteShortcut: 'Combat Simulator',
       mainSiteShortcutTitle: 'Open MWI Combat Simulator',
       mirrorModalTitle: 'Open Combat Simulator',
@@ -127,7 +156,20 @@
       mainSiteTabTimeout: '等待主站標籤頁響應超時。',
       currentCharacterNotInitialized: '當前角色尚未初始化，請重新整理一次主站標籤頁。',
       unableToReadCurrentProfile: '無法讀取當前角色資料。',
-      openProfileInGameFirst: '需要先在遊戲中手動開啟資料。',
+      openProfileInGameFirst: '請先在遊戲中開啟該角色的「檢視裝配」。',
+      loadoutNotSelectedNoProfile: '該角色未選擇裝配，且尚未捕獲角色資料。請開啟該角色資料後重試。',
+      loadoutIncompleteNonCombat:
+        '已收到裝配，但戰鬥配置不完整或不是戰鬥裝配。請重新開啟組隊中的檢視裝配後重試；本次未使用個人裝備替代。',
+      loadoutMissingMetadata:
+        '已捕獲戰鬥裝配，但缺少該角色的等級、建築、成就或神龕資料。請開啟該角色資料補齊後重試；已捕獲的戰鬥裝配會保留。',
+      ownPartyLoadoutIdInvalid: '本人的隊伍裝配標識無效，請等待主站隊伍資料更新後重試。',
+      ownPartyLoadoutNotSynced:
+        '本人的隊伍裝配 {loadoutId} 尚未同步或已被刪除，請等待主站裝配資料更新或重新選擇裝配後重試。',
+      ownPartyLoadoutIdentityMismatch: '本人的隊伍裝配身份不匹配，已取消匯入。請重新整理主站後重試。',
+      ownPartyLoadoutIncomplete: '本人的隊伍戰鬥裝配資料不完整，請等待主站資料更新後重試；未使用當前穿戴或舊快取補齊。',
+      viewLoadoutCacheExpired: '裝配快取已過期，請重新開啟檢視裝配後重試。',
+      teammateLoadoutNotCaptured:
+        '尚未捕獲該隊友的組隊裝配，或裝配快取已過期。請開啟該隊友的檢視裝配後重試；本次未使用個人裝備替代。',
       mainSiteShortcut: '戰鬥模擬器',
       mainSiteShortcutTitle: '開啟 MWI Combat Simulator',
       mirrorModalTitle: '開啟戰鬥模擬器',
@@ -156,6 +198,7 @@
     sockets: new Set(),
     currentCharacterName: '',
     characterActions: [],
+    currentPartyInfo: undefined,
     recentPartyMessages: [],
     latestSharedProfile: null,
     profileCopyButton: null,
@@ -1249,6 +1292,11 @@
       return;
     }
 
+    if (type === 'abilities_updated') {
+      mergeCurrentCharacterSnapshotEntries('characterAbilities', message.endCharacterAbilities, ['abilityHrid']);
+      return;
+    }
+
     if (type === 'items_updated') {
       mergeCurrentCharacterSnapshotEntries(
         'characterItems',
@@ -1396,6 +1444,7 @@
 
   function resetCurrentCharacterTracking(previousCharacterName = '') {
     clearStaleTeamRosterState(previousCharacterName || mainSiteState.currentCharacterName);
+    mainSiteState.currentPartyInfo = undefined;
     mainSiteState.currentCharacterSnapshot = null;
     mainSiteState.currentCharacterFoodSlotsReady = false;
     mainSiteState.currentCharacterDrinkSlotsReady = false;
@@ -1436,8 +1485,8 @@
     return hasCurrentCharacterConsumableTriggerSnapshot() || hasCurrentCharacterAbilityTriggerSnapshot();
   }
 
-  function buildCurrentCharacterPayload() {
-    if (!hasCurrentCharacterSnapshot() || !hasCurrentCharacterConsumableSlots()) {
+  function buildCurrentCharacterPayload(requireCurrentSlots = true) {
+    if (!hasCurrentCharacterSnapshot() || (requireCurrentSlots && !hasCurrentCharacterConsumableSlots())) {
       return null;
     }
 
@@ -1607,6 +1656,226 @@
     });
 
     return entry;
+  }
+
+  // Only loadout_shared may populate this cache. A profile with identical fields
+  // is still a personal profile, not evidence of the party's selected loadout.
+  function isCompleteViewLoadout(loadout) {
+    const map = (value) => value && typeof value === 'object' && !Array.isArray(value);
+    return Boolean(
+      loadout?.hasLoadout === true &&
+      loadout.actionTypeHrid === '/action_types/combat' &&
+      map(loadout.wearableItemMap) &&
+      Array.isArray(loadout.equippedAbilities) &&
+      Array.isArray(loadout.combatConsumables) &&
+      map(loadout.abilityCombatTriggersMap) &&
+      map(loadout.consumableCombatTriggersMap) &&
+      loadout.hideWearableItems !== true,
+    );
+  }
+
+  function readViewLoadoutEntries() {
+    const entries = GM_getValue(VIEW_LOADOUT_CACHE_KEY + ':' + window.location.origin, []);
+    return (Array.isArray(entries) ? entries : []).filter(
+      (entry) =>
+        entry?.source === 'loadout_shared' &&
+        entry?.loadout &&
+        Number.isFinite(entry.updatedAt) &&
+        Date.now() >= entry.updatedAt &&
+        Date.now() - entry.updatedAt <= VIEW_LOADOUT_MAX_AGE_MS,
+    );
+  }
+
+  function matchesSharedIdentity(candidate, characterId, characterName) {
+    if (characterId && candidate.characterId) return String(characterId) === String(candidate.characterId);
+    return Boolean(characterName && normalizeComparableText(characterName) === candidate.comparableCharacterName);
+  }
+
+  function persistViewLoadoutEntry(loadout) {
+    const entry = {
+      source: 'loadout_shared',
+      characterId: extractSharedProfileCharacterId(loadout),
+      characterName: extractSharedProfileName(loadout),
+      comparableCharacterName: normalizeComparableText(extractSharedProfileName(loadout)),
+      loadout: clonePlainObject(loadout),
+      updatedAt: Date.now(),
+    };
+    if (!entry.characterId && !entry.characterName) return null;
+    // Keep explicit empty/incomplete replies too: they invalidate any older valid build.
+    const rest = readViewLoadoutEntries().filter(
+      (old) => !matchesSharedIdentity(old, entry.characterId, entry.characterName),
+    );
+    GM_setValue(VIEW_LOADOUT_CACHE_KEY + ':' + window.location.origin, [entry, ...rest].slice(0, PROFILE_CACHE_LIMIT));
+    return entry;
+  }
+
+  function buildViewLoadoutResponse(characterId, characterName, requestId = '', language = '') {
+    const entry = readViewLoadoutEntries().find((candidate) =>
+      matchesSharedIdentity(candidate, characterId, characterName),
+    );
+    if (!entry) return null;
+    const result = {
+      requestId,
+      ok: false,
+      format: 'shareable-profile',
+      characterId: entry.characterId || String(characterId || ''),
+      characterName: entry.characterName,
+      payload: null,
+    };
+    const loadout = entry.loadout;
+    const cached = loadProfileCacheEntries().find((candidate) =>
+      matchesSharedIdentity(candidate, result.characterId, entry.characterName),
+    );
+    const live = mainSiteState.currentCharacterSnapshot;
+    const liveIdentity = readCurrentCharacterIdentity(live);
+    const isCurrent = matchesSharedIdentity(
+      { ...liveIdentity, comparableCharacterName: normalizeComparableText(liveIdentity.characterName) },
+      result.characterId,
+      entry.characterName,
+    );
+    if (loadout.hasLoadout === false) {
+      if (isCurrent) return buildCurrentMainSiteResponse(requestId);
+      if (!cached)
+        return {
+          ...result,
+          message: getUiText('loadoutNotSelectedNoProfile', language),
+        };
+      return { ...result, ok: true, payload: buildCachedProfilePayload(cached.payload.profile) };
+    }
+    if (!isCompleteViewLoadout(loadout))
+      return {
+        ...result,
+        reason: 'view-loadout-required',
+        message: getUiText('loadoutIncompleteNonCombat', language),
+      };
+
+    // Only non-combat metadata may be supplemented. Never fill gear/skills/triggers/
+    // consumables from the personal page. Explicit empty metadata remains authoritative.
+    const profile = {
+      sharableCharacter: clonePlainObject(loadout.sharableCharacter),
+      characterId: result.characterId,
+      currentCombatLoadout: clonePlainObject(loadout),
+    };
+    const metadataKeys = [
+      'characterSkills',
+      'characterHouseRoomMap',
+      'characterAchievements',
+      'guildBuffLevelMap',
+      'characterGuildBuffMap',
+      'guildBuildingLevelMap',
+      'characterInfo',
+      'collectionPoints',
+      'bestiaryPoints',
+      'totalTaskPoints',
+      'labyrinthPoints',
+      'labyrinthHighestFloor',
+      'labyrinthHighestFloorRooms',
+    ];
+    for (const source of [cached?.payload?.profile, isCurrent ? live : null, loadout]) {
+      if (!source) continue;
+      // Effective buffs and purchased-buff/shrine inputs are alternative metadata sources.
+      if (
+        Object.hasOwn(source, 'characterGuildBuffMap') &&
+        Object.hasOwn(source, 'guildBuildingLevelMap') &&
+        !Object.hasOwn(source, 'guildBuffLevelMap')
+      )
+        delete profile.guildBuffLevelMap;
+      for (const key of metadataKeys) if (Object.hasOwn(source, key)) profile[key] = clonePlainObject(source[key]);
+    }
+    if (
+      !Array.isArray(profile.characterSkills) ||
+      !Object.hasOwn(profile, 'characterHouseRoomMap') ||
+      !Object.hasOwn(profile, 'characterAchievements') ||
+      !(
+        Object.hasOwn(profile, 'guildBuffLevelMap') ||
+        (Object.hasOwn(profile, 'characterGuildBuffMap') && Object.hasOwn(profile, 'guildBuildingLevelMap'))
+      )
+    ) {
+      return {
+        ...result,
+        message: getUiText('loadoutMissingMetadata', language),
+      };
+    }
+    return { ...result, ok: true, payload: buildCachedProfilePayload(profile) };
+  }
+
+  function captureCurrentPartyInfo(message) {
+    // Only the current-party channel is authoritative; party-list previews may
+    // contain unrelated players/loadouts and must never change this selection.
+    if (message?.type === 'init_character_data') {
+      mainSiteState.currentPartyInfo = hasOwnKey(message, 'partyInfo')
+        ? clonePlainObject(message.partyInfo)
+        : undefined;
+    } else if (message?.type === 'party_updated' && hasOwnKey(message, 'partyInfo')) {
+      mainSiteState.currentPartyInfo = message.partyInfo === null ? null : clonePlainObject(message.partyInfo);
+    }
+  }
+
+  function buildOwnPartyLoadoutResponse(requestId, language = '') {
+    const partyInfo = mainSiteState.currentPartyInfo;
+    if (partyInfo === undefined) return null; // No authoritative selection received yet.
+    const identity = readCurrentCharacterIdentity(mainSiteState.currentCharacterSnapshot);
+    if (!identity.characterId) return null;
+    if (partyInfo === null) return buildCurrentMainSiteResponse(requestId, language);
+    if (!partyInfo?.partySlotMap || typeof partyInfo.partySlotMap !== 'object') return null;
+    const slot = readCollectionEntries(partyInfo.partySlotMap).find(
+      (entry) => String(entry?.characterID ?? entry?.characterId ?? '') === identity.characterId,
+    );
+    if (!slot) return buildCurrentMainSiteResponse(requestId, language);
+    if (!hasOwnKey(slot, 'characterLoadoutID')) return null;
+    const selectedId = Number(slot.characterLoadoutID);
+    const fail = (messageKey, replacements) => ({
+      requestId,
+      ...identity,
+      format: 'main-site-current-character',
+      ok: false,
+      payload: null,
+      message: formatUiText(getUiText(messageKey, language), replacements),
+    });
+    if (
+      !Number.isSafeInteger(selectedId) ||
+      selectedId < 0 ||
+      slot.characterLoadoutID === null ||
+      slot.characterLoadoutID === ''
+    )
+      return fail('ownPartyLoadoutIdInvalid');
+    // Explicitly no loadout: use live equipment, not a previously viewed build.
+    if (selectedId === 0) return buildCurrentMainSiteResponse(requestId, language);
+    const snapshot = mainSiteState.currentCharacterSnapshot;
+    const loadout = snapshot?.characterLoadoutMap?.[String(selectedId)];
+    if (!loadout || typeof loadout !== 'object' || Array.isArray(loadout))
+      return fail('ownPartyLoadoutNotSynced', { loadoutId: selectedId });
+    if (
+      (loadout.id != null && String(loadout.id) !== String(selectedId)) ||
+      (loadout.characterID != null && String(loadout.characterID) !== identity.characterId)
+    )
+      return fail('ownPartyLoadoutIdentityMismatch');
+    const map = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
+    if (
+      !['', '/action_types/combat'].includes(loadout.actionTypeHrid) ||
+      !map(loadout.wearableMap) ||
+      !map(loadout.abilityMap) ||
+      !Array.isArray(loadout.foodItemHrids) ||
+      !Array.isArray(loadout.drinkItemHrids) ||
+      !map(loadout.abilityCombatTriggersMap) ||
+      !map(loadout.consumableCombatTriggersMap)
+    )
+      return fail('ownPartyLoadoutIncomplete');
+    // Selected combat config is complete; live food/trigger readiness is unrelated.
+    const payload = buildCurrentCharacterPayload(false);
+    if (!payload) return fail('currentCharacterNotInitialized');
+    payload.currentCombatLoadout = clonePlainObject(loadout);
+    payload.mainSiteLoadoutSource = 'own-party-slot';
+    return { requestId, ...identity, format: 'main-site-current-character', ok: true, payload };
+  }
+
+  function buildCurrentCombatResponse(requestId, language = '') {
+    const identity = readCurrentCharacterIdentity(mainSiteState.currentCharacterSnapshot);
+    return (
+      buildOwnPartyLoadoutResponse(requestId, language) ||
+      buildViewLoadoutResponse(identity.characterId, identity.characterName, requestId, language) ||
+      buildCurrentMainSiteResponse(requestId, language)
+    );
   }
 
   function findCachedProfileEntry(characterId, characterName) {
@@ -2692,6 +2961,19 @@
   // 模擬站貼上匯入對無市場欄位的 payload 保持相容（marketItemValues: null，UI 顯示
   // 「官方估值：0 個物品」，屬預期現象而非異常）。
   function buildProfileExportPayload(profile) {
+    if (profile?._mwiLoadoutShared) {
+      const response = buildViewLoadoutResponse(
+        extractSharedProfileCharacterId(profile),
+        extractSharedProfileName(profile),
+      );
+      if (response?.ok) return response.payload;
+      // Preserve the actual received packet for diagnostics, never copy a stale personal snapshot.
+      return {
+        sharableCharacter: profile.sharableCharacter,
+        currentCombatLoadout: profile.loadout,
+        _mwiImportError: response?.message || getUiText('viewLoadoutCacheExpired'),
+      };
+    }
     return { ...profile };
   }
 
@@ -2801,7 +3083,7 @@
 
   // 團隊匯入部分成功摘要拼裝（#22 P3① 從深層閉包 importTeamMainSiteResponse 提取為
   // 頂層可注入純函式，配合 buildTeamImportFeedbackText 一併行為測試）：失敗 >0 時返回
-  // 「成功 N 人，失敗 N 人（預覽…）」；無失敗返回空串。uiLanguage 由呼叫方傳入
+  // 裝配缺失合併為一次操作提示並完整列出姓名；其他錯誤保留原因。無失敗返回空串。uiLanguage 由呼叫方傳入
   //（原實現讀深層閉包 state.uiLanguage）。
   function formatTeamImportSummary(successCount, failureEntries = [], uiLanguage = 'zh') {
     const failures = Array.isArray(failureEntries) ? failureEntries : [];
@@ -2810,7 +3092,26 @@
       return '';
     }
 
-    const preview = failures
+    // 裝配缺失類失敗的中英文案均隨介面語言下發（見 buildViewLoadoutResponse / buildTeamMemberResponse）。
+    const needsViewLoadout = (entry) => {
+      const message = String(entry?.message || '');
+      return (
+        entry?.reason === 'view-loadout-required' ||
+        /檢視裝配後重試/.test(message) ||
+        /View Loadout[^.]*retry/.test(message)
+      );
+    };
+    const loadoutFailures = failures.filter(needsViewLoadout);
+    const otherFailures = failures.filter((entry) => !needsViewLoadout(entry));
+    const names = loadoutFailures
+      .map((entry) => `[${normalizeCharacterName(entry?.name || '') || '-'}]`)
+      .join(uiLanguage === 'zh' ? '、' : ', ');
+    const loadoutHint = names
+      ? uiLanguage === 'zh'
+        ? `請開啟以下隊友的檢視裝配後重試：${names}`
+        : `Open View Loadout for these teammates and retry: ${names}`
+      : '';
+    const preview = otherFailures
       .slice(0, 2)
       .map((entry) => {
         const name = normalizeCharacterName(entry?.name || '') || '-';
@@ -2820,13 +3121,45 @@
       .join(uiLanguage === 'zh' ? '；' : '; ');
 
     const suffix =
-      failedCount > 2 ? (uiLanguage === 'zh' ? `……另有 ${failedCount - 2} 個失敗` : `… +${failedCount - 2} more`) : '';
+      otherFailures.length > 2
+        ? uiLanguage === 'zh'
+          ? `……另有 ${otherFailures.length - 2} 個失敗`
+          : `… +${otherFailures.length - 2} more`
+        : '';
+    const details = [loadoutHint, `${preview}${suffix}`].filter(Boolean).join(uiLanguage === 'zh' ? '；' : '; ');
 
     if (uiLanguage === 'zh') {
-      return `成功 ${successCount} 人，失敗 ${failedCount} 人（${preview}${suffix}）。`;
+      return `成功 ${successCount} 人，失敗 ${failedCount} 人（${details}）。`;
     }
 
-    return `${successCount} succeeded, ${failedCount} failed (${preview}${suffix}).`;
+    return `${successCount} succeeded, ${failedCount} failed (${details}).`;
+  }
+
+  // 只將已知姓名標記轉換為 DOM 節點，不把遊戲角色名當作 HTML 解析。
+  function renderImportStatusText(status, text, names = []) {
+    const doc = status.ownerDocument;
+    status.replaceChildren();
+    const tokens = [...new Set(names.map((name) => `[${normalizeCharacterName(name) || '-'}]`))];
+    let remaining = String(text || '');
+    while (remaining) {
+      let nextIndex = remaining.length;
+      let nextToken = '';
+      for (const token of tokens) {
+        const index = remaining.indexOf(token);
+        if (index >= 0 && (index < nextIndex || (index === nextIndex && token.length > nextToken.length))) {
+          nextIndex = index;
+          nextToken = token;
+        }
+      }
+      status.appendChild(doc.createTextNode(remaining.slice(0, nextIndex)));
+      if (!nextToken) break;
+      const strong = doc.createElement('strong');
+      strong.textContent = nextToken;
+      strong.style.color = 'var(--warning, #eab308)';
+      strong.style.fontWeight = '700';
+      status.appendChild(strong);
+      remaining = remaining.slice(nextIndex + nextToken.length);
+    }
   }
 
   function copyTextViaExecCommand(text) {
@@ -2986,7 +3319,19 @@
 
   function extractSharedProfileCharacterId(profile) {
     const sharable = profile?.sharableCharacter;
-    return String(sharable?.id || sharable?.characterID || sharable?.characterId || profile?.characterId || '').trim();
+    const explicit = String(
+      sharable?.id || sharable?.characterID || sharable?.characterId || profile?.characterId || '',
+    ).trim();
+    if (explicit) return explicit;
+    const entries = [
+      ...(Array.isArray(profile?.characterSkills) ? profile.characterSkills : []),
+      ...Object.values(profile?.wearableItemMap || {}),
+      ...(Array.isArray(profile?.equippedAbilities) ? profile.equippedAbilities : []),
+    ];
+    const ids = new Set(
+      entries.map((entry) => String(entry?.characterID || entry?.characterId || '').trim()).filter(Boolean),
+    );
+    return ids.size === 1 ? [...ids][0] : '';
   }
 
   function extractSharedProfileName(profile) {
@@ -3180,6 +3525,297 @@
     return `mwi-tm-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
   }
 
+  function currentAccountIdentity() {
+    return {
+      ...readCurrentCharacterIdentity(mainSiteState.currentCharacterSnapshot),
+      tabId: MAIN_SITE_TAB_ID,
+      origin: window.location.origin,
+    };
+  }
+
+  function sameAccount(left, right) {
+    return (
+      Boolean(left?.characterId && left?.tabId && left?.origin) &&
+      left.characterId === right?.characterId &&
+      left.tabId === right?.tabId &&
+      left.origin === right?.origin
+    );
+  }
+
+  function publishAccountHeartbeat(force = false) {
+    const now = Date.now();
+    if (accountPageHidden || (!force && now - lastAccountHeartbeat < ACCOUNT_HEARTBEAT_MS)) return;
+    lastAccountHeartbeat = now;
+    const identity = currentAccountIdentity();
+    const key = ACCOUNT_KEY_PREFIX + MAIN_SITE_TAB_ID;
+    if (
+      !identity.characterId ||
+      !identity.characterName ||
+      !hasCurrentCharacterSnapshot() ||
+      !hasCurrentCharacterConsumableSlots()
+    ) {
+      GM_deleteValue(key);
+      return;
+    }
+    GM_setValue(key, { ...identity, updatedAt: now, version: 1 });
+  }
+
+  function discoverOnlineAccounts(now = Date.now()) {
+    const characters = new Map();
+    for (const key of GM_listValues()) {
+      if (!key.startsWith(ACCOUNT_KEY_PREFIX)) continue;
+      const entry = GM_getValue(key, null);
+      if (
+        !entry ||
+        entry.version !== 1 ||
+        key !== ACCOUNT_KEY_PREFIX + entry.tabId ||
+        typeof entry.characterId !== 'string' ||
+        !entry.characterId ||
+        typeof entry.characterName !== 'string' ||
+        !entry.characterName ||
+        !Number.isFinite(entry.updatedAt) ||
+        entry.updatedAt > now ||
+        now - entry.updatedAt > ACCOUNT_TTL_MS
+      )
+        continue;
+      try {
+        if (!isMainSiteHostname(new URL(entry.origin).hostname)) continue;
+      } catch {
+        continue;
+      }
+      // Multiple tabs for one character produce one choice; use its freshest tab.
+      const id = `${entry.origin}|${entry.characterId}`;
+      if (!characters.has(id) || characters.get(id).updatedAt < entry.updatedAt) characters.set(id, entry);
+    }
+    return [...characters.values()].sort((a, b) => a.characterName.localeCompare(b.characterName));
+  }
+
+  function chooseImportAccount(language = 'zh') {
+    const accounts = discoverOnlineAccounts();
+    const en = language === 'en';
+    if (!accounts.length)
+      throw new Error(
+        en
+          ? 'No online character found. Update the import script and refresh the logged-in main-site tab.'
+          : '未發現線上角色，請更新匯入指令碼並重新整理已登入的主站標籤頁。',
+      );
+    if (accounts.length === 1) return Promise.resolve(accounts[0]);
+    return new Promise((resolve) => {
+      const previousFocus = document.activeElement;
+      const dialog = document.createElement('dialog');
+      dialog.id = 'mwi-tm-account-picker';
+      dialog.setAttribute('aria-labelledby', 'mwi-tm-account-picker-title');
+      // Share the site's semantic tokens, including the Start Simulation button's primary colors.
+      // Keep CSS here so updating the userscript also styles an already-deployed simulator.
+      const style = document.createElement('style');
+      style.textContent = `
+        #mwi-tm-account-picker {
+          position: fixed; inset: 0; margin: auto; box-sizing: border-box;
+          width: min(28rem, calc(100vw - 2rem)); max-width: none;
+          max-height: min(80dvh, 40rem); padding: 0; overflow: hidden;
+          border: 1px solid var(--border); border-radius: var(--radius, .5rem);
+          background: var(--card); color: var(--card-foreground);
+          font-family: var(--font-body, inherit); font-size: .875rem; line-height: 1.5;
+          box-shadow: 0 20px 60px rgb(0 0 0 / .3);
+        }
+        #mwi-tm-account-picker[open] { display: flex; flex-direction: column; }
+        #mwi-tm-account-picker::backdrop { background: var(--modal-backdrop); }
+        #mwi-tm-account-picker .mwi-account-header { padding: 1.25rem 1.25rem 1rem; flex-shrink: 0; }
+        #mwi-tm-account-picker h2 {
+          margin: 0; font-family: var(--font-heading, inherit); font-size: 1.125rem;
+          line-height: 1.5; font-weight: 600; color: var(--primary);
+        }
+        #mwi-tm-account-picker .mwi-account-hint { margin: .375rem 0 0; color: var(--muted-foreground); }
+        #mwi-tm-account-picker .mwi-account-list {
+          display: grid; gap: .625rem; min-height: 0; overflow-y: auto; overflow-x: hidden;
+          padding: .25rem 1.25rem .75rem; overscroll-behavior: contain;
+          scrollbar-gutter: stable; scrollbar-width: thin; scrollbar-color: var(--muted-foreground) var(--card);
+        }
+        #mwi-tm-account-picker .mwi-account-list::-webkit-scrollbar { width: 8px; }
+        #mwi-tm-account-picker .mwi-account-list::-webkit-scrollbar-thumb { background: var(--muted-foreground); border-radius: 4px; }
+        #mwi-tm-account-picker button { font: inherit; cursor: pointer; transition: background-color 150ms; }
+        #mwi-tm-account-picker button:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+        #mwi-tm-account-picker .mwi-account-choice {
+          display: flex; flex-direction: column; align-items: flex-start; gap: .25rem;
+          width: 100%; min-width: 0; padding: .75rem 1rem; text-align: left;
+          border: 1px solid var(--primary); border-radius: var(--radius, .5rem);
+          background: var(--primary); color: var(--primary-foreground);
+          box-shadow: 0 1px 2px rgb(0 0 0 / .1); overflow-wrap: anywhere;
+        }
+        #mwi-tm-account-picker .mwi-account-choice:hover { background: var(--primary-hover); }
+        #mwi-tm-account-picker .mwi-account-name { font-weight: 600; }
+        #mwi-tm-account-picker .mwi-account-id { font-size: .75rem; opacity: .85; }
+        #mwi-tm-account-picker .mwi-account-footer {
+          display: flex; justify-content: flex-end; padding: 1rem 1.25rem;
+          border-top: 1px solid var(--border); flex-shrink: 0;
+        }
+        #mwi-tm-account-picker .mwi-account-cancel {
+          padding: .375rem .875rem; min-height: 2.25rem; border: 1px solid var(--input);
+          border-radius: var(--radius, .5rem); background: var(--background); color: var(--foreground); font-weight: 600;
+        }
+        #mwi-tm-account-picker .mwi-account-cancel:hover { background: var(--accent); }
+      `;
+      const header = document.createElement('div');
+      header.className = 'mwi-account-header';
+      const title = document.createElement('h2');
+      title.id = 'mwi-tm-account-picker-title';
+      title.textContent = en ? 'Choose a character to import' : '選擇要匯入的角色';
+      const hint = document.createElement('p');
+      hint.className = 'mwi-account-hint';
+      hint.textContent = en ? 'Select a character to import its current setup.' : '點選角色，匯入該角色的當前配置。';
+      header.append(title, hint);
+      const list = document.createElement('div');
+      list.className = 'mwi-account-list';
+      const footer = document.createElement('div');
+      footer.className = 'mwi-account-footer';
+      const cancel = document.createElement('button');
+      cancel.type = 'button';
+      cancel.className = 'mwi-account-cancel';
+      cancel.textContent = en ? 'Cancel' : '取消';
+      let timer;
+      let settled = false;
+      function finish(account) {
+        if (settled) return;
+        settled = true;
+        window.clearInterval(timer);
+        dialog.close();
+        dialog.remove();
+        previousFocus?.focus();
+        resolve(account);
+      }
+      let signature = '';
+      function render() {
+        const online = discoverOnlineAccounts();
+        const nextSignature = JSON.stringify(
+          online.map(({ characterId, characterName, tabId, origin }) => ({
+            characterId,
+            characterName,
+            tabId,
+            origin,
+          })),
+        );
+        if (signature === nextSignature) return;
+        signature = nextSignature;
+        list.replaceChildren();
+        if (!online.length)
+          list.textContent = en
+            ? 'No online characters. Refresh the main-site tab.'
+            : '線上角色已離線，請重新整理主站標籤頁。';
+        for (const account of online) {
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.className = 'mwi-account-choice';
+          const name = document.createElement('span');
+          name.className = 'mwi-account-name';
+          name.textContent = account.characterName;
+          const id = document.createElement('span');
+          id.className = 'mwi-account-id';
+          id.textContent = `ID ${account.characterId}`;
+          button.append(name, id);
+          button.addEventListener('click', () => {
+            // Recheck membership at click time, not just when the dialog was opened.
+            if (discoverOnlineAccounts().some((entry) => sameAccount(account, entry))) finish(account);
+            else render();
+          });
+          list.append(button);
+        }
+      }
+      cancel.addEventListener('click', () => finish(null));
+      dialog.addEventListener('cancel', (event) => {
+        event.preventDefault();
+        finish(null);
+      });
+      dialog.addEventListener('close', () => finish(null));
+      // Native dialog backdrop clicks target the dialog. Distinguish the backdrop
+      // from padding/scrollbar clicks, and do not dismiss on a drag starting inside.
+      function isOutside(event) {
+        const rect = dialog.getBoundingClientRect();
+        return (
+          event.target === dialog &&
+          (event.clientX < rect.left ||
+            event.clientX > rect.right ||
+            event.clientY < rect.top ||
+            event.clientY > rect.bottom)
+        );
+      }
+      let pointerStartedOutside = false;
+      dialog.addEventListener('pointerdown', (event) => {
+        pointerStartedOutside = isOutside(event);
+      });
+      dialog.addEventListener('click', (event) => {
+        if (pointerStartedOutside && isOutside(event)) finish(null);
+        pointerStartedOutside = false;
+      });
+      footer.append(cancel);
+      dialog.append(style, header, list, footer);
+      document.body.append(dialog);
+      render();
+      dialog.showModal();
+      timer = window.setInterval(render, 1000);
+    });
+  }
+
+  async function processTargetedImportRequest(request) {
+    const identity = currentAccountIdentity();
+    if (
+      !request?.requestId ||
+      !sameAccount(request.account, identity) ||
+      !Number.isFinite(request.createdAt) ||
+      Date.now() - request.createdAt > REQUEST_TIMEOUT_MS ||
+      request.createdAt > Date.now() ||
+      targetedRequests.has(request.requestId)
+    )
+      return;
+    targetedRequests.add(request.requestId);
+    if (targetedRequests.size > 100) targetedRequests.delete(targetedRequests.values().next().value);
+    let response;
+    try {
+      mergeStoredMarketItemValues();
+      if (!Object.keys(mainSiteState.marketItemValues ?? {}).length) fetchSyntheticMarketItemValues();
+      const team = request.target === 'auto' ? await requestTeamProfiles(request.requestId, request.language) : null;
+      response = team?.payload?.members?.length
+        ? { ...team, format: 'shareable-profile-team' }
+        : request.target === 'auto'
+          ? buildCurrentCombatResponse(request.requestId, request.language)
+          : buildCurrentMainSiteResponse(request.requestId, request.language);
+    } catch (error) {
+      response = { ok: false, message: normalizeErrorMessage(error, 'Import failed.') };
+    }
+    // A role switch while assembling an asynchronous team response invalidates it.
+    if (!sameAccount(identity, currentAccountIdentity())) {
+      response = {
+        ok: false,
+        message: request.language === 'en' ? 'Character changed. Select again.' : '主站角色已切換，請重新選擇後匯入。',
+      };
+    }
+    GM_setValue(RESPONSE_KEY + '.' + request.requestId, {
+      ...response,
+      requestId: request.requestId,
+      account: identity,
+      exportedAt: Date.now(),
+    });
+  }
+
+  async function requestAccountImport(account, target, language) {
+    const requestId = createRequestId();
+    const requestKey = REQUEST_KEY + '.' + account.tabId;
+    const responseKey = RESPONSE_KEY + '.' + requestId;
+    try {
+      GM_setValue(requestKey, { version: 3, requestId, createdAt: Date.now(), account, target, language });
+      const response = await waitForSharedValue(responseKey, requestId, REQUEST_TIMEOUT_MS);
+      if (!sameAccount(account, response.account))
+        throw new Error(
+          language === 'en'
+            ? 'Import response identity mismatch. Select the character again.'
+            : '匯入響應身份不匹配，請重新選擇角色。',
+        );
+      return response;
+    } finally {
+      if (GM_getValue(requestKey, null)?.requestId === requestId) GM_deleteValue(requestKey);
+      GM_deleteValue(responseKey);
+    }
+  }
+
   function normalizeErrorMessage(error, fallbackMessage) {
     if (typeof error === 'string' && error.trim()) {
       return error;
@@ -3320,10 +3956,12 @@
     }
 
     if (type === 'init_character_data') {
+      mainSiteState.currentPartyInfo = undefined;
       updateCurrentCharacterSnapshot(message, true);
       replaceTrackedCharacterActions(message.characterActions);
       syncCurrentCharacterConsumableSlotMaps(message, true);
       syncCurrentCharacterCombatTriggerMaps(message, true);
+      publishAccountHeartbeat(true);
       return;
     }
 
@@ -3331,6 +3969,7 @@
       updateCurrentCharacterSnapshot(message, shouldResetSnapshot);
       syncCurrentCharacterConsumableSlotMaps(message, shouldResetSnapshot);
       syncCurrentCharacterCombatTriggerMaps(message, shouldResetSnapshot);
+      publishAccountHeartbeat(true);
     }
   }
 
@@ -3434,6 +4073,23 @@
 
     const nextProfile = clonePlainObject(message.profile);
 
+    persistProfileCacheEntry(nextProfile);
+    updateSharedProfileSnapshot(nextProfile);
+  }
+
+  function handleLoadoutSharedMessage(message) {
+    if (message?.type !== 'loadout_shared' || !message.loadout || typeof message.loadout !== 'object') return;
+    const loadout = clonePlainObject(message.loadout);
+    persistViewLoadoutEntry(loadout);
+    updateSharedProfileSnapshot({
+      sharableCharacter: loadout.sharableCharacter,
+      characterId: extractSharedProfileCharacterId(loadout),
+      _mwiLoadoutShared: true,
+      loadout,
+    });
+  }
+
+  function updateSharedProfileSnapshot(nextProfile) {
     // 新分享到達：作廢繫結到其它角色的舊按鈕，避免陳舊快照殘留；同一角色則重新整理快照。
     // 注意：ID 缺失（如舊版主站載荷無 characterId）時無法確認身份，保守移除舊按鈕，
     // 交由 mountProfileCopyButton 依據最新分享重新掛載，避免按鈕誤掛舊彈窗。
@@ -3455,8 +4111,6 @@
       }
     }
 
-    // 統一使用克隆後的 nextProfile 持久化，避免與原始 message.profile 混用。
-    persistProfileCacheEntry(nextProfile);
     mainSiteState.latestSharedProfile = nextProfile;
   }
 
@@ -3479,10 +4133,12 @@
       }
 
       captureCurrentCharacterState(parsed);
+      captureCurrentPartyInfo(parsed);
       captureCurrentCharacterDataUpdate(parsed);
       captureCharacterActionsUpdate(parsed);
       captureMarketItemValues(parsed);
       handleProfileSharedMessage(parsed);
+      handleLoadoutSharedMessage(parsed);
     });
 
     socket.addEventListener('close', () => {
@@ -4062,47 +4718,25 @@
     const characterId = Number.isFinite(rawCharacterId) && rawCharacterId > 0 ? String(rawCharacterId) : '';
     const characterName = normalizeCharacterName(member?.characterName || member?.name || '');
     const comparableCharacterName = normalizeComparableText(characterName);
+    const identity = readCurrentCharacterIdentity(mainSiteState.currentCharacterSnapshot);
     const isCurrent =
-      member?.isCurrent === true ||
-      (comparableCharacterName &&
-        comparableCharacterName === normalizeComparableText(mainSiteState.currentCharacterName));
+      characterId && identity.characterId
+        ? characterId === identity.characterId
+        : member?.isCurrent === true ||
+          (comparableCharacterName &&
+            comparableCharacterName === normalizeComparableText(mainSiteState.currentCharacterName));
+    if (isCurrent) return buildCurrentCombatResponse('', preferredLanguage);
 
-    if (isCurrent) {
-      const currentResponse = buildCurrentMainSiteResponse('', preferredLanguage);
-      return {
-        format: String(currentResponse?.format || 'main-site-current-character'),
-        characterName: normalizeCharacterName(currentResponse?.characterName || characterName) || characterName,
-        characterId: String(currentResponse?.characterId || characterId).trim(),
-        ok: currentResponse?.ok === true && currentResponse?.payload && typeof currentResponse.payload === 'object',
-        message:
-          currentResponse?.ok === true
-            ? ''
-            : normalizeErrorMessage(
-                currentResponse?.message,
-                getUiText('currentCharacterNotInitialized', preferredLanguage),
-              ),
-        payload: currentResponse?.ok === true ? currentResponse.payload : null,
-      };
-    }
-
-    const cachedEntry = findCachedProfileEntry(characterId, characterName);
-    if (!cachedEntry || !cachedEntry.payload) {
-      return {
-        characterName,
-        characterId,
-        ok: false,
-        message: getUiText('openProfileInGameFirst', preferredLanguage),
-        payload: null,
-      };
-    }
+    const viewLoadout = buildViewLoadoutResponse(characterId, characterName, '', preferredLanguage);
+    if (viewLoadout) return viewLoadout;
 
     return {
-      format: 'shareable-profile',
-      characterName: normalizeCharacterName(cachedEntry.characterName || characterName) || characterName,
-      characterId: String(cachedEntry.characterId || characterId).trim(),
-      ok: true,
-      message: '',
-      payload: buildCachedProfilePayload(cachedEntry.payload?.profile),
+      characterId,
+      characterName,
+      ok: false,
+      payload: null,
+      message: getUiText('teammateLoadoutNotCaptured', preferredLanguage),
+      reason: 'view-loadout-required',
     };
   }
 
@@ -4258,6 +4892,20 @@
       fetchSyntheticMarketItemValues();
     }
 
+    publishAccountHeartbeat(true);
+    const directedKey = REQUEST_KEY + '.' + MAIN_SITE_TAB_ID;
+    GM_addValueChangeListener(directedKey, (_name, _oldValue, value) => {
+      void processTargetedImportRequest(value);
+    });
+    window.addEventListener?.('pagehide', () => {
+      accountPageHidden = true;
+      GM_deleteValue(ACCOUNT_KEY_PREFIX + MAIN_SITE_TAB_ID);
+    });
+    window.addEventListener?.('pageshow', () => {
+      accountPageHidden = false;
+      publishAccountHeartbeat(true);
+    });
+
     const handledRequestIds = new Set();
 
     // 每次匯入請求時惰性重新整理官方估算（N2，2026-08-31）：
@@ -4304,7 +4952,7 @@
           writeMainSiteImportResponse(
             requestId,
             'main-site-current-character',
-            buildCurrentMainSiteResponse(requestId, preferredLanguage),
+            buildCurrentCombatResponse(requestId, preferredLanguage),
             preferredLanguage,
           );
         });
@@ -4327,6 +4975,8 @@
 
     processImportRequest(GM_getValue(REQUEST_KEY, null));
     window.setInterval(() => {
+      publishAccountHeartbeat();
+      void processTargetedImportRequest(GM_getValue(directedKey, null));
       processImportRequest(GM_getValue(REQUEST_KEY, null));
     }, STORAGE_POLL_INTERVAL_MS);
   }
@@ -4338,6 +4988,7 @@
       statusTone: 'idle',
       statusText: '',
       statusTextKey: '',
+      statusNames: [],
     };
 
     function getControlElements() {
@@ -4356,9 +5007,11 @@
       const buttonTextKey =
         importMode === 'enhancement' ? 'enhancementButton' : importMode === 'skilling' ? 'skillingButton' : 'button';
       button.textContent = getUiText(buttonTextKey, state.uiLanguage);
-      status.textContent = state.statusTextKey
-        ? getUiText(state.statusTextKey, state.uiLanguage)
-        : String(state.statusText || '');
+      renderImportStatusText(
+        status,
+        state.statusTextKey ? getUiText(state.statusTextKey, state.uiLanguage) : state.statusText,
+        state.statusNames,
+      );
       status.className =
         state.statusTone === 'error'
           ? 'text-xs text-destructive'
@@ -4368,10 +5021,11 @@
       button.disabled = state.isRequestPending;
     }
 
-    function setStatus(text, tone = 'idle') {
+    function setStatus(text, tone = 'idle', names = []) {
       state.statusTone = tone;
       state.statusText = String(text || '');
       state.statusTextKey = '';
+      state.statusNames = names;
       renderControlState();
     }
 
@@ -4379,6 +5033,7 @@
       state.statusTone = tone;
       state.statusText = '';
       state.statusTextKey = String(statusTextKey || '');
+      state.statusNames = [];
       renderControlState();
     }
 
@@ -4390,18 +5045,6 @@
 
       state.uiLanguage = nextLanguage;
       renderControlState();
-    }
-
-    async function requestMainSiteImport(requestId, target = 'auto') {
-      GM_setValue(REQUEST_KEY, {
-        version: 2,
-        requestId,
-        createdAt: Date.now(),
-        target,
-        language: state.uiLanguage,
-      });
-
-      return waitForSharedValue(RESPONSE_KEY, requestId, REQUEST_TIMEOUT_MS);
     }
 
     async function importPayloadIntoSimulator(requestId, payload, options = {}) {
@@ -4533,6 +5176,7 @@
         failureEntries.push({
           name: String(member.characterName || '').trim() || '-',
           message: String(member.message || '').trim() || getUiText('importFailed', state.uiLanguage),
+          reason: member.reason,
         });
       }
 
@@ -4622,7 +5266,11 @@
         firstSuccessPayload: successfulMembers[0]?.payload,
         labyrinthUpgradesImport: lastLabyrinthUpgradesImport,
       });
-      setStatus(feedbackText, 'success');
+      setStatus(
+        feedbackText,
+        'success',
+        failureEntries.map((entry) => entry.name),
+      );
     }
 
     async function handleImportButtonClick(importMode = 'player') {
@@ -4636,9 +5284,15 @@
 
       try {
         const normalizedImportMode = importMode === 'enhancement' || importMode === 'skilling' ? importMode : 'player';
-        const mainSiteResponse = await requestMainSiteImport(
-          requestId,
+        const account = await chooseImportAccount(state.uiLanguage);
+        if (!account) {
+          setStatus('', 'idle');
+          return;
+        }
+        const mainSiteResponse = await requestAccountImport(
+          account,
           normalizedImportMode === 'player' ? 'auto' : 'active-player',
+          state.uiLanguage,
         );
         if (normalizedImportMode === 'enhancement') {
           await importEnhancementMainSiteResponse(mainSiteResponse, requestId);
@@ -4784,10 +5438,14 @@
       getTeamRosterCache() {
         return cloneDebugValue(GM_getValue(TEAM_ROSTER_CACHE_KEY, null));
       },
+      getViewLoadoutCache() {
+        return cloneDebugValue(readViewLoadoutEntries());
+      },
       getCurrentCharacterState() {
         return cloneDebugValue({
           currentCharacterName: mainSiteState.currentCharacterName,
           currentCharacterSnapshot: mainSiteState.currentCharacterSnapshot,
+          currentPartyInfo: mainSiteState.currentPartyInfo,
           actionTypeFoodSlotsMap: mainSiteState.actionTypeFoodSlotsMap,
           actionTypeDrinkSlotsMap: mainSiteState.actionTypeDrinkSlotsMap,
           consumableCombatTriggersMap: mainSiteState.consumableCombatTriggersMap,

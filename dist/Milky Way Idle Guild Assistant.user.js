@@ -2,7 +2,7 @@
 // @name         公會助手
 // @name:en      Milky Way Idle Guild Assistant
 // @namespace    https://www.milkywayidle.com/
-// @version      1.2.91
+// @version      1.2.93
 // @author       柆雨
 // @license      MIT
 // @homepageURL  https://github.com/LaYuDr/milky-way-idle-guild-credit-optimizer
@@ -19,7 +19,7 @@
 // ==/UserScript==
 
 // MWI_GUILD_CREDIT_RUNTIME
-window.MwiGuildCreditVersion = "1.2.91";
+window.MwiGuildCreditVersion = "1.2.93";
 
 // SOURCE: src/vendor/lz-string.js
 /*
@@ -6045,6 +6045,7 @@ window.MwiGuildCreditVersion = "1.2.91";
       trialSlot_pouch: "收納袋",
       trialSlot_ring: "戒指",
       trialSlot_feet: "腳部",
+      trialSlot_belt: "腰帶",
       trialSlot_charm: "護符",
       trialSlot_milking_tool: "擠奶",
       trialSlot_foraging_tool: "採摘",
@@ -6057,6 +6058,7 @@ window.MwiGuildCreditVersion = "1.2.91";
       trialSlot_alchemy_tool: "鍊金",
       trialSlot_enhancing_tool: "強化",
       trialProfileAbilities: "技能配置",
+      trialProfileTalismans: "符石",
       trialProfileActivity: "當前活動",
       trialProfilePresence: "線上狀態",
       trialProfileObservation: "活動與線上狀態以最近讀取的資料為準。",
@@ -6936,6 +6938,7 @@ window.MwiGuildCreditVersion = "1.2.91";
       trialSlot_pouch: "Pouch",
       trialSlot_ring: "Ring",
       trialSlot_feet: "Feet",
+      trialSlot_belt: "Belt",
       trialSlot_charm: "Charm",
       trialSlot_milking_tool: "Milking",
       trialSlot_foraging_tool: "Foraging",
@@ -6948,6 +6951,7 @@ window.MwiGuildCreditVersion = "1.2.91";
       trialSlot_alchemy_tool: "Alchemy",
       trialSlot_enhancing_tool: "Enhancing",
       trialProfileAbilities: "Abilities",
+      trialProfileTalismans: "Talismans",
       trialProfileActivity: "Current activity",
       trialProfilePresence: "Online status",
       trialProfileObservation: "Activity and online status reflect the last profile read.",
@@ -12110,22 +12114,123 @@ window.MwiGuildCreditVersion = "1.2.91";
   "use strict";
 
   const SIDEBAR_LABELS = {
-    "zh-CN": ["庫存", "裝備", "技能", "房屋", "配裝", "收穫"],
-    en: ["Inventory", "Equipment", "Skills", "House", "Loadout", "Loadouts", "Harvest", "Gathering"]
+    "zh-CN": [
+      "庫存",
+      "裝備",
+      "技能",
+      "護符",
+      "配裝",
+      "房屋",
+      "收穫",
+      "護身符",
+      "符咒",
+      "符石",
+      "庫存",
+      "裝備",
+      "護符",
+      "護身符",
+      "配裝",
+      "收穫"
+    ],
+    en: [
+      "Inventory",
+      "Equipment",
+      "Abilities",
+      "Talismans",
+      "Loadouts",
+      "Loadout",
+      "Skills",
+      "House",
+      "Harvest",
+      "Gathering"
+    ]
   };
-  const EXPECTED_LABELS = new Set(Object.values(SIDEBAR_LABELS).flat());
+  const OTHER_LOCALE_LABELS = [
+    "Inventario",
+    "Equipo",
+    "Habilidades",
+    "Casa",
+    "Equipamientos",
+    "Inventaire",
+    "Équipement",
+    "Capacités",
+    "Maison",
+    "Tenues",
+    "所持品",
+    "裝備",
+    "アビリティ",
+    "ハウス",
+    "ロードアウト",
+    "인벤토리",
+    "장비",
+    "어빌리티",
+    "하우스",
+    "로드아웃",
+    "Inventário",
+    "Equipamento",
+    "Técnicas",
+    "Инвентарь",
+    "Снаряжение",
+    "Умения",
+    "Дом",
+    "Сборки"
+  ];
+  const EXPECTED_LABELS = new Set([...Object.values(SIDEBAR_LABELS).flat(), ...OTHER_LOCALE_LABELS]);
   const TAB_BAR_SELECTOR =
-    '[role="tablist"],.MuiTabs-flexContainer,[class*="TabsComponent_tabsContainer"],[class*="TabsComponent_tabList"]';
+    '[role="tablist"],.MuiTabs-flexContainer,[class*="TabsComponent_tabsContainer"],[class*="TabsComponent_tabList"],[class*="CharacterManagement_"]';
   const MAX_SIDEBAR_ANCESTORS = 12;
 
+  function classNameOf(node) {
+    return typeof node?.className === "string" ? node.className : String(node?.getAttribute?.("class") || "");
+  }
+
+  function isBadgeNode(node) {
+    return /(?:^|\s)MuiBadge-badge(?:\s|$)|TabsComponent_badgeGroup|BadgeChip/.test(classNameOf(node));
+  }
+
+  function extractTabText(node) {
+    if (!node) return "";
+    if (node.nodeType === 3) return String(node.nodeValue ?? node.textContent ?? "");
+    if (isBadgeNode(node)) return "";
+    const childNodes = node.childNodes;
+    if (childNodes && childNodes.length > 0) {
+      let text = "";
+      for (let index = 0; index < childNodes.length; index += 1) {
+        text += extractTabText(childNodes[index]);
+      }
+      return text;
+    }
+    return String(node.textContent ?? node.innerText ?? "");
+  }
+
   function labelForTab(tab) {
-    return String(tab.textContent ?? tab.innerText ?? "")
-      .replaceAll("\n", "")
+    return extractTabText(tab)
+      .replace(/\s+/g, " ")
+      .trim()
+      .replace(/\s*\d+\+?$/, "")
       .trim();
   }
 
   function isPanelHost(node) {
-    return /tabPanelsContainer/.test(String(node?.className || ""));
+    return /tabPanelsContainer/.test(classNameOf(node));
+  }
+
+  function isCharacterManagementTabBar(tabBar) {
+    let current = tabBar;
+    for (let depth = 0; depth < MAX_SIDEBAR_ANCESTORS; depth += 1) {
+      const parent = current?.parentElement;
+      if (!parent || /^(BODY|HTML|MAIN)$/.test(parent.tagName || "") || isPanelHost(parent)) return false;
+      if (/CharacterManagement_/.test(classNameOf(parent))) return true;
+      current = parent;
+    }
+    return false;
+  }
+
+  function isTabLikeElement(node) {
+    if (!node) return false;
+    if (node.tagName === "BUTTON") return true;
+    if (node.getAttribute?.("role") === "tab") return true;
+    return /(?:^|\s)MuiTab-root(?:\s|$)/.test(classNameOf(node));
   }
 
   function containsNativeTabBar(node) {
@@ -12169,7 +12274,7 @@ window.MwiGuildCreditVersion = "1.2.91";
 
   function nativeTabs(tabBar) {
     const children = tabBar?.children;
-    if (!children || children.length < 4) return [];
+    if (!children || children.length < 2) return [];
     const recognized = [];
     for (let index = 0; index < children.length; index += 1) {
       const element = children[index];
@@ -12189,26 +12294,56 @@ window.MwiGuildCreditVersion = "1.2.91";
     let bestIntegration = null;
     const visited = new Set();
     function inspect(candidate) {
-      if (visited.has(candidate)) return;
+      if (!candidate || visited.has(candidate) || isPanelHost(candidate)) return;
       visited.add(candidate);
       const recognized = nativeTabs(candidate);
-      if (recognized.length < 4) return;
+      const inCharacterManagement = isCharacterManagementTabBar(candidate);
+      const tabLike = inCharacterManagement ? Array.from(candidate.children || []).filter(isTabLikeElement) : [];
+      const valid = inCharacterManagement
+        ? (candidate.children?.length || 0) >= 3 && (recognized.length >= 2 || tabLike.length >= 3)
+        : recognized.length >= 4;
+      if (!valid) return;
       const panelHost = findPanelHost(candidate);
       if (!panelHost) return;
-      const detectedLocale = sidebarLocale(recognized.map((tab) => tab.label));
+      const detectedLocale = sidebarLocale(
+        recognized.length ? recognized.map((tab) => tab.label) : Array.from(candidate.children || [], labelForTab)
+      );
       const prototypeLabels =
-        (detectedLocale || preferredLocale) === "zh-CN" ? ["庫存", "Inventory"] : ["Inventory", "庫存"];
-      const prototype = recognized.find((tab) => prototypeLabels.includes(tab.label)) || recognized[0];
+        (detectedLocale || preferredLocale) === "zh-CN" ? ["庫存", "庫存", "Inventory"] : ["Inventory", "庫存", "庫存"];
+      const tabPrototype =
+        recognized.find((tab) => prototypeLabels.includes(tab.label))?.element ||
+        recognized[0]?.element ||
+        tabLike[0] ||
+        candidate.children[0];
+      if (!tabPrototype) return;
       const integration = {
         tabBar: candidate,
-        tabPrototype: prototype.element,
+        tabPrototype,
         panelHost,
         detectedLocale,
-        score: (visibleTabBar(candidate) ? 1000 : 0) + recognized.length
+        score: (visibleTabBar(candidate) ? 1000 : 0) + (inCharacterManagement ? 100 : 0) + recognized.length
       };
       if (!bestIntegration || integration.score > bestIntegration.score) bestIntegration = integration;
     }
-    for (const candidate of documentRef.querySelectorAll?.(TAB_BAR_SELECTOR) || []) inspect(candidate);
+    function inspectCharacterManagementDescendants(anchor) {
+      const stack = Array.from(anchor?.children || []).reverse();
+      while (stack.length) {
+        const current = stack.pop();
+        if (!current || isPanelHost(current)) continue;
+        inspect(current);
+        const children = current.children;
+        if (!children) continue;
+        for (let index = children.length - 1; index >= 0; index -= 1) {
+          stack.push(children[index]);
+        }
+      }
+    }
+    for (const candidate of documentRef.querySelectorAll?.(TAB_BAR_SELECTOR) || []) {
+      inspect(candidate);
+      if (/CharacterManagement_/.test(classNameOf(candidate))) {
+        inspectCharacterManagementDescendants(candidate);
+      }
+    }
     if (bestIntegration?.score >= 1000) return bestIntegration;
     // Older layouts and startup fixtures may not expose tab roles or MUI
     // classes. Keep a recovery scan, including when targeted layouts are hidden.
@@ -12762,12 +12897,13 @@ window.MwiGuildCreditVersion = "1.2.91";
         if (found) interaction.enableSidebarTabWheelScrolling(found.tabBar);
       }
       integration = found;
-      const root = found?.panelHost.parentElement?.parentElement || documentRef.documentElement;
-      if (reconciling || observedRoot === root) return;
+      const docRoot = documentRef.documentElement;
+      const root = found?.panelHost.parentElement?.parentElement || docRoot;
+      if (reconciling || !docRoot || !root || observedRoot === root) return;
       observer?.disconnect();
       observedRoot = root;
       observer ||= new windowRef.MutationObserver(mutations);
-      observer.observe(documentRef.documentElement, { childList: true, subtree: true });
+      observer.observe(docRoot, { childList: true, subtree: true });
       observer.observe(root, {
         childList: true,
         subtree: true,
@@ -14242,6 +14378,9 @@ window.MwiGuildCreditVersion = "1.2.91";
         #mwi-credit-optimizer .mwi-trial-slot-label{padding:3px;font-size:12px;text-align:center}
         #mwi-credit-optimizer .mwi-trial-equipment-extra{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin-top:8px}
         #mwi-credit-optimizer .mwi-trial-profile-abilities{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin-top:12px}
+        #mwi-credit-optimizer .mwi-trial-profile-talismans{margin-top:12px}
+        #mwi-credit-optimizer .mwi-trial-profile-talismans h4{margin:0 0 4px;font-size:13px;color:var(--trial-accent)}
+        #mwi-credit-optimizer .mwi-trial-profile-talismans dd{max-width:none;text-align:right}
         .mwi-trial-profile-tooltip{position:fixed;z-index:2147483647;box-sizing:border-box;width:max-content;max-width:min(420px,calc(100vw - 16px));max-height:calc(100vh - 16px);overflow:auto;padding:10px 12px;border-radius:5px;background:#b6bfe5;color:#10121b;font:14px/1.45 system-ui,-apple-system,"Microsoft YaHei",sans-serif;white-space:pre-line;overflow-wrap:anywhere;box-shadow:0 6px 20px #0005}
         #mwi-credit-optimizer .mwi-trial-ability-slot,#mwi-credit-optimizer .mwi-trial-skill-slot{border-color:transparent}
         @container mwi-trials (max-width:760px){
@@ -15778,6 +15917,7 @@ window.MwiGuildCreditVersion = "1.2.91";
     ["pouch", 3, 3],
     ["ring", 3, 5],
     ["feet", 4, 2],
+    ["belt", 4, 3],
     ["charm", 4, 5],
     ["milking_tool", 7, 1],
     ["foraging_tool", 7, 2],
@@ -15979,6 +16119,50 @@ window.MwiGuildCreditVersion = "1.2.91";
         })
         .join("")}</div>`;
     }
+    function talismansMarkup(profile) {
+      if (!Array.isArray(profile?.slottedTalismans) || !profile.slottedTalismans.length) return "";
+      const rows = profile.slottedTalismans
+        .map((item, index) => {
+          if (!item || typeof item !== "object" || Array.isArray(item)) return null;
+          const slotNum = Number(item.slotIndex);
+          const slot = Number.isInteger(slotNum) && slotNum > 0 ? slotNum : index + 1;
+          const rawMods = Array.isArray(item.modifiers)
+            ? item.modifiers
+            : Array.isArray(item.talismanModifiers)
+              ? item.talismanModifiers
+              : [];
+          const mods = rawMods
+            .map((mod) => {
+              const hrid =
+                typeof mod?.hrid === "string"
+                  ? mod.hrid
+                  : typeof mod?.modifierHrid === "string"
+                    ? mod.modifierHrid
+                    : typeof mod?.talismanModifierHrid === "string"
+                      ? mod.talismanModifierHrid
+                      : "";
+              const trimmed = hrid.trim();
+              if (!trimmed) return "";
+              const name = label(trimmed);
+              const gradeNum = Number(mod?.grade ?? mod?.tier);
+              const grade = Number.isFinite(gradeNum) && gradeNum > 0 ? ` G${Math.floor(gradeNum)}` : "";
+              return `${name}${grade}`;
+            })
+            .filter(Boolean);
+          const typeText = typeof item.talismanTypeHrid === "string" ? suffix(item.talismanTypeHrid.trim()) : "";
+          const summary = mods.length ? mods.join(" · ") : typeText || "—";
+          return { slot, typeText, summary };
+        })
+        .filter(Boolean)
+        .sort((a, b) => a.slot - b.slot);
+      if (!rows.length) return "";
+      return `<div class="mwi-trial-profile-talismans" data-trial-profile-talismans><h4>${e(t("trialProfileTalismans"))}</h4><dl class="mwi-trial-profile-facts">${rows
+        .map(
+          ({ slot, typeText, summary }) =>
+            `<div data-trial-talisman-slot="${e(slot)}"><dt><span>#${e(slot)}${typeText ? ` · ${e(typeText)}` : ""}</span></dt><dd>${e(summary)}</dd></div>`
+        )
+        .join("")}</dl></div>`;
+    }
     function skillsMarkup(skills, roomMap) {
       if (!skills.some((skill) => suffix(skill.skillHrid) !== "total_level")) return "";
       return `<div class="mwi-trial-skill-grid" aria-label="${e(t("trialProfileSkills"))}">${skillLayout(skills)
@@ -16092,7 +16276,7 @@ window.MwiGuildCreditVersion = "1.2.91";
       html += profileSection(
         "equipment",
         "trialProfileEquipment",
-        equipmentMarkup(profile) + abilitiesMarkup(profile),
+        equipmentMarkup(profile) + abilitiesMarkup(profile) + talismansMarkup(profile),
         sectionOpen
       );
       html += profileSection("shrines", "trialProfileShrines", shrineMarkup(profile), sectionOpen);
@@ -23157,7 +23341,7 @@ window.MwiGuildCreditVersion = "1.2.91";
     UNIQUE_TO_BUFF["/buff_uniques/" + u + "_community_buff"] = { hrid, base, step };
   }
   var ALLOWED_SLOTS = new Set(
-    "head,body,legs,feet,hands,weapon,off_hand,pouch,back,neck,earrings,ring,charm".split(",")
+    "head,body,legs,feet,hands,weapon,off_hand,pouch,back,neck,earrings,ring,charm,belt".split(",")
   );
   var ks = new Set([...ALLOWED_SLOTS, "trinket"]);
   var MONSTER_TAILS =
@@ -23531,7 +23715,93 @@ window.MwiGuildCreditVersion = "1.2.91";
     return empty;
   }
 
-  function extractGameLoadouts(source, items, abilities) {
+  function sanitizeGameTalisman(raw, fallbackId = null, overrideSlotIndex = null) {
+    if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+    const rawType = typeof raw.talismanTypeHrid === "string" ? raw.talismanTypeHrid.trim() : "";
+    const talismanTypeHrid = /^\/talisman_types\/[a-z0-9_]+$/.test(rawType) ? rawType : "/talisman_types/combat";
+    const rawSlot = overrideSlotIndex != null ? overrideSlotIndex : raw.slotIndex;
+    const slotNum = Number(rawSlot ?? 0);
+    const slotIndex = Number.isInteger(slotNum) && slotNum >= 0 && slotNum <= 6 ? slotNum : 0;
+    const modifiers = [];
+    // Strictly read active modifiers only; ignore unconfirmed reroll pendingModifiers.
+    for (const m of Array.isArray(raw.modifiers) ? raw.modifiers : []) {
+      if (modifiers.length >= 8) break;
+      const hrid = typeof m?.hrid === "string" ? m.hrid.trim() : "";
+      if (!/^\/talisman_modifiers\/[a-z0-9_]+$/.test(hrid)) continue;
+      const g = Number(m.grade ?? 1);
+      const grade = Number.isFinite(g) ? Math.max(1, Math.min(6, Math.floor(g))) : 1;
+      modifiers.push({ hrid, grade });
+    }
+    const idNum = Number(raw.id ?? fallbackId);
+    return {
+      ...(Number.isSafeInteger(idNum) && idNum > 0 ? { id: idNum } : {}),
+      talismanTypeHrid,
+      slotIndex,
+      modifiers
+    };
+  }
+
+  function extractCharacterTalismans(state) {
+    const rawMap = state?.characterTalismanMap ?? state?.characterTalismanDict ?? state?.characterTalismans;
+    const talismanById = new Map();
+    if (rawMap == null || typeof rawMap !== "object") {
+      return { talismanById, talismans: [], slottedTalismans: [], hasSource: false };
+    }
+    const talismans = [];
+    const slottedBySlot = new Map();
+    for (const [key, raw] of gameEntries(rawMap, true)) {
+      const clean = sanitizeGameTalisman(raw, key);
+      if (!clean) continue;
+      if (clean.id) talismanById.set(clean.id, clean);
+      talismans.push(clean);
+      if (clean.slotIndex >= 1 && clean.slotIndex <= 6 && !slottedBySlot.has(clean.slotIndex)) {
+        slottedBySlot.set(clean.slotIndex, {
+          ...(clean.id ? { id: clean.id } : {}),
+          talismanTypeHrid: clean.talismanTypeHrid,
+          slotIndex: clean.slotIndex,
+          modifiers: clean.modifiers.map((m) => ({ ...m }))
+        });
+      }
+    }
+    const slottedTalismans = [...slottedBySlot.values()].sort((a, b) => a.slotIndex - b.slotIndex);
+    return { talismanById, talismans, slottedTalismans, hasSource: true };
+  }
+
+  function resolveLoadoutTalismans(talismanIdMap, talismanById, directSlotted = null) {
+    if (talismanIdMap != null && typeof talismanIdMap === "object") {
+      const bySlot = new Map();
+      for (const [slotKey, rawTid] of gameEntries(talismanIdMap, true)) {
+        const slotIndex = Number(slotKey);
+        const tid = Number(rawTid);
+        if (!Number.isInteger(slotIndex) || slotIndex < 1 || slotIndex > 6 || bySlot.has(slotIndex)) continue;
+        if (!Number.isSafeInteger(tid) || tid <= 0) continue;
+        const hit = talismanById?.get(tid);
+        if (!hit) continue;
+        bySlot.set(slotIndex, {
+          talismanTypeHrid: hit.talismanTypeHrid,
+          slotIndex,
+          modifiers: hit.modifiers.map((m) => ({ ...m }))
+        });
+      }
+      return [...bySlot.values()].sort((a, b) => a.slotIndex - b.slotIndex);
+    }
+    if (Array.isArray(directSlotted)) {
+      const bySlot = new Map();
+      for (const row of directSlotted) {
+        const clean = sanitizeGameTalisman(row);
+        if (!clean || clean.slotIndex < 1 || clean.slotIndex > 6 || bySlot.has(clean.slotIndex)) continue;
+        bySlot.set(clean.slotIndex, {
+          talismanTypeHrid: clean.talismanTypeHrid,
+          slotIndex: clean.slotIndex,
+          modifiers: clean.modifiers
+        });
+      }
+      return [...bySlot.values()].sort((a, b) => a.slotIndex - b.slotIndex);
+    }
+    return undefined;
+  }
+
+  function extractGameLoadouts(source, items, abilities, talismanById = null) {
     if (!source || typeof source !== "object") return undefined;
     const ca = "/action_types/combat";
     const lv = new Map((abilities || []).map((r) => [r.abilityHrid, r.level]));
@@ -23602,6 +23872,7 @@ window.MwiGuildCreditVersion = "1.2.91";
         e.consumableCombatTriggersMap,
         true
       );
+      const slottedTalismans = resolveLoadoutTalismans(e.talismanIdMap, talismanById, e.slottedTalismans);
       const o = ord(e),
         n = typeof o === "number" ? o : o !== undefined || dm?.size ? picked.length : undefined;
       const preset = {
@@ -23610,16 +23881,22 @@ window.MwiGuildCreditVersion = "1.2.91";
         ...(Number.isFinite(n) ? { ordinal: n } : {}),
         actionTypeHrid: ca,
         equipment: eq,
-        ...setup
+        ...setup,
+        ...(slottedTalismans !== undefined ? { slottedTalismans } : {})
       };
-      if (Object.keys(eq).length || [preset.abilities, preset.food, preset.drinks].some((l) => l?.some(Boolean)))
+      if (
+        Object.keys(eq).length ||
+        slottedTalismans?.length ||
+        [preset.abilities, preset.food, preset.drinks].some((l) => l?.some(Boolean))
+      )
         picked.push(preset);
       if (picked.length === 100) break;
     }
     return rec || !rows.length ? picked : undefined;
   }
 
-  function extractLabyrinthProfile(state, character, items, abilities) {
+  function extractLabyrinthProfile(state, character, items, abilities, talismanById = null) {
+    const resolvedTalismanById = talismanById ?? extractCharacterTalismans(state).talismanById;
     const num = (v) => {
       if (typeof v === "number" && Number.isFinite(v)) return v;
       if (typeof v === "string" && /^[+-]?\d+(?:\.\d+)?$/.test(v.trim())) return Number(v.trim());
@@ -23831,12 +24108,18 @@ window.MwiGuildCreditVersion = "1.2.91";
             }
           }
         }
+        const slottedTalismans = resolveLoadoutTalismans(
+          rawLoadout.talismanIdMap,
+          resolvedTalismanById,
+          rawLoadout.slottedTalismans
+        );
         loadouts[monsterHrid] = {
           loadoutId: Math.floor(loadoutId),
           name: String(rawLoadout.name || ""),
           equipment,
           abilities: abList,
-          triggerMap
+          triggerMap,
+          ...(slottedTalismans !== undefined ? { slottedTalismans } : {})
         };
       }
     }
@@ -23867,10 +24150,16 @@ window.MwiGuildCreditVersion = "1.2.91";
             enhancementLevel: Math.max(0, Math.min(20, Math.floor(enh)))
           };
         }
+        const slottedTalismans = resolveLoadoutTalismans(
+          rawLoadout.talismanIdMap,
+          resolvedTalismanById,
+          rawLoadout.slottedTalismans
+        );
         skillingLoadouts[sk] = {
           loadoutId: Math.floor(loadoutId),
           name: String(rawLoadout.name || ""),
-          equipment
+          equipment,
+          ...(slottedTalismans !== undefined ? { slottedTalismans } : {})
         };
         detected = true;
       }
@@ -24131,10 +24420,11 @@ window.MwiGuildCreditVersion = "1.2.91";
       state.abilityCombatTriggersDict ?? state.abilityCombatTriggersMap,
       state.consumableCombatTriggersDict ?? state.consumableCombatTriggersMap
     );
-    const labyrinth = extractLabyrinthProfile(state, character, items, abilities);
+    const { talismanById, talismans, slottedTalismans, hasSource: hasTalismans } = extractCharacterTalismans(state);
+    const labyrinth = extractLabyrinthProfile(state, character, items, abilities, talismanById);
     const native = state.characterLoadoutDict ?? state.characterLoadoutMap;
     const source = hasGameEntries(native) ? native : (readNativeLoadoutPanel(character.id) ?? native);
-    const loadouts = extractGameLoadouts(source, items, abilities);
+    const loadouts = extractGameLoadouts(source, items, abilities, talismanById);
     const ach = extractCharacterAchievements(state, character);
     const ownerProof = computeOwnerProof(host, state, character);
     const rawGameMode =
@@ -24166,6 +24456,7 @@ window.MwiGuildCreditVersion = "1.2.91";
         xp: number(s.experience)
       })),
       items,
+      ...(hasTalismans ? { slottedTalismans, talismans } : {}),
       ...(loadouts ? { loadouts } : {}),
       ...(currentCombat ? { currentCombat } : {}),
       abilities,
@@ -24357,10 +24648,21 @@ window.MwiGuildCreditVersion = "1.2.91";
       return null;
     const env = game.host.startsWith("test.") ? "test" : "live";
     const meta = { ownerKey: env + ":" + game.character.id, characterId, name, observedAt };
+    const detailMap =
+      game.state.itemDetailDict ??
+      game.state.itemDetailMap ??
+      game.state.initClientData?.itemDetailMap ??
+      pageWindow.mwiHelper?.initClientData?.itemDetailMap ??
+      pageWindow.mwi?.initClientData?.itemDetailMap;
+    const isEquipItem = (id) => {
+      const detail = gameEntry(detailMap, id);
+      if (detail) return Boolean(detail.equipmentDetail || detail.categoryHrid === "/item_categories/equipment");
+      return !itemKinds || itemKinds[id] === "equipment";
+    };
     const items = wearables.filter(
       (i) =>
         isGameItemHrid(i?.itemHrid) &&
-        (!itemKinds || itemKinds[i.itemHrid] === "equipment") &&
+        isEquipItem(i.itemHrid) &&
         (!isLoadout || !gameEntry(raw.missingItemLocationHridMap, i.itemLocationHrid))
     );
     const worn = Object.fromEntries(items.map((i) => [i.itemLocationHrid, i]));
@@ -24383,22 +24685,41 @@ window.MwiGuildCreditVersion = "1.2.91";
         .filter((a) => Number.isInteger(a?.level) && a.level > 0)
         .map((a) => [Number(a.slotNumber), { abilityHrid: a.abilityHrid, level: a.level }])
     );
-    const detailMap =
-      game.state.itemDetailDict ??
-      game.state.itemDetailMap ??
-      game.state.initClientData?.itemDetailMap ??
-      pageWindow.mwiHelper?.initClientData?.itemDetailMap ??
-      pageWindow.mwi?.initClientData?.itemDetailMap;
     const combatAction = "/action_types/combat";
     const supplyCategory = (id) => {
       if (!isGameItemHrid(id)) return null;
       const detail = gameEntry(detailMap, id);
-      if (itemKinds && itemKinds[id] !== "consumable" && (Object.hasOwn(itemKinds, id) || !detail?.consumableDetail))
-        return null;
-      if (detail?.consumableDetail && !detail.consumableDetail.usableInActionTypeMap?.[combatAction]) return null;
-      const field = supplyFields?.[id] || detail?.categoryHrid?.split("/").pop();
+      if (detail) {
+        if (!detail.consumableDetail?.usableInActionTypeMap?.[combatAction]) return null;
+        const field = supplyFields?.[id] || detail.categoryHrid?.split("/").pop();
+        return field === "food" ? "food" : field === "drinks" || field === "drink" ? "drinks" : null;
+      }
+      if (itemKinds && itemKinds[id] !== "consumable") return null;
+      const field = supplyFields?.[id];
       return field === "food" ? "food" : field === "drinks" || field === "drink" ? "drinks" : null;
     };
+    const cleanViewedTalismans = (rows) => {
+      if (!Array.isArray(rows)) return undefined;
+      const bySlotIdx = new Map();
+      for (const row of rows.slice(0, 12)) {
+        if (!row || typeof row !== "object" || Array.isArray(row)) continue;
+        const slotIndex = Number(row.slotIndex);
+        if (!Number.isInteger(slotIndex) || slotIndex < 1 || slotIndex > 6 || bySlotIdx.has(slotIndex)) continue;
+        const rawType = typeof row.talismanTypeHrid === "string" ? row.talismanTypeHrid.trim() : "";
+        const talismanTypeHrid = /^\/talisman_types\/[a-z0-9_]+$/.test(rawType) ? rawType : "/talisman_types/combat";
+        const modifiers = [];
+        for (const m of Array.isArray(row.modifiers) ? row.modifiers : []) {
+          if (modifiers.length >= 8) break;
+          const hrid = typeof m?.hrid === "string" ? m.hrid.trim() : "";
+          if (!/^\/talisman_modifiers\/[a-z0-9_]+$/.test(hrid)) continue;
+          const g = Number(m.grade ?? 1);
+          modifiers.push({ hrid, grade: Number.isFinite(g) ? Math.max(1, Math.min(6, Math.floor(g))) : 1 });
+        }
+        bySlotIdx.set(slotIndex, { talismanTypeHrid, slotIndex, modifiers });
+      }
+      return [...bySlotIdx.values()].sort((a, b) => a.slotIndex - b.slotIndex);
+    };
+    const slottedTalismans = cleanViewedTalismans(raw.slottedTalismans);
     const readTypedSlots = (rows, expected) =>
       Array.from({ length: 3 }, (_, i) => {
         const row = gameEntry(rows, i);
@@ -24463,7 +24784,11 @@ window.MwiGuildCreditVersion = "1.2.91";
     );
     if (isLoadout) {
       if (!raw.hasLoadout || !["/action_types/combat", ""].includes(raw.actionTypeHrid)) return null;
-      const config = { ...(raw.wearableItemMap && { equipment }), ...setup };
+      const config = {
+        ...(raw.wearableItemMap && { equipment }),
+        ...setup,
+        ...(slottedTalismans !== undefined ? { slottedTalismans } : {})
+      };
       if (!Object.keys(config).length) return null;
       const digest = mwiSha256Hex(JSON.stringify(config)).slice(0, 12);
       const id = String(raw.characterLoadoutId || raw.characterLoadoutID || raw.id || raw.name || digest);
@@ -24492,6 +24817,7 @@ window.MwiGuildCreditVersion = "1.2.91";
       );
     const player = { ...setup, name };
     if (raw.wearableItemMap) player.equipment = equipment;
+    if (slottedTalismans !== undefined) player.slottedTalismans = slottedTalismans;
     if (raw.characterSkills) player.levels = levels;
     if (raw.characterHouseRoomMap) player.houseRooms = mapLevels(raw.characterHouseRoomMap, "/house_rooms/");
     if (raw.guildBuffLevelMap) player.guildBuffs = mapLevels(raw.guildBuffLevelMap, "/guild_buffs/");
@@ -24625,11 +24951,11 @@ window.MwiGuildCreditVersion = "1.2.91";
     if (readerOptions) return readerOptions;
     const itemKinds = Object.create(null),
       supplyFields = Object.create(null);
-    for (const id of "/items/apple_gummy /items/apple_yogurt /items/attack_coffee /items/blackberry_cake /items/blackberry_donut /items/blueberry_cake /items/blueberry_donut /items/channeling_coffee /items/critical_coffee /items/cupcake /items/defense_coffee /items/donut /items/dragon_fruit_gummy /items/dragon_fruit_yogurt /items/gummy /items/intelligence_coffee /items/lucky_coffee /items/magic_coffee /items/marsberry_cake /items/marsberry_donut /items/melee_coffee /items/mooberry_cake /items/mooberry_donut /items/orange_gummy /items/orange_yogurt /items/peach_gummy /items/peach_yogurt /items/plum_gummy /items/plum_yogurt /items/ranged_coffee /items/seal_of_attack_speed /items/seal_of_cast_speed /items/seal_of_combat_drop /items/seal_of_critical_rate /items/seal_of_damage /items/seal_of_rare_find /items/seal_of_wisdom /items/spaceberry_cake /items/spaceberry_donut /items/stamina_coffee /items/star_fruit_gummy /items/star_fruit_yogurt /items/strawberry_cake /items/strawberry_donut /items/super_attack_coffee /items/super_defense_coffee /items/super_intelligence_coffee /items/super_magic_coffee /items/super_melee_coffee /items/super_ranged_coffee /items/super_stamina_coffee /items/swiftness_coffee /items/ultra_attack_coffee /items/ultra_defense_coffee /items/ultra_intelligence_coffee /items/ultra_magic_coffee /items/ultra_melee_coffee /items/ultra_ranged_coffee /items/ultra_stamina_coffee /items/wisdom_coffee /items/yogurt".split(
+    for (const id of "/items/apple_gummy /items/apple_yogurt /items/attack_coffee /items/blackberry_cake /items/blackberry_donut /items/blueberry_cake /items/blueberry_donut /items/channeling_coffee /items/critical_coffee /items/cupcake /items/defense_coffee /items/donut /items/dragon_fruit_gummy /items/dragon_fruit_yogurt /items/dragon_scale_coffee /items/gummy /items/intelligence_coffee /items/lucky_coffee /items/magic_coffee /items/marsberry_cake /items/marsberry_donut /items/melee_coffee /items/mooberry_cake /items/mooberry_donut /items/orange_gummy /items/orange_yogurt /items/peach_gummy /items/peach_yogurt /items/plum_gummy /items/plum_yogurt /items/ranged_coffee /items/seal_of_attack_speed /items/seal_of_cast_speed /items/seal_of_combat_drop /items/seal_of_critical_rate /items/seal_of_damage /items/seal_of_rare_find /items/seal_of_wisdom /items/spaceberry_cake /items/spaceberry_donut /items/stamina_coffee /items/star_fruit_gummy /items/star_fruit_yogurt /items/strawberry_cake /items/strawberry_donut /items/super_attack_coffee /items/super_defense_coffee /items/super_intelligence_coffee /items/super_magic_coffee /items/super_melee_coffee /items/super_ranged_coffee /items/super_stamina_coffee /items/swiftness_coffee /items/ultra_attack_coffee /items/ultra_defense_coffee /items/ultra_intelligence_coffee /items/ultra_magic_coffee /items/ultra_melee_coffee /items/ultra_ranged_coffee /items/ultra_stamina_coffee /items/wisdom_coffee /items/yogurt".split(
       " "
     ))
       itemKinds[id] = "consumable";
-    for (const id of "/items/acrobatic_hood /items/acrobatic_hood_refined /items/advanced_alchemy_charm /items/advanced_attack_charm /items/advanced_brewing_charm /items/advanced_cheesesmithing_charm /items/advanced_cooking_charm /items/advanced_crafting_charm /items/advanced_defense_charm /items/advanced_enhancing_charm /items/advanced_foraging_charm /items/advanced_intelligence_charm /items/advanced_magic_charm /items/advanced_melee_charm /items/advanced_milking_charm /items/advanced_ranged_charm /items/advanced_stamina_charm /items/advanced_tailoring_charm /items/advanced_task_badge /items/advanced_woodcutting_charm /items/alchemists_bottoms /items/alchemists_top /items/anchorbound_plate_body /items/anchorbound_plate_body_refined /items/anchorbound_plate_legs /items/anchorbound_plate_legs_refined /items/arcane_bow /items/arcane_crossbow /items/arcane_fire_staff /items/arcane_nature_staff /items/arcane_shield /items/arcane_water_staff /items/artificer_cape /items/artificer_cape_refined /items/azure_alembic /items/azure_boots /items/azure_brush /items/azure_buckler /items/azure_bulwark /items/azure_chisel /items/azure_enhancer /items/azure_gauntlets /items/azure_hammer /items/azure_hatchet /items/azure_helmet /items/azure_mace /items/azure_needle /items/azure_plate_body /items/azure_plate_legs /items/azure_pot /items/azure_shears /items/azure_spatula /items/azure_spear /items/azure_sword /items/bamboo_boots /items/bamboo_gloves /items/bamboo_hat /items/bamboo_robe_bottoms /items/bamboo_robe_top /items/basic_alchemy_charm /items/basic_attack_charm /items/basic_brewing_charm /items/basic_cheesesmithing_charm /items/basic_cooking_charm /items/basic_crafting_charm /items/basic_defense_charm /items/basic_enhancing_charm /items/basic_foraging_charm /items/basic_intelligence_charm /items/basic_magic_charm /items/basic_melee_charm /items/basic_milking_charm /items/basic_ranged_charm /items/basic_stamina_charm /items/basic_tailoring_charm /items/basic_task_badge /items/basic_woodcutting_charm /items/beast_boots /items/beast_bracers /items/beast_chaps /items/beast_hood /items/beast_tunic /items/birch_bow /items/birch_crossbow /items/birch_fire_staff /items/birch_nature_staff /items/birch_shield /items/birch_water_staff /items/bishops_codex /items/bishops_codex_refined /items/black_bear_shoes /items/blazing_trident /items/blazing_trident_refined /items/blooming_trident /items/blooming_trident_refined /items/brewers_bottoms /items/brewers_top /items/burble_alembic /items/burble_boots /items/burble_brush /items/burble_buckler /items/burble_bulwark /items/burble_chisel /items/burble_enhancer /items/burble_gauntlets /items/burble_hammer /items/burble_hatchet /items/burble_helmet /items/burble_mace /items/burble_needle /items/burble_plate_body /items/burble_plate_legs /items/burble_pot /items/burble_shears /items/burble_spatula /items/burble_spear /items/burble_sword /items/cedar_bow /items/cedar_crossbow /items/cedar_fire_staff /items/cedar_nature_staff /items/cedar_shield /items/cedar_water_staff /items/celestial_alembic /items/celestial_brush /items/celestial_chisel /items/celestial_enhancer /items/celestial_hammer /items/celestial_hatchet /items/celestial_needle /items/celestial_pot /items/celestial_shears /items/celestial_spatula /items/centaur_boots /items/chance_cape /items/chance_cape_refined /items/chaotic_flail /items/chaotic_flail_refined /items/cheese_alembic /items/cheese_boots /items/cheese_brush /items/cheese_buckler /items/cheese_bulwark /items/cheese_chisel /items/cheese_enhancer /items/cheese_gauntlets /items/cheese_hammer /items/cheese_hatchet /items/cheese_helmet /items/cheese_mace /items/cheese_needle /items/cheese_plate_body /items/cheese_plate_legs /items/cheese_pot /items/cheese_shears /items/cheese_spatula /items/cheese_spear /items/cheese_sword /items/cheesemakers_bottoms /items/cheesemakers_top /items/chefs_bottoms /items/chefs_top /items/chimerical_quiver /items/chimerical_quiver_refined /items/chrono_gloves /items/collectors_boots /items/colossus_plate_body /items/colossus_plate_legs /items/corsair_helmet /items/corsair_helmet_refined /items/cotton_boots /items/cotton_gloves /items/cotton_hat /items/cotton_robe_bottoms /items/cotton_robe_top /items/crafters_bottoms /items/crafters_top /items/crimson_alembic /items/crimson_boots /items/crimson_brush /items/crimson_buckler /items/crimson_bulwark /items/crimson_chisel /items/crimson_enhancer /items/crimson_gauntlets /items/crimson_hammer /items/crimson_hatchet /items/crimson_helmet /items/crimson_mace /items/crimson_needle /items/crimson_plate_body /items/crimson_plate_legs /items/crimson_pot /items/crimson_shears /items/crimson_spatula /items/crimson_spear /items/crimson_sword /items/culinary_cape /items/culinary_cape_refined /items/cursed_bow /items/cursed_bow_refined /items/dairyhands_bottoms /items/dairyhands_top /items/demonic_plate_body /items/demonic_plate_legs /items/dodocamel_gauntlets /items/dodocamel_gauntlets_refined /items/earrings_of_armor /items/earrings_of_critical_strike /items/earrings_of_essence_find /items/earrings_of_gathering /items/earrings_of_rare_find /items/earrings_of_regeneration /items/earrings_of_resistance /items/enchanted_cloak /items/enchanted_cloak_refined /items/enchanted_gloves /items/enhancers_bottoms /items/enhancers_top /items/expert_alchemy_charm /items/expert_attack_charm /items/expert_brewing_charm /items/expert_cheesesmithing_charm /items/expert_cooking_charm /items/expert_crafting_charm /items/expert_defense_charm /items/expert_enhancing_charm /items/expert_foraging_charm /items/expert_intelligence_charm /items/expert_magic_charm /items/expert_melee_charm /items/expert_milking_charm /items/expert_ranged_charm /items/expert_stamina_charm /items/expert_tailoring_charm /items/expert_task_badge /items/expert_woodcutting_charm /items/eye_watch /items/fighter_necklace /items/flaming_robe_bottoms /items/flaming_robe_top /items/fluffy_red_hat /items/foragers_bottoms /items/foragers_top /items/frost_staff /items/furious_spear /items/furious_spear_refined /items/gatherer_cape /items/gatherer_cape_refined /items/gator_vest /items/giant_pouch /items/ginkgo_bow /items/ginkgo_crossbow /items/ginkgo_fire_staff /items/ginkgo_nature_staff /items/ginkgo_shield /items/ginkgo_water_staff /items/gluttonous_pouch /items/gobo_boomstick /items/gobo_boots /items/gobo_bracers /items/gobo_chaps /items/gobo_defender /items/gobo_hood /items/gobo_shooter /items/gobo_slasher /items/gobo_smasher /items/gobo_stabber /items/gobo_tunic /items/grandmaster_alchemy_charm /items/grandmaster_attack_charm /items/grandmaster_brewing_charm /items/grandmaster_cheesesmithing_charm /items/grandmaster_cooking_charm /items/grandmaster_crafting_charm /items/grandmaster_defense_charm /items/grandmaster_enhancing_charm /items/grandmaster_foraging_charm /items/grandmaster_intelligence_charm /items/grandmaster_magic_charm /items/grandmaster_melee_charm /items/grandmaster_milking_charm /items/grandmaster_ranged_charm /items/grandmaster_stamina_charm /items/grandmaster_tailoring_charm /items/grandmaster_woodcutting_charm /items/granite_bludgeon /items/griffin_bulwark /items/griffin_bulwark_refined /items/griffin_chaps /items/griffin_tunic /items/grizzly_bear_shoes /items/guzzling_pouch /items/holy_alembic /items/holy_boots /items/holy_brush /items/holy_buckler /items/holy_bulwark /items/holy_chisel /items/holy_enhancer /items/holy_gauntlets /items/holy_hammer /items/holy_hatchet /items/holy_helmet /items/holy_mace /items/holy_needle /items/holy_plate_body /items/holy_plate_legs /items/holy_pot /items/holy_shears /items/holy_spatula /items/holy_spear /items/holy_sword /items/icy_robe_bottoms /items/icy_robe_top /items/infernal_battlestaff /items/jackalope_staff /items/knights_aegis /items/knights_aegis_refined /items/kraken_chaps /items/kraken_chaps_refined /items/kraken_tunic /items/kraken_tunic_refined /items/large_pouch /items/linen_boots /items/linen_gloves /items/linen_hat /items/linen_robe_bottoms /items/linen_robe_top /items/lumberjacks_bottoms /items/lumberjacks_top /items/luna_robe_bottoms /items/luna_robe_top /items/maelstrom_plate_body /items/maelstrom_plate_body_refined /items/maelstrom_plate_legs /items/maelstrom_plate_legs_refined /items/magicians_hat /items/magicians_hat_refined /items/magnetic_gloves /items/manticore_shield /items/marine_chaps /items/marine_tunic /items/marksman_bracers /items/marksman_bracers_refined /items/master_alchemy_charm /items/master_attack_charm /items/master_brewing_charm /items/master_cheesesmithing_charm /items/master_cooking_charm /items/master_crafting_charm /items/master_defense_charm /items/master_enhancing_charm /items/master_foraging_charm /items/master_intelligence_charm /items/master_magic_charm /items/master_melee_charm /items/master_milking_charm /items/master_ranged_charm /items/master_stamina_charm /items/master_tailoring_charm /items/master_woodcutting_charm /items/medium_pouch /items/necklace_of_efficiency /items/necklace_of_speed /items/necklace_of_wisdom /items/panda_gloves /items/pathbreaker_boots /items/pathbreaker_boots_refined /items/pathfinder_boots /items/pathfinder_boots_refined /items/pathseeker_boots /items/pathseeker_boots_refined /items/philosophers_earrings /items/philosophers_necklace /items/philosophers_ring /items/pincer_gloves /items/polar_bear_shoes /items/purpleheart_bow /items/purpleheart_crossbow /items/purpleheart_fire_staff /items/purpleheart_nature_staff /items/purpleheart_shield /items/purpleheart_water_staff /items/radiant_boots /items/radiant_gloves /items/radiant_hat /items/radiant_robe_bottoms /items/radiant_robe_top /items/rainbow_alembic /items/rainbow_boots /items/rainbow_brush /items/rainbow_buckler /items/rainbow_bulwark /items/rainbow_chisel /items/rainbow_enhancer /items/rainbow_gauntlets /items/rainbow_hammer /items/rainbow_hatchet /items/rainbow_helmet /items/rainbow_mace /items/rainbow_needle /items/rainbow_plate_body /items/rainbow_plate_legs /items/rainbow_pot /items/rainbow_shears /items/rainbow_spatula /items/rainbow_spear /items/rainbow_sword /items/ranger_necklace /items/red_culinary_hat /items/redwood_bow /items/redwood_crossbow /items/redwood_fire_staff /items/redwood_nature_staff /items/redwood_shield /items/redwood_water_staff /items/regal_sword /items/regal_sword_refined /items/reptile_boots /items/reptile_bracers /items/reptile_chaps /items/reptile_hood /items/reptile_tunic /items/revenant_chaps /items/revenant_tunic /items/ring_of_armor /items/ring_of_critical_strike /items/ring_of_essence_find /items/ring_of_gathering /items/ring_of_rare_find /items/ring_of_regeneration /items/ring_of_resistance /items/rippling_trident /items/rippling_trident_refined /items/rough_boots /items/rough_bracers /items/rough_chaps /items/rough_hood /items/rough_tunic /items/royal_fire_robe_bottoms /items/royal_fire_robe_bottoms_refined /items/royal_fire_robe_top /items/royal_fire_robe_top_refined /items/royal_nature_robe_bottoms /items/royal_nature_robe_bottoms_refined /items/royal_nature_robe_top /items/royal_nature_robe_top_refined /items/royal_water_robe_bottoms /items/royal_water_robe_bottoms_refined /items/royal_water_robe_top /items/royal_water_robe_top_refined /items/shoebill_shoes /items/sighted_bracers /items/silk_boots /items/silk_gloves /items/silk_hat /items/silk_robe_bottoms /items/silk_robe_top /items/sinister_cape /items/sinister_cape_refined /items/small_pouch /items/snail_shell_helmet /items/snake_fang_dirk /items/sorcerer_boots /items/soul_hunter_crossbow /items/spiked_bulwark /items/stalactite_spear /items/sundering_crossbow /items/sundering_crossbow_refined /items/tailors_bottoms /items/tailors_top /items/tome_of_healing /items/tome_of_the_elements /items/trainee_alchemy_charm /items/trainee_attack_charm /items/trainee_brewing_charm /items/trainee_cheesesmithing_charm /items/trainee_cooking_charm /items/trainee_crafting_charm /items/trainee_defense_charm /items/trainee_enhancing_charm /items/trainee_foraging_charm /items/trainee_intelligence_charm /items/trainee_magic_charm /items/trainee_melee_charm /items/trainee_milking_charm /items/trainee_ranged_charm /items/trainee_stamina_charm /items/trainee_tailoring_charm /items/trainee_woodcutting_charm /items/treant_shield /items/turtle_shell_body /items/turtle_shell_legs /items/umbral_boots /items/umbral_bracers /items/umbral_chaps /items/umbral_hood /items/umbral_tunic /items/vampire_fang_dirk /items/vampiric_bow /items/verdant_alembic /items/verdant_boots /items/verdant_brush /items/verdant_buckler /items/verdant_bulwark /items/verdant_chisel /items/verdant_enhancer /items/verdant_gauntlets /items/verdant_hammer /items/verdant_hatchet /items/verdant_helmet /items/verdant_mace /items/verdant_needle /items/verdant_plate_body /items/verdant_plate_legs /items/verdant_pot /items/verdant_shears /items/verdant_spatula /items/verdant_spear /items/verdant_sword /items/vision_helmet /items/vision_shield /items/watchful_relic /items/werewolf_slasher /items/wizard_necklace /items/wooden_bow /items/wooden_crossbow /items/wooden_fire_staff /items/wooden_nature_staff /items/wooden_shield /items/wooden_water_staff".split(
+    for (const id of "/items/acrobatic_hood /items/acrobatic_hood_refined /items/advanced_alchemy_charm /items/advanced_attack_charm /items/advanced_brewing_charm /items/advanced_cheesesmithing_charm /items/advanced_cooking_charm /items/advanced_crafting_charm /items/advanced_defense_charm /items/advanced_enhancing_charm /items/advanced_foraging_charm /items/advanced_intelligence_charm /items/advanced_magic_charm /items/advanced_melee_charm /items/advanced_milking_charm /items/advanced_ranged_charm /items/advanced_stamina_charm /items/advanced_tailoring_charm /items/advanced_task_badge /items/advanced_woodcutting_charm /items/alchemists_bottoms /items/alchemists_top /items/anchorbound_plate_body /items/anchorbound_plate_body_refined /items/anchorbound_plate_legs /items/anchorbound_plate_legs_refined /items/arcane_bow /items/arcane_crossbow /items/arcane_fire_staff /items/arcane_nature_staff /items/arcane_shield /items/arcane_water_staff /items/artificer_cape /items/artificer_cape_refined /items/azure_alembic /items/azure_boots /items/azure_brush /items/azure_buckler /items/azure_bulwark /items/azure_chisel /items/azure_enhancer /items/azure_gauntlets /items/azure_hammer /items/azure_hatchet /items/azure_helmet /items/azure_mace /items/azure_needle /items/azure_plate_body /items/azure_plate_legs /items/azure_pot /items/azure_shears /items/azure_spatula /items/azure_spear /items/azure_sword /items/bamboo_boots /items/bamboo_gloves /items/bamboo_hat /items/bamboo_robe_bottoms /items/bamboo_robe_top /items/basic_alchemy_charm /items/basic_attack_charm /items/basic_brewing_charm /items/basic_cheesesmithing_charm /items/basic_cooking_charm /items/basic_crafting_charm /items/basic_defense_charm /items/basic_enhancing_charm /items/basic_foraging_charm /items/basic_intelligence_charm /items/basic_magic_charm /items/basic_melee_charm /items/basic_milking_charm /items/basic_ranged_charm /items/basic_stamina_charm /items/basic_tailoring_charm /items/basic_task_badge /items/basic_woodcutting_charm /items/beast_boots /items/beast_bracers /items/beast_chaps /items/beast_hood /items/beast_tunic /items/birch_bow /items/birch_crossbow /items/birch_fire_staff /items/birch_nature_staff /items/birch_shield /items/birch_water_staff /items/bishops_codex /items/bishops_codex_refined /items/black_bear_shoes /items/blazing_trident /items/blazing_trident_refined /items/blooming_trident /items/blooming_trident_refined /items/brewers_bottoms /items/brewers_top /items/burble_alembic /items/burble_boots /items/burble_brush /items/burble_buckler /items/burble_bulwark /items/burble_chisel /items/burble_enhancer /items/burble_gauntlets /items/burble_hammer /items/burble_hatchet /items/burble_helmet /items/burble_mace /items/burble_needle /items/burble_plate_body /items/burble_plate_legs /items/burble_pot /items/burble_shears /items/burble_spatula /items/burble_spear /items/burble_sword /items/cedar_bow /items/cedar_crossbow /items/cedar_fire_staff /items/cedar_nature_staff /items/cedar_shield /items/cedar_water_staff /items/celestial_alembic /items/celestial_brush /items/celestial_chisel /items/celestial_enhancer /items/celestial_hammer /items/celestial_hatchet /items/celestial_needle /items/celestial_pot /items/celestial_shears /items/celestial_spatula /items/centaur_boots /items/chance_cape /items/chance_cape_refined /items/chaotic_flail /items/chaotic_flail_refined /items/cheese_alembic /items/cheese_boots /items/cheese_brush /items/cheese_buckler /items/cheese_bulwark /items/cheese_chisel /items/cheese_enhancer /items/cheese_gauntlets /items/cheese_hammer /items/cheese_hatchet /items/cheese_helmet /items/cheese_mace /items/cheese_needle /items/cheese_plate_body /items/cheese_plate_legs /items/cheese_pot /items/cheese_shears /items/cheese_spatula /items/cheese_spear /items/cheese_sword /items/cheesemakers_bottoms /items/cheesemakers_top /items/chefs_bottoms /items/chefs_top /items/chimerical_quiver /items/chimerical_quiver_refined /items/chrono_gloves /items/collectors_boots /items/colossus_plate_body /items/colossus_plate_legs /items/corsair_helmet /items/corsair_helmet_refined /items/cotton_boots /items/cotton_gloves /items/cotton_hat /items/cotton_robe_bottoms /items/cotton_robe_top /items/crafters_bottoms /items/crafters_top /items/crimson_alembic /items/crimson_boots /items/crimson_brush /items/crimson_buckler /items/crimson_bulwark /items/crimson_chisel /items/crimson_enhancer /items/crimson_gauntlets /items/crimson_hammer /items/crimson_hatchet /items/crimson_helmet /items/crimson_mace /items/crimson_needle /items/crimson_plate_body /items/crimson_plate_legs /items/crimson_pot /items/crimson_shears /items/crimson_spatula /items/crimson_spear /items/crimson_sword /items/culinary_cape /items/culinary_cape_refined /items/cursed_bow /items/cursed_bow_refined /items/dairyhands_bottoms /items/dairyhands_top /items/demonic_plate_body /items/demonic_plate_legs /items/dodocamel_gauntlets /items/dodocamel_gauntlets_refined /items/dragon_belt /items/earrings_of_armor /items/earrings_of_critical_strike /items/earrings_of_essence_find /items/earrings_of_gathering /items/earrings_of_rare_find /items/earrings_of_regeneration /items/earrings_of_resistance /items/enchanted_cloak /items/enchanted_cloak_refined /items/enchanted_gloves /items/enhancers_bottoms /items/enhancers_top /items/expert_alchemy_charm /items/expert_attack_charm /items/expert_brewing_charm /items/expert_cheesesmithing_charm /items/expert_cooking_charm /items/expert_crafting_charm /items/expert_defense_charm /items/expert_enhancing_charm /items/expert_foraging_charm /items/expert_intelligence_charm /items/expert_magic_charm /items/expert_melee_charm /items/expert_milking_charm /items/expert_ranged_charm /items/expert_stamina_charm /items/expert_tailoring_charm /items/expert_task_badge /items/expert_woodcutting_charm /items/eye_watch /items/fighter_necklace /items/flaming_robe_bottoms /items/flaming_robe_top /items/fluffy_red_hat /items/foragers_bottoms /items/foragers_top /items/frost_staff /items/furious_spear /items/furious_spear_refined /items/gatherer_cape /items/gatherer_cape_refined /items/gator_vest /items/gemini_gloves /items/gemini_gloves_refined /items/giant_pouch /items/ginkgo_bow /items/ginkgo_crossbow /items/ginkgo_fire_staff /items/ginkgo_nature_staff /items/ginkgo_shield /items/ginkgo_water_staff /items/gluttonous_pouch /items/gobo_boomstick /items/gobo_boots /items/gobo_bracers /items/gobo_chaps /items/gobo_defender /items/gobo_hood /items/gobo_shooter /items/gobo_slasher /items/gobo_smasher /items/gobo_stabber /items/gobo_tunic /items/grandmaster_alchemy_charm /items/grandmaster_attack_charm /items/grandmaster_brewing_charm /items/grandmaster_cheesesmithing_charm /items/grandmaster_cooking_charm /items/grandmaster_crafting_charm /items/grandmaster_defense_charm /items/grandmaster_enhancing_charm /items/grandmaster_foraging_charm /items/grandmaster_intelligence_charm /items/grandmaster_magic_charm /items/grandmaster_melee_charm /items/grandmaster_milking_charm /items/grandmaster_ranged_charm /items/grandmaster_stamina_charm /items/grandmaster_tailoring_charm /items/grandmaster_woodcutting_charm /items/granite_bludgeon /items/griffin_bulwark /items/griffin_bulwark_refined /items/griffin_chaps /items/griffin_tunic /items/grizzly_bear_shoes /items/guzzling_pouch /items/holy_alembic /items/holy_boots /items/holy_brush /items/holy_buckler /items/holy_bulwark /items/holy_chisel /items/holy_enhancer /items/holy_gauntlets /items/holy_hammer /items/holy_hatchet /items/holy_helmet /items/holy_mace /items/holy_needle /items/holy_plate_body /items/holy_plate_legs /items/holy_pot /items/holy_shears /items/holy_spatula /items/holy_spear /items/holy_sword /items/icy_robe_bottoms /items/icy_robe_top /items/infernal_battlestaff /items/jackalope_staff /items/knights_aegis /items/knights_aegis_refined /items/kraken_chaps /items/kraken_chaps_refined /items/kraken_tunic /items/kraken_tunic_refined /items/large_pouch /items/linen_boots /items/linen_gloves /items/linen_hat /items/linen_robe_bottoms /items/linen_robe_top /items/lumberjacks_bottoms /items/lumberjacks_top /items/luna_robe_bottoms /items/luna_robe_top /items/maelstrom_plate_body /items/maelstrom_plate_body_refined /items/maelstrom_plate_legs /items/maelstrom_plate_legs_refined /items/magicians_hat /items/magicians_hat_refined /items/magnetic_gloves /items/manticore_shield /items/marine_chaps /items/marine_tunic /items/marksman_bracers /items/marksman_bracers_refined /items/master_alchemy_charm /items/master_attack_charm /items/master_brewing_charm /items/master_cheesesmithing_charm /items/master_cooking_charm /items/master_crafting_charm /items/master_defense_charm /items/master_enhancing_charm /items/master_foraging_charm /items/master_intelligence_charm /items/master_magic_charm /items/master_melee_charm /items/master_milking_charm /items/master_ranged_charm /items/master_stamina_charm /items/master_tailoring_charm /items/master_woodcutting_charm /items/medium_pouch /items/necklace_of_efficiency /items/necklace_of_speed /items/necklace_of_wisdom /items/orions_belt /items/orions_belt_refined /items/orions_shield /items/orions_shield_refined /items/panda_gloves /items/pathbreaker_boots /items/pathbreaker_boots_refined /items/pathfinder_boots /items/pathfinder_boots_refined /items/pathseeker_boots /items/pathseeker_boots_refined /items/philosophers_earrings /items/philosophers_necklace /items/philosophers_ring /items/pincer_gloves /items/polar_bear_shoes /items/purpleheart_bow /items/purpleheart_crossbow /items/purpleheart_fire_staff /items/purpleheart_nature_staff /items/purpleheart_shield /items/purpleheart_water_staff /items/radiant_boots /items/radiant_gloves /items/radiant_hat /items/radiant_robe_bottoms /items/radiant_robe_top /items/rainbow_alembic /items/rainbow_boots /items/rainbow_brush /items/rainbow_buckler /items/rainbow_bulwark /items/rainbow_chisel /items/rainbow_enhancer /items/rainbow_gauntlets /items/rainbow_hammer /items/rainbow_hatchet /items/rainbow_helmet /items/rainbow_mace /items/rainbow_needle /items/rainbow_plate_body /items/rainbow_plate_legs /items/rainbow_pot /items/rainbow_shears /items/rainbow_spatula /items/rainbow_spear /items/rainbow_sword /items/ranger_necklace /items/red_culinary_hat /items/redwood_bow /items/redwood_crossbow /items/redwood_fire_staff /items/redwood_nature_staff /items/redwood_shield /items/redwood_water_staff /items/regal_sword /items/regal_sword_refined /items/reptile_boots /items/reptile_bracers /items/reptile_chaps /items/reptile_hood /items/reptile_tunic /items/revenant_chaps /items/revenant_tunic /items/ring_of_armor /items/ring_of_critical_strike /items/ring_of_essence_find /items/ring_of_gathering /items/ring_of_rare_find /items/ring_of_regeneration /items/ring_of_resistance /items/rippling_trident /items/rippling_trident_refined /items/rough_boots /items/rough_bracers /items/rough_chaps /items/rough_hood /items/rough_tunic /items/royal_fire_robe_bottoms /items/royal_fire_robe_bottoms_refined /items/royal_fire_robe_top /items/royal_fire_robe_top_refined /items/royal_nature_robe_bottoms /items/royal_nature_robe_bottoms_refined /items/royal_nature_robe_top /items/royal_nature_robe_top_refined /items/royal_water_robe_bottoms /items/royal_water_robe_bottoms_refined /items/royal_water_robe_top /items/royal_water_robe_top_refined /items/shoebill_shoes /items/sighted_bracers /items/silk_boots /items/silk_gloves /items/silk_hat /items/silk_robe_bottoms /items/silk_robe_top /items/sinister_cape /items/sinister_cape_refined /items/small_pouch /items/snail_shell_helmet /items/snake_fang_dirk /items/sorcerer_boots /items/soul_hunter_crossbow /items/spiked_bulwark /items/stalactite_spear /items/sundering_crossbow /items/sundering_crossbow_refined /items/tailors_bottoms /items/tailors_top /items/talisman_belt /items/taurus_slasher /items/taurus_slasher_refined /items/tome_of_healing /items/tome_of_the_elements /items/trainee_alchemy_charm /items/trainee_attack_charm /items/trainee_brewing_charm /items/trainee_cheesesmithing_charm /items/trainee_cooking_charm /items/trainee_crafting_charm /items/trainee_defense_charm /items/trainee_enhancing_charm /items/trainee_foraging_charm /items/trainee_intelligence_charm /items/trainee_magic_charm /items/trainee_melee_charm /items/trainee_milking_charm /items/trainee_ranged_charm /items/trainee_stamina_charm /items/trainee_tailoring_charm /items/trainee_woodcutting_charm /items/treant_shield /items/turtle_shell_body /items/turtle_shell_legs /items/umbral_boots /items/umbral_bracers /items/umbral_chaps /items/umbral_hood /items/umbral_tunic /items/vampire_fang_dirk /items/vampiric_bow /items/verdant_alembic /items/verdant_boots /items/verdant_brush /items/verdant_buckler /items/verdant_bulwark /items/verdant_chisel /items/verdant_enhancer /items/verdant_gauntlets /items/verdant_hammer /items/verdant_hatchet /items/verdant_helmet /items/verdant_mace /items/verdant_needle /items/verdant_plate_body /items/verdant_plate_legs /items/verdant_pot /items/verdant_shears /items/verdant_spatula /items/verdant_spear /items/verdant_sword /items/vision_helmet /items/vision_shield /items/watchful_relic /items/werewolf_slasher /items/wizard_necklace /items/wooden_bow /items/wooden_crossbow /items/wooden_fire_staff /items/wooden_nature_staff /items/wooden_shield /items/wooden_water_staff".split(
       " "
     ))
       itemKinds[id] = "equipment";
@@ -24637,7 +24963,7 @@ window.MwiGuildCreditVersion = "1.2.91";
       " "
     ))
       supplyFields[id] = "food";
-    for (const id of "/items/attack_coffee /items/channeling_coffee /items/critical_coffee /items/defense_coffee /items/intelligence_coffee /items/lucky_coffee /items/magic_coffee /items/melee_coffee /items/ranged_coffee /items/stamina_coffee /items/super_attack_coffee /items/super_defense_coffee /items/super_intelligence_coffee /items/super_magic_coffee /items/super_melee_coffee /items/super_ranged_coffee /items/super_stamina_coffee /items/swiftness_coffee /items/ultra_attack_coffee /items/ultra_defense_coffee /items/ultra_intelligence_coffee /items/ultra_magic_coffee /items/ultra_melee_coffee /items/ultra_ranged_coffee /items/ultra_stamina_coffee /items/wisdom_coffee".split(
+    for (const id of "/items/attack_coffee /items/channeling_coffee /items/critical_coffee /items/defense_coffee /items/dragon_scale_coffee /items/intelligence_coffee /items/lucky_coffee /items/magic_coffee /items/melee_coffee /items/ranged_coffee /items/stamina_coffee /items/super_attack_coffee /items/super_defense_coffee /items/super_intelligence_coffee /items/super_magic_coffee /items/super_melee_coffee /items/super_ranged_coffee /items/super_stamina_coffee /items/swiftness_coffee /items/ultra_attack_coffee /items/ultra_defense_coffee /items/ultra_intelligence_coffee /items/ultra_magic_coffee /items/ultra_melee_coffee /items/ultra_ranged_coffee /items/ultra_stamina_coffee /items/wisdom_coffee".split(
       " "
     ))
       supplyFields[id] = "drinks";
@@ -25247,32 +25573,34 @@ window.MwiGuildCreditVersion = "1.2.91";
 // SOURCE: src/userscript.js
 (function () {
   "use strict";
-  const core = window.MwiGuildCreditCore;
-  const marketDataApi = window.MwiGuildCreditMarketData;
-  const itemNameCatalogApi = window.MwiGuildCreditItemNameCatalog;
-  const releaseInfoApi = window.MwiGuildCreditReleaseInfo;
-  const localizationApi = window.MwiGuildCreditLocalization;
-  const buildingDataApi = window.MwiGuildBuildingData;
-  const shrineGuideApi = window.MwiGuildCreditShrineGuide;
-  const configApi = window.MwiGuildCreditConfig;
-  const storageApi = window.MwiGuildCreditStorage;
-  const schedulerApi = window.MwiGuildCreditScheduler;
-  const gameStateApi = window.MwiGuildCreditGameState;
-  const gameDataApi = window.MwiGuildCreditGameData;
-  const domApi = window.MwiGuildCreditDom;
-  const sidebarIntegrationApi = window.MwiGuildCreditSidebarIntegration;
-  const sortableApi = window.MwiGuildCreditSortable;
-  const stylesApi = window.MwiGuildCreditStyles;
-  const constructionViewApi = window.MwiGuildCreditConstructionView;
-  const upgradeViewApi = window.MwiGuildCreditUpgradeView;
-  const settingsViewApi = window.MwiGuildCreditSettingsView;
-  const storageTransferViewApi = window.MwiGuildStorageTransferView;
-  const shrineGuideUiApi = window.MwiGuildCreditShrineGuideUi;
-  const exchangeAdvisorApi = window.MwiGuildCreditExchangeAdvisor;
-  const panelShellApi = window.MwiGuildCreditPanelShell;
-  const trialHistoryApi = window.MwiGuildTrialHistory;
-  const trialHistoryViewApi = window.MwiGuildTrialHistoryView;
-  const creditViewApi = window.MwiGuildCreditCreditView;
+  const runtimeRoot = typeof globalThis !== "undefined" ? globalThis : window;
+  const readGlobal = (name) => runtimeRoot[name] || window[name];
+  const core = readGlobal("MwiGuildCreditCore");
+  const marketDataApi = readGlobal("MwiGuildCreditMarketData");
+  const itemNameCatalogApi = readGlobal("MwiGuildCreditItemNameCatalog");
+  const releaseInfoApi = readGlobal("MwiGuildCreditReleaseInfo");
+  const localizationApi = readGlobal("MwiGuildCreditLocalization");
+  const buildingDataApi = readGlobal("MwiGuildBuildingData");
+  const shrineGuideApi = readGlobal("MwiGuildCreditShrineGuide");
+  const configApi = readGlobal("MwiGuildCreditConfig");
+  const storageApi = readGlobal("MwiGuildCreditStorage");
+  const schedulerApi = readGlobal("MwiGuildCreditScheduler");
+  const gameStateApi = readGlobal("MwiGuildCreditGameState");
+  const gameDataApi = readGlobal("MwiGuildCreditGameData");
+  const domApi = readGlobal("MwiGuildCreditDom");
+  const sidebarIntegrationApi = readGlobal("MwiGuildCreditSidebarIntegration");
+  const sortableApi = readGlobal("MwiGuildCreditSortable");
+  const stylesApi = readGlobal("MwiGuildCreditStyles");
+  const constructionViewApi = readGlobal("MwiGuildCreditConstructionView");
+  const upgradeViewApi = readGlobal("MwiGuildCreditUpgradeView");
+  const settingsViewApi = readGlobal("MwiGuildCreditSettingsView");
+  const storageTransferViewApi = readGlobal("MwiGuildStorageTransferView");
+  const shrineGuideUiApi = readGlobal("MwiGuildCreditShrineGuideUi");
+  const exchangeAdvisorApi = readGlobal("MwiGuildCreditExchangeAdvisor");
+  const panelShellApi = readGlobal("MwiGuildCreditPanelShell");
+  const trialHistoryApi = readGlobal("MwiGuildTrialHistory");
+  const trialHistoryViewApi = readGlobal("MwiGuildTrialHistoryView");
+  const creditViewApi = readGlobal("MwiGuildCreditCreditView");
   if (
     !core ||
     !marketDataApi ||
@@ -25303,7 +25631,7 @@ window.MwiGuildCreditVersion = "1.2.91";
   )
     return;
   const pageWindow = typeof unsafeWindow === "undefined" ? window : unsafeWindow;
-  const PLUGIN_VERSION = String(window.MwiGuildCreditVersion || "0.0.0");
+  const PLUGIN_VERSION = String(readGlobal("MwiGuildCreditVersion") || "0.0.0");
   const {
     UPDATE_SOURCES,
     FALLBACK_INSTALL_URL,
@@ -25611,7 +25939,7 @@ window.MwiGuildCreditVersion = "1.2.91";
       }
       candidates.push(pageWindow.localStorage && pageWindow.localStorage.getItem("i18nextLng"));
     } catch (_) {}
-    candidates.push(document.documentElement.lang);
+    candidates.push(document.documentElement?.lang);
     return localizationApi.resolveLocaleCandidates(candidates, "zh-CN");
   }
 
@@ -25981,8 +26309,9 @@ window.MwiGuildCreditVersion = "1.2.91";
   } = upgradeView;
 
   let disposeUpgradePlanning = null;
-  if (window.MwiGuildUpgradePlanning) {
-    const planningProvider = window.MwiGuildUpgradePlanning.create({
+  const upgradePlanningApi = readGlobal("MwiGuildUpgradePlanning");
+  if (upgradePlanningApi) {
+    const planningProvider = upgradePlanningApi.create({
       core,
       capture: upgradeView.captureUpgradePlanning,
       owner: () => state.planningCharacterId,
@@ -25990,7 +26319,7 @@ window.MwiGuildCreditVersion = "1.2.91";
       hostname: pageWindow.location.hostname,
       version: PLUGIN_VERSION
     });
-    disposeUpgradePlanning = window.MwiGuildUpgradePlanning.install(pageWindow, planningProvider);
+    disposeUpgradePlanning = upgradePlanningApi.install(pageWindow, planningProvider);
   }
 
   const storageTransferView = storageTransferViewApi.create({
@@ -26097,12 +26426,12 @@ window.MwiGuildCreditVersion = "1.2.91";
     escapeHtml,
     pluginStorage,
     trialHistoryApi,
-    playerViewApi: window.MwiGuildTrialPlayerView,
+    playerViewApi: readGlobal("MwiGuildTrialPlayerView"),
     sortableApi,
-    screenshotApi: window.MwiGuildTrialScreenshot,
-    profileReaderApi: window.MwiGuildProfileReader,
-    profileTooltipApi: window.MwiGuildProfileTooltip,
-    shrineEffects: window.MwiGuildShrineEffects.createFormatter({ core, t, ui }),
+    screenshotApi: readGlobal("MwiGuildTrialScreenshot"),
+    profileReaderApi: readGlobal("MwiGuildProfileReader"),
+    profileTooltipApi: readGlobal("MwiGuildProfileTooltip"),
+    shrineEffects: readGlobal("MwiGuildShrineEffects").createFormatter({ core, t, ui }),
     guildBuffEntries,
     resolveItemName,
     getBridge: () => window.__mwiGuildCreditBridge,
@@ -26334,5 +26663,6 @@ window.MwiGuildCreditVersion = "1.2.91";
   document.addEventListener("visibilitychange", flushMarketStorage);
   if (document.body) startGuildExchangeAdvisor();
   else document.addEventListener("DOMContentLoaded", startGuildExchangeAdvisor, { once: true });
-  sidebarController.start();
+  if (document.documentElement) sidebarController.start();
+  else document.addEventListener("DOMContentLoaded", () => sidebarController.start(), { once: true });
 })();

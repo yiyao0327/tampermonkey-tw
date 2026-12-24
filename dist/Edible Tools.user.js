@@ -2,7 +2,7 @@
 // @name         [銀河奶牛]食用工具
 // @name:en      Edible Tools
 // @namespace    http://tampermonkey.net/
-// @version      0.514
+// @version      0.515
 // @description  開箱記錄、箱子期望、離線統計、公會釘釘、食物警察、掉落追蹤、強化統計、地牢計算
 // @description:en  Chest log, chest value, offline stats, guild XP, food monitor, drop tracking, enhancement stats
 // @author       Truth_Light
@@ -247,6 +247,7 @@
         "Sinister Token": "陰森代幣",
         "Enchanted Token": "秘法代幣",
         "Pirate Token": "海盜代幣",
+        "Constellation Token": "星座代幣",
         "Guild Token": "公會代幣",
         "Green Guild Credit": "綠色公會信用點",
         "Brown Guild Credit": "棕色公會信用點",
@@ -276,6 +277,8 @@
         "Enchanted Refinement Chest": "秘法精煉寶箱",
         "Pirate Chest": "海盜寶箱",
         "Pirate Refinement Chest": "海盜精煉寶箱",
+        "Constellation Chest": "星座寶箱",
+        "Constellation Refinement Chest": "星座精煉寶箱",
         "Purdora's Box (Skilling)": "紫多拉之盒（生活）",
         "Purdora's Box (Combat)": "紫多拉之盒（戰鬥）",
         "Labyrinth Refinement Chest": "迷宮精煉寶箱",
@@ -300,6 +303,7 @@
         "Stone Key Fragment": "石頭鑰匙碎片",
         "Dark Key Fragment": "黑暗鑰匙碎片",
         "Burning Key Fragment": "燃燒鑰匙碎片",
+        "Dragon Key Fragment": "巨龍鑰匙碎片",
         "Chimerical Entry Key": "奇幻鑰匙",
         "Chimerical Chest Key": "奇幻寶箱鑰匙",
         "Sinister Entry Key": "陰森鑰匙",
@@ -308,6 +312,8 @@
         "Enchanted Chest Key": "秘法寶箱鑰匙",
         "Pirate Entry Key": "海盜鑰匙",
         "Pirate Chest Key": "海盜寶箱鑰匙",
+        "Constellation Entry Key": "星座鑰匙",
+        "Constellation Chest Key": "星座寶箱鑰匙",
         "Donut": "甜甜圈",
         "Blueberry Donut": "藍莓甜甜圈",
         "Blackberry Donut": "黑莓甜甜圈",
@@ -400,6 +406,7 @@
         "Swiftness Coffee": "迅捷咖啡",
         "Channeling Coffee": "吟唱咖啡",
         "Critical Coffee": "暴擊咖啡",
+        "Dragon Scale Coffee": "龍鱗咖啡",
         "Poke": "破膽之刺",
         "Impale": "透骨之刺",
         "Puncture": "破甲之刺",
@@ -463,6 +470,8 @@
         "Werewolf Slasher": "狼人關刀",
         "Griffin Bulwark": "獅鷲重盾",
         "Griffin Bulwark ★": "獅鷲重盾 ★",
+        "Taurus Slasher": "金牛關刀",
+        "Taurus Slasher ★": "金牛關刀 ★",
         "Gobo Shooter": "哥布林彈弓",
         "Vampiric Bow": "吸血弓",
         "Cursed Bow": "咒怨之弓",
@@ -552,6 +561,8 @@
         "Redwood Fire Staff": "紅杉火法杖",
         "Arcane Fire Staff": "神秘火法杖",
         "Eye Watch": "掌上監工",
+        "Explorer's Watch": "探索家手環",
+        "Explorer's Watch ★": "探索家手環 ★",
         "Snake Fang Dirk": "蛇牙短劍",
         "Vision Shield": "視覺盾",
         "Gobo Defender": "哥布林防禦者",
@@ -560,6 +571,8 @@
         "Knight's Aegis ★": "騎士盾 ★",
         "Treant Shield": "樹人盾",
         "Manticore Shield": "蠍獅盾",
+        "Orion's Shield": "獵戶盾",
+        "Orion's Shield ★": "獵戶盾 ★",
         "Tome Of Healing": "治療之書",
         "Tome Of The Elements": "元素之書",
         "Watchful Relic": "警戒遺物",
@@ -594,6 +607,8 @@
         "Enchanted Cloak": "秘法披風",
         "Enchanted Cloak ★": "秘法披風 ★",
         "Red Culinary Hat": "紅色廚師帽",
+        "Explorer's Hat": "探索家帽",
+        "Explorer's Hat ★": "探索家帽 ★",
         "Snail Shell Helmet": "蝸牛殼頭盔",
         "Vision Helmet": "視覺頭盔",
         "Fluffy Red Hat": "蓬鬆紅帽子",
@@ -718,6 +733,8 @@
         "Silk Robe Bottoms": "絲綢袍裙",
         "Radiant Robe Bottoms": "光輝袍裙",
         "Enchanted Gloves": "附魔手套",
+        "Explorer's Gloves": "探索家手套",
+        "Explorer's Gloves ★": "探索家手套 ★",
         "Pincer Gloves": "蟹鉗手套",
         "Panda Gloves": "熊貓手套",
         "Magnetic Gloves": "磁力手套",
@@ -727,6 +744,8 @@
         "Marksman Bracers": "神射護腕",
         "Marksman Bracers ★": "神射護腕 ★",
         "Chrono Gloves": "時空手套",
+        "Gemini Gloves": "雙子手套",
+        "Gemini Gloves ★": "雙子手套 ★",
         "Cheese Gauntlets": "乳酪護手",
         "Verdant Gauntlets": "翠綠護手",
         "Azure Gauntlets": "蔚藍護手",
@@ -745,6 +764,8 @@
         "Silk Gloves": "絲手套",
         "Radiant Gloves": "光輝手套",
         "Collector's Boots": "收藏家靴",
+        "Explorer's Boots": "探索家靴",
+        "Explorer's Boots ★": "探索家靴 ★",
         "Shoebill Shoes": "鯨頭鸛鞋",
         "Black Bear Shoes": "黑熊鞋",
         "Grizzly Bear Shoes": "棕熊鞋",
@@ -774,6 +795,10 @@
         "Bamboo Boots": "竹靴",
         "Silk Boots": "絲靴",
         "Radiant Boots": "光輝靴",
+        "Talisman Belt": "符石腰帶",
+        "Dragon Belt": "巨龍腰帶",
+        "Orion's Belt": "獵戶腰帶",
+        "Orion's Belt ★": "獵戶腰帶 ★",
         "Small Pouch": "小袋子",
         "Medium Pouch": "中袋子",
         "Large Pouch": "大袋子",
@@ -995,6 +1020,7 @@
         "Crimson Milk": "絳紅牛奶",
         "Rainbow Milk": "彩虹牛奶",
         "Holy Milk": "神聖牛奶",
+        "Eternal Milk": "永恆牛奶",
         "Cheese": "乳酪",
         "Verdant Cheese": "翠綠乳酪",
         "Azure Cheese": "蔚藍乳酪",
@@ -1002,6 +1028,7 @@
         "Crimson Cheese": "絳紅乳酪",
         "Rainbow Cheese": "彩虹乳酪",
         "Holy Cheese": "神聖乳酪",
+        "Eternal Cheese": "永恆乳酪",
         "Log": "原木",
         "Birch Log": "白樺原木",
         "Cedar Log": "雪松原木",
@@ -1009,6 +1036,7 @@
         "Ginkgo Log": "銀杏原木",
         "Redwood Log": "紅杉原木",
         "Arcane Log": "神秘原木",
+        "Ancient Log": "遠古原木",
         "Lumber": "木板",
         "Birch Lumber": "白樺木板",
         "Cedar Lumber": "雪松木板",
@@ -1016,26 +1044,31 @@
         "Ginkgo Lumber": "銀杏木板",
         "Redwood Lumber": "紅杉木板",
         "Arcane Lumber": "神秘木板",
+        "Ancient Lumber": "遠古木板",
         "Rough Hide": "粗糙獸皮",
         "Reptile Hide": "爬行動物皮",
         "Gobo Hide": "哥布林皮",
         "Beast Hide": "野獸皮",
         "Umbral Hide": "暗影皮",
+        "Dragon Hide": "龍皮",
         "Rough Leather": "粗糙皮革",
         "Reptile Leather": "爬行動物皮革",
         "Gobo Leather": "哥布林皮革",
         "Beast Leather": "野獸皮革",
         "Umbral Leather": "暗影皮革",
+        "Dragon Leather": "龍皮革",
         "Cotton": "棉花",
         "Flax": "亞麻",
         "Bamboo Branch": "竹子",
         "Cocoon": "蠶繭",
         "Radiant Fiber": "光輝纖維",
+        "Ethereal Fiber": "空靈纖維",
         "Cotton Fabric": "棉花布料",
         "Linen Fabric": "亞麻布料",
         "Bamboo Fabric": "竹子布料",
         "Silk Fabric": "絲綢",
         "Radiant Fabric": "光輝布料",
+        "Ethereal Fabric": "空靈布料",
         "Egg": "雞蛋",
         "Wheat": "小麥",
         "Sugar": "糖",
@@ -1100,6 +1133,9 @@
         "Soul Fragment": "靈魂碎片",
         "Infernal Ember": "地獄餘燼",
         "Demonic Core": "惡魔核心",
+        "Dragon Scale": "龍鱗",
+        "Dragon Claw": "龍爪",
+        "Elder Eye": "遠古巨龍之眼",
         "Griffin Leather": "獅鷲之皮",
         "Manticore Sting": "蠍獅之刺",
         "Jackalope Antler": "鹿角兔之角",
@@ -1124,9 +1160,16 @@
         "Kraken Leather": "克拉肯皮革",
         "Kraken Fang": "克拉肯之牙",
         "Pirate Refinement Shard": "海盜精煉碎片",
+        "Gemini Sigil": "雙子印記",
+        "Orion's Light": "獵戶之光",
+        "Orion's Star": "獵戶之星",
+        "Draco's Eye": "天龍之眼",
+        "Taurus Horn": "金牛之角",
+        "Constellation Refinement Shard": "星座精煉碎片",
         "Pathbreaker Lodestone": "開路者磁石",
         "Pathfinder Lodestone": "探路者磁石",
         "Pathseeker Lodestone": "尋路者磁石",
+        "Explorer's Compass": "探索家羅盤",
         "Labyrinth Refinement Shard": "迷宮精煉碎片",
         "Butter Of Proficiency": "精通之油",
         "Thread Of Expertise": "專精之線",
@@ -1157,6 +1200,7 @@
         "Sinister Essence": "陰森精華",
         "Enchanted Essence": "秘法精華",
         "Pirate Essence": "海盜精華",
+        "Constellation Essence": "星座精華",
         "Labyrinth Essence": "迷宮精華",
         "Task Crystal": "任務水晶",
         "Star Fragment": "星光碎片",
@@ -1179,6 +1223,24 @@
         "Shard Of Protection": "保護碎片",
         "Mirror Of Protection": "保護之鏡",
         "Philosopher's Mirror": "賢者之鏡",
+        "Basic Talisman Core": "基礎符石核心",
+        "Advanced Talisman Core": "高階符石核心",
+        "Expert Talisman Core": "專家符石核心",
+        "Creation Rune": "創造符文",
+        "Change Rune": "變化符文",
+        "Destruction Rune": "毀滅符文",
+        "Power Rune": "力量符文",
+        "Chaos Rune": "混沌符文",
+        "Purity Rune": "純淨符文",
+        "Balance Rune": "平衡符文",
+        "Infinity Rune": "無限符文",
+        "Reshaping Orb": "重塑靈珠",
+        "Reforging Orb": "重鑄靈珠",
+        "Focus Orb": "專注靈珠",
+        "Mutation Orb": "突變靈珠",
+        "Exchange Orb": "置換靈珠",
+        "Attunement Orb": "調諧靈珠",
+        "Binding Orb": "鎖定靈珠",
         "Basic Torch": "基礎火把",
         "Advanced Torch": "進階火把",
         "Expert Torch": "專家火把",
@@ -1223,6 +1285,10 @@
             ask: marketData?.market?.['Pirate Essence']?.ask ?? 4000,
             bid: marketData?.market?.['Pirate Essence']?.bid ?? 4000
         },
+        'Constellation Token': {
+            ask: marketData?.market?.['Constellation Essence']?.ask ?? 20000,
+            bid: marketData?.market?.['Constellation Essence']?.bid ?? 20000
+        },
         'Chimerical Quiver': {
             ask: Edible_Tools_Set.enableCloakPrice ? (marketData?.market?.['Mirror Of Protection']?.ask ?? 12500000) : -1,
             bid: Edible_Tools_Set.enableCloakPrice ? (marketData?.market?.['Mirror Of Protection']?.bid ?? 12000000) : -1
@@ -1239,52 +1305,64 @@
 
     const chestCosts = {
         "Chimerical Chest": {
-            keyAsk: marketData?.market?.['Chimerical Chest Key']?.ask ?? 3000e3,
-            keyBid: marketData?.market?.['Chimerical Chest Key']?.bid ?? 3000e3,
-            entryAsk: marketData?.market?.['Chimerical Entry Key']?.ask ?? 280e3,
-            entryBid: marketData?.market?.['Chimerical Entry Key']?.bid ?? 280e3
+            keyAsk: marketData?.market?.['Chimerical Chest Key']?.ask ?? 2480e3,
+            keyBid: marketData?.market?.['Chimerical Chest Key']?.bid ?? 2480e3,
+            entryAsk: marketData?.market?.['Chimerical Entry Key']?.ask ?? 645e3,
+            entryBid: marketData?.market?.['Chimerical Entry Key']?.bid ?? 645e3
         },
         "Sinister Chest": {
-            keyAsk: marketData?.market?.['Sinister Chest Key']?.ask ?? 5600e3,
-            keyBid: marketData?.market?.['Sinister Chest Key']?.bid ?? 5400e3,
-            entryAsk: marketData?.market?.['Sinister Entry Key']?.ask ?? 300e3,
-            entryBid: marketData?.market?.['Sinister Entry Key']?.bid ?? 280e3
+            keyAsk: marketData?.market?.['Sinister Chest Key']?.ask ?? 3000e3,
+            keyBid: marketData?.market?.['Sinister Chest Key']?.bid ?? 3000e3,
+            entryAsk: marketData?.market?.['Sinister Entry Key']?.ask ?? 888e3,
+            entryBid: marketData?.market?.['Sinister Entry Key']?.bid ?? 888e3
         },
         "Enchanted Chest": {
-            keyAsk: marketData?.market?.['Enchanted Chest Key']?.ask ?? 7600e3,
-            keyBid: marketData?.market?.['Enchanted Chest Key']?.bid ?? 7200e3,
-            entryAsk: marketData?.market?.['Enchanted Entry Key']?.ask ?? 360e3,
-            entryBid: marketData?.market?.['Enchanted Entry Key']?.bid ?? 360e3
+            keyAsk: marketData?.market?.['Enchanted Chest Key']?.ask ?? 3700e3,
+            keyBid: marketData?.market?.['Enchanted Chest Key']?.bid ?? 3700e3,
+            entryAsk: marketData?.market?.['Enchanted Entry Key']?.ask ?? 980e3,
+            entryBid: marketData?.market?.['Enchanted Entry Key']?.bid ?? 980e3
         },
         "Pirate Chest": {
-            keyAsk: marketData?.market?.['Pirate Chest Key']?.ask ?? 9400e3,
-            keyBid: marketData?.market?.['Pirate Chest Key']?.bid ?? 92000e3,
-            entryAsk: marketData?.market?.['Pirate Entry Key']?.ask ?? 460e3,
-            entryBid: marketData?.market?.['Pirate Entry Key']?.bid ?? 440e3
+            keyAsk: marketData?.market?.['Pirate Chest Key']?.ask ?? 4000e3,
+            keyBid: marketData?.market?.['Pirate Chest Key']?.bid ?? 4000e3,
+            entryAsk: marketData?.market?.['Pirate Entry Key']?.ask ?? 1000e3,
+            entryBid: marketData?.market?.['Pirate Entry Key']?.bid ?? 1000e3
+        },
+        "Constellation Chest": {
+            keyAsk: marketData?.market?.['Constellation Chest Key']?.ask ?? 7663e3,//假定價格，現龍碎價格為後三碎片5倍。
+            keyBid: marketData?.market?.['Constellation Chest Key']?.bid ?? 7663e3,
+            entryAsk: marketData?.market?.['Constellation Entry Key']?.ask ?? 1100e3,
+            entryBid: marketData?.market?.['Constellation Entry Key']?.bid ?? 1100e3
         },
         "Chimerical Refinement Chest": {
-            keyAsk: marketData?.market?.['Chimerical Chest Key']?.ask ?? 3000e3,
-            keyBid: marketData?.market?.['Chimerical Chest Key']?.bid ?? 3000e3,
-            entryAsk: marketData?.market?.['Chimerical Entry Key']?.ask ?? 280e3,
-            entryBid: marketData?.market?.['Chimerical Entry Key']?.bid ?? 280e3
+            keyAsk: marketData?.market?.['Chimerical Chest Key']?.ask ?? 2480e3,
+            keyBid: marketData?.market?.['Chimerical Chest Key']?.bid ?? 2480e3,
+            entryAsk: marketData?.market?.['Chimerical Entry Key']?.ask ?? 645e3,
+            entryBid: marketData?.market?.['Chimerical Entry Key']?.bid ?? 645e3
         },
         "Sinister Refinement Chest": {
-            keyAsk: marketData?.market?.['Sinister Chest Key']?.ask ?? 5600e3,
-            keyBid: marketData?.market?.['Sinister Chest Key']?.bid ?? 5400e3,
-            entryAsk: marketData?.market?.['Sinister Entry Key']?.ask ?? 300e3,
-            entryBid: marketData?.market?.['Sinister Entry Key']?.bid ?? 280e3
+            keyAsk: marketData?.market?.['Sinister Chest Key']?.ask ?? 3000e3,
+            keyBid: marketData?.market?.['Sinister Chest Key']?.bid ?? 3000e3,
+            entryAsk: marketData?.market?.['Sinister Entry Key']?.ask ?? 888e3,
+            entryBid: marketData?.market?.['Sinister Entry Key']?.bid ?? 888e3
         },
         "Enchanted Refinement Chest": {
-            keyAsk: marketData?.market?.['Enchanted Chest Key']?.ask ?? 7600e3,
-            keyBid: marketData?.market?.['Enchanted Chest Key']?.bid ?? 7200e3,
-            entryAsk: marketData?.market?.['Enchanted Entry Key']?.ask ?? 360e3,
-            entryBid: marketData?.market?.['Enchanted Entry Key']?.bid ?? 360e3
+            keyAsk: marketData?.market?.['Enchanted Chest Key']?.ask ?? 3700e3,
+            keyBid: marketData?.market?.['Enchanted Chest Key']?.bid ?? 3700e3,
+            entryAsk: marketData?.market?.['Enchanted Entry Key']?.ask ?? 980e3,
+            entryBid: marketData?.market?.['Enchanted Entry Key']?.bid ?? 980e3
         },
         "Pirate Refinement Chest": {
-            keyAsk: marketData?.market?.['Pirate Chest Key']?.ask ?? 9400e3,
-            keyBid: marketData?.market?.['Pirate Chest Key']?.bid ?? 92000e3,
-            entryAsk: marketData?.market?.['Pirate Entry Key']?.ask ?? 460e3,
-            entryBid: marketData?.market?.['Pirate Entry Key']?.bid ?? 440e3
+            keyAsk: marketData?.market?.['Pirate Chest Key']?.ask ?? 4000e3,
+            keyBid: marketData?.market?.['Pirate Chest Key']?.bid ?? 4000e3,
+            entryAsk: marketData?.market?.['Pirate Entry Key']?.ask ?? 1000e3,
+            entryBid: marketData?.market?.['Pirate Entry Key']?.bid ?? 1000e3
+        },
+        "Constellation Refinement Chest": {
+            keyAsk: marketData?.market?.['Constellation Chest Key']?.ask ?? 7663e3,//假定價格，現龍碎價格為後三碎片5倍。
+            keyBid: marketData?.market?.['Constellation Chest Key']?.bid ?? 7663e3,
+            entryAsk: marketData?.market?.['Constellation Entry Key']?.ask ?? 1100e3,
+            entryBid: marketData?.market?.['Constellation Entry Key']?.bid ?? 1100e3
         },
     };
 
@@ -1590,7 +1668,7 @@
             expectedOutputElement.style.fontSize = '0.75rem';
             expectedOutputElement.innerHTML = `
                 ${!Edible_Tools_Set.enableHideChestExpectation ?
-                `${isCN ? "預計產出價值" : "Expected Value"}:<br>
+            `${isCN ? "預計產出價值" : "Expected Value"}:<br>
                 ${formatPrice(chestDropData[chestName]["期望產出Ask"]*chestCount)}/${formatPrice(chestDropData[chestName]["期望產出Bid"]*chestCount)}<br>`
                 : `<br><br>`}
             `;
@@ -1604,9 +1682,9 @@
             differenceOutputElement.style.color = differenceValue > 0 ? 'lime' : 'red';
             differenceOutputElement.innerHTML = `
                 ${!Edible_Tools_Set.enableHideChestExpectation ?
-                `${differenceValue > 0
-                ? (isCN ? '高於期望價值:' : 'Above Expected:')
-            : (isCN ? '低於期望價值:' : 'Below Expected:')
+            `${differenceValue > 0
+                    ? (isCN ? '高於期望價值:' : 'Above Expected:')
+                    : (isCN ? '低於期望價值:' : 'Below Expected:')
         }<br>
                 ${formatPrice(Math.abs(differenceValue))}<br>`
                 : `<br><br>`}
@@ -1625,9 +1703,9 @@
                 <span style="color: ${profitColor};">${isCN ? "本次開箱利潤" : "Current Profit"}</span><br>
                 ${profitRange ? `<span style="color: ${profitColor};">${profitRange}</span>` : `<span style="color: ${profitColor};">${formatPrice(totalAskValue)}/${formatPrice(totalBidValue)}</span>`}<br>
                 ${!Edible_Tools_Set.enableHideChestExpectation ?
-                `${isCN ? '累計' : 'Cumulative '}${chestData["累計偏差值"] > 0
-                ? (isCN ? '高於期望:' : 'Above:')
-            : (isCN ? '低於期望:' : 'Below:')
+            `${isCN ? '累計' : 'Cumulative '}${chestData["累計偏差值"] > 0
+                    ? (isCN ? '高於期望:' : 'Above:')
+                    : (isCN ? '低於期望:' : 'Below:')
         }<br>
                     ${formatPrice(Math.abs(chestData["累計偏差值"]))}<br>`
                     : `<span style="color: ${totalProfitColor};">${isCN ? "總計利潤" : "Total Profit"}</span><br>
@@ -1891,7 +1969,7 @@
             }
 
             const confirmMsg = isCN
-            ? `確定要刪除角色 ${currentPlayerID} 的本地戰利品記錄嗎？此操作不可撤銷。`
+                ? `確定要刪除角色 ${currentPlayerID} 的本地戰利品記錄嗎？此操作不可撤銷。`
             : `Are you sure you want to delete the local loot log for character ${currentPlayerID}? This action cannot be undone.`;
 
             if (confirm(confirmMsg)) {
@@ -1902,13 +1980,13 @@
                     GM_setValue('localLootLog', localLootLog);
 
                     const successMsg = isCN
-                    ? '本地快取已成功刪除'
-                    : 'Local cache has been successfully deleted';
+                        ? '本地快取已成功刪除'
+                        : 'Local cache has been successfully deleted';
                     alert(successMsg);
                 } else {
                     const noDataMsg = isCN
-                    ? '該角色沒有本地快取資料'
-                    : 'No local cache data found for this character';
+                        ? '該角色沒有本地快取資料'
+                        : 'No local cache data found for this character';
                     alert(noDataMsg);
                 }
             }
@@ -1917,492 +1995,492 @@
         btnContainer.appendChild(deleteBtn);
     }
 
-function optimizeLootLogDisplay(obj) {
-    setTimeout(() => {
-        const lootLogList = document.querySelectorAll('.LootLogPanel_actionLoots__3oTid .LootLogPanel_actionLoot__32gl_');
-        if (!lootLogList.length || !obj || !Array.isArray(obj.lootLog)) return;
+    function optimizeLootLogDisplay(obj) {
+        setTimeout(() => {
+            const lootLogList = document.querySelectorAll('.LootLogPanel_actionLoots__3oTid .LootLogPanel_actionLoot__32gl_');
+            if (!lootLogList.length || !obj || !Array.isArray(obj.lootLog)) return;
 
-        const lootLogData = [...obj.lootLog].reverse();
-        lootLogList.forEach((lootElem, idx) => {
-            // --- 取div中開始時間 ---
-            const secondDiv = lootElem.querySelectorAll('div')[1];
-            if (!secondDiv) return;
-            const matchCN = secondDiv.textContent.match(/(\d{4}\/\d{1,2}\/\d{1,2} \d{1,2}:\d{2}:\d{2})/);
-            const matchEN = secondDiv.textContent.match(/(\d{1,2}\/\d{1,2}\/\d{4}, \d{1,2}:\d{2}:\d{2} (AM|PM))/i);
-            const matchCNWithPeriod = secondDiv.textContent.match(/(\d{4}\/\d{1,2}\/\d{1,2} (上午|下午)\d{1,2}:\d{2}:\d{2})/);
-            const matchDE = secondDiv.textContent.match(/(\d{1,2}\.\d{1,2}\.\d{4}, \d{1,2}:\d{2}:\d{2})/);
-            let utcISOString = '';
-            if (matchCN) {
-                const localTimeStr = matchCN[1].trim();
-                const [y, m, d, h, min, s] = localTimeStr.match(/\d+/g).map(Number);
-                const localDate = new Date(y, m - 1, d, h, min, s);
-                utcISOString = new Date(localDate.getTime()).toISOString().slice(0, 19);
-            } else if (matchEN) {
-                const localTimeStr = matchEN[1].trim();
-                const localDate = new Date(localTimeStr);
-                if (!isNaN(localDate)) {
+            const lootLogData = [...obj.lootLog].reverse();
+            lootLogList.forEach((lootElem, idx) => {
+                // --- 取div中開始時間 ---
+                const secondDiv = lootElem.querySelectorAll('div')[1];
+                if (!secondDiv) return;
+                const matchCN = secondDiv.textContent.match(/(\d{4}\/\d{1,2}\/\d{1,2} \d{1,2}:\d{2}:\d{2})/);
+                const matchEN = secondDiv.textContent.match(/(\d{1,2}\/\d{1,2}\/\d{4}, \d{1,2}:\d{2}:\d{2} (AM|PM))/i);
+                const matchCNWithPeriod = secondDiv.textContent.match(/(\d{4}\/\d{1,2}\/\d{1,2} (上午|下午)\d{1,2}:\d{2}:\d{2})/);
+                const matchDE = secondDiv.textContent.match(/(\d{1,2}\.\d{1,2}\.\d{4}, \d{1,2}:\d{2}:\d{2})/);
+                let utcISOString = '';
+                if (matchCN) {
+                    const localTimeStr = matchCN[1].trim();
+                    const [y, m, d, h, min, s] = localTimeStr.match(/\d+/g).map(Number);
+                    const localDate = new Date(y, m - 1, d, h, min, s);
+                    utcISOString = new Date(localDate.getTime()).toISOString().slice(0, 19);
+                } else if (matchEN) {
+                    const localTimeStr = matchEN[1].trim();
+                    const localDate = new Date(localTimeStr);
+                    if (!isNaN(localDate)) {
+                        utcISOString = localDate.toISOString().slice(0, 19);
+                    } else {
+                        return;
+                    }
+                } else if (matchCNWithPeriod) {//
+                    const localTimeStr = matchCNWithPeriod[1].trim();
+                    const parts = localTimeStr.split(/(上午|下午)/).filter(Boolean).map(s => s.trim());
+                    const datePart = parts[0];
+                    const timePart = parts[2];
+                    const period = parts[1];
+
+                    const [y, m, d] = datePart.split('/').map(Number);
+                    let [h, min, s] = timePart.split(':').map(Number);
+
+                    if (period === '下午' && h < 12) {
+                        h += 12;
+                    } else if (period === '上午' && h === 12) {
+                        h = 0;
+                    }
+
+                    const localDate = new Date(y, m - 1, d, h, min, s);
+                    utcISOString = localDate.toISOString().slice(0, 19);
+                } else if (matchDE) {
+                    const localTimeStr = matchDE[1].trim();
+                    const [datePart, timePart] = localTimeStr.split(', ');
+                    const [day, month, year] = datePart.split('.').map(Number);
+                    const [hours, minutes, seconds] = timePart.split(':').map(Number);
+
+                    const localDate = new Date(year, month - 1, day, hours, minutes, seconds);
                     utcISOString = localDate.toISOString().slice(0, 19);
                 } else {
                     return;
                 }
-            } else if (matchCNWithPeriod) {//
-                const localTimeStr = matchCNWithPeriod[1].trim();
-                const parts = localTimeStr.split(/(上午|下午)/).filter(Boolean).map(s => s.trim());
-                const datePart = parts[0];
-                const timePart = parts[2];
-                const period = parts[1];
 
-                const [y, m, d] = datePart.split('/').map(Number);
-                let [h, min, s] = timePart.split(':').map(Number);
-
-                if (period === '下午' && h < 12) {
-                    h += 12;
-                } else if (period === '上午' && h === 12) {
-                    h = 0;
-                }
-
-                const localDate = new Date(y, m - 1, d, h, min, s);
-                utcISOString = localDate.toISOString().slice(0, 19);
-            } else if (matchDE) {
-                const localTimeStr = matchDE[1].trim();
-                const [datePart, timePart] = localTimeStr.split(', ');
-                const [day, month, year] = datePart.split('.').map(Number);
-                const [hours, minutes, seconds] = timePart.split(':').map(Number);
-
-                const localDate = new Date(year, month - 1, day, hours, minutes, seconds);
-                utcISOString = localDate.toISOString().slice(0, 19);
-            } else {
-                return;
-            }
-
-            let log = lootLogData[idx];
-            let foundIdx = idx;
-            function getLogStartTimeSec(logObj) {
-                return logObj && logObj.startTime ? logObj.startTime.slice(0, 19) : '';
-            }
-            if (!log || getLogStartTimeSec(log) !== utcISOString) {
-                for (let i = 0; i < lootLogData.length; i++) {
-                    if (getLogStartTimeSec(lootLogData[i]) === utcISOString) {
-                        log = lootLogData[i];
-                        foundIdx = i;
-                        break;
-                    }
+                let log = lootLogData[idx];
+                let foundIdx = idx;
+                function getLogStartTimeSec(logObj) {
+                    return logObj && logObj.startTime ? logObj.startTime.slice(0, 19) : '';
                 }
                 if (!log || getLogStartTimeSec(log) !== utcISOString) {
-                    return;
-                }
-            }
-
-            // --- 序號和刪除按鈕 ---
-            const firstDiv = lootElem.querySelector('div');
-            if (firstDiv) {
-                const oldIndex = firstDiv.querySelector('.loot-log-index');
-                if (oldIndex) oldIndex.remove();
-                const oldDelBtn = firstDiv.querySelector('.loot-log-delbtn');
-                if (oldDelBtn) oldDelBtn.remove();
-
-                // 刪除按鈕
-                const delBtn = document.createElement('button');
-                delBtn.className = 'loot-log-delbtn';
-                delBtn.textContent = '🗑';
-                delBtn.title = isCN ? '刪除本條記錄' : "Delete this record";
-                delBtn.style.marginRight = '0.375rem';
-                delBtn.style.cursor = 'pointer';
-                delBtn.style.background = 'none';
-                delBtn.style.border = 'none';
-                delBtn.style.color = '#e98a8a';
-                delBtn.style.fontWeight = 'bold';
-                delBtn.style.fontSize = '1em';
-                delBtn.setAttribute('data-log-index', foundIdx);
-
-                delBtn.onclick = function(e) {
-                    e.stopPropagation();
-                    if (!currentPlayerID) {
-                        alert('未獲取到當前角色ID');
-                        return;
-                    }
-                    let localLootLog = GM_getValue('localLootLog', {});
-                    const logs = localLootLog[currentPlayerID] || [];
-                    const delLog = lootLogData[foundIdx];
-                    if (!delLog) return;
-                    if (!confirm(isCN ? '[食用工具]確定要刪除這條掉落記錄嗎？' : '[Edible Tools]Are you sure you want to delete this drop record?')) return;
-                    // 刪除
-                    const newLogs = logs.filter(l => l.startTime !== delLog.startTime);
-                    console.log("newLogs",newLogs)
-                    localLootLog[currentPlayerID] = newLogs;
-                    console.log("localLootLog",localLootLog)
-                    GM_setValue('localLootLog', localLootLog);
-                    // 重新整理本地日誌顯示
-                    if (lastWs) {
-                        const msgObj = {
-                            type: "loot_log_updated",
-                            lootLog: newLogs
-                        };
-                        const msgStr = JSON.stringify(msgObj);
-                        lastWs.dispatchEvent(new MessageEvent('message', { data: msgStr }));
-                    }
-                };
-
-                // 序號
-                const indexSpan = document.createElement('span');
-                indexSpan.className = 'loot-log-index';
-                indexSpan.textContent = `#${foundIdx + 1}`;
-                indexSpan.style.float = 'right';
-                indexSpan.style.color = '#98a7e9';
-                indexSpan.style.fontWeight = 'bold';
-                indexSpan.style.marginLeft = '0.5rem';
-
-                if (foundIdx > 0) {
-                    firstDiv.appendChild(delBtn);
-                }
-                firstDiv.appendChild(indexSpan);
-            }
-            //跳過強化統計
-            if (log && log.actionHrid == "/actions/enhancing/enhance") return;
-
-            // --- 總計產出價值 ---
-            let askTotal = 0, bidTotal = 0;
-            if (secondDiv) {
-                const oldValue = secondDiv.querySelector('.loot-log-value');
-                if (oldValue) oldValue.remove();
-
-                if (!log || !log.drops) return;
-                for (const [hrid, count] of Object.entries(log.drops)) {
-                    const baseHrid = hrid.replace(/::\d+$/, '');
-                    const name = item_hrid_to_name[baseHrid];
-                    if (!name) continue;
-                    const ask = getSpecialItemPrice(name, 'ask') || 0;
-                    const bid = getSpecialItemPrice(name, 'bid') || 0;
-                    askTotal += ask * count;
-                    bidTotal += bid * count;
-                }
-                const valueSpan = document.createElement('span');
-                valueSpan.className = 'loot-log-value';
-                const valueText = isCN ? "總計價值: " : "Total Value: ";
-                valueSpan.textContent = valueText + `${formatPrice(askTotal,10)}/${formatPrice(bidTotal,10)}`;
-                valueSpan.style.float = 'right';
-                valueSpan.style.color = 'gold';
-                valueSpan.style.fontWeight = 'bold';
-                valueSpan.style.marginLeft = '0.5rem';
-                secondDiv.appendChild(valueSpan);
-            }
-
-            // 每次行動平均耗時&&每天產出價值
-            const thirdDiv = lootElem.querySelectorAll('div')[2];
-            if (thirdDiv) {
-                const oldAvgTime = thirdDiv.querySelector('.loot-log-avgtime');
-                if (oldAvgTime) oldAvgTime.remove();
-                const oldDayValue = thirdDiv.querySelector('.loot-log-day-value');
-                if (oldDayValue) oldDayValue.remove();
-                let duration = 0;
-                if (log && log.startTime && log.endTime) {
-                    duration = (new Date(log.endTime) - new Date(log.startTime)) / 1000;
-                }
-                let avgTime = 0;
-                if (duration > 0 && log.actionCount > 0) {
-                    avgTime = duration / log.actionCount;
-                }
-
-                function formatDuration(sec) {
-                    if (sec < 60) {
-                        return `${sec.toFixed(2)}s`;
-                    }
-                    sec = Math.round(sec);
-                    let h = Math.floor(sec / 3600);
-                    let m = Math.floor((sec % 3600) / 60);
-                    let s = sec % 60;
-                    let str = '';
-                    if (h > 0) str += `${h}h`;
-                    if (m > 0 || h > 0) str += `${m}m`;
-                    str += `${s}s`;
-                    return str;
-                }
-
-                const avgTimeSpan = document.createElement('span');
-                avgTimeSpan.className = 'loot-log-avgtime';
-                avgTimeSpan.textContent = `⏱${avgTime > 0 ? formatDuration(avgTime) : '--'}`;
-                avgTimeSpan.style.marginRight = '1rem';
-                avgTimeSpan.style.marginLeft = '2ch';
-                avgTimeSpan.style.color = '#98a7e9';
-                avgTimeSpan.style.fontWeight = 'bold';
-                thirdDiv.appendChild(avgTimeSpan);
-
-                let dayValueAsk = 0, dayValueBid = 0;
-                if (duration > 0) {
-                    dayValueAsk = askTotal * 86400 / duration;
-                    dayValueBid = bidTotal * 86400 / duration;
-                }
-                const dayValueSpan = document.createElement('span');
-                dayValueSpan.className = 'loot-log-day-value';
-                const dayValueText = isCN ? "每天產出: " : "Daily Output: ";
-                dayValueSpan.textContent = dayValueText + `${formatPrice(dayValueAsk,10)}/${formatPrice(dayValueBid,10)}`;
-                dayValueSpan.style.float = 'right';
-                dayValueSpan.style.color = 'gold';
-                dayValueSpan.style.fontWeight = 'bold';
-                dayValueSpan.style.marginLeft = '0.5rem';
-                thirdDiv.appendChild(dayValueSpan);
-            }
-        });
-    }, 200);
-}
-
-
-function initObserver() {
-    // 選擇要觀察的目標節點
-    const targetNode = document.body;
-
-    // 觀察器的配置（需要觀察子節點的變化）
-    const config = { childList: true, subtree: true };
-
-    // 建立一個觀察器例項並傳入回撥函式
-    const observer = new MutationObserver(mutationsList => {
-        for (let mutation of mutationsList) {
-            if (mutation.type === 'childList') {
-                // 監聽到子節點變化
-                mutation.addedNodes.forEach(addedNode => {
-                    // 檢查是否是我們關注的 Modal_modalContainer__3B80m 元素被新增 開箱監控
-                    if (addedNode.classList && addedNode.classList.contains('Modal_modalContainer__3B80m')) {
-                        // Modal_modalContainer__3B80m 元素被新增，執行處理函式
-                        recordChestOpening(addedNode);
-                    }
-                    //物品字典監控
-                    if (addedNode.classList && addedNode.classList.contains('ItemDictionary_modalWrapper__1Ywn2')){
-                        ShowChestPrice();
-                        // 開始監聽箱子圖示的變化
-                        startIconObserver();
-                    }
-                    if (addedNode.classList && addedNode.classList.contains('OfflineProgressModal_modalContainer__knnk7')) {
-                        OfflineStatistics(addedNode);
-                        console.log("離線報告已建立!")
-                    }
-                    if (addedNode.classList && addedNode.classList.contains('MainPanel_subPanelContainer__1i-H9')) {
-                        if (addedNode.querySelector(".CombatPanel_combatPanel__QylPo")) {
-                            addBattlePlayerFoodButton();
-                            addBattlePlayerLootButton();
-                        } else if (addedNode.querySelector('.EnhancingPanel_enhancingPanel__ysWpV')) {
-                            updateEnhancementUI();
+                    for (let i = 0; i < lootLogData.length; i++) {
+                        if (getLogStartTimeSec(lootLogData[i]) === utcISOString) {
+                            log = lootLogData[i];
+                            foundIdx = i;
+                            break;
                         }
                     }
-
-                });
-
-                mutation.removedNodes.forEach(removedNode => {
-                    // 檢查是否是 Modal_modalContainer__3B80m 元素被移除
-                    if (removedNode.classList && removedNode.classList.contains('Modal_modalContainer__3B80m')) {
-                        // Modal_modalContainer__3B80m 元素被移除，停止監聽箱子圖示的變化
-                        stopIconObserver();
+                    if (!log || getLogStartTimeSec(log) !== utcISOString) {
+                        return;
                     }
-                });
+                }
+
+                // --- 序號和刪除按鈕 ---
+                const firstDiv = lootElem.querySelector('div');
+                if (firstDiv) {
+                    const oldIndex = firstDiv.querySelector('.loot-log-index');
+                    if (oldIndex) oldIndex.remove();
+                    const oldDelBtn = firstDiv.querySelector('.loot-log-delbtn');
+                    if (oldDelBtn) oldDelBtn.remove();
+
+                    // 刪除按鈕
+                    const delBtn = document.createElement('button');
+                    delBtn.className = 'loot-log-delbtn';
+                    delBtn.textContent = '🗑';
+                    delBtn.title = isCN ? '刪除本條記錄' : "Delete this record";
+                    delBtn.style.marginRight = '0.375rem';
+                    delBtn.style.cursor = 'pointer';
+                    delBtn.style.background = 'none';
+                    delBtn.style.border = 'none';
+                    delBtn.style.color = '#e98a8a';
+                    delBtn.style.fontWeight = 'bold';
+                    delBtn.style.fontSize = '1em';
+                    delBtn.setAttribute('data-log-index', foundIdx);
+
+                    delBtn.onclick = function(e) {
+                        e.stopPropagation();
+                        if (!currentPlayerID) {
+                            alert('未獲取到當前角色ID');
+                            return;
+                        }
+                        let localLootLog = GM_getValue('localLootLog', {});
+                        const logs = localLootLog[currentPlayerID] || [];
+                        const delLog = lootLogData[foundIdx];
+                        if (!delLog) return;
+                        if (!confirm(isCN ? '[食用工具]確定要刪除這條掉落記錄嗎？' : '[Edible Tools]Are you sure you want to delete this drop record?')) return;
+                        // 刪除
+                        const newLogs = logs.filter(l => l.startTime !== delLog.startTime);
+                        console.log("newLogs",newLogs)
+                        localLootLog[currentPlayerID] = newLogs;
+                        console.log("localLootLog",localLootLog)
+                        GM_setValue('localLootLog', localLootLog);
+                        // 重新整理本地日誌顯示
+                        if (lastWs) {
+                            const msgObj = {
+                                type: "loot_log_updated",
+                                lootLog: newLogs
+                            };
+                            const msgStr = JSON.stringify(msgObj);
+                            lastWs.dispatchEvent(new MessageEvent('message', { data: msgStr }));
+                        }
+                    };
+
+                    // 序號
+                    const indexSpan = document.createElement('span');
+                    indexSpan.className = 'loot-log-index';
+                    indexSpan.textContent = `#${foundIdx + 1}`;
+                    indexSpan.style.float = 'right';
+                    indexSpan.style.color = '#98a7e9';
+                    indexSpan.style.fontWeight = 'bold';
+                    indexSpan.style.marginLeft = '0.5rem';
+
+                    if (foundIdx > 0) {
+                        firstDiv.appendChild(delBtn);
+                    }
+                    firstDiv.appendChild(indexSpan);
+                }
+                //跳過強化統計
+                if (log && log.actionHrid == "/actions/enhancing/enhance") return;
+
+                // --- 總計產出價值 ---
+                let askTotal = 0, bidTotal = 0;
+                if (secondDiv) {
+                    const oldValue = secondDiv.querySelector('.loot-log-value');
+                    if (oldValue) oldValue.remove();
+
+                    if (!log || !log.drops) return;
+                    for (const [hrid, count] of Object.entries(log.drops)) {
+                        const baseHrid = hrid.replace(/::\d+$/, '');
+                        const name = item_hrid_to_name[baseHrid];
+                        if (!name) continue;
+                        const ask = getSpecialItemPrice(name, 'ask') || 0;
+                        const bid = getSpecialItemPrice(name, 'bid') || 0;
+                        askTotal += ask * count;
+                        bidTotal += bid * count;
+                    }
+                    const valueSpan = document.createElement('span');
+                    valueSpan.className = 'loot-log-value';
+                    const valueText = isCN ? "總計價值: " : "Total Value: ";
+                    valueSpan.textContent = valueText + `${formatPrice(askTotal,10)}/${formatPrice(bidTotal,10)}`;
+                    valueSpan.style.float = 'right';
+                    valueSpan.style.color = 'gold';
+                    valueSpan.style.fontWeight = 'bold';
+                    valueSpan.style.marginLeft = '0.5rem';
+                    secondDiv.appendChild(valueSpan);
+                }
+
+                // 每次行動平均耗時&&每天產出價值
+                const thirdDiv = lootElem.querySelectorAll('div')[2];
+                if (thirdDiv) {
+                    const oldAvgTime = thirdDiv.querySelector('.loot-log-avgtime');
+                    if (oldAvgTime) oldAvgTime.remove();
+                    const oldDayValue = thirdDiv.querySelector('.loot-log-day-value');
+                    if (oldDayValue) oldDayValue.remove();
+                    let duration = 0;
+                    if (log && log.startTime && log.endTime) {
+                        duration = (new Date(log.endTime) - new Date(log.startTime)) / 1000;
+                    }
+                    let avgTime = 0;
+                    if (duration > 0 && log.actionCount > 0) {
+                        avgTime = duration / log.actionCount;
+                    }
+
+                    function formatDuration(sec) {
+                        if (sec < 60) {
+                            return `${sec.toFixed(2)}s`;
+                        }
+                        sec = Math.round(sec);
+                        let h = Math.floor(sec / 3600);
+                        let m = Math.floor((sec % 3600) / 60);
+                        let s = sec % 60;
+                        let str = '';
+                        if (h > 0) str += `${h}h`;
+                        if (m > 0 || h > 0) str += `${m}m`;
+                        str += `${s}s`;
+                        return str;
+                    }
+
+                    const avgTimeSpan = document.createElement('span');
+                    avgTimeSpan.className = 'loot-log-avgtime';
+                    avgTimeSpan.textContent = `⏱${avgTime > 0 ? formatDuration(avgTime) : '--'}`;
+                    avgTimeSpan.style.marginRight = '1rem';
+                    avgTimeSpan.style.marginLeft = '2ch';
+                    avgTimeSpan.style.color = '#98a7e9';
+                    avgTimeSpan.style.fontWeight = 'bold';
+                    thirdDiv.appendChild(avgTimeSpan);
+
+                    let dayValueAsk = 0, dayValueBid = 0;
+                    if (duration > 0) {
+                        dayValueAsk = askTotal * 86400 / duration;
+                        dayValueBid = bidTotal * 86400 / duration;
+                    }
+                    const dayValueSpan = document.createElement('span');
+                    dayValueSpan.className = 'loot-log-day-value';
+                    const dayValueText = isCN ? "每天產出: " : "Daily Output: ";
+                    dayValueSpan.textContent = dayValueText + `${formatPrice(dayValueAsk,10)}/${formatPrice(dayValueBid,10)}`;
+                    dayValueSpan.style.float = 'right';
+                    dayValueSpan.style.color = 'gold';
+                    dayValueSpan.style.fontWeight = 'bold';
+                    dayValueSpan.style.marginLeft = '0.5rem';
+                    thirdDiv.appendChild(dayValueSpan);
+                }
+            });
+        }, 200);
+    }
+
+
+    function initObserver() {
+        // 選擇要觀察的目標節點
+        const targetNode = document.body;
+
+        // 觀察器的配置（需要觀察子節點的變化）
+        const config = { childList: true, subtree: true };
+
+        // 建立一個觀察器例項並傳入回撥函式
+        const observer = new MutationObserver(mutationsList => {
+            for (let mutation of mutationsList) {
+                if (mutation.type === 'childList') {
+                    // 監聽到子節點變化
+                    mutation.addedNodes.forEach(addedNode => {
+                        // 檢查是否是我們關注的 Modal_modalContainer__3B80m 元素被新增 開箱監控
+                        if (addedNode.classList && addedNode.classList.contains('Modal_modalContainer__3B80m')) {
+                            // Modal_modalContainer__3B80m 元素被新增，執行處理函式
+                            recordChestOpening(addedNode);
+                        }
+                        //物品字典監控
+                        if (addedNode.classList && addedNode.classList.contains('ItemDictionary_modalWrapper__1Ywn2')){
+                            ShowChestPrice();
+                            // 開始監聽箱子圖示的變化
+                            startIconObserver();
+                        }
+                        if (addedNode.classList && addedNode.classList.contains('OfflineProgressModal_modalContainer__knnk7')) {
+                            OfflineStatistics(addedNode);
+                            console.log("離線報告已建立!")
+                        }
+                        if (addedNode.classList && addedNode.classList.contains('MainPanel_subPanelContainer__1i-H9')) {
+                            if (addedNode.querySelector(".CombatPanel_combatPanel__QylPo")) {
+                                addBattlePlayerFoodButton();
+                                addBattlePlayerLootButton();
+                            } else if (addedNode.querySelector('.EnhancingPanel_enhancingPanel__ysWpV')) {
+                                updateEnhancementUI();
+                            }
+                        }
+
+                    });
+
+                    mutation.removedNodes.forEach(removedNode => {
+                        // 檢查是否是 Modal_modalContainer__3B80m 元素被移除
+                        if (removedNode.classList && removedNode.classList.contains('Modal_modalContainer__3B80m')) {
+                            // Modal_modalContainer__3B80m 元素被移除，停止監聽箱子圖示的變化
+                            stopIconObserver();
+                        }
+                    });
+                }
             }
-        }
-    });
-
-    // 以上述配置開始觀察目標節點
-    observer.observe(targetNode, config);
-
-    // 定義箱子圖示變化的觀察器
-    let iconObserver = null;
-
-    // 開始監聽箱子圖示的變化
-    function startIconObserver() {
-        const chestNameElem = document.querySelector(chestNameSelector);
-        if (!chestNameElem) return;
-
-        // 建立一個觀察器例項來監聽圖示的變化
-        iconObserver = new MutationObserver(() => {
-            // 當箱子圖示變化時，執行處理函式
-            ShowChestPrice();
         });
 
-        // 配置觀察器的選項
-        const iconConfig = { attributes: true, attributeFilter: ['href'] };
+        // 以上述配置開始觀察目標節點
+        observer.observe(targetNode, config);
 
-        // 以上述配置開始觀察箱子圖示節點
-        iconObserver.observe(chestNameElem, iconConfig);
-    }
+        // 定義箱子圖示變化的觀察器
+        let iconObserver = null;
 
-    // 停止監聽箱子圖示的變化
-    function stopIconObserver() {
-        if (iconObserver) {
-            iconObserver.disconnect();
-            iconObserver = null;
-        }
-    }
-}
+        // 開始監聽箱子圖示的變化
+        function startIconObserver() {
+            const chestNameElem = document.querySelector(chestNameSelector);
+            if (!chestNameElem) return;
 
-// 修改 hookWS 裡的 hookedGet 函式，增加如下內容：
-function hookWS() {
-    const dataProperty = Object.getOwnPropertyDescriptor(MessageEvent.prototype, "data");
-    const oriGet = dataProperty.get;
-
-    dataProperty.get = hookedGet;
-    Object.defineProperty(MessageEvent.prototype, "data", dataProperty);
-
-    function hookedGet() {
-        const socket = this.currentTarget;
-        if (!(socket instanceof WebSocket)) {
-            return oriGet.call(this);
-        }
-        if (socket.url.indexOf("api.milkywayidle.com/ws") <= -1 && socket.url.indexOf("api-test.milkywayidle.com/ws") <= -1 && socket.url.indexOf("api-test.milkywayidlecn.com/ws") <= -1 && socket.url.indexOf("api.milkywayidlecn.com/ws") <= -1) {
-            return oriGet.call(this);
-        }
-        lastWs = socket;
-
-        const message = oriGet.call(this);
-        Object.defineProperty(this, "data", { value: message }); // Anti-loop
-
-        return handleMessage(message);
-    }
-}
-
-function addStatisticsButton() {
-    const waitForNavi = () => {
-        const targetNode = document.querySelector("div.NavigationBar_minorNavigationLinks__dbxh7");
-        if (targetNode) {
-            // 建立統計視窗按鈕
-            let statsButton = document.createElement("div");
-            statsButton.setAttribute("class", "NavigationBar_minorNavigationLink__31K7Y");
-            statsButton.style.color = "gold";
-            statsButton.innerHTML = isCN ? "開箱統計" : "Chest Statistics";
-            statsButton.addEventListener("click", () => {
-                const edibleTools = JSON.parse(localStorage.getItem('Edible_Tools')) || {};
-                const openChestData = edibleTools.Chest_Open_Data || {};
-                createVisualizationWindow(openChestData);
+            // 建立一個觀察器例項來監聽圖示的變化
+            iconObserver = new MutationObserver(() => {
+                // 當箱子圖示變化時，執行處理函式
+                ShowChestPrice();
             });
 
-            // 建立食用工具按鈕
-            let edibleToolsButton = document.createElement("div");
-            edibleToolsButton.setAttribute("class", "NavigationBar_minorNavigationLink__31K7Y");
-            edibleToolsButton.style.color = "gold";
-            edibleToolsButton.innerHTML = isCN ? "食用工具" : "Edible Tools";
-            edibleToolsButton.addEventListener("click", () => {
-                openSettings();
-            });
+            // 配置觀察器的選項
+            const iconConfig = { attributes: true, attributeFilter: ['href'] };
 
-            // 將按鈕新增到目標節點
-            targetNode.insertAdjacentElement("afterbegin", statsButton);
-            targetNode.insertAdjacentElement("afterbegin", edibleToolsButton);
-
-            //獲取圖示url格式模板
-            item_icon_url = document.querySelector("div[class^='Item_itemContainer'] use")?.getAttribute("href")?.split("#")[0];
-
-            addBattlePlayerFoodButton();
-            addBattlePlayerLootButton();
-        } else {
-            setTimeout(waitForNavi, 200);
+            // 以上述配置開始觀察箱子圖示節點
+            iconObserver.observe(chestNameElem, iconConfig);
         }
-    };
 
-    waitForNavi(); // 開始等待目標節點出現
-}
-
-
-
-//奶牛釘釘
-function handleMessage(message) {
-    try {
-        let obj = JSON.parse(message);
-        if (obj && obj.type === "new_battle") {
-            processCombatConsumables(obj);
-        } else if (obj && obj.type === "init_character_data") {
-            now_battle_map = undefined;
-            battleDifficultyTier = undefined;
-            processCombatConsumablesRunCount = 0;
-            needTestFood = true;
-            processCharacterData(obj);
-            addStatisticsButton();
-            update_market_list(obj);
-        } else if (obj && obj.type === "action_completed" && obj.endCharacterAction) {
-            const actionHrid = obj.endCharacterAction.actionHrid;
-            if (actionHrid === "/actions/enhancing/enhance") {
-                processEnhancementData(obj);
-            } else if (actionHrid.startsWith("/actions/combat/")) {
-                now_battle_map = actionHrid;
-                battleDifficultyTier = obj.endCharacterAction.difficultyTier || 0
+        // 停止監聽箱子圖示的變化
+        function stopIconObserver() {
+            if (iconObserver) {
+                iconObserver.disconnect();
+                iconObserver = null;
             }
-        } else if (obj && obj.type === "loot_log_updated") {
-            if (!currentPlayerID) return message;
-            let localLootLog = GM_getValue('localLootLog', {});
-            localLootLog[currentPlayerID] = localLootLog[currentPlayerID] || [];
-            const oldLogs = localLootLog[currentPlayerID];
-            const newLogs = obj.lootLog || [];
-            const logMap = {};
-            const uniqueLogs = [];
-            for (const log of [...oldLogs, ...newLogs]) {
-                const key = log.startTime;
-                if (!logMap[key] || new Date(log.endTime) > new Date(logMap[key].endTime)) {
-                    logMap[key] = log;
-                    const idx = uniqueLogs.findIndex(l => l.startTime === key);
-                    if (idx === -1) {
-                        uniqueLogs.push(log);
-                    } else {
-                        uniqueLogs[idx] = log;
+        }
+    }
+
+    // 修改 hookWS 裡的 hookedGet 函式，增加如下內容：
+    function hookWS() {
+        const dataProperty = Object.getOwnPropertyDescriptor(MessageEvent.prototype, "data");
+        const oriGet = dataProperty.get;
+
+        dataProperty.get = hookedGet;
+        Object.defineProperty(MessageEvent.prototype, "data", dataProperty);
+
+        function hookedGet() {
+            const socket = this.currentTarget;
+            if (!(socket instanceof WebSocket)) {
+                return oriGet.call(this);
+            }
+            if (socket.url.indexOf("api.milkywayidle.com/ws") <= -1 && socket.url.indexOf("api-test.milkywayidle.com/ws") <= -1 && socket.url.indexOf("api-test.milkywayidlecn.com/ws") <= -1 && socket.url.indexOf("api.milkywayidlecn.com/ws") <= -1) {
+                return oriGet.call(this);
+            }
+            lastWs = socket;
+
+            const message = oriGet.call(this);
+            Object.defineProperty(this, "data", { value: message }); // Anti-loop
+
+            return handleMessage(message);
+        }
+    }
+
+    function addStatisticsButton() {
+        const waitForNavi = () => {
+            const targetNode = document.querySelector("div.NavigationBar_minorNavigationLinks__dbxh7");
+            if (targetNode) {
+                // 建立統計視窗按鈕
+                let statsButton = document.createElement("div");
+                statsButton.setAttribute("class", "NavigationBar_minorNavigationLink__31K7Y");
+                statsButton.style.color = "gold";
+                statsButton.innerHTML = isCN ? "開箱統計" : "Chest Statistics";
+                statsButton.addEventListener("click", () => {
+                    const edibleTools = JSON.parse(localStorage.getItem('Edible_Tools')) || {};
+                    const openChestData = edibleTools.Chest_Open_Data || {};
+                    createVisualizationWindow(openChestData);
+                });
+
+                // 建立食用工具按鈕
+                let edibleToolsButton = document.createElement("div");
+                edibleToolsButton.setAttribute("class", "NavigationBar_minorNavigationLink__31K7Y");
+                edibleToolsButton.style.color = "gold";
+                edibleToolsButton.innerHTML = isCN ? "食用工具" : "Edible Tools";
+                edibleToolsButton.addEventListener("click", () => {
+                    openSettings();
+                });
+
+                // 將按鈕新增到目標節點
+                targetNode.insertAdjacentElement("afterbegin", statsButton);
+                targetNode.insertAdjacentElement("afterbegin", edibleToolsButton);
+
+                //獲取圖示url格式模板
+                item_icon_url = document.querySelector("div[class^='Item_itemContainer'] use")?.getAttribute("href")?.split("#")[0];
+
+                addBattlePlayerFoodButton();
+                addBattlePlayerLootButton();
+            } else {
+                setTimeout(waitForNavi, 200);
+            }
+        };
+
+        waitForNavi(); // 開始等待目標節點出現
+    }
+
+
+
+    //奶牛釘釘
+    function handleMessage(message) {
+        try {
+            let obj = JSON.parse(message);
+            if (obj && obj.type === "new_battle") {
+                processCombatConsumables(obj);
+            } else if (obj && obj.type === "init_character_data") {
+                now_battle_map = undefined;
+                battleDifficultyTier = undefined;
+                processCombatConsumablesRunCount = 0;
+                needTestFood = true;
+                processCharacterData(obj);
+                addStatisticsButton();
+                update_market_list(obj);
+            } else if (obj && obj.type === "action_completed" && obj.endCharacterAction) {
+                const actionHrid = obj.endCharacterAction.actionHrid;
+                if (actionHrid === "/actions/enhancing/enhance") {
+                    processEnhancementData(obj);
+                } else if (actionHrid.startsWith("/actions/combat/")) {
+                    now_battle_map = actionHrid;
+                    battleDifficultyTier = obj.endCharacterAction.difficultyTier || 0
+                }
+            } else if (obj && obj.type === "loot_log_updated") {
+                if (!currentPlayerID) return message;
+                let localLootLog = GM_getValue('localLootLog', {});
+                localLootLog[currentPlayerID] = localLootLog[currentPlayerID] || [];
+                const oldLogs = localLootLog[currentPlayerID];
+                const newLogs = obj.lootLog || [];
+                const logMap = {};
+                const uniqueLogs = [];
+                for (const log of [...oldLogs, ...newLogs]) {
+                    const key = log.startTime;
+                    if (!logMap[key] || new Date(log.endTime) > new Date(logMap[key].endTime)) {
+                        logMap[key] = log;
+                        const idx = uniqueLogs.findIndex(l => l.startTime === key);
+                        if (idx === -1) {
+                            uniqueLogs.push(log);
+                        } else {
+                            uniqueLogs[idx] = log;
+                        }
                     }
                 }
-            }
-            if (uniqueLogs.length > 50) {
-                localLootLog[currentPlayerID] = uniqueLogs.slice(-50);
-            } else {
-                localLootLog[currentPlayerID] = uniqueLogs;
-            }
-            GM_setValue('localLootLog', localLootLog);
-            addLocalLootLogButton();
-            optimizeLootLogDisplay(obj);
-        } else if (obj && obj.type === "guild_updated") {
-            const Guild_ID = obj.guild.id;
-            const edibleTools = JSON.parse(localStorage.getItem('Edible_Tools')) || {};
-            edibleTools.Guild_Data = edibleTools.Guild_Data || {};
-            let storedData = edibleTools.Guild_Data || {};
-
-            // 判斷是否已經存在舊資料
-            if (storedData[Guild_ID] && storedData[Guild_ID].guild_updated && storedData[Guild_ID].guild_updated.old.updatedAt) {
-                const oldUpdatedAt = new Date(storedData[Guild_ID].guild_updated.new.updatedAt);
-                const newUpdatedAt = new Date(obj.guild.updatedAt);
-
-                // 計算時間差（單位：毫秒）
-                const timeDifference = newUpdatedAt - oldUpdatedAt;
-
-                if (timeDifference >= updataDealy) {
-                    // 更新老資料為新資料
-                    storedData[Guild_ID].guild_updated.old = storedData[Guild_ID].guild_updated.new;
-                    // 更新新資料為當前資料
-                    storedData[Guild_ID].guild_updated.new = {
-                        experience: obj.guild.experience,
-                        level: obj.guild.level,
-                        updatedAt: obj.guild.updatedAt
-                    };
+                if (uniqueLogs.length > 50) {
+                    localLootLog[currentPlayerID] = uniqueLogs.slice(-50);
                 } else {
-                    // 僅更新新資料
-                    storedData[Guild_ID].guild_updated.new = {
-                        experience: obj.guild.experience,
-                        level: obj.guild.level,
-                        updatedAt: obj.guild.updatedAt
-                    };
+                    localLootLog[currentPlayerID] = uniqueLogs;
                 }
-                //計算Δ
-                const Delta = {
-                    Delta_Xp: storedData[Guild_ID].guild_updated.new.experience - storedData[Guild_ID].guild_updated.old.experience,
-                    Delta_Level: storedData[Guild_ID].guild_updated.new.level - storedData[Guild_ID].guild_updated.old.level,
-                    Delta_Time: (newUpdatedAt - new Date(storedData[Guild_ID].guild_updated.old.updatedAt)) / 1000, // 轉換為秒
-                    Rate_XP_Hours: (3600*(obj.guild.experience - storedData[Guild_ID].guild_updated.old.experience)/((newUpdatedAt - new Date(storedData[Guild_ID].guild_updated.old.updatedAt)) / 1000)).toFixed(2)
-                };
-                storedData[Guild_ID].guild_updated.Delta = Delta;
+                GM_setValue('localLootLog', localLootLog);
+                addLocalLootLogButton();
+                optimizeLootLogDisplay(obj);
+            } else if (obj && obj.type === "guild_updated") {
+                const Guild_ID = obj.guild.id;
+                const edibleTools = JSON.parse(localStorage.getItem('Edible_Tools')) || {};
+                edibleTools.Guild_Data = edibleTools.Guild_Data || {};
+                let storedData = edibleTools.Guild_Data || {};
 
-                const Guild_TotalXp_div = document.querySelectorAll(".GuildPanel_value__Hm2I9")[1];
-                if (Guild_TotalXp_div) {
-                    const xpText = isCN ? "經驗值 / 小時" : "XP / Hour";
+                // 判斷是否已經存在舊資料
+                if (storedData[Guild_ID] && storedData[Guild_ID].guild_updated && storedData[Guild_ID].guild_updated.old.updatedAt) {
+                    const oldUpdatedAt = new Date(storedData[Guild_ID].guild_updated.new.updatedAt);
+                    const newUpdatedAt = new Date(obj.guild.updatedAt);
 
-                    Guild_TotalXp_div.insertAdjacentHTML(
-                        "afterend",
-                        `<div>${formatPrice(Delta.Rate_XP_Hours)} ${xpText}</div>`
-                        );
-                    const Guild_NeedXp_div = document.querySelectorAll(".GuildPanel_value__Hm2I9")[2];
-                    if (Guild_NeedXp_div) {
-                        const Guild_NeedXp = document.querySelectorAll(".GuildPanel_value__Hm2I9")[2].textContent.replace(/,/g, '');
-                        const Time = TimeReset(Guild_NeedXp/Delta.Rate_XP_Hours);
-                        Guild_NeedXp_div.insertAdjacentHTML(
+                    // 計算時間差（單位：毫秒）
+                    const timeDifference = newUpdatedAt - oldUpdatedAt;
+
+                    if (timeDifference >= updataDealy) {
+                        // 更新老資料為新資料
+                        storedData[Guild_ID].guild_updated.old = storedData[Guild_ID].guild_updated.new;
+                        // 更新新資料為當前資料
+                        storedData[Guild_ID].guild_updated.new = {
+                            experience: obj.guild.experience,
+                            level: obj.guild.level,
+                            updatedAt: obj.guild.updatedAt
+                        };
+                    } else {
+                        // 僅更新新資料
+                        storedData[Guild_ID].guild_updated.new = {
+                            experience: obj.guild.experience,
+                            level: obj.guild.level,
+                            updatedAt: obj.guild.updatedAt
+                        };
+                    }
+                    //計算Δ
+                    const Delta = {
+                        Delta_Xp: storedData[Guild_ID].guild_updated.new.experience - storedData[Guild_ID].guild_updated.old.experience,
+                        Delta_Level: storedData[Guild_ID].guild_updated.new.level - storedData[Guild_ID].guild_updated.old.level,
+                        Delta_Time: (newUpdatedAt - new Date(storedData[Guild_ID].guild_updated.old.updatedAt)) / 1000, // 轉換為秒
+                        Rate_XP_Hours: (3600*(obj.guild.experience - storedData[Guild_ID].guild_updated.old.experience)/((newUpdatedAt - new Date(storedData[Guild_ID].guild_updated.old.updatedAt)) / 1000)).toFixed(2)
+                    };
+                    storedData[Guild_ID].guild_updated.Delta = Delta;
+
+                    const Guild_TotalXp_div = document.querySelectorAll(".GuildPanel_value__Hm2I9")[1];
+                    if (Guild_TotalXp_div) {
+                        const xpText = isCN ? "經驗值 / 小時" : "XP / Hour";
+
+                        Guild_TotalXp_div.insertAdjacentHTML(
                             "afterend",
-                            `<div>${Time}</div>`
+                            `<div>${formatPrice(Delta.Rate_XP_Hours)} ${xpText}</div>`
+                        );
+                        const Guild_NeedXp_div = document.querySelectorAll(".GuildPanel_value__Hm2I9")[2];
+                        if (Guild_NeedXp_div) {
+                            const Guild_NeedXp = document.querySelectorAll(".GuildPanel_value__Hm2I9")[2].textContent.replace(/,/g, '');
+                            const Time = TimeReset(Guild_NeedXp/Delta.Rate_XP_Hours);
+                            Guild_NeedXp_div.insertAdjacentHTML(
+                                "afterend",
+                                `<div>${Time}</div>`
                         );
                         }
                         const Guild_Member_div = document.querySelectorAll(".GuildPanel_value__Hm2I9")[3];
@@ -2511,137 +2589,191 @@ function handleMessage(message) {
         return message;
     }
 
-// 訂單資料更新
-function update_market_list(date) {
-    if (!date) return;
+    // 訂單資料更新
+    function update_market_list(date) {
+        if (!date) return;
 
-    let market_list = JSON.parse(GM_getValue('market_list', '[]'));
+        let market_list = JSON.parse(GM_getValue('market_list', '[]'));
 
-    // 通用更新
-    function updateOrders(orders) {
-        orders.forEach(newOrder => {
-            const existingOrderIndex = market_list.findIndex(order => order.id === newOrder.id);
-            if (existingOrderIndex !== -1) {
-                market_list[existingOrderIndex] = newOrder;
-            } else {
-                market_list.push(newOrder);
-            }
-            // 給每個訂單新增更新時間戳
-            newOrder.lastUpdated = new Date().toISOString();
+        // 通用更新
+        function updateOrders(orders) {
+            orders.forEach(newOrder => {
+                const existingOrderIndex = market_list.findIndex(order => order.id === newOrder.id);
+                if (existingOrderIndex !== -1) {
+                    market_list[existingOrderIndex] = newOrder;
+                } else {
+                    market_list.push(newOrder);
+                }
+                // 給每個訂單新增更新時間戳
+                newOrder.lastUpdated = new Date().toISOString();
+            });
+        }
+
+        // 更新市場資料
+        if (date.type === "init_character_data" && date.myMarketListings) {
+            updateOrders(date.myMarketListings);
+        } else if (date.type === "market_listings_updated" && date.endMarketListings) {
+            updateOrders(date.endMarketListings);
+        }
+
+        // 儲存更新後的資料
+        GM_setValue('market_list', JSON.stringify(market_list));
+    }
+
+    function TimeReset(hours) {
+        const totalMinutes = hours * 60;
+        const days = Math.floor(totalMinutes / (24 * 60));
+        const yudays = totalMinutes % (24 * 60);
+        const hrs = Math.floor(yudays / 60);
+        const minutes = Math.floor(yudays % 60);
+        const dtext = isCN ? "天" : "d";
+        const htext = isCN ? "時" : "h";
+        const mtext = isCN ? "分" : "m";
+        return `${days}${dtext} ${hrs}${htext} ${minutes}${mtext}`;
+    }
+
+    function updateExperienceDisplay(rateXPDayMap) {
+        const trElements = document.querySelectorAll(".GuildPanel_membersTable__1NwIX tbody tr");
+        const idleuser_list = [];
+        const dtext = isCN ? "天" : "d";
+
+        // 將 rateXPDayMap 轉換為陣列並排序
+        const sortedMembers = Object.entries(rateXPDayMap)
+        .map(([name, XPdata]) => ({ name, XPdata }))
+        .sort((a, b) => b.XPdata - a.XPdata);
+
+        sortedMembers.forEach(({ name, XPdata }) => {
+            trElements.forEach(tr => {
+                const nameElement = tr.querySelector(".CharacterName_name__1amXp");
+                const experienceElement = tr.querySelector("td:nth-child(3) > div");
+                const activityElement = tr.querySelector('.GuildPanel_activity__9vshh');
+
+                if (nameElement && nameElement.textContent.trim() === name) {
+                    if (activityElement.childElementCount === 0) {
+                        idleuser_list.push(nameElement.textContent.trim());
+                    }
+
+                    if (experienceElement) {
+                        const newDiv = document.createElement('div');
+                        newDiv.textContent = `${formatPrice(XPdata)}/${dtext}`;
+
+                        // 計算顏色
+                        const rank = sortedMembers.findIndex(member => member.name === name);
+                        const hue = 120 - (rank * (120 / (sortedMembers.length - 1)));
+                        newDiv.style.color = `hsl(${hue}, 100%, 50%)`;
+
+                        experienceElement.insertAdjacentElement('afterend', newDiv);
+                    }
+                    return;
+                }
+            });
         });
+
+        update_idleuser_tb(idleuser_list);
     }
 
-    // 更新市場資料
-    if (date.type === "init_character_data" && date.myMarketListings) {
-        updateOrders(date.myMarketListings);
-    } else if (date.type === "market_listings_updated" && date.endMarketListings) {
-        updateOrders(date.endMarketListings);
+    function update_idleuser_tb(idleuser_list) {
+        const targetElement = document.querySelector('.GuildPanel_noticeMessage__3Txji');
+        if (!targetElement) {
+            console.error('公會標語元素未找到！');
+            return;
+        }
+        const clonedElement = targetElement.cloneNode(true);
+
+        const namesText = idleuser_list.join(', ');
+        clonedElement.innerHTML = '';
+        clonedElement.textContent = isCN ? `閒置的成員：${namesText}` : `Idle User : ${namesText}`;
+        clonedElement.style.color = '#ffcc00';
+        clonedElement.style.height = `25%`;
+        clonedElement.style.minHeight = `25%`;
+        targetElement.parentElement.appendChild(clonedElement);
     }
 
-    // 儲存更新後的資料
-    GM_setValue('market_list', JSON.stringify(market_list));
-}
 
-function TimeReset(hours) {
-    const totalMinutes = hours * 60;
-    const days = Math.floor(totalMinutes / (24 * 60));
-    const yudays = totalMinutes % (24 * 60);
-    const hrs = Math.floor(yudays / 60);
-    const minutes = Math.floor(yudays % 60);
-    const dtext = isCN ? "天" : "d";
-    const htext = isCN ? "時" : "h";
-    const mtext = isCN ? "分" : "m";
-    return `${days}${dtext} ${hrs}${htext} ${minutes}${mtext}`;
-}
+    //箱子資料獲取
+    function processCharacterData(init_character_data) {
+        const init_client_data = init_Client_Data;
+        const hrid2name = item_hrid_to_name;
 
-function updateExperienceDisplay(rateXPDayMap) {
-    const trElements = document.querySelectorAll(".GuildPanel_membersTable__1NwIX tbody tr");
-    const idleuser_list = [];
-    const dtext = isCN ? "天" : "d";
+        const character = init_character_data.character;
+        if (character) {
+            currentPlayerID = character.id;
+            currentPlayerName = character.name;
+        }
 
-    // 將 rateXPDayMap 轉換為陣列並排序
-    const sortedMembers = Object.entries(rateXPDayMap)
-    .map(([name, XPdata]) => ({ name, XPdata }))
-    .sort((a, b) => b.XPdata - a.XPdata);
+        let formattedShopData = {};
+        if (init_character_data?.characterActions[0]?.actionHrid?.startsWith("/actions/combat/")) {
+            now_battle_map = init_character_data.characterActions[0].actionHrid
+            battleDifficultyTier = init_character_data.characterActions[0].difficultyTier
+        }
+        // 處理商店資料
+        for (let [key, details] of Object.entries(init_client_data.shopItemDetailMap)) {
+            const { itemHrid, costs } = details;
+            const itemName = hrid2name[itemHrid] || formatItemName(itemHrid.split('/').pop());
 
-    sortedMembers.forEach(({ name, XPdata }) => {
-        trElements.forEach(tr => {
-            const nameElement = tr.querySelector(".CharacterName_name__1amXp");
-            const experienceElement = tr.querySelector("td:nth-child(3) > div");
-            const activityElement = tr.querySelector('.GuildPanel_activity__9vshh');
-
-            if (nameElement && nameElement.textContent.trim() === name) {
-                if (activityElement.childElementCount === 0) {
-                    idleuser_list.push(nameElement.textContent.trim());
+            costs.forEach(cost => {
+                const costItemName = hrid2name[cost.itemHrid] || formatItemName(cost.itemHrid.split('/').pop());
+                const costCount = cost.count;
+                if (costItemName === "Coin") {
+                    if (itemName.endsWith("Charm")) {
+                        (specialItemPrices[itemName] ??= {}).ask = costCount;
+                        (specialItemPrices[itemName] ??= {}).bid = costCount;
+                    }
+                    return;
                 }
 
-                if (experienceElement) {
-                    const newDiv = document.createElement('div');
-                    newDiv.textContent = `${formatPrice(XPdata)}/${dtext}`;
-
-                    // 計算顏色
-                    const rank = sortedMembers.findIndex(member => member.name === name);
-                    const hue = 120 - (rank * (120 / (sortedMembers.length - 1)));
-                    newDiv.style.color = `hsl(${hue}, 100%, 50%)`;
-
-                    experienceElement.insertAdjacentElement('afterend', newDiv);
+                if (!formattedShopData[costItemName]) {
+                    formattedShopData[costItemName] = { items: {}, 最掙錢: '', BID單價: 0 };
                 }
-                return;
-            }
-        });
-    });
 
-    update_idleuser_tb(idleuser_list);
-}
+                // 計算每種代幣購買每個物品的收益
+                let bidValue = getSpecialItemPrice(itemName,"bid") || 0;
+                let profit = bidValue / costCount;
 
-function update_idleuser_tb(idleuser_list) {
-    const targetElement = document.querySelector('.GuildPanel_noticeMessage__3Txji');
-    if (!targetElement) {
-        console.error('公會標語元素未找到！');
-        return;
-    }
-    const clonedElement = targetElement.cloneNode(true);
+                formattedShopData[costItemName].items[itemName] = {
+                    花費: costCount
+                };
+                // 更新最賺錢的物品資訊
+                if (profit > formattedShopData[costItemName].BID單價) {
+                    formattedShopData[costItemName].最掙錢 = itemName;
+                    formattedShopData[costItemName].BID單價 = profit;
+                    (specialItemPrices[costItemName] ??= {}).ask = profit;
+                    (specialItemPrices[costItemName] ??= {}).bid = profit;
+                }
+            });
+        }
 
-    const namesText = idleuser_list.join(', ');
-    clonedElement.innerHTML = '';
-    clonedElement.textContent = isCN ? `閒置的成員：${namesText}` : `Idle User : ${namesText}`;
-    clonedElement.style.color = '#ffcc00';
-    clonedElement.style.height = `25%`;
-    clonedElement.style.minHeight = `25%`;
-    targetElement.parentElement.appendChild(clonedElement);
-}
+        // 處理迷宮商店資料
+        const labyrinthShopItemDetailMap = init_client_data.labyrinthShopItemDetailMap || {};
 
-
-//箱子資料獲取
-function processCharacterData(init_character_data) {
-    const init_client_data = init_Client_Data;
-    const hrid2name = item_hrid_to_name;
-
-    const character = init_character_data.character;
-    if (character) {
-        currentPlayerID = character.id;
-        currentPlayerName = character.name;
-    }
-
-    let formattedShopData = {};
-    if (init_character_data?.characterActions[0]?.actionHrid?.startsWith("/actions/combat/")) {
-        now_battle_map = init_character_data.characterActions[0].actionHrid
-        battleDifficultyTier = init_character_data.characterActions[0].difficultyTier
-    }
-    // 處理商店資料
-    for (let [key, details] of Object.entries(init_client_data.shopItemDetailMap)) {
-        const { itemHrid, costs } = details;
-        const itemName = hrid2name[itemHrid] || formatItemName(itemHrid.split('/').pop());
-
-        costs.forEach(cost => {
+        // 處理迷宮代幣價格
+        for (let [key, details] of Object.entries(labyrinthShopItemDetailMap)) {
+            const { itemHrid, cost, outputCount } = details;
+            const itemName = hrid2name[itemHrid] || formatItemName(itemHrid.split('/').pop());
             const costItemName = hrid2name[cost.itemHrid] || formatItemName(cost.itemHrid.split('/').pop());
             const costCount = cost.count;
-            if (costItemName === "Coin") {
-                if (itemName.endsWith("Charm")) {
-                    (specialItemPrices[itemName] ??= {}).ask = costCount;
-                    (specialItemPrices[itemName] ??= {}).bid = costCount;
+
+            // 對於卷軸和披風類物品，進行特殊價格處理
+            if (itemName.startsWith("Scroll Of")) {
+                // 卷軸價格設定為100K
+                (specialItemPrices[itemName] ??= {}).ask = 100000;
+                (specialItemPrices[itemName] ??= {}).bid = 100000;
+            } else if (itemName.endsWith("Cape")) {
+                // 披風價格設定為保護石的價格
+                if (Edible_Tools_Set.enableCloakPrice) {
+                    const protectionMirrorAskPrice = getSpecialItemPrice('Mirror Of Protection', 'ask') || 12000000;
+                    const protectionMirrorBidPrice = getSpecialItemPrice('Mirror Of Protection', 'bid') || 11500000;
+                    (specialItemPrices[itemName] ??= {}).ask = protectionMirrorAskPrice;
+                    (specialItemPrices[itemName] ??= {}).bid = protectionMirrorBidPrice;
+                } else {
+                    // 如果設定了忽略披風價格，設定為1500個迷宮精華的價格
+                    const labyrinthEssenceAskPrice = getSpecialItemPrice('Labyrinth Essence', 'ask') || 1850;
+                    const labyrinthEssenceBidPrice = getSpecialItemPrice('Labyrinth Essence', 'bid') || 1800;
+                    const AskPrice = labyrinthEssenceAskPrice * 1500;
+                    const BidPrice = labyrinthEssenceBidPrice * 1500;
+                    (specialItemPrices[itemName] ??= {}).ask = AskPrice;
+                    (specialItemPrices[itemName] ??= {}).bid = BidPrice;
                 }
-                return;
             }
 
             if (!formattedShopData[costItemName]) {
@@ -2650,6 +2782,8 @@ function processCharacterData(init_character_data) {
 
             // 計算每種代幣購買每個物品的收益
             let bidValue = getSpecialItemPrice(itemName,"bid") || 0;
+            // 考慮outputCount，計算實際收益
+            bidValue *= outputCount;
             let profit = bidValue / costCount;
 
             formattedShopData[costItemName].items[itemName] = {
@@ -2662,573 +2796,517 @@ function processCharacterData(init_character_data) {
                 (specialItemPrices[costItemName] ??= {}).ask = profit;
                 (specialItemPrices[costItemName] ??= {}).bid = profit;
             }
-        });
-    }
-
-    // 處理迷宮商店資料
-    const labyrinthShopItemDetailMap = init_client_data.labyrinthShopItemDetailMap || {};
-
-    // 處理迷宮代幣價格
-    for (let [key, details] of Object.entries(labyrinthShopItemDetailMap)) {
-        const { itemHrid, cost, outputCount } = details;
-        const itemName = hrid2name[itemHrid] || formatItemName(itemHrid.split('/').pop());
-        const costItemName = hrid2name[cost.itemHrid] || formatItemName(cost.itemHrid.split('/').pop());
-        const costCount = cost.count;
-
-        // 對於卷軸和披風類物品，進行特殊價格處理
-        if (itemName.startsWith("Scroll Of")) {
-            // 卷軸價格設定為100K
-            (specialItemPrices[itemName] ??= {}).ask = 100000;
-            (specialItemPrices[itemName] ??= {}).bid = 100000;
-        } else if (itemName.endsWith("Cape")) {
-            // 披風價格設定為保護石的價格
-            if (Edible_Tools_Set.enableCloakPrice) {
-                const protectionMirrorAskPrice = getSpecialItemPrice('Mirror Of Protection', 'ask') || 12000000;
-                const protectionMirrorBidPrice = getSpecialItemPrice('Mirror Of Protection', 'bid') || 11500000;
-                (specialItemPrices[itemName] ??= {}).ask = protectionMirrorAskPrice;
-                (specialItemPrices[itemName] ??= {}).bid = protectionMirrorBidPrice;
-            } else {
-                // 如果設定了忽略披風價格，設定為1500個迷宮精華的價格
-                const labyrinthEssenceAskPrice = getSpecialItemPrice('Labyrinth Essence', 'ask') || 1850;
-                const labyrinthEssenceBidPrice = getSpecialItemPrice('Labyrinth Essence', 'bid') || 1800;
-                const AskPrice = labyrinthEssenceAskPrice * 1500;
-                const BidPrice = labyrinthEssenceBidPrice * 1500;
-                (specialItemPrices[itemName] ??= {}).ask = AskPrice;
-                (specialItemPrices[itemName] ??= {}).bid = BidPrice;
-            }
         }
+        const mostProfitableItems = Object.values(formattedShopData).map(item => item.最掙錢).filter(Boolean);
+        //console.log(mostProfitableItems)
 
-        if (!formattedShopData[costItemName]) {
-            formattedShopData[costItemName] = { items: {}, 最掙錢: '', BID單價: 0 };
-        }
+        // 處理箱子掉落物資料
+        const disableRareItemExpectPrice = !Edible_Tools_Set.enableRareItemExpectPrice;
+        for (let iteration = 0; iteration < 4; iteration++) {
+            for (let [key, items] of Object.entries(init_client_data.openableLootDropMap)) {
+                const boxName = hrid2name[key] || formatItemName(key.split('/').pop());
 
-        // 計算每種代幣購買每個物品的收益
-        let bidValue = getSpecialItemPrice(itemName,"bid") || 0;
-        // 考慮outputCount，計算實際收益
-        bidValue *= outputCount;
-        let profit = bidValue / costCount;
-
-        formattedShopData[costItemName].items[itemName] = {
-            花費: costCount
-        };
-        // 更新最賺錢的物品資訊
-        if (profit > formattedShopData[costItemName].BID單價) {
-            formattedShopData[costItemName].最掙錢 = itemName;
-            formattedShopData[costItemName].BID單價 = profit;
-            (specialItemPrices[costItemName] ??= {}).ask = profit;
-            (specialItemPrices[costItemName] ??= {}).bid = profit;
-        }
-    }
-    const mostProfitableItems = Object.values(formattedShopData).map(item => item.最掙錢).filter(Boolean);
-    //console.log(mostProfitableItems)
-
-    // 處理箱子掉落物資料
-    const disableRareItemExpectPrice = !Edible_Tools_Set.enableRareItemExpectPrice;
-    for (let iteration = 0; iteration < 4; iteration++) {
-        for (let [key, items] of Object.entries(init_client_data.openableLootDropMap)) {
-            const boxName = hrid2name[key] || formatItemName(key.split('/').pop());
-
-            if (!formattedChestDropData[boxName]) {
-                formattedChestDropData[boxName] = { item: {} };
-            }
-            let TotalAsk = 0;
-            let TotalBid = 0;
-            let awa = 0;
-            items.forEach(item => {
-                const { itemHrid, dropRate, minCount, maxCount } = item;
-                if (disableRareItemExpectPrice && dropRate < 0.01) return;
-                const itemName = hrid2name[itemHrid] || formatItemName(itemHrid.split('/').pop());
-                const expectedYield = ((minCount + maxCount) / 2) * dropRate;
-                let bidPrice = -1;
-                let askPrice = -1;
-                let priceColor = '';
-
-                if (specialItemPrices[itemName] && specialItemPrices[itemName].ask) {
-                    askPrice = parseFloat(specialItemPrices[itemName].ask);
-                    bidPrice = parseFloat(specialItemPrices[itemName].bid);
-                    priceColor = '';
-                } else if (marketData?.market?.[itemName]) {
-                    bidPrice = marketData.market[itemName].bid;
-                    askPrice = marketData.market[itemName].ask;
-                } else {
-                    console.log(`${itemName} 的價格未找到`);
+                if (!formattedChestDropData[boxName]) {
+                    formattedChestDropData[boxName] = { item: {} };
                 }
+                let TotalAsk = 0;
+                let TotalBid = 0;
+                let awa = 0;
+                items.forEach(item => {
+                    const { itemHrid, dropRate, minCount, maxCount } = item;
+                    if (disableRareItemExpectPrice && dropRate < 0.01) return;
+                    const itemName = hrid2name[itemHrid] || formatItemName(itemHrid.split('/').pop());
+                    const expectedYield = ((minCount + maxCount) / 2) * dropRate;
+                    let bidPrice = -1;
+                    let askPrice = -1;
+                    let priceColor = '';
 
-                if (formattedChestDropData[boxName].item[itemName] && iteration === 0) {
-                    // 如果物品已存在，更新期望掉落和相關價格
+                    if (specialItemPrices[itemName] && specialItemPrices[itemName].ask) {
+                        askPrice = parseFloat(specialItemPrices[itemName].ask);
+                        bidPrice = parseFloat(specialItemPrices[itemName].bid);
+                        priceColor = '';
+                    } else if (marketData?.market?.[itemName]) {
+                        bidPrice = marketData.market[itemName].bid;
+                        askPrice = marketData.market[itemName].ask;
+                    } else {
+                        console.log(`${itemName} 的價格未找到`);
+                    }
+
+                    if (formattedChestDropData[boxName].item[itemName] && iteration === 0) {
+                        // 如果物品已存在，更新期望掉落和相關價格
+                        const existingItem = formattedChestDropData[boxName].item[itemName];
+                        existingItem.期望掉落 += expectedYield;
+                    } else if (iteration === 0) {
+                        formattedChestDropData[boxName].item[itemName] = {
+                            期望掉落: expectedYield,
+                        };
+                    }
+
+                    // 判斷 itemName 是否在最掙錢物品列表中
+                    if (mostProfitableItems.includes(itemName)) {
+                        priceColor = '#FFb3E6';
+                    } else if (askPrice === -1 && bidPrice === -1) {
+                        priceColor = 'yellow';
+                    } else if (askPrice === -1) {
+                        askPrice = bidPrice;
+                        priceColor = '#D95961';
+                    } else if (bidPrice === -1) {
+                        priceColor = '#2FC4A7';
+                    }
+
                     const existingItem = formattedChestDropData[boxName].item[itemName];
-                    existingItem.期望掉落 += expectedYield;
-                } else if (iteration === 0) {
-                    formattedChestDropData[boxName].item[itemName] = {
-                        期望掉落: expectedYield,
-                    };
+                    existingItem.出售單價 = askPrice;
+                    existingItem.收購單價 = bidPrice;
+                    existingItem.出售總價 = (existingItem.出售單價 * existingItem.期望掉落).toFixed(2);
+                    existingItem.收購總價 = (existingItem.收購單價 * existingItem.期望掉落).toFixed(2);
+                    existingItem.Color = priceColor;
+                    const taxFactor = Edible_Tools_Set.enableMarketTaxCalculation && !(itemName in specialItemPrices) ? 0.96 : 1;
+                    // 累計總價
+                    TotalAsk += (askPrice * expectedYield) * taxFactor;
+                    TotalBid += (bidPrice * expectedYield) * taxFactor;
+                });
+
+                formattedChestDropData[boxName] = {
+                    ...formattedChestDropData[boxName],
+                    期望產出Ask: TotalAsk.toFixed(2),
+                    期望產出Bid: TotalBid.toFixed(2),
+                };
+
+                if (!specialItemPrices[boxName]) {
+                    specialItemPrices[boxName] = {}
                 }
-
-                // 判斷 itemName 是否在最掙錢物品列表中
-                if (mostProfitableItems.includes(itemName)) {
-                    priceColor = '#FFb3E6';
-                } else if (askPrice === -1 && bidPrice === -1) {
-                    priceColor = 'yellow';
-                } else if (askPrice === -1) {
-                    askPrice = bidPrice;
-                    priceColor = '#D95961';
-                } else if (bidPrice === -1) {
-                    priceColor = '#2FC4A7';
+                if (chestCosts[boxName]) {
+                    const { keyAsk, keyBid, entryAsk, entryBid } = chestCosts[boxName];
+                    specialItemPrices[boxName].ask = formattedChestDropData[boxName].期望產出Ask - keyBid;
+                    specialItemPrices[boxName].bid = formattedChestDropData[boxName].期望產出Bid - keyAsk;
+                } else {
+                    specialItemPrices[boxName].ask = formattedChestDropData[boxName].期望產出Ask;
+                    specialItemPrices[boxName].bid = formattedChestDropData[boxName].期望產出Bid;
                 }
-
-                const existingItem = formattedChestDropData[boxName].item[itemName];
-                existingItem.出售單價 = askPrice;
-                existingItem.收購單價 = bidPrice;
-                existingItem.出售總價 = (existingItem.出售單價 * existingItem.期望掉落).toFixed(2);
-                existingItem.收購總價 = (existingItem.收購單價 * existingItem.期望掉落).toFixed(2);
-                existingItem.Color = priceColor;
-                const taxFactor = Edible_Tools_Set.enableMarketTaxCalculation && !(itemName in specialItemPrices) ? 0.96 : 1;
-                // 累計總價
-                TotalAsk += (askPrice * expectedYield) * taxFactor;
-                TotalBid += (bidPrice * expectedYield) * taxFactor;
-            });
-
-            formattedChestDropData[boxName] = {
-                ...formattedChestDropData[boxName],
-                期望產出Ask: TotalAsk.toFixed(2),
-                期望產出Bid: TotalBid.toFixed(2),
-            };
-
-            if (!specialItemPrices[boxName]) {
-                specialItemPrices[boxName] = {}
             }
-            if (chestCosts[boxName]) {
-                const { keyAsk, keyBid, entryAsk, entryBid } = chestCosts[boxName];
-                specialItemPrices[boxName].ask = formattedChestDropData[boxName].期望產出Ask - keyBid;
-                specialItemPrices[boxName].bid = formattedChestDropData[boxName].期望產出Bid - keyAsk;
-            } else {
-                specialItemPrices[boxName].ask = formattedChestDropData[boxName].期望產出Ask;
-                specialItemPrices[boxName].bid = formattedChestDropData[boxName].期望產出Bid;
-            }
-        }
 
-        //計算任務代幣和任務水晶價格
-        if (iteration === 0) {
-            const taskShopItemDetailMap = init_client_data.taskShopItemDetailMap || {};
-            let maxTaskTokenValue = 0;
+            //計算任務代幣和任務水晶價格
+            if (iteration === 0) {
+                const taskShopItemDetailMap = init_client_data.taskShopItemDetailMap || {};
+                let maxTaskTokenValue = 0;
 
-            for (let [key, details] of Object.entries(taskShopItemDetailMap)) {
-                const { itemHrid, cost } = details;
-                const itemName = hrid2name[itemHrid] || formatItemName(itemHrid.split('/').pop());
-                const costItemName = hrid2name[cost.itemHrid] || formatItemName(cost.itemHrid.split('/').pop());
-                const costCount = cost.count;
+                for (let [key, details] of Object.entries(taskShopItemDetailMap)) {
+                    const { itemHrid, cost } = details;
+                    const itemName = hrid2name[itemHrid] || formatItemName(itemHrid.split('/').pop());
+                    const costItemName = hrid2name[cost.itemHrid] || formatItemName(cost.itemHrid.split('/').pop());
+                    const costCount = cost.count;
 
-                if (costItemName === "Task Token" && itemName !== "Task Crystal") {
-                    let bidValue = getSpecialItemPrice(itemName, "bid") || 0;
-                    let taskTokenValue = bidValue / costCount;
+                    if (costItemName === "Task Token" && itemName !== "Task Crystal") {
+                        let bidValue = getSpecialItemPrice(itemName, "bid") || 0;
+                        let taskTokenValue = bidValue / costCount;
 
-                    if (taskTokenValue > maxTaskTokenValue) {
-                        maxTaskTokenValue = taskTokenValue;
+                        if (taskTokenValue > maxTaskTokenValue) {
+                            maxTaskTokenValue = taskTokenValue;
+                        }
                     }
                 }
-            }
 
-            if (maxTaskTokenValue > 0) {
-                (specialItemPrices["Task Token"] ??= {}).ask = maxTaskTokenValue;
-                (specialItemPrices["Task Token"] ??= {}).bid = maxTaskTokenValue;
+                if (maxTaskTokenValue > 0) {
+                    (specialItemPrices["Task Token"] ??= {}).ask = maxTaskTokenValue;
+                    (specialItemPrices["Task Token"] ??= {}).bid = maxTaskTokenValue;
 
-                (specialItemPrices["Task Crystal"] ??= {}).ask = maxTaskTokenValue * 50;
-                (specialItemPrices["Task Crystal"] ??= {}).bid = maxTaskTokenValue * 50;
-            }
-        }
-    }
-
-    const MWImarketData = JSON.parse(localStorage.getItem('MWITools_marketAPI_json'));
-    for (const itemName in specialItemPrices) {
-        if (!specialItemPrices.hasOwnProperty(itemName)) continue;
-        const { ask, bid } = specialItemPrices[itemName];
-        marketData.market[itemName] = { ask, bid };
-        if (MWImarketData?.marketData) {
-            const itemHrid = item_name_to_hrid[itemName];
-            if (itemHrid) {
-                MWImarketData.marketData[itemHrid] = MWImarketData.marketData[itemHrid] || {};
-                MWImarketData.marketData[itemHrid]["0"] = { a: ask, b: bid };
-            }
-        }
-    }
-    if (MWImarketData?.marketData) {
-        localStorage.setItem('MWITools_marketAPI_json', JSON.stringify(MWImarketData));
-    }
-    //處理戰鬥地圖資料
-    const combatMaps = {};
-    const actionDetailMap = init_client_data.actionDetailMap;
-    for (const [actionHrid, actionDetail] of Object.entries(actionDetailMap)) {
-        if (!actionHrid.startsWith("/actions/combat/")) continue;
-        if (!actionDetail.combatZoneInfo) continue;
-        if (actionDetail.combatZoneInfo.isDungeon) {
-            DungeonData[actionDetail.name] = {
-                maxDifficulty : actionDetail.maxDifficulty,
-                keyItemHrid : actionDetail.combatZoneInfo.dungeonInfo.keyItemHrid,
-                rewardDropTable : actionDetail.combatZoneInfo.dungeonInfo.rewardDropTable
-            }
-            continue
-        }
-        const fightInfo = actionDetail.combatZoneInfo.fightInfo;
-        const randomSpawnInfo = fightInfo?.randomSpawnInfo;
-        const spawns = randomSpawnInfo?.spawns;
-
-        if (!spawns || spawns.length === 0) continue;
-
-        // 確定地圖型別
-        let mapType = "群戰";
-        if (spawns.length === 1) {
-            mapType = "單怪";
-        }
-
-        const monsterGen = {};
-        const maxSpawnCount = randomSpawnInfo.maxSpawnCount;
-        const maxTotalStrength = randomSpawnInfo.maxTotalStrength;
-
-
-        const expectedCounts = calculateExpectedSpawns(spawns, maxSpawnCount, maxTotalStrength);
-
-        spawns.forEach(spawn => {
-            monsterGen[spawn.combatMonsterHrid] = {
-                期望數量: expectedCounts[spawn.combatMonsterHrid],
-                //精英等級: spawn.difficultyTier
-            };
-        });
-
-        // 處理BOSS資料
-        const bossData = {};
-        const bossSpawns = fightInfo.bossSpawns;
-        const battlesPerBoss = fightInfo.battlesPerBoss;
-
-        if (bossSpawns && bossSpawns.length > 0) {
-            bossSpawns.forEach(boss => {
-                if (boss.combatMonsterHrid) {
-                    bossData[boss.combatMonsterHrid] = {
-                        //精英等級: boss.difficultyTier
-                    };
+                    (specialItemPrices["Task Crystal"] ??= {}).ask = maxTaskTokenValue * 50;
+                    (specialItemPrices["Task Crystal"] ??= {}).bid = maxTaskTokenValue * 50;
                 }
-            });
-        }
-
-        combatMaps[actionHrid] = {
-            地圖型別: mapType,
-            BOSS波次: battlesPerBoss || 0,
-            小怪生成: monsterGen,
-            BOSS資料: Object.keys(bossData).length > 0 ? bossData : ""
-        };
-    }
-    const combatMobDropData = {};
-    const monsterMap = init_client_data.combatMonsterDetailMap;
-
-    for (const [monsterHrid, monsterData] of Object.entries(monsterMap)) {
-        const formattedDrops = {
-            怪物名稱: monsterData.name,
-            普通掉落: [],
-            稀有掉落: []
-        };
-
-        // 處理普通掉落表
-        if (monsterData.dropTable) {
-            monsterData.dropTable.forEach(drop => {
-                formattedDrops.普通掉落.push({
-                    掉落物名稱: item_hrid_to_name[drop.itemHrid] || drop.itemHrid,
-                    掉落物Hrid: drop.itemHrid,
-                    掉落機率: drop.dropRate,
-                    掉落數量: (drop.minCount + drop.maxCount) / 2,
-                    難度掉率: drop.dropRatePerDifficultyTier || 0,
-                });
-            });
-        }
-
-        // 處理稀有掉落表
-        if (monsterData.rareDropTable) {
-            monsterData.rareDropTable.forEach(drop => {
-                formattedDrops.稀有掉落.push({
-                    掉落物名稱: item_hrid_to_name[drop.itemHrid] || drop.itemHrid,
-                    掉落物Hrid: drop.itemHrid,
-                    掉落機率: drop.dropRate,
-                    掉落數量: (drop.minCount + drop.maxCount) / 2,
-                    難度掉率: drop.dropRatePerDifficultyTier || 0,
-                });
-            });
-        }
-
-        combatMobDropData[monsterHrid] = formattedDrops;
-    }
-    let edibleTools = JSON.parse(localStorage.getItem('Edible_Tools')) || {};
-    edibleTools = {
-        ...edibleTools,
-        Chest_Drop_Data: formattedChestDropData,
-        Combat_Data: {...edibleTools.Combat_Data, Combat_Map_Data: combatMaps ,Combat_Mob_Drop_Data: combatMobDropData}
-    };
-
-    edibleTools.Chest_Open_Data = edibleTools.Chest_Open_Data || {};
-    if (edibleTools.Chest_Open_Data && !edibleTools.Chest_Open_Data[0]) {
-        const oldData = { ...edibleTools.Chest_Open_Data };
-        edibleTools.Chest_Open_Data = {};
-        edibleTools.Chest_Open_Data[0] = {
-            玩家暱稱: "老版本開箱資料",
-            開箱資料: oldData
-        };
-    }
-
-    edibleTools.Chest_Open_Data[currentPlayerID] = edibleTools.Chest_Open_Data[currentPlayerID] || {
-        玩家暱稱: currentPlayerName,
-        開箱資料: {}
-    };
-
-    try {
-        localStorage.setItem('Edible_Tools', JSON.stringify(edibleTools));
-    } catch (error) {
-        console.error('儲存資料時發生錯誤:', error);
-    }
-    // 列印結果
-    //console.log("特殊物品價格表:",specialItemPrices)
-    //console.log("箱子掉落物列表:", formattedChestDropData);
-    //console.log("地牢商店列表:", formattedShopData);
-    //console.log("戰鬥地圖列表",combatMaps)
-    //console.log("怪物掉落列表",combatMobDropData)
-}
-
-function calculateExpectedSpawns(spawns, maxSpawnCount, maxTotalStrength) {
-    const monsterList = spawns.map(s => ({ hrid: s.combatMonsterHrid, strength: s.strength }));
-    const spawnProbability = 1 / spawns.length;
-
-    const dp = Array.from({ length: maxSpawnCount + 1 }, () => ({}));
-    dp[0][0] = 1;
-
-    const expectedCounts = {};
-    monsterList.forEach(m => {
-        expectedCounts[m.hrid] = 0;
-    });
-
-    for (let pos = 0; pos < maxSpawnCount; pos++) {
-        const currentDP = dp[pos];
-        const nextDP = dp[pos + 1] = {};
-
-        for (const [currentStrengthStr, prob] of Object.entries(currentDP)) {
-            const currentStrength = parseInt(currentStrengthStr);
-
-            for (const monster of monsterList) {
-                const newStrength = currentStrength + monster.strength;
-                if (newStrength > maxTotalStrength) continue;
-
-                const transitionProb = prob * spawnProbability;
-                nextDP[newStrength] = (nextDP[newStrength] || 0) + transitionProb;
-
-                expectedCounts[monster.hrid] += transitionProb;
             }
         }
-    }
-    return expectedCounts;
-}
 
-function ShowChestPrice() {
-    const modalContainer = document.querySelector(".Modal_modalContainer__3B80m");
-    if (!modalContainer) return; // 如果不存在 Modal_modalContainer__3B80m 元素，則直接返回
-    const chestNameElem = document.querySelector(chestNameSelector);
-    if (!chestNameElem) return;
-    const chestName = getItemNameFromElement(chestNameElem);
-    const items = document.querySelectorAll(itemSelector);
-
-    const dropListContainer = document.querySelector('.ItemDictionary_openToLoot__1krnv');
-    if (!dropListContainer) return; // 檢查 dropListContainer 是否存在
-    const edibleTools = JSON.parse(localStorage.getItem('Edible_Tools'))
-    const formattedChestDropData = edibleTools.Chest_Drop_Data;
-
-    items.forEach(item => {
-        const itemName = getItemNameFromElement(item.querySelector(iconSelector));
-        if (!itemName) return; // 檢查 itemName 是否存在
-        const itemData = formattedChestDropData[chestName].item[itemName];
-        if (!itemData) return; // 檢查 itemData 是否存在
-        const itemColor = itemData.Color;
-        const itemNameElem = item.querySelector('.Item_name__2C42x');
-        if (itemNameElem && itemColor) {
-            itemNameElem.style.color = itemColor;
+        const MWImarketData = JSON.parse(localStorage.getItem('MWITools_marketAPI_json'));
+        for (const itemName in specialItemPrices) {
+            if (!specialItemPrices.hasOwnProperty(itemName)) continue;
+            const { ask, bid } = specialItemPrices[itemName];
+            marketData.market[itemName] = { ask, bid };
+            if (MWImarketData?.marketData) {
+                const itemHrid = item_name_to_hrid[itemName];
+                if (itemHrid) {
+                    MWImarketData.marketData[itemHrid] = MWImarketData.marketData[itemHrid] || {};
+                    MWImarketData.marketData[itemHrid]["0"] = { a: ask, b: bid };
+                }
+            }
         }
-    });
+        if (MWImarketData?.marketData) {
+            localStorage.setItem('MWITools_marketAPI_json', JSON.stringify(MWImarketData));
+        }
+        //處理戰鬥地圖資料
+        const combatMaps = {};
+        const actionDetailMap = init_client_data.actionDetailMap;
+        for (const [actionHrid, actionDetail] of Object.entries(actionDetailMap)) {
+            if (!actionHrid.startsWith("/actions/combat/")) continue;
+            if (!actionDetail.combatZoneInfo) continue;
+            if (actionDetail.combatZoneInfo.isDungeon) {
+                DungeonData[actionDetail.name] = {
+                    maxDifficulty : actionDetail.maxDifficulty,
+                    keyItemHrid : actionDetail.combatZoneInfo.dungeonInfo.keyItemHrid,
+                    rewardDropTable : actionDetail.combatZoneInfo.dungeonInfo.rewardDropTable
+                }
+                continue
+            }
+            const fightInfo = actionDetail.combatZoneInfo.fightInfo;
+            const randomSpawnInfo = fightInfo?.randomSpawnInfo;
+            const spawns = randomSpawnInfo?.spawns;
 
-    const askPrice = formattedChestDropData[chestName]["期望產出Ask"];
-    const bidPrice = formattedChestDropData[chestName]["期望產出Bid"];
-    if (askPrice && bidPrice) {
+            if (!spawns || spawns.length === 0) continue;
 
-        const previousResults = dropListContainer.querySelectorAll('.resultDiv');
-        previousResults.forEach(result => result.remove());
+            // 確定地圖型別
+            let mapType = "群戰";
+            if (spawns.length === 1) {
+                mapType = "單怪";
+            }
 
-        const createPriceOutput = (label, price) => {
-            const priceOutput = document.createElement('div');
-            priceOutput.className = 'resultDiv';
-            priceOutput.textContent = `${label}: ${price}`;
-            priceOutput.style.color = 'gold';
-            priceOutput.style.fontSize = '0.875rem';
-            priceOutput.style.fontWeight = '400';
-            priceOutput.style.paddingTop = '0.625rem';
-            return priceOutput;
+            const monsterGen = {};
+            const maxSpawnCount = randomSpawnInfo.maxSpawnCount;
+            const maxTotalStrength = randomSpawnInfo.maxTotalStrength;
+
+
+            const expectedCounts = calculateExpectedSpawns(spawns, maxSpawnCount, maxTotalStrength);
+
+            spawns.forEach(spawn => {
+                monsterGen[spawn.combatMonsterHrid] = {
+                    期望數量: expectedCounts[spawn.combatMonsterHrid],
+                    //精英等級: spawn.difficultyTier
+                };
+            });
+
+            // 處理BOSS資料
+            const bossData = {};
+            const bossSpawns = fightInfo.bossSpawns;
+            const battlesPerBoss = fightInfo.battlesPerBoss;
+
+            if (bossSpawns && bossSpawns.length > 0) {
+                bossSpawns.forEach(boss => {
+                    if (boss.combatMonsterHrid) {
+                        bossData[boss.combatMonsterHrid] = {
+                            //精英等級: boss.difficultyTier
+                        };
+                    }
+                });
+            }
+
+            combatMaps[actionHrid] = {
+                地圖型別: mapType,
+                BOSS波次: battlesPerBoss || 0,
+                小怪生成: monsterGen,
+                BOSS資料: Object.keys(bossData).length > 0 ? bossData : ""
+            };
+        }
+        const combatMobDropData = {};
+        const monsterMap = init_client_data.combatMonsterDetailMap;
+
+        for (const [monsterHrid, monsterData] of Object.entries(monsterMap)) {
+            const formattedDrops = {
+                怪物名稱: monsterData.name,
+                普通掉落: [],
+                稀有掉落: []
+            };
+
+            // 處理普通掉落表
+            if (monsterData.dropTable) {
+                monsterData.dropTable.forEach(drop => {
+                    formattedDrops.普通掉落.push({
+                        掉落物名稱: item_hrid_to_name[drop.itemHrid] || drop.itemHrid,
+                        掉落物Hrid: drop.itemHrid,
+                        掉落機率: drop.dropRate,
+                        掉落數量: (drop.minCount + drop.maxCount) / 2,
+                        難度掉率: drop.dropRatePerDifficultyTier || 0,
+                    });
+                });
+            }
+
+            // 處理稀有掉落表
+            if (monsterData.rareDropTable) {
+                monsterData.rareDropTable.forEach(drop => {
+                    formattedDrops.稀有掉落.push({
+                        掉落物名稱: item_hrid_to_name[drop.itemHrid] || drop.itemHrid,
+                        掉落物Hrid: drop.itemHrid,
+                        掉落機率: drop.dropRate,
+                        掉落數量: (drop.minCount + drop.maxCount) / 2,
+                        難度掉率: drop.dropRatePerDifficultyTier || 0,
+                    });
+                });
+            }
+
+            combatMobDropData[monsterHrid] = formattedDrops;
+        }
+        let edibleTools = JSON.parse(localStorage.getItem('Edible_Tools')) || {};
+        edibleTools = {
+            ...edibleTools,
+            Chest_Drop_Data: formattedChestDropData,
+            Combat_Data: {...edibleTools.Combat_Data, Combat_Map_Data: combatMaps ,Combat_Mob_Drop_Data: combatMobDropData}
         };
 
-        const minPriceOutput = createPriceOutput(isCN ? '期望產出 (最低買入價計算)' : 'Expected Output (Ask Price)', formatPrice(askPrice));
-        const maxPriceOutput = createPriceOutput(isCN ? '期望產出 (最高收購價計算)' : 'Expected Output (Bid Price)', formatPrice(bidPrice));
-        dropListContainer.appendChild(minPriceOutput);
-        dropListContainer.appendChild(maxPriceOutput);
-        if (chestCosts[chestName]) {
-            const { keyAsk, keyBid, entryAsk, entryBid } = chestCosts[chestName];
-            let askProfit = askPrice - (keyBid + entryBid || 0);
-            let bidProfit = bidPrice - (keyAsk + entryAsk || 0);
-            if (chestName.includes("Refinement")) {
-                askProfit += entryBid
-                bidProfit += entryAsk
-            }
-            const ProfitOutput = createPriceOutput(
-                isCN ? '期望利潤' : 'Expected Profit',
-                `${formatPrice(bidProfit)}~${formatPrice(askProfit)}`
-                );
-            dropListContainer.appendChild(ProfitOutput);
+        edibleTools.Chest_Open_Data = edibleTools.Chest_Open_Data || {};
+        if (edibleTools.Chest_Open_Data && !edibleTools.Chest_Open_Data[0]) {
+            const oldData = { ...edibleTools.Chest_Open_Data };
+            edibleTools.Chest_Open_Data = {};
+            edibleTools.Chest_Open_Data[0] = {
+                玩家暱稱: "老版本開箱資料",
+                開箱資料: oldData
+            };
         }
 
-    }
-}
+        edibleTools.Chest_Open_Data[currentPlayerID] = edibleTools.Chest_Open_Data[currentPlayerID] || {
+            玩家暱稱: currentPlayerName,
+            開箱資料: {}
+        };
 
-function processEnhancementData(obj) {
-    const now_enhancementLevel = parseInt(obj.endCharacterAction.primaryItemHash.match(/::(\d+)$/)[1]);
-    const currentCount = obj.endCharacterAction.currentCount;
-    // 開始新的物品的強化
-    if (enhancementData[currentEnhancingIndex]["強化次數"] && currentCount <= enhancementData[currentEnhancingIndex]["強化次數"]) {
-        currentEnhancingIndex++;
-        enhancementData[currentEnhancingIndex] = { "強化資料": {}, "其他資料": {} };
-        enhancementLevel = undefined;
-    }
-    //初始化資料
-    if (!enhancementData[currentEnhancingIndex]["其他資料"]["物品名稱"]) {
-        const itemName = item_hrid_to_name[obj.endCharacterAction.primaryItemHash.match(/::([^:]+)::[^:]*$/)[1]];
-        enhancementData[currentEnhancingIndex]["其他資料"] = {
-            "物品名稱": itemName,
-            "目標強化等級": obj.endCharacterAction.enhancingMaxLevel,
-            "保護消耗總數": 0,
+        try {
+            localStorage.setItem('Edible_Tools', JSON.stringify(edibleTools));
+        } catch (error) {
+            console.error('儲存資料時發生錯誤:', error);
         }
-        const filteredItems = obj.endCharacterItems.filter(
-            item => item.hash !== obj.endCharacterAction.primaryItemHash
-        );
-
-        const candidateItems = filteredItems.filter(
-            item => item.itemHrid === obj.endCharacterAction.primaryItemHash.split('::')[2]
-        );
-
-        let prevLevelItem;
-        if (candidateItems.length === 1) {
-            prevLevelItem = candidateItems[0];
-        } else if (candidateItems.length > 1) {
-            prevLevelItem = candidateItems.find(
-                item => item.hash !== obj.endCharacterAction.secondaryItemHash
-            );
-        }
-
-        enhancementLevel = prevLevelItem?.enhancementLevel ?? 0;
+        // 列印結果
+        //console.log("特殊物品價格表:",specialItemPrices)
+        //console.log("箱子掉落物列表:", formattedChestDropData);
+        //console.log("地牢商店列表:", formattedShopData);
+        //console.log("戰鬥地圖列表",combatMaps)
+        //console.log("怪物掉落列表",combatMobDropData)
     }
 
-    //統計強化次數
-    const currentItem = enhancementData[currentEnhancingIndex]["強化資料"];
+    function calculateExpectedSpawns(spawns, maxSpawnCount, maxTotalStrength) {
+        const monsterList = spawns.map(s => ({ hrid: s.combatMonsterHrid, strength: s.strength }));
+        const spawnProbability = 1 / spawns.length;
 
-    if (!currentItem[enhancementLevel]) {
-        currentItem[enhancementLevel] = {"祝福次數": 0, "成功次數": 0, "失敗次數": 0, "成功率": 0 };
-    }
+        const dp = Array.from({ length: maxSpawnCount + 1 }, () => ({}));
+        dp[0][0] = 1;
 
-    if (enhancementLevel < now_enhancementLevel) {
-        currentItem[enhancementLevel]["成功次數"]++;
-        if (now_enhancementLevel - enhancementLevel == 2) {
-            currentItem[enhancementLevel]["祝福次數"]++;
-        }
-    } else {
-        currentItem[enhancementLevel]["失敗次數"]++;
-        if (obj.endCharacterAction.enhancingProtectionMinLevel >= 2 && enhancementLevel >= obj.endCharacterAction.enhancingProtectionMinLevel) {
-            enhancementData[currentEnhancingIndex]["其他資料"]["保護消耗總數"]++;
-        }
-    }
-
-    const success = currentItem[enhancementLevel]["成功次數"];
-    const failure = currentItem[enhancementLevel]["失敗次數"];
-    currentItem[enhancementLevel]["成功率"] = success / (success + failure);
-
-    // 計算強化狀態
-    const highestSuccessLevel = Math.max(...Object.keys(currentItem).filter(level => currentItem[level]["成功次數"] > 0));
-    const enhancementState = (highestSuccessLevel + 1 >= enhancementData[currentEnhancingIndex]["其他資料"]["目標強化等級"]) ? "強化成功" : "強化失敗";
-    enhancementData[currentEnhancingIndex]["強化狀態"] = enhancementState;
-    enhancementLevel = now_enhancementLevel;
-
-    //console.log(enhancementData)
-    enhancementData[currentEnhancingIndex]["強化次數"] = currentCount;
-    updateEnhancementUI();
-}
-
-function updateEnhancementUI() {
-    const targetElement = document.querySelector(".SkillActionDetail_enhancingComponent__17bOx");
-    if (!targetElement) return;
-
-    // 建立父容器
-    let parentContainer = document.querySelector("#enhancementParentContainer");
-    if (!parentContainer) {
-        parentContainer = document.createElement("div");
-        parentContainer.id = "enhancementParentContainer";
-        parentContainer.style.display = "block"; // 設定為縱向佈局（塊級元素）
-        parentContainer.style.borderLeft = "0.125rem solid var(--color-divider)";
-        parentContainer.style.padding = "0 0.25rem";
-
-        // 建立並新增標題
-        const title = document.createElement("div");
-        title.textContent = isCN ? "強化資料" : "Enhancement Data";
-        title.style.fontWeight = "bold";
-        title.style.marginBottom = "0.625rem"; // 標題與下拉框之間的間距
-        title.style.textAlign = "center";
-        title.style.color = "var(--color-space-300)";
-        parentContainer.appendChild(title);
-
-        // 建立並新增下拉框
-        const dropdownContainer = document.createElement("div");
-        dropdownContainer.style.marginBottom = "0.625rem"; // 下拉框與表格之間的間距
-
-        const dropdown = document.createElement("select");
-        dropdown.id = "enhancementDropdown";
-        dropdown.addEventListener("change", function () {
-            renderEnhancementUI(this.value);
-            updateDropdownColor();
+        const expectedCounts = {};
+        monsterList.forEach(m => {
+            expectedCounts[m.hrid] = 0;
         });
 
-        dropdownContainer.appendChild(dropdown);
-        parentContainer.appendChild(dropdownContainer);
+        for (let pos = 0; pos < maxSpawnCount; pos++) {
+            const currentDP = dp[pos];
+            const nextDP = dp[pos + 1] = {};
 
-        // 建立並新增表格容器
-        const enhancementStatsContainer = document.createElement("div");
-        enhancementStatsContainer.id = "enhancementStatsContainer";
-        enhancementStatsContainer.style.display = "grid";
-        enhancementStatsContainer.style.gridTemplateColumns = "repeat(4, 1fr)";
-        enhancementStatsContainer.style.gap = "0.625rem";
-        enhancementStatsContainer.style.textAlign = "center";
-        enhancementStatsContainer.style.marginTop = "0.625rem";
+            for (const [currentStrengthStr, prob] of Object.entries(currentDP)) {
+                const currentStrength = parseInt(currentStrengthStr);
 
-        parentContainer.appendChild(enhancementStatsContainer);
-        targetElement.appendChild(parentContainer);
+                for (const monster of monsterList) {
+                    const newStrength = currentStrength + monster.strength;
+                    if (newStrength > maxTotalStrength) continue;
+
+                    const transitionProb = prob * spawnProbability;
+                    nextDP[newStrength] = (nextDP[newStrength] || 0) + transitionProb;
+
+                    expectedCounts[monster.hrid] += transitionProb;
+                }
+            }
+        }
+        return expectedCounts;
     }
 
-    // 更新下拉框內容
-    const dropdown = document.querySelector("#enhancementDropdown");
-    const previousSelectedValue = dropdown.value;
-    dropdown.innerHTML = ""; // 清空下拉框內容
+    function ShowChestPrice() {
+        const modalContainer = document.querySelector(".Modal_modalContainer__3B80m");
+        if (!modalContainer) return; // 如果不存在 Modal_modalContainer__3B80m 元素，則直接返回
+        const chestNameElem = document.querySelector(chestNameSelector);
+        if (!chestNameElem) return;
+        const chestName = getItemNameFromElement(chestNameElem);
+        const items = document.querySelectorAll(itemSelector);
 
-    Object.keys(enhancementData).forEach(key => {
-        const item = enhancementData[key];
-        const option = document.createElement("option");
-        const itemName = item["其他資料"]["物品名稱"];
-        const transferName = isCN && e2c[itemName] ? e2c[itemName] : itemName
-        const targetLevel = item["其他資料"]["目標強化等級"];
-        const currentLevel = Math.max(...Object.keys(item["強化資料"]));
-        const enhancementState = item["強化狀態"];
+        const dropListContainer = document.querySelector('.ItemDictionary_openToLoot__1krnv');
+        if (!dropListContainer) return; // 檢查 dropListContainer 是否存在
+        const edibleTools = JSON.parse(localStorage.getItem('Edible_Tools'))
+        const formattedChestDropData = edibleTools.Chest_Drop_Data;
 
-        option.text = isCN
-            ? `${transferName} (目標: ${targetLevel}, 總計: ${item["強化次數"]}${item["其他資料"]["保護消耗總數"] > 0 ? `, 墊子: ${item["其他資料"]["保護消耗總數"]}` : ""})`
+        items.forEach(item => {
+            const itemName = getItemNameFromElement(item.querySelector(iconSelector));
+            if (!itemName) return; // 檢查 itemName 是否存在
+            const itemData = formattedChestDropData[chestName].item[itemName];
+            if (!itemData) return; // 檢查 itemData 是否存在
+            const itemColor = itemData.Color;
+            const itemNameElem = item.querySelector('.Item_name__2C42x');
+            if (itemNameElem && itemColor) {
+                itemNameElem.style.color = itemColor;
+            }
+        });
+
+        const askPrice = formattedChestDropData[chestName]["期望產出Ask"];
+        const bidPrice = formattedChestDropData[chestName]["期望產出Bid"];
+        if (askPrice && bidPrice) {
+
+            const previousResults = dropListContainer.querySelectorAll('.resultDiv');
+            previousResults.forEach(result => result.remove());
+
+            const createPriceOutput = (label, price) => {
+                const priceOutput = document.createElement('div');
+                priceOutput.className = 'resultDiv';
+                priceOutput.textContent = `${label}: ${price}`;
+                priceOutput.style.color = 'gold';
+                priceOutput.style.fontSize = '0.875rem';
+                priceOutput.style.fontWeight = '400';
+                priceOutput.style.paddingTop = '0.625rem';
+                return priceOutput;
+            };
+
+            const minPriceOutput = createPriceOutput(isCN ? '期望產出 (最低買入價計算)' : 'Expected Output (Ask Price)', formatPrice(askPrice));
+            const maxPriceOutput = createPriceOutput(isCN ? '期望產出 (最高收購價計算)' : 'Expected Output (Bid Price)', formatPrice(bidPrice));
+            dropListContainer.appendChild(minPriceOutput);
+            dropListContainer.appendChild(maxPriceOutput);
+            if (chestCosts[chestName]) {
+                const { keyAsk, keyBid, entryAsk, entryBid } = chestCosts[chestName];
+                let askProfit = askPrice - (keyBid + entryBid || 0);
+                let bidProfit = bidPrice - (keyAsk + entryAsk || 0);
+                if (chestName.includes("Refinement")) {
+                    askProfit += entryBid
+                    bidProfit += entryAsk
+                }
+                const ProfitOutput = createPriceOutput(
+                    isCN ? '期望利潤' : 'Expected Profit',
+                    `${formatPrice(bidProfit)}~${formatPrice(askProfit)}`
+                );
+                dropListContainer.appendChild(ProfitOutput);
+            }
+
+        }
+    }
+
+    function processEnhancementData(obj) {
+        const now_enhancementLevel = parseInt(obj.endCharacterAction.primaryItemHash.match(/::(\d+)$/)[1]);
+        const currentCount = obj.endCharacterAction.currentCount;
+        // 開始新的物品的強化
+        if (enhancementData[currentEnhancingIndex]["強化次數"] && currentCount <= enhancementData[currentEnhancingIndex]["強化次數"]) {
+            currentEnhancingIndex++;
+            enhancementData[currentEnhancingIndex] = { "強化資料": {}, "其他資料": {} };
+            enhancementLevel = undefined;
+        }
+        //初始化資料
+        if (!enhancementData[currentEnhancingIndex]["其他資料"]["物品名稱"]) {
+            const itemName = item_hrid_to_name[obj.endCharacterAction.primaryItemHash.match(/::([^:]+)::[^:]*$/)[1]];
+            enhancementData[currentEnhancingIndex]["其他資料"] = {
+                "物品名稱": itemName,
+                "目標強化等級": obj.endCharacterAction.enhancingMaxLevel,
+                "保護消耗總數": 0,
+            }
+            const filteredItems = obj.endCharacterItems.filter(
+                item => item.hash !== obj.endCharacterAction.primaryItemHash
+            );
+
+            const candidateItems = filteredItems.filter(
+                item => item.itemHrid === obj.endCharacterAction.primaryItemHash.split('::')[2]
+            );
+
+            let prevLevelItem;
+            if (candidateItems.length === 1) {
+                prevLevelItem = candidateItems[0];
+            } else if (candidateItems.length > 1) {
+                prevLevelItem = candidateItems.find(
+                    item => item.hash !== obj.endCharacterAction.secondaryItemHash
+                );
+            }
+
+            enhancementLevel = prevLevelItem?.enhancementLevel ?? 0;
+        }
+
+        //統計強化次數
+        const currentItem = enhancementData[currentEnhancingIndex]["強化資料"];
+
+        if (!currentItem[enhancementLevel]) {
+            currentItem[enhancementLevel] = {"祝福次數": 0, "成功次數": 0, "失敗次數": 0, "成功率": 0 };
+        }
+
+        if (enhancementLevel < now_enhancementLevel) {
+            currentItem[enhancementLevel]["成功次數"]++;
+            if (now_enhancementLevel - enhancementLevel == 2) {
+                currentItem[enhancementLevel]["祝福次數"]++;
+            }
+        } else {
+            currentItem[enhancementLevel]["失敗次數"]++;
+            if (obj.endCharacterAction.enhancingProtectionMinLevel >= 2 && enhancementLevel >= obj.endCharacterAction.enhancingProtectionMinLevel) {
+                enhancementData[currentEnhancingIndex]["其他資料"]["保護消耗總數"]++;
+            }
+        }
+
+        const success = currentItem[enhancementLevel]["成功次數"];
+        const failure = currentItem[enhancementLevel]["失敗次數"];
+        currentItem[enhancementLevel]["成功率"] = success / (success + failure);
+
+        // 計算強化狀態
+        const highestSuccessLevel = Math.max(...Object.keys(currentItem).filter(level => currentItem[level]["成功次數"] > 0));
+        const enhancementState = (highestSuccessLevel + 1 >= enhancementData[currentEnhancingIndex]["其他資料"]["目標強化等級"]) ? "強化成功" : "強化失敗";
+        enhancementData[currentEnhancingIndex]["強化狀態"] = enhancementState;
+        enhancementLevel = now_enhancementLevel;
+
+        //console.log(enhancementData)
+        enhancementData[currentEnhancingIndex]["強化次數"] = currentCount;
+        updateEnhancementUI();
+    }
+
+    function updateEnhancementUI() {
+        const targetElement = document.querySelector(".SkillActionDetail_enhancingComponent__17bOx");
+        if (!targetElement) return;
+
+        // 建立父容器
+        let parentContainer = document.querySelector("#enhancementParentContainer");
+        if (!parentContainer) {
+            parentContainer = document.createElement("div");
+            parentContainer.id = "enhancementParentContainer";
+            parentContainer.style.display = "block"; // 設定為縱向佈局（塊級元素）
+            parentContainer.style.borderLeft = "0.125rem solid var(--color-divider)";
+            parentContainer.style.padding = "0 0.25rem";
+
+            // 建立並新增標題
+            const title = document.createElement("div");
+            title.textContent = isCN ? "強化資料" : "Enhancement Data";
+            title.style.fontWeight = "bold";
+            title.style.marginBottom = "0.625rem"; // 標題與下拉框之間的間距
+            title.style.textAlign = "center";
+            title.style.color = "var(--color-space-300)";
+            parentContainer.appendChild(title);
+
+            // 建立並新增下拉框
+            const dropdownContainer = document.createElement("div");
+            dropdownContainer.style.marginBottom = "0.625rem"; // 下拉框與表格之間的間距
+
+            const dropdown = document.createElement("select");
+            dropdown.id = "enhancementDropdown";
+            dropdown.addEventListener("change", function () {
+                renderEnhancementUI(this.value);
+                updateDropdownColor();
+            });
+
+            dropdownContainer.appendChild(dropdown);
+            parentContainer.appendChild(dropdownContainer);
+
+            // 建立並新增表格容器
+            const enhancementStatsContainer = document.createElement("div");
+            enhancementStatsContainer.id = "enhancementStatsContainer";
+            enhancementStatsContainer.style.display = "grid";
+            enhancementStatsContainer.style.gridTemplateColumns = "repeat(4, 1fr)";
+            enhancementStatsContainer.style.gap = "0.625rem";
+            enhancementStatsContainer.style.textAlign = "center";
+            enhancementStatsContainer.style.marginTop = "0.625rem";
+
+            parentContainer.appendChild(enhancementStatsContainer);
+            targetElement.appendChild(parentContainer);
+        }
+
+        // 更新下拉框內容
+        const dropdown = document.querySelector("#enhancementDropdown");
+        const previousSelectedValue = dropdown.value;
+        dropdown.innerHTML = ""; // 清空下拉框內容
+
+        Object.keys(enhancementData).forEach(key => {
+            const item = enhancementData[key];
+            const option = document.createElement("option");
+            const itemName = item["其他資料"]["物品名稱"];
+            const transferName = isCN && e2c[itemName] ? e2c[itemName] : itemName
+            const targetLevel = item["其他資料"]["目標強化等級"];
+            const currentLevel = Math.max(...Object.keys(item["強化資料"]));
+            const enhancementState = item["強化狀態"];
+
+            option.text = isCN
+                ? `${transferName} (目標: ${targetLevel}, 總計: ${item["強化次數"]}${item["其他資料"]["保護消耗總數"] > 0 ? `, 墊子: ${item["其他資料"]["保護消耗總數"]}` : ""})`
                 : `${transferName} (Target: ${targetLevel}, Total: ${item["強化次數"]}${item["其他資料"]["保護消耗總數"] > 0 ? `, PU: ${item["其他資料"]["保護消耗總數"]}` : ""})`;
 
             option.value = key;
             option.style.color = enhancementState === "強化成功" ? "green"
-            : (currentLevel < targetLevel && Object.keys(enhancementData).indexOf(key) === Object.keys(enhancementData).length - 1) ? "orange"
-            : "red";
+                : (currentLevel < targetLevel && Object.keys(enhancementData).indexOf(key) === Object.keys(enhancementData).length - 1) ? "orange"
+                    : "red";
 
             dropdown.appendChild(option);
         });
@@ -3246,43 +3324,43 @@ function updateEnhancementUI() {
         }
     }
 
-function renderEnhancementUI(selectedKey) {
-    const enhancementStatsContainer = document.querySelector("#enhancementStatsContainer");
-    enhancementStatsContainer.innerHTML = ""; // 清空現有內容
+    function renderEnhancementUI(selectedKey) {
+        const enhancementStatsContainer = document.querySelector("#enhancementStatsContainer");
+        enhancementStatsContainer.innerHTML = ""; // 清空現有內容
 
-    const item = enhancementData[selectedKey];
+        const item = enhancementData[selectedKey];
 
-    // 表頭
-    const headers = isCN
-    ? ["等級", "成功", "失敗", "機率"]
-    : ["Level", "Success", "Failure", "Rate"];
-    headers.forEach(headerText => {
-        const headerDiv = document.createElement("div");
-        headerDiv.style.fontWeight = "bold";
-        headerDiv.textContent = headerText;
-        enhancementStatsContainer.appendChild(headerDiv);
-    });
+        // 表頭
+        const headers = isCN
+            ? ["等級", "成功", "失敗", "機率"]
+            : ["Level", "Success", "Failure", "Rate"];
+        headers.forEach(headerText => {
+            const headerDiv = document.createElement("div");
+            headerDiv.style.fontWeight = "bold";
+            headerDiv.textContent = headerText;
+            enhancementStatsContainer.appendChild(headerDiv);
+        });
 
-    // 總計資訊
-    const totalSuccess = Object.values(item["強化資料"]).reduce((acc, val) => acc + val["成功次數"], 0);
-    const totalFailure = Object.values(item["強化資料"]).reduce((acc, val) => acc + val["失敗次數"], 0);
-    const totalCount = totalSuccess + totalFailure;
-    const totalRate = totalCount > 0 ? (totalSuccess / totalCount * 100).toFixed(2) : "0.00";
+        // 總計資訊
+        const totalSuccess = Object.values(item["強化資料"]).reduce((acc, val) => acc + val["成功次數"], 0);
+        const totalFailure = Object.values(item["強化資料"]).reduce((acc, val) => acc + val["失敗次數"], 0);
+        const totalCount = totalSuccess + totalFailure;
+        const totalRate = totalCount > 0 ? (totalSuccess / totalCount * 100).toFixed(2) : "0.00";
 
-    // 將總計資訊新增到表格中
-    ["總計", totalSuccess, totalFailure, `${totalRate}%`].forEach((totalText, index) => {
-        const totalDiv = document.createElement("div");
-        totalDiv.textContent = isCN ? totalText : index === 0 ? "Total" : totalText;
-        enhancementStatsContainer.appendChild(totalDiv);
-    });
+        // 將總計資訊新增到表格中
+        ["總計", totalSuccess, totalFailure, `${totalRate}%`].forEach((totalText, index) => {
+            const totalDiv = document.createElement("div");
+            totalDiv.textContent = isCN ? totalText : index === 0 ? "Total" : totalText;
+            enhancementStatsContainer.appendChild(totalDiv);
+        });
 
-    // 渲染各個強化等級的資料
-    Object.keys(item["強化資料"]).sort((a, b) => b - a).forEach(level => {
-        const levelData = item["強化資料"][level];
-        const levelDivs = [
-            level,
-            levelData["祝福次數"] > 0
-            ? `${levelData["成功次數"]}(${levelData["祝福次數"]})`
+        // 渲染各個強化等級的資料
+        Object.keys(item["強化資料"]).sort((a, b) => b - a).forEach(level => {
+            const levelData = item["強化資料"][level];
+            const levelDivs = [
+                level,
+                levelData["祝福次數"] > 0
+                ? `${levelData["成功次數"]}(${levelData["祝福次數"]})`
                 : `${levelData["成功次數"]}`,
                 levelData["失敗次數"],
                 `${(levelData["成功率"] * 100).toFixed(2)}%`
@@ -3296,171 +3374,171 @@ function renderEnhancementUI(selectedKey) {
         });
     }
 
-function processCombatConsumables(obj) {
-    battlePlayerFood = {};
-    battlePlayerLoot = {};
-    battlePlayerData = {};
-    battleDuration = (new Date() - new Date(obj.combatStartTime)) / 1000;
-    battleRunCount = obj.battleId || 1;
-    obj.players.forEach(player => {
-        const playerName = player.character.name;
-
-        // 初始化玩家資料
-        battlePlayerFood[playerName] = { drinkConcentration: player.combatDetails.combatStats.drinkConcentration };
-        battlePlayerLoot[playerName] = {};
-        battlePlayerData[playerName] = { aura: null, skillexp: {} ,combatDropQuantity: player.combatDetails.combatStats.combatDropQuantity ,combatDropRate: player.combatDetails.combatStats.combatDropRate, combatRareFind: player.combatDetails.combatStats.combatRareFind};
-
-        // 處理消耗品
-        player.combatConsumables.forEach(consumable => {
-            const itemname = item_hrid_to_name[consumable.itemHrid];
-            battlePlayerFood[playerName][itemname] = {
-                "數量": consumable.count,
-                "顏色": "white",
-                "ID": consumable.itemHrid
-            };
-        });
-
-        // 處理戰利品
-        Object.values(player.totalLootMap).forEach(Loot => {
-            const itemname = item_hrid_to_name[Loot.itemHrid];
-            battlePlayerLoot[playerName][itemname] = {
-                "數量": Loot.count,
-                "ID": Loot.itemHrid
-            };
-        });
-
-        // 處理光環
-        player.combatAbilities.forEach(ability => {
-            const isAura = Array.from(auraAbilities).some(aura => ability.abilityHrid.endsWith(aura));
-            if (isAura) {
-                battlePlayerData[playerName].aura = ability.abilityHrid;
-            }
-        });
-
-        Object.keys(player.totalSkillExperienceMap).forEach(skillPath => {
-            const skillname = skillPath.replace('/skills/', '');
-            battlePlayerData[playerName].skillexp[skillname] = player.totalSkillExperienceMap[skillPath];
-        });
-    });
-
-    if (processCombatConsumablesRunCount % 10 === 0) {
-        const edibleTools = getEdibleToolsData();
+    function processCombatConsumables(obj) {
+        battlePlayerFood = {};
+        battlePlayerLoot = {};
+        battlePlayerData = {};
+        battleDuration = (new Date() - new Date(obj.combatStartTime)) / 1000;
+        battleRunCount = obj.battleId || 1;
         obj.players.forEach(player => {
             const playerName = player.character.name;
-            const combatStartTime = obj.combatStartTime;
+
             // 初始化玩家資料
-            if (!edibleTools.Combat_Data.Combat_Player_Data[playerName]) {
-                edibleTools.Combat_Data.Combat_Player_Data[playerName] = {
-                    Food_Data: {
-                        Start: {
-                            Food: {},
-                            Time: null
-                        },
-                        End: {
-                            Food: {},
-                            Time: null
-                        },
-                        Statistics: {
-                            Food: {},
-                            Time: null
-                        },
-                        Start_Time: null
-                    }
+            battlePlayerFood[playerName] = { drinkConcentration: player.combatDetails.combatStats.drinkConcentration };
+            battlePlayerLoot[playerName] = {};
+            battlePlayerData[playerName] = { aura: null, skillexp: {} ,combatDropQuantity: player.combatDetails.combatStats.combatDropQuantity ,combatDropRate: player.combatDetails.combatStats.combatDropRate, combatRareFind: player.combatDetails.combatStats.combatRareFind};
+
+            // 處理消耗品
+            player.combatConsumables.forEach(consumable => {
+                const itemname = item_hrid_to_name[consumable.itemHrid];
+                battlePlayerFood[playerName][itemname] = {
+                    "數量": consumable.count,
+                    "顏色": "white",
+                    "ID": consumable.itemHrid
                 };
-            }
+            });
 
-            const playerData = edibleTools.Combat_Data.Combat_Player_Data[playerName];
-            const foodData = playerData.Food_Data;
-            // 初始化資料
-            if (foodData.Start_Time !== combatStartTime) {
-                foodData.Start.Food = {};
-                player.combatConsumables.forEach(consumable => {
-                    foodData.Start.Food[consumable.itemHrid] = consumable.count;
-                });
-                foodData.Start.Time = new Date().toISOString();
-                foodData.Start_Time = combatStartTime;
+            // 處理戰利品
+            Object.values(player.totalLootMap).forEach(Loot => {
+                const itemname = item_hrid_to_name[Loot.itemHrid];
+                battlePlayerLoot[playerName][itemname] = {
+                    "數量": Loot.count,
+                    "ID": Loot.itemHrid
+                };
+            });
 
-                foodData.End = { Food: {}, Time: null };
-                foodData.Statistics = { Food: {}, Time: null };
-                //console.log(`初始化${playerName}的資料`,foodData)
-            } else {
-                //console.log(`後寫入${playerName}的資料`,foodData)
-                foodData.End.Food = {};
-                player.combatConsumables.forEach(consumable => {
-                    foodData.End.Food[consumable.itemHrid] = consumable.count;
-                });
-                foodData.End.Time = new Date().toISOString();
+            // 處理光環
+            player.combatAbilities.forEach(ability => {
+                const isAura = Array.from(auraAbilities).some(aura => ability.abilityHrid.endsWith(aura));
+                if (isAura) {
+                    battlePlayerData[playerName].aura = ability.abilityHrid;
+                }
+            });
 
-                const startTime = new Date(foodData.Start.Time).getTime();
-                const endTime = new Date(foodData.End.Time).getTime();
-                const timeDifference = (endTime - startTime) / 1000;
-                if (timeDifference > 3600) {
-                    const statistics = {
-                        Food: {},
-                        Time: timeDifference
-                    };
+            Object.keys(player.totalSkillExperienceMap).forEach(skillPath => {
+                const skillname = skillPath.replace('/skills/', '');
+                battlePlayerData[playerName].skillexp[skillname] = player.totalSkillExperienceMap[skillPath];
+            });
+        });
 
-                    let hasInvalidData = false;
-
-                    // 計算食物差值
-                    for (const itemHrid in foodData.Start.Food) {
-                        const startCount = foodData.Start.Food[itemHrid] || 0;
-                        const endCount = foodData.End.Food[itemHrid] || 0;
-                        const difference = startCount - endCount;
-
-                        // 異常處理
-                        if (difference < 0) {
-                            hasInvalidData = true;
-                            break;
+        if (processCombatConsumablesRunCount % 10 === 0) {
+            const edibleTools = getEdibleToolsData();
+            obj.players.forEach(player => {
+                const playerName = player.character.name;
+                const combatStartTime = obj.combatStartTime;
+                // 初始化玩家資料
+                if (!edibleTools.Combat_Data.Combat_Player_Data[playerName]) {
+                    edibleTools.Combat_Data.Combat_Player_Data[playerName] = {
+                        Food_Data: {
+                            Start: {
+                                Food: {},
+                                Time: null
+                            },
+                            End: {
+                                Food: {},
+                                Time: null
+                            },
+                            Statistics: {
+                                Food: {},
+                                Time: null
+                            },
+                            Start_Time: null
                         }
+                    };
+                }
 
-                        if (difference > 0 && statistics.Time > 0) {
-                            const perHour = difference / (statistics.Time / 3600);
-                            if (perHour > 108) {
+                const playerData = edibleTools.Combat_Data.Combat_Player_Data[playerName];
+                const foodData = playerData.Food_Data;
+                // 初始化資料
+                if (foodData.Start_Time !== combatStartTime) {
+                    foodData.Start.Food = {};
+                    player.combatConsumables.forEach(consumable => {
+                        foodData.Start.Food[consumable.itemHrid] = consumable.count;
+                    });
+                    foodData.Start.Time = new Date().toISOString();
+                    foodData.Start_Time = combatStartTime;
+
+                    foodData.End = { Food: {}, Time: null };
+                    foodData.Statistics = { Food: {}, Time: null };
+                    //console.log(`初始化${playerName}的資料`,foodData)
+                } else {
+                    //console.log(`後寫入${playerName}的資料`,foodData)
+                    foodData.End.Food = {};
+                    player.combatConsumables.forEach(consumable => {
+                        foodData.End.Food[consumable.itemHrid] = consumable.count;
+                    });
+                    foodData.End.Time = new Date().toISOString();
+
+                    const startTime = new Date(foodData.Start.Time).getTime();
+                    const endTime = new Date(foodData.End.Time).getTime();
+                    const timeDifference = (endTime - startTime) / 1000;
+                    if (timeDifference > 3600) {
+                        const statistics = {
+                            Food: {},
+                            Time: timeDifference
+                        };
+
+                        let hasInvalidData = false;
+
+                        // 計算食物差值
+                        for (const itemHrid in foodData.Start.Food) {
+                            const startCount = foodData.Start.Food[itemHrid] || 0;
+                            const endCount = foodData.End.Food[itemHrid] || 0;
+                            const difference = startCount - endCount;
+
+                            // 異常處理
+                            if (difference < 0) {
                                 hasInvalidData = true;
                                 break;
                             }
-                            statistics.Food[itemHrid] = difference;
-                        } else if (difference > 0) {
-                            statistics.Food[itemHrid] = difference;
+
+                            if (difference > 0 && statistics.Time > 0) {
+                                const perHour = difference / (statistics.Time / 3600);
+                                if (perHour > 108) {
+                                    hasInvalidData = true;
+                                    break;
+                                }
+                                statistics.Food[itemHrid] = difference;
+                            } else if (difference > 0) {
+                                statistics.Food[itemHrid] = difference;
+                            }
+                        }
+
+                        if (hasInvalidData) {
+                            //console.log(`有異常${playerName}的資料`,foodData)
+                            processCombatConsumablesRunCount = -1;
+                            foodData.Start = { Food: {}, Time: null };
+                            foodData.End = { Food: {}, Time: null };
+                            foodData.Statistics = { Food: {}, Time: null };
+                            foodData.Start_Time = null;
+                        } else {
+                            //console.log(`無異常${playerName}的資料`,foodData)
+                            foodData.Statistics = statistics;
                         }
                     }
-
-                    if (hasInvalidData) {
-                        //console.log(`有異常${playerName}的資料`,foodData)
-                        processCombatConsumablesRunCount = -1;
-                        foodData.Start = { Food: {}, Time: null };
-                        foodData.End = { Food: {}, Time: null };
-                        foodData.Statistics = { Food: {}, Time: null };
-                        foodData.Start_Time = null;
-                    } else {
-                        //console.log(`無異常${playerName}的資料`,foodData)
-                        foodData.Statistics = statistics;
-                    }
                 }
-            }
-        });
+            });
 
-        // 儲存到本地儲存
-        localStorage.setItem('Edible_Tools', JSON.stringify(edibleTools));
-    }
-    // 初始食物消耗檢測
-    if (needTestFood) {
-        const edibleTools = getEdibleToolsData();
+            // 儲存到本地儲存
+            localStorage.setItem('Edible_Tools', JSON.stringify(edibleTools));
+        }
+        // 初始食物消耗檢測
+        if (needTestFood) {
+            const edibleTools = getEdibleToolsData();
 
-        Object.keys(battlePlayerFood).forEach(playerName => {
-            const playerData = battlePlayerFood[playerName];
-            const drinkConcentration = playerData.drinkConcentration || 0;
-            const playerCombatData = edibleTools.Combat_Data.Combat_Player_Data[playerName]?.Food_Data?.Statistics;
+            Object.keys(battlePlayerFood).forEach(playerName => {
+                const playerData = battlePlayerFood[playerName];
+                const drinkConcentration = playerData.drinkConcentration || 0;
+                const playerCombatData = edibleTools.Combat_Data.Combat_Player_Data[playerName]?.Food_Data?.Statistics;
 
-            if (playerCombatData && playerCombatData.Time > 0) {
-                Object.entries(playerData).forEach(([itemName, itemData]) => {
-                    if (itemName === 'drinkConcentration') return;
-                    const unitTime = getFoodUnitTime(itemName, drinkConcentration, playerCombatData, itemData.ID);
-                    const remainingHours = (itemData.數量 * unitTime) / 3600;
-                    if (remainingHours < Edible_Tools_Set.foodWarningThreshold) {
-                        const warningMessage = isCN
-                        ? `${playerName} 的 ${e2c[itemName] || itemName} 只剩 ${remainingHours.toFixed(1)}h了`
+                if (playerCombatData && playerCombatData.Time > 0) {
+                    Object.entries(playerData).forEach(([itemName, itemData]) => {
+                        if (itemName === 'drinkConcentration') return;
+                        const unitTime = getFoodUnitTime(itemName, drinkConcentration, playerCombatData, itemData.ID);
+                        const remainingHours = (itemData.數量 * unitTime) / 3600;
+                        if (remainingHours < Edible_Tools_Set.foodWarningThreshold) {
+                            const warningMessage = isCN
+                                ? `${playerName} 的 ${e2c[itemName] || itemName} 只剩 ${remainingHours.toFixed(1)}h了`
                                 : `${playerName}'s ${itemName} only has ${remainingHours.toFixed(1)}h left`;
                             showToast(warningMessage, 6000);
                         }
@@ -3474,73 +3552,73 @@ function processCombatConsumables(obj) {
     }
 
 
-function getEdibleToolsData() {
-    const data = JSON.parse(localStorage.getItem('Edible_Tools')) || {};
-    data.Combat_Data = data.Combat_Data || {};
-    data.Combat_Data.Combat_Player_Data = data.Combat_Data.Combat_Player_Data || {};
-    return data;
-}
+    function getEdibleToolsData() {
+        const data = JSON.parse(localStorage.getItem('Edible_Tools')) || {};
+        data.Combat_Data = data.Combat_Data || {};
+        data.Combat_Data.Combat_Player_Data = data.Combat_Data.Combat_Player_Data || {};
+        return data;
+    }
 
-function getCombatTabsContainer() {
-    return document.querySelector("#root > div > div > div.GamePage_gamePanel__3uNKN > div.GamePage_contentPanel__Zx4FH > div.GamePage_middlePanel__uDts7 > div.GamePage_mainPanel__2njyb > div > div:nth-child(1) > div > div > div > div.TabsComponent_tabsContainer__3BDUp > div > div > div");
-}
+    function getCombatTabsContainer() {
+        return document.querySelector("#root > div > div > div.GamePage_gamePanel__3uNKN > div.GamePage_contentPanel__Zx4FH > div.GamePage_middlePanel__uDts7 > div.GamePage_mainPanel__2njyb > div > div:nth-child(1) > div > div > div > div.TabsComponent_tabsContainer__3BDUp > div > div > div");
+    }
 
-function addBattlePlayerFoodButton() {
-    var tabsContainer = getCombatTabsContainer();
-    var referenceTab = tabsContainer ? tabsContainer.children[1] : null;
+    function addBattlePlayerFoodButton() {
+        var tabsContainer = getCombatTabsContainer();
+        var referenceTab = tabsContainer ? tabsContainer.children[1] : null;
 
-    if (!tabsContainer || !referenceTab) return;
-    if (tabsContainer.querySelector('.Button_battlePlayerFood__custom')) return;
+        if (!tabsContainer || !referenceTab) return;
+        if (tabsContainer.querySelector('.Button_battlePlayerFood__custom')) return;
 
-    // 建立按鈕
-    var battlePlayerFoodButton = document.createElement('div');
-    battlePlayerFoodButton.className = referenceTab.className + ' Button_battlePlayerFood__custom';
-    battlePlayerFoodButton.setAttribute('script_translatedfrom', 'New Action');
-    battlePlayerFoodButton.textContent = isCN ? "出警" : "Dispatch";
+        // 建立按鈕
+        var battlePlayerFoodButton = document.createElement('div');
+        battlePlayerFoodButton.className = referenceTab.className + ' Button_battlePlayerFood__custom';
+        battlePlayerFoodButton.setAttribute('script_translatedfrom', 'New Action');
+        battlePlayerFoodButton.textContent = isCN ? "出警" : "Dispatch";
 
-    battlePlayerFoodButton.addEventListener('click', function () {
-        const edibleTools = getEdibleToolsData();
+        battlePlayerFoodButton.addEventListener('click', function () {
+            const edibleTools = getEdibleToolsData();
 
-        // 計算最大數量字元長度
-        let maxQuantityLength = 0;
-        Object.values(battlePlayerFood).forEach(playerData => {
-            Object.entries(playerData).forEach(([itemName, itemData]) => {
-                if (itemName === 'drinkConcentration') return;
-                const length = formatPrice(itemData.數量).length;
-                if (length > maxQuantityLength) maxQuantityLength = length;
-            });
-        });
-
-        // 計算所有玩家的最短剩餘時間
-        let minTimeOverall = Infinity;
-        let minTimePlayer = null;
-        Object.keys(battlePlayerFood).forEach(playerName => {
-            const playerData = battlePlayerFood[playerName];
-            const drinkConcentration = playerData.drinkConcentration || 0;
-            const playerCombatData = edibleTools.Combat_Data.Combat_Player_Data[playerName]?.Food_Data?.Statistics;
-            let minTime = Infinity;
-
-            Object.entries(playerData).forEach(([itemName, itemData]) => {
-                if (itemName === 'drinkConcentration') return;
-                const unitTime = getFoodUnitTime(itemName, drinkConcentration, playerCombatData, itemData.ID);
-                const totalDays = (itemData.數量 * unitTime) / 86400;
-                if (totalDays < minTime) minTime = totalDays;
+            // 計算最大數量字元長度
+            let maxQuantityLength = 0;
+            Object.values(battlePlayerFood).forEach(playerData => {
+                Object.entries(playerData).forEach(([itemName, itemData]) => {
+                    if (itemName === 'drinkConcentration') return;
+                    const length = formatPrice(itemData.數量).length;
+                    if (length > maxQuantityLength) maxQuantityLength = length;
+                });
             });
 
-            if (minTime < minTimeOverall) {
-                minTimeOverall = minTime;
-                minTimePlayer = playerName;
-            }
-        });
+            // 計算所有玩家的最短剩餘時間
+            let minTimeOverall = Infinity;
+            let minTimePlayer = null;
+            Object.keys(battlePlayerFood).forEach(playerName => {
+                const playerData = battlePlayerFood[playerName];
+                const drinkConcentration = playerData.drinkConcentration || 0;
+                const playerCombatData = edibleTools.Combat_Data.Combat_Player_Data[playerName]?.Food_Data?.Statistics;
+                let minTime = Infinity;
 
-        // 彈窗
-        let dataHtml = `<div style="display: flex; padding: 0.625rem; gap: 0.9375rem;">`;
+                Object.entries(playerData).forEach(([itemName, itemData]) => {
+                    if (itemName === 'drinkConcentration') return;
+                    const unitTime = getFoodUnitTime(itemName, drinkConcentration, playerCombatData, itemData.ID);
+                    const totalDays = (itemData.數量 * unitTime) / 86400;
+                    if (totalDays < minTime) minTime = totalDays;
+                });
 
-        Object.keys(battlePlayerFood).forEach(playerName => {
-            const playerData = battlePlayerFood[playerName];
-            const isMinTimePlayer = Object.keys(battlePlayerFood).length > 1 && playerName === minTimePlayer;
+                if (minTime < minTimeOverall) {
+                    minTimeOverall = minTime;
+                    minTimePlayer = playerName;
+                }
+            });
 
-            dataHtml += `<div style="flex-shrink: 0; padding: 0.9375rem; border: 0.0625rem solid #98a7e9; border-radius: 0.625rem; background-color: #1e1e2f; white-space: nowrap;">
+            // 彈窗
+            let dataHtml = `<div style="display: flex; padding: 0.625rem; gap: 0.9375rem;">`;
+
+            Object.keys(battlePlayerFood).forEach(playerName => {
+                const playerData = battlePlayerFood[playerName];
+                const isMinTimePlayer = Object.keys(battlePlayerFood).length > 1 && playerName === minTimePlayer;
+
+                dataHtml += `<div style="flex-shrink: 0; padding: 0.9375rem; border: 0.0625rem solid #98a7e9; border-radius: 0.625rem; background-color: #1e1e2f; white-space: nowrap;">
                 <h3 style="color: ${isMinTimePlayer ? 'red' : '#98a7e9'}; margin: 0 0 0.9375rem 0; text-align: center;">
                     ${playerName}
                 </h3>`;
@@ -3604,11 +3682,11 @@ function addBattlePlayerFoodButton() {
                             ${svgIcon}
                             <span style="color: ${isMinItem ? 'red' : 'white'};">${isCN && e2c[itemName] ? e2c[itemName] : itemName}</span>
                         </div>`;
-                });
+            });
 
                 // 時間顯示
                 const timeDisplay = minTime < 1
-                ? `${(minTime * 24).toFixed(1)}小時`
+                    ? `${(minTime * 24).toFixed(1)}小時`
                     : `${minTime.toFixed(1)}天`;
                 dataHtml += `
                 <div style="margin-top: 0.9375rem; padding-top: 0.625rem; border-top: 0.0625rem solid #98a7e9;">
@@ -3629,7 +3707,7 @@ function addBattlePlayerFoodButton() {
                     dataHtml += `
                     <div style="margin-top: 0.625rem; text-align: center;">
                     <p style="color: #98a7e9; margin: 0; font-weight: bold;">${isCN ? "光環" : "Aura"}: ${transferAuraName}</p></div>`;
-                }
+            }
 
                 dataHtml += `</div>`;
             });
@@ -3746,207 +3824,207 @@ function addBattlePlayerFoodButton() {
         document.head.appendChild(style);
     }
 
-function addBattlePlayerLootButton() {
-    var tabsContainer = getCombatTabsContainer();
-    var referenceTab = tabsContainer ? tabsContainer.children[1] : null;
+    function addBattlePlayerLootButton() {
+        var tabsContainer = getCombatTabsContainer();
+        var referenceTab = tabsContainer ? tabsContainer.children[1] : null;
 
-    if (!tabsContainer || !referenceTab) {
-        return;
-    }
-
-    // 如果按鈕已經存在，直接返回
-    if (tabsContainer.querySelector('.Button_battlePlayerLoot__custom')) {
-        console.log('分贓按鈕已存在');
-        return;
-    }
-
-    // 建立按鈕
-    var battlePlayerLootButton = document.createElement('div');
-    battlePlayerLootButton.className = referenceTab.className + ' Button_battlePlayerLoot__custom';
-    battlePlayerLootButton.setAttribute('script_translatedfrom', 'New Action');
-    battlePlayerLootButton.textContent = isCN ? "分贓" : "Loot";
-
-    // 按鈕點選事件
-    battlePlayerLootButton.addEventListener('click', function() {
-        const isMobile = window.innerWidth < 768; // 判斷是否為移動裝置
-        const playerCount = Object.keys(battlePlayerLoot).length;
-        let maxItemsToShow = 10; // 預設顯示10個物品
-        const EPH = (60 * 60 * (battleRunCount - 1) / battleDuration)
-
-        const skillTranslation = {
-            attack: isCN ? '攻擊' : 'Attack',
-            defense: isCN ? '防禦' : 'Defense',
-            intelligence: isCN ? '智力' : 'Intelligence',
-            melee: isCN ? '近戰' : 'Melee',
-            stamina: isCN ? '耐力' : 'Stamina',
-            magic: isCN ? '魔法' : 'Magic',
-            ranged: isCN ? '遠端' : 'Ranged',
-        };
-
-        if (isMobile) {
-            if (playerCount === 3) {
-                maxItemsToShow = 3;
-            } else if (playerCount === 2) {
-                maxItemsToShow = 5;
-            } else if (playerCount === 1) {
-                maxItemsToShow = 10;
-            } else if (playerCount > 3) {
-                maxItemsToShow = 1;
-            }
+        if (!tabsContainer || !referenceTab) {
+            return;
         }
 
-        const edibleTools = getEdibleToolsData();
-        const combatData = edibleTools.Combat_Data;
-        const currentMapData = combatData.Combat_Map_Data?.[now_battle_map];
-        const combatDropData = combatData.Combat_Mob_Drop_Data || {};
-        const Mob_Kill_List = {};
-        if (currentMapData && combatDropData) {
-            const bossWave = currentMapData.BOSS波次;
+        // 如果按鈕已經存在，直接返回
+        if (tabsContainer.querySelector('.Button_battlePlayerLoot__custom')) {
+            console.log('分贓按鈕已存在');
+            return;
+        }
 
-            if (bossWave === 0) {
-                Object.entries(currentMapData.小怪生成).forEach(([monsterHrid, data]) => {
-                    Mob_Kill_List[monsterHrid] = {
-                        擊殺數量: data.期望數量 * (battleRunCount - 1),
-                    };
-                });
-            } else {
-                const fullCycles = Math.floor((battleRunCount - 1) / bossWave);
-                const remainingWaves = (battleRunCount - 1) % bossWave;
-                const normalWaves = fullCycles * (bossWave - 1) + remainingWaves;
+        // 建立按鈕
+        var battlePlayerLootButton = document.createElement('div');
+        battlePlayerLootButton.className = referenceTab.className + ' Button_battlePlayerLoot__custom';
+        battlePlayerLootButton.setAttribute('script_translatedfrom', 'New Action');
+        battlePlayerLootButton.textContent = isCN ? "分贓" : "Loot";
 
-                Object.entries(currentMapData.小怪生成).forEach(([monsterHrid, data]) => {
-                    Mob_Kill_List[monsterHrid] = {
-                        擊殺數量: data.期望數量 * normalWaves,
-                    };
-                });
+        // 按鈕點選事件
+        battlePlayerLootButton.addEventListener('click', function() {
+            const isMobile = window.innerWidth < 768; // 判斷是否為移動裝置
+            const playerCount = Object.keys(battlePlayerLoot).length;
+            let maxItemsToShow = 10; // 預設顯示10個物品
+            const EPH = (60 * 60 * (battleRunCount - 1) / battleDuration)
 
-                if (currentMapData.BOSS資料 && typeof currentMapData.BOSS資料 === 'object') {
-                    Object.entries(currentMapData.BOSS資料).forEach(([bossHrid, bossData]) => {
-                        const existing = Mob_Kill_List[bossHrid] || { 擊殺數量: 0 };
-                        Mob_Kill_List[bossHrid] = {
-                            擊殺數量: existing.擊殺數量 + fullCycles,
-                        };
-                    });
+            const skillTranslation = {
+                attack: isCN ? '攻擊' : 'Attack',
+                defense: isCN ? '防禦' : 'Defense',
+                intelligence: isCN ? '智力' : 'Intelligence',
+                melee: isCN ? '近戰' : 'Melee',
+                stamina: isCN ? '耐力' : 'Stamina',
+                magic: isCN ? '魔法' : 'Magic',
+                ranged: isCN ? '遠端' : 'Ranged',
+            };
+
+            if (isMobile) {
+                if (playerCount === 3) {
+                    maxItemsToShow = 3;
+                } else if (playerCount === 2) {
+                    maxItemsToShow = 5;
+                } else if (playerCount === 1) {
+                    maxItemsToShow = 10;
+                } else if (playerCount > 3) {
+                    maxItemsToShow = 1;
                 }
             }
-            console.log(Mob_Kill_List)
-        }
 
+            const edibleTools = getEdibleToolsData();
+            const combatData = edibleTools.Combat_Data;
+            const currentMapData = combatData.Combat_Map_Data?.[now_battle_map];
+            const combatDropData = combatData.Combat_Mob_Drop_Data || {};
+            const Mob_Kill_List = {};
+            if (currentMapData && combatDropData) {
+                const bossWave = currentMapData.BOSS波次;
 
+                if (bossWave === 0) {
+                    Object.entries(currentMapData.小怪生成).forEach(([monsterHrid, data]) => {
+                        Mob_Kill_List[monsterHrid] = {
+                            擊殺數量: data.期望數量 * (battleRunCount - 1),
+                        };
+                    });
+                } else {
+                    const fullCycles = Math.floor((battleRunCount - 1) / bossWave);
+                    const remainingWaves = (battleRunCount - 1) % bossWave;
+                    const normalWaves = fullCycles * (bossWave - 1) + remainingWaves;
 
-        let dataHtml = '<div style="display: flex; flex-direction: ' + (isMobile ? 'column' : 'row') + '; flex-wrap: nowrap; background-color: #131419; padding: ' + (isMobile ? '0.3125rem' : '0.625rem') + '; border-radius: 0.625rem; color: white;">';
-        const minPrice = 10000;
+                    Object.entries(currentMapData.小怪生成).forEach(([monsterHrid, data]) => {
+                        Mob_Kill_List[monsterHrid] = {
+                            擊殺數量: data.期望數量 * normalWaves,
+                        };
+                    });
 
-        // 獲取所有玩家的總計價格
-        let playerPrices = [];
-        for (let player in battlePlayerLoot) {
-            let totalPrice = 0;
-            let lootItems = battlePlayerLoot[player];
-            for (let item in lootItems) {
-                let bidPrice = getSpecialItemPrice(item,"bid") || 0;
-                totalPrice += bidPrice * lootItems[item].數量;
+                    if (currentMapData.BOSS資料 && typeof currentMapData.BOSS資料 === 'object') {
+                        Object.entries(currentMapData.BOSS資料).forEach(([bossHrid, bossData]) => {
+                            const existing = Mob_Kill_List[bossHrid] || { 擊殺數量: 0 };
+                            Mob_Kill_List[bossHrid] = {
+                                擊殺數量: existing.擊殺數量 + fullCycles,
+                            };
+                        });
+                    }
+                }
+                console.log(Mob_Kill_List)
             }
-            playerPrices.push({ player, totalPrice });
-        }
 
-        // 找到眉筆
-        let minTotalPricePlayer = null;
-        if (playerPrices.length > 1) {
-            minTotalPricePlayer = playerPrices.reduce((min, current) =>
-                                                      current.totalPrice < min.totalPrice ? current : min
-                                                     ).player;
-        }
-        const diffTier = battleDifficultyTier || 0;
-        // 顯示高價值物品
-        for (let player in battlePlayerLoot) {
-            const PlayerBonusData = battlePlayerData[player];
-            const playerExpectDrops = {};
 
-            const commonDropRateMultiplier = 1 + (PlayerBonusData.combatDropRate || 0);
-            const rareDropRateMultiplier = 1 + (PlayerBonusData.combatRareFind || 0);
-            const dropQuantityMultiplier = 1 + (PlayerBonusData.combatDropQuantity || 0);
 
-            for (const [monsterHrid, killInfo] of Object.entries(Mob_Kill_List)) {
-                const monsterDrops = combatDropData[monsterHrid];
-                if (!monsterDrops) continue;
+            let dataHtml = '<div style="display: flex; flex-direction: ' + (isMobile ? 'column' : 'row') + '; flex-wrap: nowrap; background-color: #131419; padding: ' + (isMobile ? '0.3125rem' : '0.625rem') + '; border-radius: 0.625rem; color: white;">';
+            const minPrice = 10000;
 
-                const processDrops = (drops, isRare) => {
-                    for (const drop of drops) {
-                        const difficultyTierMultiplier = 1 + 0.1 * diffTier
-                        const rateMultiplier = isRare ? rareDropRateMultiplier : commonDropRateMultiplier;
-                        const actualRate = Math.min((drop.掉落機率+drop.難度掉率*diffTier) * rateMultiplier * difficultyTierMultiplier, 1);
-                        if (actualRate<0) continue;
-                        const actualQuantity = drop.掉落數量 * dropQuantityMultiplier / playerCount;
+            // 獲取所有玩家的總計價格
+            let playerPrices = [];
+            for (let player in battlePlayerLoot) {
+                let totalPrice = 0;
+                let lootItems = battlePlayerLoot[player];
+                for (let item in lootItems) {
+                    let bidPrice = getSpecialItemPrice(item,"bid") || 0;
+                    totalPrice += bidPrice * lootItems[item].數量;
+                }
+                playerPrices.push({ player, totalPrice });
+            }
 
-                        const expected = killInfo.擊殺數量 * actualRate * actualQuantity;
+            // 找到眉筆
+            let minTotalPricePlayer = null;
+            if (playerPrices.length > 1) {
+                minTotalPricePlayer = playerPrices.reduce((min, current) =>
+                                                          current.totalPrice < min.totalPrice ? current : min
+                                                         ).player;
+            }
+            const diffTier = battleDifficultyTier || 0;
+            // 顯示高價值物品
+            for (let player in battlePlayerLoot) {
+                const PlayerBonusData = battlePlayerData[player];
+                const playerExpectDrops = {};
 
-                        if (expected > 0) {
-                            const key = drop.掉落物名稱;
-                            playerExpectDrops[key] = (playerExpectDrops[key] || 0) + expected;
+                const commonDropRateMultiplier = 1 + (PlayerBonusData.combatDropRate || 0);
+                const rareDropRateMultiplier = 1 + (PlayerBonusData.combatRareFind || 0);
+                const dropQuantityMultiplier = 1 + (PlayerBonusData.combatDropQuantity || 0);
+
+                for (const [monsterHrid, killInfo] of Object.entries(Mob_Kill_List)) {
+                    const monsterDrops = combatDropData[monsterHrid];
+                    if (!monsterDrops) continue;
+
+                    const processDrops = (drops, isRare) => {
+                        for (const drop of drops) {
+                            const difficultyTierMultiplier = 1 + 0.1 * diffTier
+                            const rateMultiplier = isRare ? rareDropRateMultiplier : commonDropRateMultiplier;
+                            const actualRate = Math.min((drop.掉落機率+drop.難度掉率*diffTier) * rateMultiplier * difficultyTierMultiplier, 1);
+                            if (actualRate<0) continue;
+                            const actualQuantity = drop.掉落數量 * dropQuantityMultiplier / playerCount;
+
+                            const expected = killInfo.擊殺數量 * actualRate * actualQuantity;
+
+                            if (expected > 0) {
+                                const key = drop.掉落物名稱;
+                                playerExpectDrops[key] = (playerExpectDrops[key] || 0) + expected;
+                            }
                         }
+                    }
+
+                    if (monsterDrops.普通掉落) processDrops(monsterDrops.普通掉落, false);
+                    if (monsterDrops.稀有掉落) processDrops(monsterDrops.稀有掉落, true);
+                }
+                let totalExpectPrice = 0;
+                for (const [itemName, expectedQuantity] of Object.entries(playerExpectDrops)) {
+                    const unitPrice = getSpecialItemPrice(itemName, 'bid');
+                    if (unitPrice !== null) {
+                        const taxFactor = Edible_Tools_Set.enableMarketTaxCalculation && !(itemName in specialItemPrices) ? 0.96 : 1;
+                        totalExpectPrice += unitPrice * expectedQuantity * taxFactor;
                     }
                 }
 
-                if (monsterDrops.普通掉落) processDrops(monsterDrops.普通掉落, false);
-                if (monsterDrops.稀有掉落) processDrops(monsterDrops.稀有掉落, true);
-            }
-            let totalExpectPrice = 0;
-            for (const [itemName, expectedQuantity] of Object.entries(playerExpectDrops)) {
-                const unitPrice = getSpecialItemPrice(itemName, 'bid');
-                if (unitPrice !== null) {
-                    const taxFactor = Edible_Tools_Set.enableMarketTaxCalculation && !(itemName in specialItemPrices) ? 0.96 : 1;
-                    totalExpectPrice += unitPrice * expectedQuantity * taxFactor;
+                const formattedExpectDrops = {};
+                for (const [itemHrid, value] of Object.entries(playerExpectDrops)) {
+                    formattedExpectDrops[itemHrid] = Number(value.toFixed(2));
                 }
-            }
+                console.log(formattedExpectDrops)
 
-            const formattedExpectDrops = {};
-            for (const [itemHrid, value] of Object.entries(playerExpectDrops)) {
-                formattedExpectDrops[itemHrid] = Number(value.toFixed(2));
-            }
-            console.log(formattedExpectDrops)
+                //計算食物期望消耗
+                let totalFoodPrice = 0;
+                const playerFood = battlePlayerFood[player];
+                const playerCombatData = edibleTools.Combat_Data.Combat_Player_Data[player]?.Food_Data?.Statistics;
 
-            //計算食物期望消耗
-            let totalFoodPrice = 0;
-            const playerFood = battlePlayerFood[player];
-            const playerCombatData = edibleTools.Combat_Data.Combat_Player_Data[player]?.Food_Data?.Statistics;
+                for (let foodName in playerFood) {
+                    if (foodName === 'drinkConcentration') continue;
 
-            for (let foodName in playerFood) {
-                if (foodName === 'drinkConcentration') continue;
+                    const foodPrice = getSpecialItemPrice(foodName, 'ask') || 0;
+                    const drinkConc = playerFood.drinkConcentration || 0;
+                    const unitTime = getFoodUnitTime(foodName, drinkConc, playerCombatData, playerFood[foodName].ID);
+                    const consumptionPerHour = 3600 / unitTime;
 
-                const foodPrice = getSpecialItemPrice(foodName, 'ask') || 0;
-                const drinkConc = playerFood.drinkConcentration || 0;
-                const unitTime = getFoodUnitTime(foodName, drinkConc, playerCombatData, playerFood[foodName].ID);
-                const consumptionPerHour = 3600 / unitTime;
-
-                const totalConsumed = consumptionPerHour * (battleDuration / 3600);
-                totalFoodPrice += totalConsumed * foodPrice;
-            }
-
-            let totalPrice = 0;
-
-            dataHtml += `<div style="flex: 1 0 auto; min-width: 6.25rem; margin: ${isMobile ? '0.3125rem 0' : '0.625rem'}; padding: ${isMobile ? '0.3125rem' : '0.625rem'}; border-radius: 0.625rem; background-color: #1e1e2f; border: 0.0625rem solid #98a7e9;">`;
-            dataHtml += `<h3 style="color: white; margin: ${isMobile ? '0 0 0.3125rem 0' : '0 0 0.625rem 0'}; font-size: ${isMobile ? '0.75rem' : '1.25rem'};">${player}</h3>`;
-
-            // 計算總價格
-            let lootItems = battlePlayerLoot[player];
-            for (let item in lootItems) {
-                let bidPrice = getSpecialItemPrice(item,"bid") || 0;
-                totalPrice += bidPrice * lootItems[item].數量;
-            }
-            // 顯示總計價格
-            if (totalPrice > 0 && playerCount <= 3) {
-                let color = '#4CAF50';
-                if (player === minTotalPricePlayer) {
-                    color = '#FF0000';
+                    const totalConsumed = consumptionPerHour * (battleDuration / 3600);
+                    totalFoodPrice += totalConsumed * foodPrice;
                 }
 
-                // 計算每天價格
-                const pricePerDay = formatPrice((60 * 60 * 24 * totalPrice) / battleDuration);
-                const ExpectPricePerDay = formatPrice((60 * 60 * 24 * totalExpectPrice) / battleDuration);
-                const expectedProfit = totalExpectPrice - totalFoodPrice;
-                const expectedProfitPerDay = (60 * 60 * 24 * expectedProfit) / battleDuration;
+                let totalPrice = 0;
 
-                dataHtml += `
+                dataHtml += `<div style="flex: 1 0 auto; min-width: 6.25rem; margin: ${isMobile ? '0.3125rem 0' : '0.625rem'}; padding: ${isMobile ? '0.3125rem' : '0.625rem'}; border-radius: 0.625rem; background-color: #1e1e2f; border: 0.0625rem solid #98a7e9;">`;
+                dataHtml += `<h3 style="color: white; margin: ${isMobile ? '0 0 0.3125rem 0' : '0 0 0.625rem 0'}; font-size: ${isMobile ? '0.75rem' : '1.25rem'};">${player}</h3>`;
+
+                // 計算總價格
+                let lootItems = battlePlayerLoot[player];
+                for (let item in lootItems) {
+                    let bidPrice = getSpecialItemPrice(item,"bid") || 0;
+                    totalPrice += bidPrice * lootItems[item].數量;
+                }
+                // 顯示總計價格
+                if (totalPrice > 0 && playerCount <= 3) {
+                    let color = '#4CAF50';
+                    if (player === minTotalPricePlayer) {
+                        color = '#FF0000';
+                    }
+
+                    // 計算每天價格
+                    const pricePerDay = formatPrice((60 * 60 * 24 * totalPrice) / battleDuration);
+                    const ExpectPricePerDay = formatPrice((60 * 60 * 24 * totalExpectPrice) / battleDuration);
+                    const expectedProfit = totalExpectPrice - totalFoodPrice;
+                    const expectedProfitPerDay = (60 * 60 * 24 * expectedProfit) / battleDuration;
+
+                    dataHtml += `
                         <div style="color: ${color}; font-weight: bold; font-size: ${isMobile ? '0.625rem' : '1rem'}; margin: ${isMobile ? '0.125rem 0' : '0.625rem 0'};">
                             <div style="margin-bottom: ${isMobile ? '0.25rem' : '0.5rem'};">
                                 ${isCN ? '總計價值' : 'Total Revenue'}: ${formatPrice(totalPrice)}<br>
@@ -4024,7 +4102,7 @@ function addBattlePlayerLootButton() {
 						${svgIcon.outerHTML}
 						<span style="color: white; white-space: nowrap; font-size: ${isMobile ? '0.625rem' : '1rem'}; line-height: 1.2;">${isCN && e2c[item] ? e2c[item] : item}</span>
 					</div>`;
-                }
+            }
                 dataHtml += '</div>';
             }
             dataHtml += '</div>';
@@ -4110,218 +4188,218 @@ function addBattlePlayerLootButton() {
         document.head.appendChild(style);
     }
 
-//選單
-GM_registerMenuCommand('列印所有箱子掉落物', function() {
-    console.log('箱子掉落物列表:', formattedChestDropData);
-});
+    //選單
+    GM_registerMenuCommand('列印所有箱子掉落物', function() {
+        console.log('箱子掉落物列表:', formattedChestDropData);
+    });
 
-function createWindowBase() {
-    let windowDiv = document.createElement('div');
-    windowDiv.className = 'visualization-window';
-    windowDiv.style.position = 'fixed';
-    windowDiv.style.top = '50%';
-    windowDiv.style.left = '50%';
-    windowDiv.style.transform = 'translate(-50%, -50%)';
-    windowDiv.style.minWidth = '18.75rem';
-    windowDiv.style.maxWidth = 'min(25rem, 90vw)';
-    windowDiv.style.maxHeight = '80vh';
-    windowDiv.style.backgroundColor = '#131419';
-    windowDiv.style.border = '0.0625rem solid #98a7e9';
-    windowDiv.style.borderRadius = '0.625rem';
-    windowDiv.style.zIndex = '10000';
-    windowDiv.style.padding = '1.25rem';
-    windowDiv.style.boxSizing = 'border-box';
-    windowDiv.style.display = 'flex';
-    windowDiv.style.flexDirection = 'column';
-    windowDiv.style.gap = '0.9375rem';
-    windowDiv.style.color = '#ffffff';
-    windowDiv.style.boxShadow = '0 0.25rem 0.75rem rgba(0, 0, 0, 0.25)';
-    windowDiv.style.overflow = 'hidden';
-    return windowDiv;
-}
+    function createWindowBase() {
+        let windowDiv = document.createElement('div');
+        windowDiv.className = 'visualization-window';
+        windowDiv.style.position = 'fixed';
+        windowDiv.style.top = '50%';
+        windowDiv.style.left = '50%';
+        windowDiv.style.transform = 'translate(-50%, -50%)';
+        windowDiv.style.minWidth = '18.75rem';
+        windowDiv.style.maxWidth = 'min(25rem, 90vw)';
+        windowDiv.style.maxHeight = '80vh';
+        windowDiv.style.backgroundColor = '#131419';
+        windowDiv.style.border = '0.0625rem solid #98a7e9';
+        windowDiv.style.borderRadius = '0.625rem';
+        windowDiv.style.zIndex = '10000';
+        windowDiv.style.padding = '1.25rem';
+        windowDiv.style.boxSizing = 'border-box';
+        windowDiv.style.display = 'flex';
+        windowDiv.style.flexDirection = 'column';
+        windowDiv.style.gap = '0.9375rem';
+        windowDiv.style.color = '#ffffff';
+        windowDiv.style.boxShadow = '0 0.25rem 0.75rem rgba(0, 0, 0, 0.25)';
+        windowDiv.style.overflow = 'hidden';
+        return windowDiv;
+    }
 
-function createVisualizationWindow(chestData) {
-    let oldWindow = document.querySelector('.visualization-window');
-    if (oldWindow) oldWindow.remove();
+    function createVisualizationWindow(chestData) {
+        let oldWindow = document.querySelector('.visualization-window');
+        if (oldWindow) oldWindow.remove();
 
-    let windowDiv = createWindowBase();
-    windowDiv.style.minHeight = '18.75rem';
-    windowDiv.style.maxWidth = '25rem';
+        let windowDiv = createWindowBase();
+        windowDiv.style.minHeight = '18.75rem';
+        windowDiv.style.maxWidth = '25rem';
 
-    // 標題
-    let title = document.createElement('h1');
-    title.innerText = isCN ? '選擇角色' : 'Select Character';
-    title.style.color = '#98a7e9';
-    title.style.margin = '0';
-    title.style.fontSize = '1.5em';
-    title.style.textAlign = 'center';
-    windowDiv.appendChild(title);
+        // 標題
+        let title = document.createElement('h1');
+        title.innerText = isCN ? '選擇角色' : 'Select Character';
+        title.style.color = '#98a7e9';
+        title.style.margin = '0';
+        title.style.fontSize = '1.5em';
+        title.style.textAlign = 'center';
+        windowDiv.appendChild(title);
 
-    // 內容區域
-    let contentDiv = document.createElement('div');
-    contentDiv.style.flex = '1';
-    contentDiv.style.overflowY = 'auto';
-    contentDiv.style.paddingRight = '0.5rem';
-    contentDiv.style.display = 'flex';
-    contentDiv.style.flexDirection = 'column';
-    contentDiv.style.gap = '0.625rem';
+        // 內容區域
+        let contentDiv = document.createElement('div');
+        contentDiv.style.flex = '1';
+        contentDiv.style.overflowY = 'auto';
+        contentDiv.style.paddingRight = '0.5rem';
+        contentDiv.style.display = 'flex';
+        contentDiv.style.flexDirection = 'column';
+        contentDiv.style.gap = '0.625rem';
 
-    // 玩家列表
-    for (let playerID in chestData) {
-        const playerData = chestData[playerID];
-        const playerName = playerData.玩家暱稱;
-        if (Edible_Tools_Set.enableHideOldVersionChestData && playerID == 0) continue;
-        let playerBox = document.createElement('div');
-        playerBox.style.display = 'flex';
-        playerBox.style.alignItems = 'center';
-        playerBox.style.border = '0.0625rem solid #98a7e9';
-        playerBox.style.borderRadius = '0.5rem';
-        playerBox.style.padding = '0.75rem';
-        playerBox.style.cursor = 'pointer';
-        playerBox.style.backgroundColor = '#1e1e2f';
-        playerBox.style.transition = 'all 0.3s ease';
-
-        // 懸停效果
-        playerBox.onmouseenter = () => {
-            playerBox.style.backgroundColor = '#2c2e45';
-            playerBox.style.transform = 'translateX(0.3125rem)';
-        };
-        playerBox.onmouseleave = () => {
+        // 玩家列表
+        for (let playerID in chestData) {
+            const playerData = chestData[playerID];
+            const playerName = playerData.玩家暱稱;
+            if (Edible_Tools_Set.enableHideOldVersionChestData && playerID == 0) continue;
+            let playerBox = document.createElement('div');
+            playerBox.style.display = 'flex';
+            playerBox.style.alignItems = 'center';
+            playerBox.style.border = '0.0625rem solid #98a7e9';
+            playerBox.style.borderRadius = '0.5rem';
+            playerBox.style.padding = '0.75rem';
+            playerBox.style.cursor = 'pointer';
             playerBox.style.backgroundColor = '#1e1e2f';
-            playerBox.style.transform = 'none';
-        };
+            playerBox.style.transition = 'all 0.3s ease';
 
-        playerBox.onclick = () => showChestList(playerID, playerName, playerData.開箱資料);
+            // 懸停效果
+            playerBox.onmouseenter = () => {
+                playerBox.style.backgroundColor = '#2c2e45';
+                playerBox.style.transform = 'translateX(0.3125rem)';
+            };
+            playerBox.onmouseleave = () => {
+                playerBox.style.backgroundColor = '#1e1e2f';
+                playerBox.style.transform = 'none';
+            };
 
-        // 玩家名稱
-        let playerText = document.createElement('span');
-        playerText.style.flex = '1';
-        playerText.style.fontSize = '1.1em';
-        playerText.style.color = '#ffffff';
-        playerText.textContent = playerName;
+            playerBox.onclick = () => showChestList(playerID, playerName, playerData.開箱資料);
 
-        // 刪除按鈕
-        let deleteButton = document.createElement('button');
-        deleteButton.textContent = '×';
-        deleteButton.style.backgroundColor = 'red';
-        deleteButton.style.color = 'white';
-        deleteButton.style.border = 'none';
-        deleteButton.style.borderRadius = '50%';
-        deleteButton.style.width = '1.5rem';
-        deleteButton.style.height = '1.5rem';
-        deleteButton.style.cursor = 'pointer';
-        deleteButton.onclick = (e) => {
-            e.stopPropagation(); // 防止觸發父元素的點選事件
-            if (confirm(`是否刪除 ${playerName} 的全部開箱資料？`)) {
-                deletePlayerChestData(playerID);
-                createVisualizationWindow(JSON.parse(localStorage.getItem('Edible_Tools')).Chest_Open_Data);
-            }
-        };
+            // 玩家名稱
+            let playerText = document.createElement('span');
+            playerText.style.flex = '1';
+            playerText.style.fontSize = '1.1em';
+            playerText.style.color = '#ffffff';
+            playerText.textContent = playerName;
 
-        playerBox.appendChild(playerText);
-        playerBox.appendChild(deleteButton);
-        contentDiv.appendChild(playerBox);
-    }
+            // 刪除按鈕
+            let deleteButton = document.createElement('button');
+            deleteButton.textContent = '×';
+            deleteButton.style.backgroundColor = 'red';
+            deleteButton.style.color = 'white';
+            deleteButton.style.border = 'none';
+            deleteButton.style.borderRadius = '50%';
+            deleteButton.style.width = '1.5rem';
+            deleteButton.style.height = '1.5rem';
+            deleteButton.style.cursor = 'pointer';
+            deleteButton.onclick = (e) => {
+                e.stopPropagation(); // 防止觸發父元素的點選事件
+                if (confirm(`是否刪除 ${playerName} 的全部開箱資料？`)) {
+                    deletePlayerChestData(playerID);
+                    createVisualizationWindow(JSON.parse(localStorage.getItem('Edible_Tools')).Chest_Open_Data);
+                }
+            };
 
-    windowDiv.appendChild(contentDiv);
-
-    // 關閉按鈕
-    let closeButton = document.createElement('button');
-    closeButton.textContent = isCN ? '關閉' : 'Close';
-    closeButton.style.marginTop = '0.625rem';
-    closeButton.style.padding = '0.625rem';
-    closeButton.style.backgroundColor = '#4357af';
-    closeButton.style.color = 'white';
-    closeButton.style.border = 'none';
-    closeButton.style.borderRadius = '0.3125rem';
-    closeButton.style.cursor = 'pointer';
-    closeButton.onclick = () => document.body.removeChild(windowDiv);
-
-    windowDiv.appendChild(closeButton);
-    document.body.appendChild(windowDiv);
-}
-
-function deletePlayerChestData(playerID) {
-    let edibleToolsData = JSON.parse(localStorage.getItem('Edible_Tools'));
-    if (edibleToolsData && edibleToolsData.Chest_Open_Data) {
-        delete edibleToolsData.Chest_Open_Data[playerID];
-        localStorage.setItem('Edible_Tools', JSON.stringify(edibleToolsData));
-    }
-}
-
-function showChestList(playerID, playerName, chestData) {
-    let oldWindow = document.querySelector('.visualization-window');
-    if (oldWindow) oldWindow.remove();
-
-    let windowDiv = createWindowBase();
-    windowDiv.style.minHeight = '18.75rem';
-    windowDiv.style.maxWidth = '25rem';
-
-    // 標題
-    let title = document.createElement('h1');
-    title.innerText = isCN ? '開箱記錄' : 'Chest Records';
-    title.style.color = '#98a7e9';
-    title.style.margin = '0';
-    title.style.fontSize = '1.5em';
-    title.style.textAlign = 'center';
-    windowDiv.appendChild(title);
-
-    // 內容區域
-    let contentDiv = document.createElement('div');
-    contentDiv.style.flex = '1';
-    contentDiv.style.overflowY = 'auto';
-    contentDiv.style.paddingRight = '0.5rem';
-    contentDiv.style.display = 'flex';
-    contentDiv.style.flexDirection = 'column';
-    contentDiv.style.gap = '0.625rem';
-
-    // 箱子列表
-    for (let chestName in chestData) {
-        let chest = chestData[chestName];
-
-        let chestBox = document.createElement('div');
-        chestBox.style.display = 'flex';
-        chestBox.style.alignItems = 'center';
-        chestBox.style.border = '0.0625rem solid #98a7e9';
-        chestBox.style.borderRadius = '0.5rem';
-        chestBox.style.padding = '0.75rem';
-        chestBox.style.cursor = 'pointer';
-        chestBox.style.backgroundColor = '#1e1e2f';
-        chestBox.style.transition = 'all 0.3s ease';
-
-        // 懸停效果
-        chestBox.onmouseenter = () => {
-            chestBox.style.backgroundColor = '#2c2e45';
-            chestBox.style.transform = 'translateX(0.3125rem)';
-        };
-        chestBox.onmouseleave = () => {
-            chestBox.style.backgroundColor = '#1e1e2f';
-            chestBox.style.transform = 'none';
-        };
-
-        chestBox.onclick = () => showChestDetails(playerID, playerName, chestName, chest);
-
-        // 圖示
-        let svgIcon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-        svgIcon.setAttribute('width', '1.25rem');
-        svgIcon.setAttribute('height', '1.25rem');
-        svgIcon.style.marginRight = '0.75rem';
-        svgIcon.style.flexShrink = '0';
-
-        let useElement = document.createElementNS('http://www.w3.org/2000/svg', 'use');
-        try {
-            let iconId = item_name_to_hrid[chestName].split('/').pop();
-            useElement.setAttribute('href', `${item_icon_url}#${iconId}`);
-        } catch (error) {
-            useElement.setAttribute('href', `${item_icon_url}#coin`);
+            playerBox.appendChild(playerText);
+            playerBox.appendChild(deleteButton);
+            contentDiv.appendChild(playerBox);
         }
-        svgIcon.appendChild(useElement);
 
-        // 文字
-        let chestText = document.createElement('span');
-        chestText.style.flex = '1';
-        chestText.style.fontSize = '0.95em';
-        chestText.innerHTML = `
+        windowDiv.appendChild(contentDiv);
+
+        // 關閉按鈕
+        let closeButton = document.createElement('button');
+        closeButton.textContent = isCN ? '關閉' : 'Close';
+        closeButton.style.marginTop = '0.625rem';
+        closeButton.style.padding = '0.625rem';
+        closeButton.style.backgroundColor = '#4357af';
+        closeButton.style.color = 'white';
+        closeButton.style.border = 'none';
+        closeButton.style.borderRadius = '0.3125rem';
+        closeButton.style.cursor = 'pointer';
+        closeButton.onclick = () => document.body.removeChild(windowDiv);
+
+        windowDiv.appendChild(closeButton);
+        document.body.appendChild(windowDiv);
+    }
+
+    function deletePlayerChestData(playerID) {
+        let edibleToolsData = JSON.parse(localStorage.getItem('Edible_Tools'));
+        if (edibleToolsData && edibleToolsData.Chest_Open_Data) {
+            delete edibleToolsData.Chest_Open_Data[playerID];
+            localStorage.setItem('Edible_Tools', JSON.stringify(edibleToolsData));
+        }
+    }
+
+    function showChestList(playerID, playerName, chestData) {
+        let oldWindow = document.querySelector('.visualization-window');
+        if (oldWindow) oldWindow.remove();
+
+        let windowDiv = createWindowBase();
+        windowDiv.style.minHeight = '18.75rem';
+        windowDiv.style.maxWidth = '25rem';
+
+        // 標題
+        let title = document.createElement('h1');
+        title.innerText = isCN ? '開箱記錄' : 'Chest Records';
+        title.style.color = '#98a7e9';
+        title.style.margin = '0';
+        title.style.fontSize = '1.5em';
+        title.style.textAlign = 'center';
+        windowDiv.appendChild(title);
+
+        // 內容區域
+        let contentDiv = document.createElement('div');
+        contentDiv.style.flex = '1';
+        contentDiv.style.overflowY = 'auto';
+        contentDiv.style.paddingRight = '0.5rem';
+        contentDiv.style.display = 'flex';
+        contentDiv.style.flexDirection = 'column';
+        contentDiv.style.gap = '0.625rem';
+
+        // 箱子列表
+        for (let chestName in chestData) {
+            let chest = chestData[chestName];
+
+            let chestBox = document.createElement('div');
+            chestBox.style.display = 'flex';
+            chestBox.style.alignItems = 'center';
+            chestBox.style.border = '0.0625rem solid #98a7e9';
+            chestBox.style.borderRadius = '0.5rem';
+            chestBox.style.padding = '0.75rem';
+            chestBox.style.cursor = 'pointer';
+            chestBox.style.backgroundColor = '#1e1e2f';
+            chestBox.style.transition = 'all 0.3s ease';
+
+            // 懸停效果
+            chestBox.onmouseenter = () => {
+                chestBox.style.backgroundColor = '#2c2e45';
+                chestBox.style.transform = 'translateX(0.3125rem)';
+            };
+            chestBox.onmouseleave = () => {
+                chestBox.style.backgroundColor = '#1e1e2f';
+                chestBox.style.transform = 'none';
+            };
+
+            chestBox.onclick = () => showChestDetails(playerID, playerName, chestName, chest);
+
+            // 圖示
+            let svgIcon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+            svgIcon.setAttribute('width', '1.25rem');
+            svgIcon.setAttribute('height', '1.25rem');
+            svgIcon.style.marginRight = '0.75rem';
+            svgIcon.style.flexShrink = '0';
+
+            let useElement = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+            try {
+                let iconId = item_name_to_hrid[chestName].split('/').pop();
+                useElement.setAttribute('href', `${item_icon_url}#${iconId}`);
+            } catch (error) {
+                useElement.setAttribute('href', `${item_icon_url}#coin`);
+            }
+            svgIcon.appendChild(useElement);
+
+            // 文字
+            let chestText = document.createElement('span');
+            chestText.style.flex = '1';
+            chestText.style.fontSize = '0.95em';
+            chestText.innerHTML = `
                 <div style="color: #98a7e9;">${isCN && e2c[chestName] ? e2c[chestName] : chestName}</div>
                 <div style="color: #ffffff; font-size: 1.1em;">${chest['總計開箱數量']}</div>
             `;
@@ -4392,61 +4470,61 @@ function showChestList(playerID, playerName, chestData) {
         document.body.appendChild(windowDiv);
     }
 
-function deleteChestData(playerID, chestName) {
-    let edibleToolsData = JSON.parse(localStorage.getItem('Edible_Tools'));
-    if (edibleToolsData && edibleToolsData.Chest_Open_Data && edibleToolsData.Chest_Open_Data[playerID]) {
-        delete edibleToolsData.Chest_Open_Data[playerID].開箱資料[chestName];
-        localStorage.setItem('Edible_Tools', JSON.stringify(edibleToolsData));
+    function deleteChestData(playerID, chestName) {
+        let edibleToolsData = JSON.parse(localStorage.getItem('Edible_Tools'));
+        if (edibleToolsData && edibleToolsData.Chest_Open_Data && edibleToolsData.Chest_Open_Data[playerID]) {
+            delete edibleToolsData.Chest_Open_Data[playerID].開箱資料[chestName];
+            localStorage.setItem('Edible_Tools', JSON.stringify(edibleToolsData));
+        }
     }
-}
 
-function showChestDetails(playerID, playerName, chestName, chestData) {
-    let oldWindow = document.querySelector('.visualization-window');
-    if (oldWindow) oldWindow.remove();
+    function showChestDetails(playerID, playerName, chestName, chestData) {
+        let oldWindow = document.querySelector('.visualization-window');
+        if (oldWindow) oldWindow.remove();
 
-    let detailsWindow = createWindowBase();
-    detailsWindow.style.minWidth = '18.75rem';
-    detailsWindow.style.maxWidth = '25rem';
+        let detailsWindow = createWindowBase();
+        detailsWindow.style.minWidth = '18.75rem';
+        detailsWindow.style.maxWidth = '25rem';
 
-    // 標題
-    let title = document.createElement('div');
-    title.style.display = 'flex';
-    title.style.alignItems = 'center';
-    title.style.justifyContent = 'center';
-    title.style.gap = '0.625rem';
-    title.style.margin = '0 0 0.9375rem 0';
+        // 標題
+        let title = document.createElement('div');
+        title.style.display = 'flex';
+        title.style.alignItems = 'center';
+        title.style.justifyContent = 'center';
+        title.style.gap = '0.625rem';
+        title.style.margin = '0 0 0.9375rem 0';
 
-    let titleSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    titleSvg.setAttribute('width', '1.75rem');
-    titleSvg.setAttribute('height', '1.75rem');
+        let titleSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        titleSvg.setAttribute('width', '1.75rem');
+        titleSvg.setAttribute('height', '1.75rem');
 
-    let iconId = item_name_to_hrid[chestName].split('/').pop();
-    titleSvg.innerHTML = `<use href="${item_icon_url}#${iconId}"/>`;
+        let iconId = item_name_to_hrid[chestName].split('/').pop();
+        titleSvg.innerHTML = `<use href="${item_icon_url}#${iconId}"/>`;
 
-    let titleText = document.createElement('span');
-    titleText.style.color = '#98a7e9';
-    titleText.style.fontSize = '1.4em';
-    titleText.textContent = isCN && e2c[chestName] ? e2c[chestName] : chestName;
+        let titleText = document.createElement('span');
+        titleText.style.color = '#98a7e9';
+        titleText.style.fontSize = '1.4em';
+        titleText.textContent = isCN && e2c[chestName] ? e2c[chestName] : chestName;
 
-    title.appendChild(titleSvg);
-    title.appendChild(titleText);
-    detailsWindow.appendChild(title);
+        title.appendChild(titleSvg);
+        title.appendChild(titleText);
+        detailsWindow.appendChild(title);
 
-    // 內容區域
-    let contentDiv = document.createElement('div');
-    contentDiv.style.flex = '1';
-    contentDiv.style.overflowY = 'auto';
-    contentDiv.style.display = 'flex';
-    contentDiv.style.flexDirection = 'column';
-    contentDiv.style.gap = '0.75rem';
-    contentDiv.style.paddingRight = '0.5rem';
+        // 內容區域
+        let contentDiv = document.createElement('div');
+        contentDiv.style.flex = '1';
+        contentDiv.style.overflowY = 'auto';
+        contentDiv.style.display = 'flex';
+        contentDiv.style.flexDirection = 'column';
+        contentDiv.style.gap = '0.75rem';
+        contentDiv.style.paddingRight = '0.5rem';
 
-    // 統計卡片
-    let statsCard = document.createElement('div');
-    statsCard.style.backgroundColor = '#1e1e2f';
-    statsCard.style.borderRadius = '0.5rem';
-    statsCard.style.padding = '0.9375rem';
-    statsCard.innerHTML = `
+        // 統計卡片
+        let statsCard = document.createElement('div');
+        statsCard.style.backgroundColor = '#1e1e2f';
+        statsCard.style.borderRadius = '0.5rem';
+        statsCard.style.padding = '0.9375rem';
+        statsCard.innerHTML = `
 			<div style="color: #98a7e9; margin-bottom: 0.625rem;">📋 ${isCN ? "統計概覽" : "Statistics Overview"}</div>
 			<div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.5rem;">
 				<div>${isCN ? "開箱總數" : "Total Open"}</div>
@@ -4461,7 +4539,7 @@ function showChestDetails(playerID, playerName, chestName, chestData) {
 					<div>${isCN ? "期望利潤" : "Expected Profit"}</div>
 					<div style="color: ${
 						(chestData['總計最低利潤'] > 0 && chestData['總計最高利潤'] > 0) ? '#4CAF50' :
-        (chestData['總計最低利潤'] < 0 && chestData['總計最高利潤'] < 0) ? '#F44336' :
+            (chestData['總計最低利潤'] < 0 && chestData['總計最高利潤'] < 0) ? '#F44336' :
         '#FFEB3B'
     }; text-align: right;">
 						${formatPrice(chestData['總計最低利潤'])}～${formatPrice(chestData['總計最高利潤'])}
@@ -4521,10 +4599,10 @@ function showChestDetails(playerID, playerName, chestName, chestData) {
             <div style="color: #98a7e9; font-size: 0.9em;">${isCN ? "數量" : "Count"}: ${formatPrice(item['數量'])}</div>
         `;
 
-            itemBox.appendChild(svgIcon);
-            itemBox.appendChild(itemText);
-            contentDiv.appendChild(itemBox);
-        });
+        itemBox.appendChild(svgIcon);
+        itemBox.appendChild(itemText);
+        contentDiv.appendChild(itemBox);
+    });
 
         detailsWindow.appendChild(contentDiv);
 
@@ -4567,66 +4645,66 @@ function showChestDetails(playerID, playerName, chestName, chestData) {
         document.body.appendChild(detailsWindow);
     }
 
-GM_registerMenuCommand('列印全部開箱記錄', function() {
-    const edibleTools = JSON.parse(localStorage.getItem('Edible_Tools')) || {};
-    const openChestData = edibleTools.Chest_Open_Data || {};
-    createVisualizationWindow(openChestData);
-});
+    GM_registerMenuCommand('列印全部開箱記錄', function() {
+        const edibleTools = JSON.parse(localStorage.getItem('Edible_Tools')) || {};
+        const openChestData = edibleTools.Chest_Open_Data || {};
+        createVisualizationWindow(openChestData);
+    });
 
-GM_registerMenuCommand('列印掉落物列表', function() {
-    let dataHtml = '<div style="display: flex; flex-wrap: nowrap;">';
-    const minPrice = 10000;
-    for (let player in battlePlayerLoot) {
-        let totalPrice = 0;
-        dataHtml += `<div style="flex: 1 0 auto; min-width: 6.25rem; margin: 0.625rem; padding: 0.625rem; border: 0.0625rem solid black;">`;
-        dataHtml += `<h3>${player}</h3>`;
+    GM_registerMenuCommand('列印掉落物列表', function() {
+        let dataHtml = '<div style="display: flex; flex-wrap: nowrap;">';
+        const minPrice = 10000;
+        for (let player in battlePlayerLoot) {
+            let totalPrice = 0;
+            dataHtml += `<div style="flex: 1 0 auto; min-width: 6.25rem; margin: 0.625rem; padding: 0.625rem; border: 0.0625rem solid black;">`;
+            dataHtml += `<h3>${player}</h3>`;
 
-        let lootItems = battlePlayerLoot[player];
-        for (let item in lootItems) {
-            let bidPrice = getSpecialItemPrice(item,"bid") || 0;
-            totalPrice += bidPrice*lootItems[item].數量
-            if (bidPrice > minPrice) {
-                dataHtml += `<p>${item}: ${lootItems[item].數量}</p>`;
+            let lootItems = battlePlayerLoot[player];
+            for (let item in lootItems) {
+                let bidPrice = getSpecialItemPrice(item,"bid") || 0;
+                totalPrice += bidPrice*lootItems[item].數量
+                if (bidPrice > minPrice) {
+                    dataHtml += `<p>${item}: ${lootItems[item].數量}</p>`;
+                }
             }
-        }
-        if (totalPrice > 0) {
-            dataHtml += `<p>總計價格: ${formatPrice(totalPrice)}</p>`;
+            if (totalPrice > 0) {
+                dataHtml += `<p>總計價格: ${formatPrice(totalPrice)}</p>`;
+            }
+            dataHtml += '</div>';
         }
         dataHtml += '</div>';
-    }
-    dataHtml += '</div>';
 
-    let popup = document.createElement('div');
-    popup.style.position = 'fixed';
-    popup.style.top = '50%';
-    popup.style.left = '50%';
-    popup.style.transform = 'translate(-50%, -50%)';
-    popup.style.backgroundColor = 'white';
-    popup.style.border = '0.0625rem solid black';
-    popup.style.padding = '0.625rem';
-    popup.style.zIndex = '10000';
-    popup.style.maxWidth = '75%';
-    popup.style.overflowX = 'auto';
-    popup.style.whiteSpace = 'nowrap';
-    popup.innerHTML = dataHtml;
+        let popup = document.createElement('div');
+        popup.style.position = 'fixed';
+        popup.style.top = '50%';
+        popup.style.left = '50%';
+        popup.style.transform = 'translate(-50%, -50%)';
+        popup.style.backgroundColor = 'white';
+        popup.style.border = '0.0625rem solid black';
+        popup.style.padding = '0.625rem';
+        popup.style.zIndex = '10000';
+        popup.style.maxWidth = '75%';
+        popup.style.overflowX = 'auto';
+        popup.style.whiteSpace = 'nowrap';
+        popup.innerHTML = dataHtml;
 
-    let closeButton = document.createElement('button');
-    closeButton.textContent = '關閉';
-    closeButton.style.display = 'block';
-    closeButton.style.margin = '1.25rem auto 0 auto';
-    closeButton.onclick = function() {
-        document.body.removeChild(popup);
-    };
-    popup.appendChild(closeButton);
+        let closeButton = document.createElement('button');
+        closeButton.textContent = '關閉';
+        closeButton.style.display = 'block';
+        closeButton.style.margin = '1.25rem auto 0 auto';
+        closeButton.onclick = function() {
+            document.body.removeChild(popup);
+        };
+        popup.appendChild(closeButton);
 
-    document.body.appendChild(popup);
-});
+        document.body.appendChild(popup);
+    });
 
-GM_registerMenuCommand('管理本地快取', function() {
-    function showLocalStorageStats() {
-        const overlay = document.createElement('div');
-        overlay.id = 'ls-stats-overlay';
-        overlay.style.cssText = `
+    GM_registerMenuCommand('管理本地快取', function() {
+        function showLocalStorageStats() {
+            const overlay = document.createElement('div');
+            overlay.id = 'ls-stats-overlay';
+            overlay.style.cssText = `
             position: fixed;
             top: 0;
             left: 0;
@@ -4722,8 +4800,8 @@ GM_registerMenuCommand('管理本地快取', function() {
                             </td>
                         </tr>
                         ${stats.items.map(item => {
-                const percentage = ((item.size / stats.totalSize) * 100).toFixed(2);
-                return `
+            const percentage = ((item.size / stats.totalSize) * 100).toFixed(2);
+            return `
                                 <tr>
                                     <td style="padding: 0.625rem; border-bottom: 0.0625rem solid #2c2e45;" title="${item.key}">${item.key.length > 30 ? item.key.substring(0, 30) + '...' : item.key}</td>
                                     <td class="size-info" style="padding: 0.625rem; border-bottom: 0.0625rem solid #2c2e45; font-family: monospace;">${formatBytes(item.size)} (${percentage}%)</td>
@@ -4732,7 +4810,7 @@ GM_registerMenuCommand('管理本地快取', function() {
                                     </td>
                                 </tr>
                             `;
-            }).join('')}
+        }).join('')}
                     </tbody>
                 </table>
             </div>
@@ -4775,51 +4853,51 @@ GM_registerMenuCommand('管理本地快取', function() {
         showLocalStorageStats()
     });
 
-function formatToChinesetime(timestamp) {
-    const date = new Date(timestamp);
-    const beijingOffset = 8 * 60;
-    date.setMinutes(date.getMinutes() + date.getTimezoneOffset() + beijingOffset);
+    function formatToChinesetime(timestamp) {
+        const date = new Date(timestamp);
+        const beijingOffset = 8 * 60;
+        date.setMinutes(date.getMinutes() + date.getTimezoneOffset() + beijingOffset);
 
-    const year = date.getFullYear();
-    const month = String(date.getMonth() + 1).padStart(2, '0');
-    const day = String(date.getDate()).padStart(2, '0');
-    const hours = String(date.getHours()).padStart(2, '0');
-    const minutes = String(date.getMinutes()).padStart(2, '0');
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, '0');
+        const day = String(date.getDate()).padStart(2, '0');
+        const hours = String(date.getHours()).padStart(2, '0');
+        const minutes = String(date.getMinutes()).padStart(2, '0');
 
-    return `${year}/${month}/${day} ${hours}:${minutes}`;
-}
+        return `${year}/${month}/${day} ${hours}:${minutes}`;
+    }
 
-function openSettings() {
-    const tran_market_list = {
-        "/market_listing_status/filled": isCN ? "已完成" : "Filled",
-        "/market_listing_status/active": isCN ? "進行中" : "Active",
-        "/market_listing_status/cancelled": isCN ? "取消" : "Cancelled",
-        "/market_listing_status/expired": isCN ? "超時" : "Expired",
-    };
-    const market_List_Data = JSON.parse(GM_getValue('market_list', '[]'));
-    const hrid2name = item_hrid_to_name;
+    function openSettings() {
+        const tran_market_list = {
+            "/market_listing_status/filled": isCN ? "已完成" : "Filled",
+            "/market_listing_status/active": isCN ? "進行中" : "Active",
+            "/market_listing_status/cancelled": isCN ? "取消" : "Cancelled",
+            "/market_listing_status/expired": isCN ? "超時" : "Expired",
+        };
+        const market_List_Data = JSON.parse(GM_getValue('market_list', '[]'));
+        const hrid2name = item_hrid_to_name;
 
-    // 格式化市場資料
-    market_List_Data.forEach(item => {
-        item.itemName = hrid2name[item.itemHrid] || item.itemHrid;
-        if (item.lastUpdated) {
-            item.format_lastUpdated = formatToChinesetime(item.lastUpdated);
-        }
-    });
+        // 格式化市場資料
+        market_List_Data.forEach(item => {
+            item.itemName = hrid2name[item.itemHrid] || item.itemHrid;
+            if (item.lastUpdated) {
+                item.format_lastUpdated = formatToChinesetime(item.lastUpdated);
+            }
+        });
 
-    const settingsContainer = document.createElement('div');
-    settingsContainer.style.position = 'fixed';
-    settingsContainer.style.top = '0';
-    settingsContainer.style.left = '0';
-    settingsContainer.style.width = '100%';
-    settingsContainer.style.height = '100%';
-    settingsContainer.style.backgroundColor = 'rgba(0, 0, 0, 0.7)';
-    settingsContainer.style.zIndex = '9999';
-    settingsContainer.style.display = 'flex';
-    settingsContainer.style.flexDirection = 'column';
+        const settingsContainer = document.createElement('div');
+        settingsContainer.style.position = 'fixed';
+        settingsContainer.style.top = '0';
+        settingsContainer.style.left = '0';
+        settingsContainer.style.width = '100%';
+        settingsContainer.style.height = '100%';
+        settingsContainer.style.backgroundColor = 'rgba(0, 0, 0, 0.7)';
+        settingsContainer.style.zIndex = '9999';
+        settingsContainer.style.display = 'flex';
+        settingsContainer.style.flexDirection = 'column';
 
-    // 頁面內容
-    const Edible_Tools_HTML = `
+        // 頁面內容
+        const Edible_Tools_HTML = `
             <div style="flex: 1; overflow-y: auto; background-color: #131419; padding: 1.25rem; color: #c8d0f0;">
                 <header style="background-color: #1e1e2f; color: #98a7e9; padding: 0.625rem 1.25rem; text-align: center; border-bottom: 0.0625rem solid #98a7e9;">
                     <h1>${isCN ? '銀河奶牛資料庫' : 'Milk Way Idle Database'}</h1>
@@ -5021,11 +5099,11 @@ function openSettings() {
                     <td><button class="delete-btn">${isCN ? '刪除' : 'Delete'}</button></td>
                 </tr>
                 `;
-            }).join('');
+        }).join('');
 
-            updatePaginationControls();
-            attachDeleteListeners();
-        }
+        updatePaginationControls();
+        attachDeleteListeners();
+    }
         // 新增分頁控制元件
         const paginationControls = document.createElement('div');
         paginationControls.style.textAlign = 'center';
@@ -5182,11 +5260,11 @@ function openSettings() {
             background: rgba(0,0,0,0.5);
             z-index: 9999;
         `;
-            document.body.appendChild(overlay);
+        document.body.appendChild(overlay);
 
-            const modal = document.createElement('div');
-            modal.id = 'ls-stats-modal';
-            modal.style.cssText = `
+        const modal = document.createElement('div');
+        modal.id = 'ls-stats-modal';
+        modal.style.cssText = `
             position: fixed;
             top: 50%;
             left: 50%;
@@ -5201,52 +5279,52 @@ function openSettings() {
             font-family: Arial, sans-serif;
             color: #c8d0f0;
         `;
-            function getStringSize(str) {
-                if (!str) return 0;
-                return new Blob([str]).size;
+        function getStringSize(str) {
+            if (!str) return 0;
+            return new Blob([str]).size;
+        }
+
+        function getLocalStorageStats() {
+            const stats = [];
+            let totalSize = 0;
+
+            for (let i = 0; i < localStorage.length; i++) {
+                const key = localStorage.key(i);
+                const value = localStorage.getItem(key);
+                const size = getStringSize(key) + getStringSize(value);
+
+                stats.push({
+                    key: key,
+                    size: size,
+                    value: value
+                });
+
+                totalSize += size;
             }
 
-            function getLocalStorageStats() {
-                const stats = [];
-                let totalSize = 0;
+            stats.sort((a, b) => b.size - a.size);
 
-                for (let i = 0; i < localStorage.length; i++) {
-                    const key = localStorage.key(i);
-                    const value = localStorage.getItem(key);
-                    const size = getStringSize(key) + getStringSize(value);
+            return {
+                items: stats,
+                totalSize: totalSize
+            };
+        }
 
-                    stats.push({
-                        key: key,
-                        size: size,
-                        value: value
-                    });
+        // 格式化位元組大小
+        function formatBytes(bytes, decimals = 2) {
+            if (bytes === 0) return '0 Bytes';
 
-                    totalSize += size;
-                }
+            const k = 1024;
+            const dm = decimals < 0 ? 0 : decimals;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
 
-                stats.sort((a, b) => b.size - a.size);
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
 
-                return {
-                    items: stats,
-                    totalSize: totalSize
-                };
-            }
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(dm)) + ' ' + sizes[i];
+        }
+        const stats = getLocalStorageStats();
 
-            // 格式化位元組大小
-            function formatBytes(bytes, decimals = 2) {
-                if (bytes === 0) return '0 Bytes';
-
-                const k = 1024;
-                const dm = decimals < 0 ? 0 : decimals;
-                const sizes = ['Bytes', 'KB', 'MB', 'GB'];
-
-                const i = Math.floor(Math.log(bytes) / Math.log(k));
-
-                return parseFloat((bytes / Math.pow(k, i)).toFixed(dm)) + ' ' + sizes[i];
-            }
-            const stats = getLocalStorageStats();
-
-            modal.innerHTML = `
+        modal.innerHTML = `
             <div id="ls-stats-header" style="background: #1e1e2f; color: #98a7e9; padding: 0.9375rem; border-radius: 0.5rem 0.5rem 0 0; display: flex; justify-content: space-between; align-items: center; border-bottom: 0.0625rem solid #2c2e45;">
                 <h3 style="margin: 0;">LocalStorage 佔用情況 - ${window.location.hostname}</h3>
                 <button id="ls-stats-close" style="background: none; border: none; color: white; font-size: 1.25rem; cursor: pointer;">&times;</button>
@@ -5285,39 +5363,39 @@ function openSettings() {
             </div>
         `;
 
-            document.body.appendChild(modal);
+        document.body.appendChild(modal);
 
-            document.getElementById('ls-stats-close').addEventListener('click', closeStats);
-            overlay.addEventListener('click', closeStats);
+        document.getElementById('ls-stats-close').addEventListener('click', closeStats);
+        overlay.addEventListener('click', closeStats);
 
-            document.querySelectorAll('.delete-btn[data-key]').forEach(btn => {
-                btn.addEventListener('click', function() {
-                    const key = this.getAttribute('data-key');
-                    if (confirm(`確定要刪除鍵 "${key}" 嗎？`)) {
-                        localStorage.removeItem(key);
-                        closeStats();
-                        showLocalStorageStats();
-                    }
-                });
-            });
-
-            document.getElementById('clear-all-btn').addEventListener('click', function() {
-                if (confirm('確定要清空全部 LocalStorage 資料嗎？此操作不可撤銷！')) {
-                    localStorage.clear();
+        document.querySelectorAll('.delete-btn[data-key]').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const key = this.getAttribute('data-key');
+                if (confirm(`確定要刪除鍵 "${key}" 嗎？`)) {
+                    localStorage.removeItem(key);
                     closeStats();
                     showLocalStorageStats();
                 }
             });
+        });
 
-            function closeStats() {
-                if (document.getElementById('ls-stats-modal')) {
-                    document.body.removeChild(document.getElementById('ls-stats-modal'));
-                }
-                if (document.getElementById('ls-stats-overlay')) {
-                    document.body.removeChild(document.getElementById('ls-stats-overlay'));
-                }
+        document.getElementById('clear-all-btn').addEventListener('click', function() {
+            if (confirm('確定要清空全部 LocalStorage 資料嗎？此操作不可撤銷！')) {
+                localStorage.clear();
+                closeStats();
+                showLocalStorageStats();
+            }
+        });
+
+        function closeStats() {
+            if (document.getElementById('ls-stats-modal')) {
+                document.body.removeChild(document.getElementById('ls-stats-modal'));
+            }
+            if (document.getElementById('ls-stats-overlay')) {
+                document.body.removeChild(document.getElementById('ls-stats-overlay'));
             }
         }
+    }
         //側邊欄顯隱按鈕
         const sidebar = settingsContainer.querySelector('div[style*="width: 200px"]');
 
@@ -5708,43 +5786,43 @@ function openSettings() {
         document.head.appendChild(style);
     }
 
-function updateMarketData() {
-    setInterval(() => {
-        const MWImarketData = JSON.parse(localStorage.getItem('MWITools_marketAPI_json')) || { marketData: {} };
-        let updated = false;
+    function updateMarketData() {
+        setInterval(() => {
+            const MWImarketData = JSON.parse(localStorage.getItem('MWITools_marketAPI_json')) || { marketData: {} };
+            let updated = false;
 
-        for (const itemName in specialItemPrices) {
-            if (!specialItemPrices.hasOwnProperty(itemName)) continue;
-            const { ask, bid } = specialItemPrices[itemName];
+            for (const itemName in specialItemPrices) {
+                if (!specialItemPrices.hasOwnProperty(itemName)) continue;
+                const { ask, bid } = specialItemPrices[itemName];
 
-            if (MWImarketData.marketData) {
-                const itemHrid = item_name_to_hrid[itemName];
-                if (!itemHrid) continue;
-                MWImarketData.marketData[itemHrid] = MWImarketData.marketData[itemHrid] || {};
-                const entry = MWImarketData.marketData[itemHrid];
-                if (!entry["0"]) {
-                    entry["0"] = { a: ask, b: bid };
-                    updated = true;
-                } else {
-                    if (entry["0"].a === -1) { entry["0"].a = ask; updated = true; }
-                    if (entry["0"].b === -1) { entry["0"].b = bid; updated = true; }
-                }
-            } else if (MWImarketData.market) {
-                if (!MWImarketData.market[itemName]) {
-                    MWImarketData.market[itemName] = { ask, bid };
-                    updated = true;
-                } else {
-                    if (MWImarketData.market[itemName].ask === -1) { MWImarketData.market[itemName].ask = ask; updated = true; }
-                    if (MWImarketData.market[itemName].bid === -1) { MWImarketData.market[itemName].bid = bid; updated = true; }
+                if (MWImarketData.marketData) {
+                    const itemHrid = item_name_to_hrid[itemName];
+                    if (!itemHrid) continue;
+                    MWImarketData.marketData[itemHrid] = MWImarketData.marketData[itemHrid] || {};
+                    const entry = MWImarketData.marketData[itemHrid];
+                    if (!entry["0"]) {
+                        entry["0"] = { a: ask, b: bid };
+                        updated = true;
+                    } else {
+                        if (entry["0"].a === -1) { entry["0"].a = ask; updated = true; }
+                        if (entry["0"].b === -1) { entry["0"].b = bid; updated = true; }
+                    }
+                } else if (MWImarketData.market) {
+                    if (!MWImarketData.market[itemName]) {
+                        MWImarketData.market[itemName] = { ask, bid };
+                        updated = true;
+                    } else {
+                        if (MWImarketData.market[itemName].ask === -1) { MWImarketData.market[itemName].ask = ask; updated = true; }
+                        if (MWImarketData.market[itemName].bid === -1) { MWImarketData.market[itemName].bid = bid; updated = true; }
+                    }
                 }
             }
-        }
 
-        if (updated) {
-            localStorage.setItem('MWITools_marketAPI_json', JSON.stringify(MWImarketData));
-        }
-    }, 60 * 1000);
-}
+            if (updated) {
+                localStorage.setItem('MWITools_marketAPI_json', JSON.stringify(MWImarketData));
+            }
+        }, 60 * 1000);
+    }
 
-updateMarketData();
+    updateMarketData();
 })();
