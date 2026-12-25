@@ -3,7 +3,7 @@
 // @name:en      Labyrinth Clear Rate Calculator
 // @name:zh-CN   迷宮勝率計算器
 // @namespace    http://tampermonkey.net/
-// @version      1.6.8
+// @version      1.6.10
 // @description  Show skilling/combat room clear chance and expected clear seconds (including failed runs) on each labyrinth tile.
 // @description:en  Show skilling/combat room clear chance and expected clear seconds (including failed runs) on each labyrinth tile.
 // @description:zh-CN  在迷宮每個房間格子上顯示生活/戰鬥房間勝率與期望耗時（包含失敗場次）。
@@ -28,7 +28,7 @@
         return;
     }
     window.__MWI_LAB_CLEAR_RATE_OVERLAY__ = true;
-    window.__MWI_LAB_CLEAR_RATE_OVERLAY_VERSION__ = "1.6.8";
+    window.__MWI_LAB_CLEAR_RATE_OVERLAY_VERSION__ = "1.6.10";
 
     var LZString=function(){var r=String.fromCharCode,o="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/=",n="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+-$",e={};function t(r,o){if(!e[r]){e[r]={};for(var n=0;n<r.length;n++)e[r][r.charAt(n)]=n}return e[r][o]}var i={compressToBase64:function(r){if(null==r)return"";var n=i._compress(r,6,function(r){return o.charAt(r)});switch(n.length%4){default:case 0:return n;case 1:return n+"===";case 2:return n+"==";case 3:return n+"="}},decompressFromBase64:function(r){return null==r?"":""==r?null:i._decompress(r.length,32,function(n){return t(o,r.charAt(n))})},compressToUTF16:function(o){return null==o?"":i._compress(o,15,function(o){return r(o+32)})+" "},decompressFromUTF16:function(r){return null==r?"":""==r?null:i._decompress(r.length,16384,function(o){return r.charCodeAt(o)-32})},compressToUint8Array:function(r){for(var o=i.compress(r),n=new Uint8Array(2*o.length),e=0,t=o.length;e<t;e++){var s=o.charCodeAt(e);n[2*e]=s>>>8,n[2*e+1]=s%256}return n},decompressFromUint8Array:function(o){if(null==o)return i.decompress(o);for(var n=new Array(o.length/2),e=0,t=n.length;e<t;e++)n[e]=256*o[2*e]+o[2*e+1];var s=[];return n.forEach(function(o){s.push(r(o))}),i.decompress(s.join(""))},compressToEncodedURIComponent:function(r){return null==r?"":i._compress(r,6,function(r){return n.charAt(r)})},decompressFromEncodedURIComponent:function(r){return null==r?"":""==r?null:(r=r.replace(/ /g,"+"),i._decompress(r.length,32,function(o){return t(n,r.charAt(o))}))},compress:function(o){return i._compress(o,16,function(o){return r(o)})},_compress:function(r,o,n){if(null==r)return"";var e,t,i,s={},u={},a="",p="",c="",l=2,f=3,h=2,d=[],m=0,v=0;for(i=0;i<r.length;i+=1)if(a=r.charAt(i),Object.prototype.hasOwnProperty.call(s,a)||(s[a]=f++,u[a]=!0),p=c+a,Object.prototype.hasOwnProperty.call(s,p))c=p;else{if(Object.prototype.hasOwnProperty.call(u,c)){if(c.charCodeAt(0)<256){for(e=0;e<h;e++)m<<=1,v==o-1?(v=0,d.push(n(m)),m=0):v++;for(t=c.charCodeAt(0),e=0;e<8;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1}else{for(t=1,e=0;e<h;e++)m=m<<1|t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t=0;for(t=c.charCodeAt(0),e=0;e<16;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1}0==--l&&(l=Math.pow(2,h),h++),delete u[c]}else for(t=s[c],e=0;e<h;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1;0==--l&&(l=Math.pow(2,h),h++),s[p]=f++,c=String(a)}if(""!==c){if(Object.prototype.hasOwnProperty.call(u,c)){if(c.charCodeAt(0)<256){for(e=0;e<h;e++)m<<=1,v==o-1?(v=0,d.push(n(m)),m=0):v++;for(t=c.charCodeAt(0),e=0;e<8;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1}else{for(t=1,e=0;e<h;e++)m=m<<1|t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t=0;for(t=c.charCodeAt(0),e=0;e<16;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1}0==--l&&(l=Math.pow(2,h),h++),delete u[c]}else for(t=s[c],e=0;e<h;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1;0==--l&&(l=Math.pow(2,h),h++)}for(t=2,e=0;e<h;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1;for(;;){if(m<<=1,v==o-1){d.push(n(m));break}v++}return d.join("")},decompress:function(r){return null==r?"":""==r?null:i._decompress(r.length,32768,function(o){return r.charCodeAt(o)})},_decompress:function(o,n,e){var t,i,s,u,a,p,c,l=[],f=4,h=4,d=3,m="",v=[],g={val:e(0),position:n,index:1};for(t=0;t<3;t+=1)l[t]=t;for(s=0,a=Math.pow(2,2),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;switch(s){case 0:for(s=0,a=Math.pow(2,8),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;c=r(s);break;case 1:for(s=0,a=Math.pow(2,16),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;c=r(s);break;case 2:return""}for(l[3]=c,i=c,v.push(c);;){if(g.index>o)return"";for(s=0,a=Math.pow(2,d),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;switch(c=s){case 0:for(s=0,a=Math.pow(2,8),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;l[h++]=r(s),c=h-1,f--;break;case 1:for(s=0,a=Math.pow(2,16),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;l[h++]=r(s),c=h-1,f--;break;case 2:return v.join("")}if(0==f&&(f=Math.pow(2,d),d++),l[c])m=l[c];else{if(c!==h)return null;m=i+i.charAt(0)}v.push(m),l[h++]=i+m.charAt(0),i=m,0==--f&&(f=Math.pow(2,d),d++)}}};return i}();
 
@@ -168,13 +168,12 @@
     const ROOM_LOG_ACTION_OUTCOME_FAIL = "fail";
     const ROOM_LOG_ACTION_OUTCOME_DOUBLE = "double";
     const ROOM_LOG_ACTION_OUTCOME_UNKNOWN = "unknown";
-    const LABYRINTH_HELPER_URL = "https://greasyfork.org/zh-CN/scripts/605612-%E8%BF%B7%E5%AE%AB%E5%8A%A9%E6%89%8B";
     const LIVE_ACTION_RATE_ID = "mwi-lab-live-action-rate";
     const LIVE_ACTION_RATE_CLASS = "mwi-lab-live-action-rate";
     const LIVE_ACTION_RATE_MWITOOLS_COLOR = "#ffffff";
     const LIVE_ACTION_RATE_MWITOOLS_FONT_SIZE = "0.875rem";
     const CONTROL_SCHEMA_ATTR = "data-mwi-lab-clear-schema";
-    const CONTROL_SCHEMA_VERSION = "9";
+    const CONTROL_SCHEMA_VERSION = "10";
     const CONTROL_BOUND_FLAG = "__mwiLabControlBound";
     const PREVIEW_TOOLTIP_ID = "mwi-lab-clear-rate-preview";
     const PREVIEW_TOOLTIP_CLASS = "mwi-lab-clear-rate-preview";
@@ -685,7 +684,6 @@
     let automationEstimateStatusText = t("pending");
     let automationEstimateColumnEnabled = false;
     let automationRecommendColumnEnabled = false;
-    let automationWideLayoutNodes = [];
     let lastLabyrinthCalcDoneMessage = "";
     let latestLabyrinthUpgradeLevels = null;
     let roomLogSessions = [];
@@ -2834,8 +2832,7 @@
   opacity: 0.75;
   cursor: wait;
 }
-.${CONTROL_LOG_TOGGLE_CLASS},
-.${CONTROL_CLASS}__helper {
+.${CONTROL_LOG_TOGGLE_CLASS} {
   min-width: 54px;
   width: auto;
   padding: 0 10px;
@@ -2851,30 +2848,6 @@
   cursor: pointer;
   flex: 0 0 auto;
 }
-.${CONTROL_CLASS}__helper {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-grow: 1;
-  gap: 4px;
-  padding: 0 7px;
-  font-size: 12px;
-  color: #332100;
-  background: linear-gradient(180deg, #ffe581, #ffb528);
-  box-shadow: inset 0 0 0 1px #ffe391, 0 0 6px rgba(255, 179, 25, 0.32);
-}
-.${CONTROL_CLASS}__helper:hover {
-  background: linear-gradient(180deg, #fff4a8, #ffcc46);
-  box-shadow: inset 0 0 0 1px #fff7cd, 0 0 8px rgba(255, 190, 46, 0.55);
-}
-.${CONTROL_CLASS}__helper:focus-visible {
-  outline: 2px solid #fff;
-  outline-offset: 1px;
-}
-.${CONTROL_CLASS}__helper:active {
-  background: #ffb428;
-  box-shadow: inset 0 1px 3px rgba(87, 47, 0, 0.35);
-}
 .${CONTROL_LOG_TOGGLE_CLASS}:disabled {
   opacity: 0.75;
   cursor: wait;
@@ -2883,7 +2856,8 @@
   position: fixed;
   top: 92px;
   right: 14px;
-  width: 340px;
+  width: min(340px, calc(100vw - 16px));
+  max-width: calc(100vw - 16px);
   max-height: min(62vh, 470px);
   box-sizing: border-box;
   border: 1px solid rgba(128, 170, 255, 0.5);
@@ -2894,6 +2868,7 @@
   z-index: 2147483646;
   pointer-events: auto;
   user-select: none;
+  overflow: hidden;
 }
 .${ROOM_LOG_FLOAT_CLASS}[hidden] {
   display: none !important;
@@ -3158,10 +3133,16 @@
   box-shadow: 0 0 0 2px rgba(58, 136, 255, 0.24);
 }
 @media (pointer: coarse) {
+  .${CONTROL_CLASS}__settings-input {
+    font-size: 16px;
+    width: 60px;
+    height: 26px;
+    padding: 0 3px;
+  }
   .${AUTOMATION_ESTIMATE_CONTROL_CLASS}__settings input {
     font-size: 16px;
-    width: 80px;
-    height: 32px;
+    width: 70px;
+    height: 30px;
     padding: 0 3px;
   }
 }
@@ -3269,6 +3250,19 @@
   opacity: 1;
   font-weight: 700;
 }
+div[class*="LabyrinthPanel_automationContent"] {
+  width: 100% !important;
+  max-width: min(100%, 560px) !important;
+  box-sizing: border-box !important;
+}
+div[class*="LabyrinthPanel_automationSection"] {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
 div[class*="LabyrinthPanel_automationSection"] table[class*="LabyrinthPanel_automationTable"] {
   width: 100%;
   max-width: 100%;
@@ -3277,11 +3271,186 @@ table[class*="LabyrinthPanel_automationTable"] thead th:nth-child(3),
 table[class*="LabyrinthPanel_automationTable"] tbody td:nth-child(3) {
   white-space: nowrap;
 }
+@media (max-width: 768px) {
+  div[class*="LabyrinthPanel_chargeDisplay"] {
+    flex-wrap: wrap !important;
+    row-gap: 4px !important;
+    column-gap: 6px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+  div[class*="LabyrinthPanel_chargeLeft"] {
+    flex: 1 1 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+  }
+  .${CONTROL_CLASS} {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    flex: 1 1 100% !important;
+    margin-left: 0 !important;
+    padding: 4px 6px;
+    box-sizing: border-box !important;
+  }
+  .${CONTROL_CLASS}__button,
+  .${CONTROL_LOG_TOGGLE_CLASS} {
+    min-width: 0;
+    padding: 0 8px;
+    height: 24px;
+    font-size: 11px;
+  }
+  .${BADGE_CLASS} {
+    left: 0;
+    right: 0;
+    bottom: 0;
+    max-width: 100%;
+    max-height: none;
+    padding: 1px;
+    gap: 1px;
+    justify-content: center;
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .${BADGE_CLASS}__chance {
+    font-size: 7.5px;
+    letter-spacing: -0.3px;
+  }
+  .${BADGE_CLASS}__eta {
+    font-size: 6.5px;
+    letter-spacing: -0.3px;
+  }
+  .${LIVE_ACTION_RATE_CLASS} {
+    margin-left: 4px;
+    font-size: 11px !important;
+    white-space: normal;
+    word-break: break-word;
+  }
+  .${ROOM_LOG_FLOAT_CLASS} {
+    top: 64px;
+    max-height: min(58vh, 420px);
+  }
+  .${CONTROL_LOG_LIST_CLASS} {
+    max-height: calc(min(58vh, 420px) - 54px);
+  }
+  div[class*="LabyrinthPanel_automationContent"] {
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    max-width: 100% !important;
+    padding: 0 2px !important;
+  }
+  .${AUTOMATION_ESTIMATE_CONTROL_CLASS} {
+    gap: 5px;
+  }
+  .${AUTOMATION_ESTIMATE_CONTROL_CLASS}__settings {
+    gap: 4px;
+  }
+  .${AUTOMATION_ESTIMATE_CONTROL_CLASS}__button {
+    min-width: 0;
+    padding: 0 8px;
+  }
+  table[class*="LabyrinthPanel_automationTable"] th,
+  table[class*="LabyrinthPanel_automationTable"] td {
+    padding: 4px 2px !important;
+    font-size: 10.5px !important;
+    box-sizing: border-box;
+  }
+  table[class*="LabyrinthPanel_automationTable"] div[class*="LabyrinthPanel_roomLabel"] {
+    gap: 3px !important;
+    white-space: nowrap;
+  }
+  table[class*="LabyrinthPanel_automationTable"] div[class*="LabyrinthPanel_roomLabel"] svg {
+    width: 14px !important;
+    height: 14px !important;
+    flex: 0 0 auto;
+  }
+  table[class*="LabyrinthPanel_automationTable"] div[class*="Dropdown_dropdown"] {
+    width: 100% !important;
+    min-width: 48px !important;
+    max-width: 68px !important;
+    overflow: hidden;
+  }
+  table[class*="LabyrinthPanel_automationTable"] div[class*="Dropdown_dropdown"] .MuiFormControl-root,
+  table[class*="LabyrinthPanel_automationTable"] div[class*="Dropdown_dropdown"] .MuiInputBase-root {
+    min-width: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+  table[class*="LabyrinthPanel_automationTable"] div[class*="Dropdown_dropdown"] [role="combobox"],
+  table[class*="LabyrinthPanel_automationTable"] div[class*="Dropdown_dropdown"] [class*="MuiSelect-select"] {
+    padding: 3px 16px 3px 4px !important;
+    min-height: 0 !important;
+    font-size: 10.5px !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+  table[class*="LabyrinthPanel_automationTable"] div[class*="Dropdown_dropdown"] svg[class*="MuiSelect-icon"] {
+    right: 1px !important;
+    width: 15px !important;
+    height: 15px !important;
+  }
+  table[class*="LabyrinthPanel_automationTable"] div[class*="LabyrinthPanel_skipThreshold"] {
+    gap: 3px !important;
+    white-space: nowrap;
+  }
+  table[class*="LabyrinthPanel_automationTable"] div[class*="LabyrinthPanel_skipThreshold"] button[class*="Button_button"] {
+    padding: 2px 5px !important;
+    min-width: 0 !important;
+    font-size: 10px !important;
+    line-height: 1.2 !important;
+  }
+  table[class*="LabyrinthPanel_automationTable"] div[class*="LabyrinthPanel_thresholdButtonContainer"] {
+    width: 18px !important;
+    min-width: 18px !important;
+  }
+  table[class*="LabyrinthPanel_automationTable"] div[class*="LabyrinthPanel_thresholdButtonContainer"] button[class*="Button_button"] {
+    padding: 2px 0 !important;
+  }
+  table[class*="LabyrinthPanel_automationTable"] div[class*="LabyrinthPanel_thresholdInputContainer"] {
+    width: 44px !important;
+    min-width: 40px !important;
+  }
+  table[class*="LabyrinthPanel_automationTable"] div[class*="LabyrinthPanel_thresholdInputContainer"] input[type="number"] {
+    width: 100% !important;
+    min-width: 0 !important;
+    padding: 2px 3px !important;
+    font-size: 12px !important;
+  }
+  table[class*="LabyrinthPanel_automationTable"] .${AUTOMATION_MAX_FLOOR_TABLE_HEADER_CLASS},
+  table[class*="LabyrinthPanel_automationTable"] .${AUTOMATION_MAX_FLOOR_CELL_CLASS} {
+    width: auto;
+    min-width: 38px;
+    max-width: 48px;
+    text-align: center !important;
+    padding-right: 2px !important;
+  }
+  table[class*="LabyrinthPanel_automationTable"] .${AUTOMATION_ESTIMATE_TABLE_HEADER_CLASS},
+  table[class*="LabyrinthPanel_automationTable"] .${AUTOMATION_ESTIMATE_CELL_CLASS} {
+    width: auto;
+    min-width: 62px;
+    max-width: 82px;
+    text-align: right !important;
+    padding-right: 2px !important;
+  }
+  .${AUTOMATION_ESTIMATE_CELL_CHANCE_CLASS},
+  .${AUTOMATION_ESTIMATE_CELL_ETA_CLASS} {
+    font-size: 10.5px;
+  }
+  table[class*="LabyrinthPanel_automationTable"] .${AUTOMATION_RECOMMEND_TABLE_HEADER_CLASS},
+  table[class*="LabyrinthPanel_automationTable"] .${AUTOMATION_RECOMMEND_CELL_CLASS} {
+    width: auto;
+    min-width: 56px;
+    max-width: 78px;
+    text-align: right !important;
+    padding-right: 2px !important;
+  }
+}
 .${PREVIEW_TOOLTIP_CLASS} {
   position: fixed;
   z-index: 2147483646;
   min-width: 140px;
-  max-width: 220px;
+  max-width: min(220px, calc(100vw - 16px));
   padding: 6px 8px;
   border-radius: 6px;
   border: 1px solid rgba(128, 170, 255, 0.45);
@@ -3979,11 +4148,13 @@ table[class*="LabyrinthPanel_automationTable"] tbody td:nth-child(3) {
         let top = y + offset;
 
         if (left + width + margin > window.innerWidth) {
-            left = Math.max(margin, x - width - offset);
+            left = x - width - offset;
         }
         if (top + height + margin > window.innerHeight) {
-            top = Math.max(margin, y - height - offset);
+            top = y - height - offset;
         }
+        left = Math.min(Math.max(margin, left), Math.max(margin, window.innerWidth - width - margin));
+        top = Math.min(Math.max(margin, top), Math.max(margin, window.innerHeight - height - margin));
 
         tooltip.style.left = `${left}px`;
         tooltip.style.top = `${top}px`;
@@ -4141,42 +4312,6 @@ table[class*="LabyrinthPanel_automationTable"] tbody td:nth-child(3) {
             return null;
         }
         return table.closest('div[class*="LabyrinthPanel_automationSection"]') || table.parentElement || null;
-    }
-
-    function clearAutomationWideLayout() {
-        if (!Array.isArray(automationWideLayoutNodes) || automationWideLayoutNodes.length === 0) {
-            return;
-        }
-        for (const node of automationWideLayoutNodes) {
-            if (!node || !node.style) {
-                continue;
-            }
-            node.style.removeProperty("width");
-            node.style.removeProperty("max-width");
-            node.style.removeProperty("min-width");
-        }
-        automationWideLayoutNodes = [];
-    }
-
-    function applyAutomationWideLayout(section, table) {
-        clearAutomationWideLayout();
-        if (!section) {
-            return;
-        }
-        const currentWidth = Math.max(0, Math.floor(section.getBoundingClientRect().width));
-        if (!currentWidth) {
-            return;
-        }
-        const maxAllowed = Math.max(320, Math.floor(window.innerWidth - 24));
-        const targetWidth = Math.min(maxAllowed, currentWidth + 100);
-        section.style.setProperty("width", `${targetWidth}px`, "important");
-        section.style.setProperty("max-width", `${targetWidth}px`, "important");
-        section.style.setProperty("min-width", "0px", "important");
-        if (table && table.style) {
-            table.style.setProperty("width", "100%", "important");
-            table.style.setProperty("max-width", "100%", "important");
-        }
-        automationWideLayoutNodes = table ? [section, table] : [section];
     }
 
     function isAutomationEstimatePanelVisible() {
@@ -5056,16 +5191,19 @@ table[class*="LabyrinthPanel_automationTable"] tbody td:nth-child(3) {
             section.insertBefore(root, section.firstChild);
         }
         const settingsLabel = root.querySelector(`.${AUTOMATION_ESTIMATE_CONTROL_CLASS}__settings-label`);
-        if (settingsLabel) {
-            settingsLabel.textContent = t("combatTrials");
+        const combatTrialsText = t("combatTrials");
+        if (settingsLabel && settingsLabel.textContent !== combatTrialsText) {
+            settingsLabel.textContent = combatTrialsText;
         }
         const targetRateLabel = root.querySelector(`.${AUTOMATION_ESTIMATE_CONTROL_TARGET_RATE_LABEL_CLASS}`);
-        if (targetRateLabel) {
-            targetRateLabel.textContent = t("targetWinRate");
+        const targetWinRateText = t("targetWinRate");
+        if (targetRateLabel && targetRateLabel.textContent !== targetWinRateText) {
+            targetRateLabel.textContent = targetWinRateText;
         }
         const targetSecondsLabel = root.querySelector(`.${AUTOMATION_ESTIMATE_CONTROL_TARGET_SECONDS_LABEL_CLASS}`);
-        if (targetSecondsLabel) {
-            targetSecondsLabel.textContent = t("targetSeconds");
+        const targetSecondsText = t("targetSeconds");
+        if (targetSecondsLabel && targetSecondsLabel.textContent !== targetSecondsText) {
+            targetSecondsLabel.textContent = targetSecondsText;
         }
         const statusNode = root.querySelector(`.${AUTOMATION_ESTIMATE_CONTROL_CLASS}__status`);
         if (statusNode && !String(statusNode.textContent || "").trim()) {
@@ -5078,8 +5216,9 @@ table[class*="LabyrinthPanel_automationTable"] tbody td:nth-child(3) {
                 runAutomationEstimateCalculation();
             });
         }
-        if (button) {
-            button.textContent = t("calcChance");
+        const calcChanceText = t("calcChance");
+        if (button && !automationEstimateRunning && button.textContent !== calcChanceText) {
+            button.textContent = calcChanceText;
         }
         const recommendButton = root.querySelector(`.${AUTOMATION_ESTIMATE_CONTROL_RECOMMEND_BUTTON_CLASS}`);
         if (recommendButton && !recommendButton.dataset.bound) {
@@ -5088,8 +5227,9 @@ table[class*="LabyrinthPanel_automationTable"] tbody td:nth-child(3) {
                 runAutomationRecommendCalculation("winRate");
             });
         }
-        if (recommendButton) {
-            recommendButton.textContent = t("recommendDelta");
+        const recommendDeltaText = t("recommendDelta");
+        if (recommendButton && !automationEstimateRunning && recommendButton.textContent !== recommendDeltaText) {
+            recommendButton.textContent = recommendDeltaText;
         }
         const recommendSecondsButton = root.querySelector(`.${AUTOMATION_ESTIMATE_CONTROL_RECOMMEND_SECONDS_BUTTON_CLASS}`);
         if (recommendSecondsButton && !recommendSecondsButton.dataset.bound) {
@@ -5098,8 +5238,9 @@ table[class*="LabyrinthPanel_automationTable"] tbody td:nth-child(3) {
                 runAutomationRecommendCalculation("seconds");
             });
         }
-        if (recommendSecondsButton) {
-            recommendSecondsButton.textContent = t("recommendBySeconds");
+        const recommendBySecondsText = t("recommendBySeconds");
+        if (recommendSecondsButton && !automationEstimateRunning && recommendSecondsButton.textContent !== recommendBySecondsText) {
+            recommendSecondsButton.textContent = recommendBySecondsText;
         }
         return root;
     }
@@ -5934,7 +6075,6 @@ table[class*="LabyrinthPanel_automationTable"] tbody td:nth-child(3) {
     function refreshAutomationEstimatePanel(state) {
         const table = getAutomationEstimateTable();
         if (!table) {
-            clearAutomationWideLayout();
             return;
         }
         const panelInstance = getLabyrinthPanelInstance();
@@ -6018,7 +6158,6 @@ table[class*="LabyrinthPanel_automationTable"] tbody td:nth-child(3) {
         }
 
         const section = getAutomationEstimateSection(table);
-        applyAutomationWideLayout(section, table);
         ensureAutomationEstimateControl(section);
         setAutomationEstimateControlStatus({
             running: automationEstimateRunning,
@@ -6089,12 +6228,13 @@ table[class*="LabyrinthPanel_automationTable"] tbody td:nth-child(3) {
     }
 
     function clampRoomLogPanelPosition(panel, position) {
-        const panelRect = panel ? panel.getBoundingClientRect() : null;
-        const panelWidth = Math.max(280, Math.ceil(panelRect?.width || 340));
-        const panelHeight = Math.max(180, Math.ceil(panelRect?.height || 320));
-        const viewportWidth = Math.max(320, window.innerWidth || document.documentElement.clientWidth || 1280);
+        const viewportWidth = Math.max(300, window.innerWidth || document.documentElement.clientWidth || 1280);
         const viewportHeight = Math.max(240, window.innerHeight || document.documentElement.clientHeight || 720);
         const margin = 8;
+        const panelRect = panel ? panel.getBoundingClientRect() : null;
+        const fallbackWidth = Math.min(340, viewportWidth - margin * 2);
+        const panelWidth = Math.min(viewportWidth - margin * 2, Math.max(160, Math.ceil(panelRect?.width || fallbackWidth)));
+        const panelHeight = Math.min(viewportHeight - margin * 2, Math.max(120, Math.ceil(panelRect?.height || 320)));
         const maxLeft = Math.max(margin, viewportWidth - panelWidth - margin);
         const maxTop = Math.max(margin, viewportHeight - panelHeight - margin);
         return {
@@ -6461,7 +6601,6 @@ table[class*="LabyrinthPanel_automationTable"] tbody td:nth-child(3) {
   <input type="number" class="${CONTROL_CLASS}__settings-input" min="${MIN_COMBAT_SIM_TRIALS}" max="${MAX_COMBAT_SIM_TRIALS}" step="1" value="${DEFAULT_COMBAT_SIM_TRIALS}" inputmode="numeric" />
 </div>
 <button type="button" class="${CONTROL_LOG_TOGGLE_CLASS}">${t("roomLog")}</button>
-<button type="button" class="${CONTROL_CLASS}__helper" title="在新標籤頁開啟迷宮助手（Greasy Fork）">迷宮助手<svg aria-hidden="true" width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10 10 2M3.5 2H10v6.5"/></svg></button>
 <div class="${CONTROL_CLASS}__progress">
   <div class="${CONTROL_CLASS}__track"><div class="${CONTROL_CLASS}__bar"></div></div>
   <div class="${CONTROL_CLASS}__text">${t("pending")}</div>
@@ -6512,12 +6651,6 @@ table[class*="LabyrinthPanel_automationTable"] tbody td:nth-child(3) {
                 true
             );
         }
-
-        const helper = root.querySelector(`.${CONTROL_CLASS}__helper`);
-        helper?.addEventListener("click", (event) => {
-            event.stopPropagation();
-            window.open(LABYRINTH_HELPER_URL, "_blank", "noopener,noreferrer");
-        });
 
         const trialsInput = root.querySelector(`.${CONTROL_CLASS}__settings-input`);
         if (trialsInput) {
@@ -9792,7 +9925,6 @@ table[class*="LabyrinthPanel_automationTable"] tbody td:nth-child(3) {
         if (!state || !state.characterLabyrinth) {
             markLabyrinthTransition("");
             hidePreviewTooltip();
-            clearAutomationWideLayout();
             automationEstimateByRoomTypeKey.clear();
             automationEstimateSignatureByRoomTypeKey.clear();
             automationRecommendByRoomTypeKey.clear();
