@@ -2,7 +2,7 @@
 // @name         公會助手
 // @name:en      Milky Way Idle Guild Assistant
 // @namespace    https://www.milkywayidle.com/
-// @version      1.2.93
+// @version      1.2.94
 // @author       柆雨
 // @license      MIT
 // @homepageURL  https://github.com/LaYuDr/milky-way-idle-guild-credit-optimizer
@@ -19,7 +19,7 @@
 // ==/UserScript==
 
 // MWI_GUILD_CREDIT_RUNTIME
-window.MwiGuildCreditVersion = "1.2.93";
+window.MwiGuildCreditVersion = "1.2.94";
 
 // SOURCE: src/vendor/lz-string.js
 /*
@@ -3159,10 +3159,14 @@ window.MwiGuildCreditVersion = "1.2.93";
       guildId: "",
       guildName: "",
       characterItems: null,
+      characterItemMarks: null,
+      lastServerError: null,
       characterItemsRevision: 0,
+      characterItemMarksRevision: 0,
       guildBuffLevelsRevision: 0,
       guildPointSummaryRevision: 0,
       guildContextRevision: 0,
+      serverErrorRevision: 0,
       marketOrderBooks: Object.create(null),
       marketOrderBookRevision: 0
     });
@@ -3175,13 +3179,17 @@ window.MwiGuildCreditVersion = "1.2.93";
   if (!["unknown", "none", "member"].includes(bridge.guildStatus)) bridge.guildStatus = "unknown";
   if (typeof bridge.guildId !== "string") bridge.guildId = "";
   if (typeof bridge.guildName !== "string") bridge.guildName = "";
+  if (!("characterItemMarks" in bridge)) bridge.characterItemMarks = null;
+  if (!("lastServerError" in bridge)) bridge.lastServerError = null;
   if (!bridge.marketOrderBooks || typeof bridge.marketOrderBooks !== "object")
     bridge.marketOrderBooks = Object.create(null);
   if (!Number.isSafeInteger(bridge.marketOrderBookRevision)) bridge.marketOrderBookRevision = 0;
   if (!Number.isSafeInteger(bridge.characterItemsRevision)) bridge.characterItemsRevision = 0;
+  if (!Number.isSafeInteger(bridge.characterItemMarksRevision)) bridge.characterItemMarksRevision = 0;
   if (!Number.isSafeInteger(bridge.guildBuffLevelsRevision)) bridge.guildBuffLevelsRevision = 0;
   if (!Number.isSafeInteger(bridge.guildPointSummaryRevision)) bridge.guildPointSummaryRevision = 0;
   if (!Number.isSafeInteger(bridge.guildContextRevision)) bridge.guildContextRevision = 0;
+  if (!Number.isSafeInteger(bridge.serverErrorRevision)) bridge.serverErrorRevision = 0;
   if (bridge.marketObserverActive !== true) bridge.marketObserverActive = false;
   bridge.trialHistoryContext = bridge.trialHistoryContext || {};
   bridge.pendingTrialSnapshots = bridge.pendingTrialSnapshots || [];
@@ -3483,6 +3491,162 @@ window.MwiGuildCreditVersion = "1.2.93";
     }
   };
 
+  const VALID_ITEM_HRID_PATTERN = /^\/items\/[a-z0-9_]+$/;
+  const VALID_CREDIT_HRID_PATTERN = /^\/items\/(?:green|brown|white|blue|purple|red|silver|gold)_guild_credit$/;
+  const VALID_GUILD_BUFF_HRID_PATTERN = /^\/guild_buffs\/[a-z0-9_]+$/;
+  const MAX_GUILD_EXCHANGE_BATCHES = 1_000_000;
+  const packetListeners = new Set();
+
+  function findLiveGameController(methodName) {
+    return findGameController(methodName, false) || findGameController(methodName, true);
+  }
+
+  function getPrimaryGamePageController() {
+    return (
+      findLiveGameController("handleExchangeGuildCredits") ||
+      findLiveGameController("handleBuyGuildBuff") ||
+      findLiveGameController("handleGoToMarketplace")
+    );
+  }
+
+  function isItemLockedAtZero(itemMarks, itemHrid) {
+    if (!itemMarks || typeof itemMarks !== "object" || typeof itemHrid !== "string" || !itemHrid) return false;
+    const lockRanges = itemMarks[itemHrid]?.lock;
+    if (!Array.isArray(lockRanges)) return false;
+    return lockRanges.some((range) => {
+      if (!range || typeof range !== "object") return false;
+      const min = Number(range.min);
+      const max = Number(range.max);
+      return Number.isFinite(min) && Number.isFinite(max) && min <= 0 && max >= 0;
+    });
+  }
+
+  function normalizeCharacterItemsCollection(collection) {
+    if (Array.isArray(collection)) return collection;
+    if (collection && typeof collection.values === "function" && typeof collection.get === "function") {
+      return Array.from(collection.values());
+    }
+    if (collection && typeof collection === "object") return Object.values(collection);
+    return null;
+  }
+
+  function unlockedUnenhancedInventoryCount(items, itemHrid, itemMarks) {
+    const list = normalizeCharacterItemsCollection(items);
+    if (!list) return null;
+    if (isItemLockedAtZero(itemMarks, itemHrid)) return 0;
+    let total = 0;
+    for (const item of list) {
+      if (!item || item.itemHrid !== itemHrid || item.itemLocationHrid !== "/item_locations/inventory") continue;
+      if ((Number(item.enhancementLevel) || 0) !== 0) continue;
+      const count = Number(item.count);
+      if (Number.isSafeInteger(count) && count > 0) total += count;
+    }
+    return total;
+  }
+
+  function readNumericLevelValue(record) {
+    const raw =
+      record && typeof record === "object"
+        ? (record.level ?? record.currentLevel ?? record.guildBuildingLevel ?? record.buildingLevel)
+        : record;
+    const level = Number(raw);
+    return Number.isSafeInteger(level) && level >= 0 ? level : null;
+  }
+
+  bridge.subscribePacket = function (listener) {
+    if (typeof listener !== "function") return () => {};
+    packetListeners.add(listener);
+    return () => packetListeners.delete(listener);
+  };
+
+  bridge.isItemLocked = function (itemHrid) {
+    if (typeof itemHrid !== "string" || !itemHrid) return false;
+    const node = getPrimaryGamePageController();
+    const marks = (node && node.state && node.state.characterItemMarkDict) || bridge.characterItemMarks;
+    return isItemLockedAtZero(marks, itemHrid);
+  };
+
+  bridge.getActionCapabilities = function () {
+    const exchangeNode = findLiveGameController("handleExchangeGuildCredits");
+    const buffNode = findLiveGameController("handleBuyGuildBuff");
+    const marketNode = findLiveGameController("handleGoToMarketplace");
+    return {
+      canExchangeGuildCredits: Boolean(exchangeNode),
+      canBuyGuildBuff: Boolean(buffNode),
+      canGoToMarketplace: Boolean(marketNode)
+    };
+  };
+
+  bridge.readLiveGuildState = function () {
+    const node = getPrimaryGamePageController();
+    const st = (node && node.state && typeof node.state === "object" && node.state) || null;
+    const hasReactGuild = Boolean(st && Object.hasOwn(st, "guild"));
+    const guildStatus = hasReactGuild ? (st.guild == null ? "none" : "member") : bridge.guildStatus;
+    const liveGuild = hasReactGuild ? st.guild : null;
+    const guildId = String(
+      (liveGuild && (liveGuild.id ?? liveGuild.guildID ?? liveGuild.guildId)) || bridge.guildId || ""
+    );
+    const characterItems =
+      normalizeCharacterItemsCollection(st && (st.characterItemMap || st.characterItems)) ||
+      (Array.isArray(bridge.characterItems) ? bridge.characterItems : null);
+    const characterItemMarks = (st && st.characterItemMarkDict) || bridge.characterItemMarks || null;
+    const guildBuffLevels =
+      (st && (st.characterGuildBuffDict || st.characterGuildBuffMap)) || bridge.guildBuffLevels || null;
+    return {
+      guildStatus,
+      guildId,
+      characterItems,
+      characterItemMarks,
+      guildBuffLevels,
+      capabilities: bridge.getActionCapabilities()
+    };
+  };
+
+  bridge.exchangeGuildCredits = function (itemHrid, creditItemHrid, batchCount) {
+    if (typeof itemHrid !== "string" || !VALID_ITEM_HRID_PATTERN.test(itemHrid)) return false;
+    if (typeof creditItemHrid !== "string" || !VALID_CREDIT_HRID_PATTERN.test(creditItemHrid)) return false;
+    if (!Number.isSafeInteger(batchCount) || batchCount < 1 || batchCount > MAX_GUILD_EXCHANGE_BATCHES) return false;
+    const node = findLiveGameController("handleExchangeGuildCredits");
+    if (!node) return false;
+    const marks = (node.state && node.state.characterItemMarkDict) || bridge.characterItemMarks;
+    if (isItemLockedAtZero(marks, itemHrid)) return false;
+    const rawItems =
+      (node.state && (node.state.characterItemMap || node.state.characterItems)) || bridge.characterItems;
+    const unlockedCount = unlockedUnenhancedInventoryCount(rawItems, itemHrid, marks);
+    if (unlockedCount !== null && unlockedCount <= 0) return false;
+    try {
+      // Force enhancementLevel = 0 so enhanced items can never be exchanged.
+      node.handleExchangeGuildCredits(itemHrid, 0, creditItemHrid, batchCount);
+      return true;
+    } catch (_) {
+      return false;
+    }
+  };
+
+  bridge.buyGuildBuff = function (guildBuffHrid, currentLevel) {
+    if (typeof guildBuffHrid !== "string" || !VALID_GUILD_BUFF_HRID_PATTERN.test(guildBuffHrid)) return false;
+    if (!Number.isSafeInteger(currentLevel) || currentLevel < 0 || currentLevel >= 1000) return false;
+    const node = findLiveGameController("handleBuyGuildBuff");
+    if (!node) return false;
+    const liveBuffs = node.state && (node.state.characterGuildBuffDict || node.state.characterGuildBuffMap);
+    if (liveBuffs && typeof liveBuffs === "object") {
+      const record = Array.isArray(liveBuffs)
+        ? liveBuffs.find((entry) => entry && (entry.guildBuffHrid || entry.hrid) === guildBuffHrid)
+        : Object.hasOwn(liveBuffs, guildBuffHrid)
+          ? liveBuffs[guildBuffHrid]
+          : null;
+      const liveLevel = record == null ? 0 : readNumericLevelValue(record);
+      if (liveLevel !== null && liveLevel !== currentLevel) return false;
+    }
+    try {
+      // Official client signature expects currentLevel (optimistic concurrency check), not currentLevel + 1.
+      node.handleBuyGuildBuff(guildBuffHrid, currentLevel);
+      return true;
+    } catch (_) {
+      return false;
+    }
+  };
+
   const profileReaderApi = window.MwiGuildProfileReader || page.MwiGuildProfileReader;
   const profileReader = profileReaderApi?.createReader({
     getController: () => findGameController("handleViewProfile"),
@@ -3678,6 +3842,18 @@ window.MwiGuildCreditVersion = "1.2.93";
     if (typeof bridge.onGuildContextUpdated === "function") {
       try {
         bridge.onGuildContextUpdated();
+      } catch (_) {
+        // The observer is optional and must never affect the game socket.
+      }
+    }
+  }
+
+  function publishCharacterItemMarksUpdate() {
+    bridge.characterItemMarksRevision = Math.min(Number.MAX_SAFE_INTEGER, bridge.characterItemMarksRevision + 1);
+    scheduleBridgeDiagnostics();
+    if (typeof bridge.onCharacterItemMarksUpdated === "function") {
+      try {
+        bridge.onCharacterItemMarksUpdated();
       } catch (_) {
         // The observer is optional and must never affect the game socket.
       }
@@ -3981,8 +4157,27 @@ window.MwiGuildCreditVersion = "1.2.93";
     diagnostics.lastMessageAt = Date.now();
     try {
       const message = JSON.parse(rawMessage);
-      diagnostics.lastMessageType = String((message && message.type) || "");
+      const messageType = String((message && message.type) || "");
+      diagnostics.lastMessageType = messageType;
       keepMarketData(message, "websocket");
+      if (message && typeof message === "object") {
+        if (
+          message.characterItemMarkDict &&
+          typeof message.characterItemMarkDict === "object" &&
+          !Array.isArray(message.characterItemMarkDict)
+        ) {
+          bridge.characterItemMarks = message.characterItemMarkDict;
+          publishCharacterItemMarksUpdate();
+        } else if (messageType === "character_item_marks_updated" && typeof message.itemHrid === "string") {
+          const nextMarks = { ...(bridge.characterItemMarks || {}) };
+          if (message.marks && typeof message.marks === "object") nextMarks[message.itemHrid] = message.marks;
+          else if (message.characterItemMark && typeof message.characterItemMark === "object")
+            nextMarks[message.itemHrid] = message.characterItemMark;
+          else delete nextMarks[message.itemHrid];
+          bridge.characterItemMarks = nextMarks;
+          publishCharacterItemMarksUpdate();
+        }
+      }
       // All fields read by keepGuildData contain one of these markers. This
       // conservative raw-text gate also accepts unknown message types/nesting.
       // Escaped keys take the full path so JSON Unicode escapes cannot hide data.
@@ -4010,6 +4205,30 @@ window.MwiGuildCreditVersion = "1.2.93";
             bridge.onTrialStatsUpdated();
           } catch (_) {
             // The observer is optional and must never affect the game socket.
+          }
+        }
+      }
+      if (messageType === "error") {
+        bridge.serverErrorRevision = Math.min(Number.MAX_SAFE_INTEGER, bridge.serverErrorRevision + 1);
+        bridge.lastServerError = {
+          message: String((message && (message.message || message.error || message.errorMessage)) || ""),
+          receivedAt: Date.now(),
+          raw: message
+        };
+        if (typeof bridge.onServerError === "function") {
+          try {
+            bridge.onServerError(bridge.lastServerError);
+          } catch (_) {
+            // The observer is optional and must never affect the game socket.
+          }
+        }
+      }
+      if (packetListeners.size > 0 && messageType) {
+        for (const listener of Array.from(packetListeners)) {
+          try {
+            listener(messageType, message);
+          } catch (_) {
+            // Packet observers must never disrupt socket processing.
           }
         }
       }
@@ -4328,6 +4547,7 @@ window.MwiGuildCreditVersion = "1.2.93";
     }
     guildPointSubtrees.clear();
     guildPointNodes.clear();
+    packetListeners.clear();
     bridge.cancelPurchasePrefill();
     bridge.cancelGuildCreditNavigation();
     bridge.disposeProfileTooltips();
@@ -5740,6 +5960,33 @@ window.MwiGuildCreditVersion = "1.2.93";
       guideBlockedHint: "請先補齊：{items}",
       guideUpgradeShrine: "材料已齊，可以升級神龕",
       guideUpgradeShrineHint: "請前往升級：{shrines}",
+      shrineStepIdle: "步進執行已待命",
+      shrineStepLoading: "讀取資料中…",
+      shrineStepNoGuild: "未加入公會",
+      shrineStepNoPlans: "暫無升級計劃",
+      shrineStepComplete: "計劃已全部完成",
+      shrineStepAboveCap: "已達公會神龕上限",
+      shrineStepExchange: "兌換 {credits} {credit}（耗 {items} {item}）",
+      shrineStepBuyMarket: "去市場購買 {items} {item}",
+      shrineStepBuyBuff: "升 {shrine} Lv{from}→{to}（餘 {remaining} 步）",
+      shrineStepExchanging: "兌換中…",
+      shrineStepUpgrading: "升級中…",
+      shrineStepBlocked: "暫不可執行",
+      shrineStepReset: "取消",
+      shrineStepMarketOpened: "已跳轉市場預填 {items} {item}，購買後可繼續步進兌換。",
+      shrineStepMarketEnhancedOnly: "背包中僅有已強化物品（不參與兌換），需購買未強化 +0 材料。",
+      shrineStepBlockedLocked: "{item} 已鎖定，請先解鎖後再兌換。",
+      shrineStepBlockedTokenReserve: "公會代幣不足（需保留 {reserve} 枚用於神龕升級，當前可用 {owned} 枚）。",
+      shrineStepBlockedTokenShortfall: "公會代幣不足（需至少 {needed} 枚，當前 {owned} 枚）。",
+      shrineStepBlockedNoMaterial: "暫無 {credit} 的可用兌換方案，請先重新整理市場快照。",
+      shrineStepBlockedBlocker: "缺少非信用點材料：{items}。",
+      shrineStepBlockedBuffUnknown: "尚未讀取當前神龕等級，請等待同步。",
+      shrineStepBlockedCapUnknown: "尚未讀取公會神龕建築上限，請先同步公會資訊。",
+      shrineStepBlockedUnavailable: "當前遊戲頁面暫不支援該操作。",
+      shrineStepTimeout: "等待遊戲回包超時，已中止，請核對庫存或等級後重試。",
+      shrineStepServerError: "伺服器拒絕操作：{message}",
+      shrineStepServerErrorGeneric: "伺服器拒絕了本次操作，已中止步進。",
+      shrineStepDispatchFailed: "無法傳送原生遊戲指令，請重新整理狀態後重試。",
       nativeGuildShopTab: "商店",
       waitingUpgradeRules: "等待神龕升級資料...",
       author: "作者：柆雨",
@@ -6604,6 +6851,34 @@ window.MwiGuildCreditVersion = "1.2.93";
       guideBlockedHint: "Fill these first: {items}",
       guideUpgradeShrine: "Materials are ready; upgrade the shrine",
       guideUpgradeShrineHint: "Upgrade: {shrines}",
+      shrineStepIdle: "Stepper ready",
+      shrineStepLoading: "Loading data…",
+      shrineStepNoGuild: "Not in a guild",
+      shrineStepNoPlans: "No upgrade plans",
+      shrineStepComplete: "Plan complete",
+      shrineStepAboveCap: "At guild shrine cap",
+      shrineStepExchange: "Exchange {credits} {credit} (-{items} {item})",
+      shrineStepBuyMarket: "Buy {items} {item} in market",
+      shrineStepBuyBuff: "Upgrade {shrine} Lv{from}→{to} ({remaining} left)",
+      shrineStepExchanging: "Exchanging…",
+      shrineStepUpgrading: "Upgrading…",
+      shrineStepBlocked: "Blocked",
+      shrineStepReset: "Reset",
+      shrineStepMarketOpened: "Opened market with {items} {item} prefilled; continue stepping after buying.",
+      shrineStepMarketEnhancedOnly: "Only enhanced items are in inventory; buy unenhanced +0 materials.",
+      shrineStepBlockedLocked: "{item} is locked; unlock it before exchanging.",
+      shrineStepBlockedTokenReserve:
+        "Not enough guild tokens (must keep {reserve} for shrine upgrades; owned {owned}).",
+      shrineStepBlockedTokenShortfall: "Not enough guild tokens (need {needed}; owned {owned}).",
+      shrineStepBlockedNoMaterial: "No exchange plan available for {credit}; refresh market snapshot.",
+      shrineStepBlockedBlocker: "Missing required materials: {items}.",
+      shrineStepBlockedBuffUnknown: "Current shrine buff levels not yet loaded.",
+      shrineStepBlockedCapUnknown: "Guild shrine building cap not yet loaded.",
+      shrineStepBlockedUnavailable: "Game action handler unavailable on this page.",
+      shrineStepTimeout: "Timed out waiting for game response; verify state and retry.",
+      shrineStepServerError: "Server rejected action: {message}",
+      shrineStepServerErrorGeneric: "Server rejected the action; stepper stopped.",
+      shrineStepDispatchFailed: "Could not send native game command; retry.",
       nativeGuildShopTab: "Shop",
       waitingUpgradeRules: "Waiting for shrine upgrade data...",
       author: "Author: 柆雨",
@@ -8905,11 +9180,25 @@ window.MwiGuildCreditVersion = "1.2.93";
     };
   }
 
-  function inventoryCountForItem(characterItems, itemHrid) {
+  function isItemLockedAtZero(characterItemMarks, itemHrid) {
+    if (!characterItemMarks || typeof characterItemMarks !== "object" || !itemHrid) return false;
+    const lockRanges = characterItemMarks[itemHrid]?.lock;
+    if (!Array.isArray(lockRanges)) return false;
+    return lockRanges.some((range) => {
+      if (!range || typeof range !== "object") return false;
+      const min = Number(range.min);
+      const max = Number(range.max);
+      return Number.isFinite(min) && Number.isFinite(max) && min <= 0 && max >= 0;
+    });
+  }
+
+  function inventoryCountForItem(characterItems, itemHrid, characterItemMarks = null) {
     if (!Array.isArray(characterItems) || !itemHrid) return null;
+    if (isItemLockedAtZero(characterItemMarks, itemHrid)) return 0;
     let total = 0;
     for (const item of characterItems) {
       if (!item || item.itemHrid !== itemHrid || item.itemLocationHrid !== "/item_locations/inventory") continue;
+      if ((Number(item.enhancementLevel) || 0) !== 0) continue;
       const count = nonNegativeInteger(item.count);
       if (count !== null) total += count;
     }
@@ -9029,7 +9318,7 @@ window.MwiGuildCreditVersion = "1.2.93";
         ? Math.floor(modalMaxTargetQuantity / matchedCredit.creditCount)
         : null;
     const ownedItems = matchedCredit
-      ? inventoryCountForItem(settings.characterItems, matchedCredit.recommendedItemHrid)
+      ? inventoryCountForItem(settings.characterItems, matchedCredit.recommendedItemHrid, settings.characterItemMarks)
       : null;
     const inventoryMaxBatches =
       matchedCredit && ownedItems !== null && matchedCredit.itemCount > 0
@@ -9064,7 +9353,880 @@ window.MwiGuildCreditVersion = "1.2.93";
     return { ...result, status: "upgrade_shrine" };
   }
 
-  return { deriveShrineGuide, inventoryCountForItem };
+  return { deriveShrineGuide, inventoryCountForItem, isItemLockedAtZero };
+});
+
+
+// SOURCE: src/action-stepper.js
+(function (root, factory) {
+  const api = factory();
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  root.MwiGuildActionStepper = api;
+})(typeof globalThis !== "undefined" ? globalThis : this, function () {
+  "use strict";
+
+  const MAX_EXCHANGE_BATCH_COUNT = 1_000_000;
+  const ACTION_TIMEOUT_MS = 3000;
+  const POLL_INTERVAL_MS = 80;
+  const GUILD_TOKEN_HRID = "/items/guild_token";
+  const INVENTORY_LOCATION = "/item_locations/inventory";
+
+  function positiveInteger(value) {
+    const number = Number(value);
+    return Number.isSafeInteger(number) && number > 0 ? number : null;
+  }
+
+  function nonNegativeInteger(value) {
+    if (value === null || value === undefined || value === "") return null;
+    const number = Number(value);
+    return Number.isSafeInteger(number) && number >= 0 ? number : null;
+  }
+
+  function nonNegativeNumber(value) {
+    const number = Number(value);
+    return Number.isFinite(number) && number >= 0 ? number : 0;
+  }
+
+  function isItemLockedAtZero(characterItemMarks, itemHrid) {
+    if (!characterItemMarks || typeof characterItemMarks !== "object" || typeof itemHrid !== "string" || !itemHrid)
+      return false;
+    const lockRanges = characterItemMarks[itemHrid]?.lock;
+    if (!Array.isArray(lockRanges)) return false;
+    return lockRanges.some((range) => {
+      if (!range || typeof range !== "object") return false;
+      const min = Number(range.min);
+      const max = Number(range.max);
+      return Number.isFinite(min) && Number.isFinite(max) && min <= 0 && max >= 0;
+    });
+  }
+
+  function unlockedUnenhancedCount(characterItems, itemHrid, characterItemMarks = null) {
+    if (!Array.isArray(characterItems) || typeof itemHrid !== "string" || !itemHrid) return null;
+    if (isItemLockedAtZero(characterItemMarks, itemHrid)) return 0;
+    let total = 0;
+    for (const item of characterItems) {
+      if (!item || item.itemHrid !== itemHrid || item.itemLocationHrid !== INVENTORY_LOCATION) continue;
+      if ((Number(item.enhancementLevel) || 0) !== 0) continue;
+      const count = nonNegativeInteger(item.count);
+      if (count !== null) total += count;
+    }
+    return total;
+  }
+
+  function hasEnhancedOnlyInInventory(characterItems, itemHrid) {
+    if (!Array.isArray(characterItems) || typeof itemHrid !== "string" || !itemHrid) return false;
+    let hasZero = false;
+    let hasEnhanced = false;
+    for (const item of characterItems) {
+      if (!item || item.itemHrid !== itemHrid || item.itemLocationHrid !== INVENTORY_LOCATION) continue;
+      const count = nonNegativeInteger(item.count);
+      if (!count) continue;
+      if ((Number(item.enhancementLevel) || 0) === 0) hasZero = true;
+      else hasEnhanced = true;
+    }
+    return !hasZero && hasEnhanced;
+  }
+
+  function readNumericLevel(record) {
+    const raw =
+      record && typeof record === "object"
+        ? (record.level ?? record.currentLevel ?? record.guildBuildingLevel ?? record.buildingLevel)
+        : record;
+    return nonNegativeInteger(raw);
+  }
+
+  function readBuffLevel(guildBuffLevels, guildBuffHrid) {
+    if (!guildBuffLevels || typeof guildBuffLevels !== "object" || !guildBuffHrid) return null;
+    const stored = Array.isArray(guildBuffLevels)
+      ? guildBuffLevels.find((entry) => entry && (entry.guildBuffHrid || entry.hrid) === guildBuffHrid)
+      : Object.hasOwn(guildBuffLevels, guildBuffHrid)
+        ? guildBuffLevels[guildBuffHrid]
+        : null;
+    if (stored === null || stored === undefined) return 0;
+    return readNumericLevel(stored) ?? 0;
+  }
+
+  function normalizeCreditStep(row, materialPlan) {
+    if (!row || !row.itemHrid) return null;
+    const remainingMissing = Math.ceil(nonNegativeNumber(row.remainingMissing ?? row.missing));
+    const automaticExchange = row.guildTokenExchange ? null : row.autoGuildTokenExchange;
+    const hasAutomaticExchange = Boolean(
+      automaticExchange &&
+      positiveInteger(automaticExchange.batches) &&
+      positiveInteger(automaticExchange.spentGuildTokens) &&
+      positiveInteger(automaticExchange.actualCredits)
+    );
+    if (remainingMissing <= 0 && !hasAutomaticExchange) return null;
+    const materialStep = materialPlan
+      ? (() => {
+          const itemCount = positiveInteger(materialPlan.itemCount) || 0;
+          const creditCount = positiveInteger(materialPlan.creditCount) || 0;
+          const missingForMaterial =
+            remainingMissing > 0 ? remainingMissing : Math.ceil(nonNegativeNumber(row.missing));
+          const batches =
+            positiveInteger(materialPlan.batches) || (creditCount ? Math.ceil(missingForMaterial / creditCount) : 0);
+          return {
+            creditItemHrid: row.itemHrid,
+            remainingMissing: missingForMaterial,
+            method: "market_item",
+            recommendedItemHrid: materialPlan.itemHrid || null,
+            batches,
+            requiredItems: positiveInteger(materialPlan.requiredItems) || batches * itemCount,
+            actualCredits: positiveInteger(materialPlan.actualCredits) || batches * creditCount,
+            itemCount,
+            creditCount
+          };
+        })()
+      : null;
+    if (row.guildTokenExchange || hasAutomaticExchange) {
+      const exchange = row.guildTokenExchange || automaticExchange;
+      return {
+        creditItemHrid: row.itemHrid,
+        remainingMissing: hasAutomaticExchange ? Math.ceil(nonNegativeNumber(row.missing)) : remainingMissing,
+        method: "guild_token",
+        manualTokenMode: Boolean(row.guildTokenExchange),
+        recommendedItemHrid: GUILD_TOKEN_HRID,
+        batches: positiveInteger(exchange.batches) || 0,
+        requiredItems: positiveInteger(exchange.requiredGuildTokens) || positiveInteger(exchange.spentGuildTokens) || 0,
+        actualCredits: positiveInteger(exchange.actualCredits) || 0,
+        itemCount: positiveInteger(exchange.guildTokenCount) || 0,
+        creditCount: positiveInteger(exchange.creditCount) || 0,
+        fallbackMaterialStep: row.guildTokenExchange ? null : materialStep
+      };
+    }
+    if (!materialStep || !materialStep.recommendedItemHrid || !materialStep.itemCount || !materialStep.creditCount) {
+      return {
+        creditItemHrid: row.itemHrid,
+        remainingMissing,
+        method: "unavailable",
+        recommendedItemHrid: null,
+        batches: 0,
+        requiredItems: 0,
+        actualCredits: 0,
+        itemCount: 0,
+        creditCount: 0,
+        fallbackMaterialStep: null
+      };
+    }
+    return { ...materialStep, manualTokenMode: false, fallbackMaterialStep: null };
+  }
+
+  function reconcileShrineEstimateWithLiveInventory(estimate, characterItems, characterItemMarks = null) {
+    if (!estimate || !Array.isArray(estimate.rows) || !Array.isArray(characterItems)) return estimate;
+    let changed = false;
+    const rows = estimate.rows.map((row) => {
+      if (!row || typeof row.itemHrid !== "string") return row;
+      const liveOwned = unlockedUnenhancedCount(characterItems, row.itemHrid, characterItemMarks);
+      if (liveOwned === null) return row;
+      const prevOwned = nonNegativeInteger(row.owned) ?? 0;
+      if (liveOwned === prevOwned) return row;
+      changed = true;
+      const required = Math.max(0, Math.ceil(nonNegativeNumber(row.required)));
+      const nextMissing = Math.max(0, required - liveOwned);
+      const nextRow = { ...row, owned: liveOwned, missing: nextMissing };
+      if (row.guildTokenExchange) {
+        const creditCount = positiveInteger(row.guildTokenExchange.creditCount) || 1;
+        const guildTokenCount = positiveInteger(row.guildTokenExchange.guildTokenCount) || 1;
+        const batches = nextMissing > 0 ? Math.ceil(nextMissing / creditCount) : 0;
+        nextRow.guildTokenExchange =
+          batches > 0
+            ? {
+                ...row.guildTokenExchange,
+                batches,
+                actualCredits: batches * creditCount,
+                requiredGuildTokens: batches * guildTokenCount
+              }
+            : null;
+      }
+      if (row.autoGuildTokenExchange) {
+        const creditCount = positiveInteger(row.autoGuildTokenExchange.creditCount) || 1;
+        const guildTokenCount = positiveInteger(row.autoGuildTokenExchange.guildTokenCount) || 1;
+        const prevBatches = positiveInteger(row.autoGuildTokenExchange.batches) || 0;
+        const neededBatches = nextMissing > 0 ? Math.ceil(nextMissing / creditCount) : 0;
+        const batches = Math.min(prevBatches, neededBatches);
+        nextRow.autoGuildTokenExchange =
+          batches > 0
+            ? {
+                ...row.autoGuildTokenExchange,
+                batches,
+                actualCredits: batches * creditCount,
+                coveredCredits: Math.min(nextMissing, batches * creditCount),
+                spentGuildTokens: batches * guildTokenCount
+              }
+            : null;
+      }
+      if ("remainingMissing" in row) {
+        const autoCovered = nextRow.autoGuildTokenExchange
+          ? nonNegativeNumber(nextRow.autoGuildTokenExchange.coveredCredits)
+          : 0;
+        nextRow.remainingMissing = Math.max(0, nextMissing - autoCovered);
+      }
+      return nextRow;
+    });
+    return changed ? { ...estimate, rows } : estimate;
+  }
+
+  function planShrineStep(snapshot, runtime = {}) {
+    const data = snapshot && typeof snapshot === "object" ? snapshot : {};
+    const pending = runtime.pending || null;
+    const notice = runtime.notice || null;
+    const caps = data.capabilities || {};
+    const plans = (Array.isArray(data.plans) ? data.plans : [])
+      .filter((plan) => plan && typeof plan.guildBuffHrid === "string" && positiveInteger(plan.targetLevel))
+      .map((plan) => ({
+        guildBuffHrid: plan.guildBuffHrid,
+        shrineHrid: String(plan.shrineHrid || ""),
+        domain: plan.domain === "combat" ? "combat" : "life",
+        label: String(plan.label || plan.guildBuffHrid),
+        currentLevel: Math.max(0, Math.floor(Number(plan.currentLevel) || 0)),
+        targetLevel: positiveInteger(plan.targetLevel),
+        cap: nonNegativeInteger(plan.cap)
+      }));
+
+    if (pending) {
+      return {
+        visible: true,
+        phase: "pending",
+        inFlight: true,
+        canExecute: false,
+        canReset: true,
+        pendingKind: pending.kind,
+        nextStep: null,
+        blockReason: "",
+        blockData: null,
+        notice
+      };
+    }
+    if (data.guildStatus === "none") {
+      return {
+        visible: plans.length > 0 || Boolean(notice),
+        phase: "no_guild",
+        inFlight: false,
+        canExecute: false,
+        canReset: Boolean(notice),
+        nextStep: null,
+        blockReason: "no_guild",
+        blockData: null,
+        notice
+      };
+    }
+    if (!plans.length) {
+      return {
+        visible: Boolean(notice),
+        phase: "no_plans",
+        inFlight: false,
+        canExecute: false,
+        canReset: Boolean(notice),
+        nextStep: null,
+        blockReason: "",
+        blockData: null,
+        notice
+      };
+    }
+    const targetPlans = plans.filter((plan) => plan.currentLevel < plan.targetLevel);
+    if (!targetPlans.length) {
+      return {
+        visible: true,
+        phase: "complete",
+        inFlight: false,
+        canExecute: false,
+        canReset: Boolean(notice),
+        nextStep: null,
+        blockReason: "",
+        blockData: null,
+        notice
+      };
+    }
+    if (
+      targetPlans.every((plan) => plan.cap !== null && plan.currentLevel >= plan.cap && plan.targetLevel > plan.cap)
+    ) {
+      return {
+        visible: true,
+        phase: "above_cap",
+        inFlight: false,
+        canExecute: false,
+        canReset: Boolean(notice),
+        nextStep: null,
+        blockReason: "above_cap",
+        blockData: null,
+        notice
+      };
+    }
+    if (!data.estimate || !Array.isArray(data.estimate.rows) || !Array.isArray(data.characterItems)) {
+      return {
+        visible: true,
+        phase: "loading",
+        inFlight: false,
+        canExecute: false,
+        canReset: Boolean(notice),
+        nextStep: null,
+        blockReason: "loading",
+        blockData: null,
+        notice
+      };
+    }
+
+    const creditOrder = Array.isArray(data.creditOrder) ? data.creditOrder : [];
+    const creditIndex = new Map(creditOrder.map((hrid, index) => [hrid, index]));
+    const creditSet = new Set(creditOrder);
+    const materialPlans =
+      data.creditMaterialPlans && typeof data.creditMaterialPlans === "object" ? data.creditMaterialPlans : {};
+    const missingCredits = data.estimate.rows
+      .filter((row) => creditSet.has(row && row.itemHrid))
+      .map((row) => normalizeCreditStep(row, materialPlans[row.itemHrid]))
+      .filter(Boolean)
+      .sort(
+        (left, right) =>
+          (creditIndex.get(left.creditItemHrid) ?? Number.MAX_SAFE_INTEGER) -
+          (creditIndex.get(right.creditItemHrid) ?? Number.MAX_SAFE_INTEGER)
+      );
+    const guildTokenRow = data.estimate.rows.find((row) => row && row.itemHrid === GUILD_TOKEN_HRID);
+    const shrineRequiredTokens = Math.max(0, Math.floor(Number(guildTokenRow && guildTokenRow.shrineRequired) || 0));
+    const marks = data.characterItemMarks || null;
+
+    const upgradablePlans = targetPlans.filter(
+      (plan) => plan.cap !== null && plan.currentLevel < plan.cap && plan.currentLevel < plan.targetLevel
+    );
+    const remainingUpgradeSteps = upgradablePlans.reduce(
+      (sum, plan) => sum + Math.max(0, Math.min(plan.targetLevel, plan.cap) - plan.currentLevel),
+      0
+    );
+    const remainingCreditSteps = missingCredits.reduce(
+      (sum, step) => sum + Math.max(1, Math.ceil((step.batches || 1) / MAX_EXCHANGE_BATCH_COUNT)),
+      0
+    );
+
+    // Phase A: Exchange missing guild credits one color at a time in CREDIT_TYPES order.
+    if (missingCredits.length > 0) {
+      const creditStep = missingCredits[0];
+      const evaluateMaterialStep = (step) => {
+        if (!step || !step.recommendedItemHrid || !step.itemCount || !step.creditCount) {
+          return {
+            visible: true,
+            phase: "blocked",
+            inFlight: false,
+            canExecute: false,
+            canReset: Boolean(notice),
+            nextStep: null,
+            blockReason: "no_material_plan",
+            blockData: { creditItemHrid: creditStep.creditItemHrid },
+            notice
+          };
+        }
+        const itemHrid = step.recommendedItemHrid;
+        if (isItemLockedAtZero(marks, itemHrid)) {
+          return {
+            visible: true,
+            phase: "blocked",
+            inFlight: false,
+            canExecute: false,
+            canReset: Boolean(notice),
+            nextStep: null,
+            blockReason: "item_locked",
+            blockData: { itemHrid, creditItemHrid: step.creditItemHrid },
+            notice
+          };
+        }
+        const owned = unlockedUnenhancedCount(data.characterItems, itemHrid, marks) || 0;
+        const convertibleBatches = Math.floor(owned / step.itemCount);
+        const batchCount = Math.min(step.batches, convertibleBatches, MAX_EXCHANGE_BATCH_COUNT);
+        if (batchCount >= 1) {
+          if (caps.canExchangeGuildCredits === false) {
+            return {
+              visible: true,
+              phase: "blocked",
+              inFlight: false,
+              canExecute: false,
+              canReset: Boolean(notice),
+              nextStep: null,
+              blockReason: "capability_unavailable",
+              blockData: null,
+              notice
+            };
+          }
+          return {
+            visible: true,
+            phase: "exchange_credit",
+            inFlight: false,
+            canExecute: true,
+            canReset: Boolean(notice),
+            nextStep: {
+              kind: "exchange_credit",
+              method: "market_item",
+              itemHrid,
+              creditItemHrid: step.creditItemHrid,
+              batchCount,
+              spendItems: batchCount * step.itemCount,
+              gainCredits: batchCount * step.creditCount,
+              totalBatches: step.batches,
+              isPartial: batchCount < step.batches,
+              remainingSteps: remainingCreditSteps + remainingUpgradeSteps
+            },
+            blockReason: "",
+            blockData: null,
+            notice
+          };
+        }
+        // Insufficient unlocked +0 material in inventory: degrade to marketplace navigation + prefill.
+        const buyQuantity = Math.max(1, step.requiredItems - owned);
+        return {
+          visible: true,
+          phase: "open_market",
+          inFlight: false,
+          canExecute: caps.canGoToMarketplace !== false,
+          canReset: Boolean(notice),
+          nextStep: {
+            kind: "open_market",
+            itemHrid,
+            creditItemHrid: step.creditItemHrid,
+            buyQuantity,
+            missingCredits: step.remainingMissing,
+            hasEnhancedOnly: hasEnhancedOnlyInInventory(data.characterItems, itemHrid)
+          },
+          blockReason: "",
+          blockData: null,
+          notice
+        };
+      };
+
+      if (creditStep.method === "guild_token") {
+        const tokenLocked = isItemLockedAtZero(marks, GUILD_TOKEN_HRID);
+        if (tokenLocked) {
+          if (!creditStep.manualTokenMode && creditStep.fallbackMaterialStep) {
+            return evaluateMaterialStep(creditStep.fallbackMaterialStep);
+          }
+          return {
+            visible: true,
+            phase: "blocked",
+            inFlight: false,
+            canExecute: false,
+            canReset: Boolean(notice),
+            nextStep: null,
+            blockReason: "item_locked",
+            blockData: { itemHrid: GUILD_TOKEN_HRID, creditItemHrid: creditStep.creditItemHrid },
+            notice
+          };
+        }
+        const unlockedTokens = unlockedUnenhancedCount(data.characterItems, GUILD_TOKEN_HRID, marks) || 0;
+        const spendableTokens = Math.max(0, unlockedTokens - shrineRequiredTokens);
+        const convertibleBatches = creditStep.itemCount > 0 ? Math.floor(spendableTokens / creditStep.itemCount) : 0;
+        const batchCount = Math.min(creditStep.batches, convertibleBatches, MAX_EXCHANGE_BATCH_COUNT);
+        if (batchCount >= 1) {
+          if (caps.canExchangeGuildCredits === false) {
+            return {
+              visible: true,
+              phase: "blocked",
+              inFlight: false,
+              canExecute: false,
+              canReset: Boolean(notice),
+              nextStep: null,
+              blockReason: "capability_unavailable",
+              blockData: null,
+              notice
+            };
+          }
+          return {
+            visible: true,
+            phase: "exchange_credit",
+            inFlight: false,
+            canExecute: true,
+            canReset: Boolean(notice),
+            nextStep: {
+              kind: "exchange_credit",
+              method: "guild_token",
+              itemHrid: GUILD_TOKEN_HRID,
+              creditItemHrid: creditStep.creditItemHrid,
+              batchCount,
+              spendItems: batchCount * creditStep.itemCount,
+              gainCredits: batchCount * creditStep.creditCount,
+              totalBatches: creditStep.batches,
+              isPartial: batchCount < creditStep.batches,
+              remainingSteps: remainingCreditSteps + remainingUpgradeSteps
+            },
+            blockReason: "",
+            blockData: null,
+            notice
+          };
+        }
+        if (!creditStep.manualTokenMode && creditStep.fallbackMaterialStep) {
+          return evaluateMaterialStep(creditStep.fallbackMaterialStep);
+        }
+        return {
+          visible: true,
+          phase: "blocked",
+          inFlight: false,
+          canExecute: false,
+          canReset: Boolean(notice),
+          nextStep: null,
+          blockReason: shrineRequiredTokens > 0 ? "token_reserve" : "token_shortfall",
+          blockData: {
+            reserve: shrineRequiredTokens,
+            owned: unlockedTokens,
+            needed: creditStep.itemCount
+          },
+          notice
+        };
+      }
+
+      if (creditStep.method === "market_item") return evaluateMaterialStep(creditStep);
+      return {
+        visible: true,
+        phase: "blocked",
+        inFlight: false,
+        canExecute: false,
+        canReset: Boolean(notice),
+        nextStep: null,
+        blockReason: "no_material_plan",
+        blockData: { creditItemHrid: creditStep.creditItemHrid },
+        notice
+      };
+    }
+
+    // Check non-credit blockers (e.g. missing guild tokens for shrine upgrades).
+    const blockers = data.estimate.rows
+      .filter(
+        (row) => row && !creditSet.has(row.itemHrid) && nonNegativeNumber(row.remainingMissing ?? row.missing) > 0
+      )
+      .map((row) => ({
+        itemHrid: row.itemHrid,
+        missing: Math.ceil(nonNegativeNumber(row.remainingMissing ?? row.missing))
+      }));
+    if (blockers.length > 0) {
+      return {
+        visible: true,
+        phase: "blocked",
+        inFlight: false,
+        canExecute: false,
+        canReset: Boolean(notice),
+        nextStep: null,
+        blockReason: "missing_blocker",
+        blockData: { blockers },
+        notice
+      };
+    }
+    if (shrineRequiredTokens > 0) {
+      if (isItemLockedAtZero(marks, GUILD_TOKEN_HRID)) {
+        return {
+          visible: true,
+          phase: "blocked",
+          inFlight: false,
+          canExecute: false,
+          canReset: Boolean(notice),
+          nextStep: null,
+          blockReason: "item_locked",
+          blockData: { itemHrid: GUILD_TOKEN_HRID },
+          notice
+        };
+      }
+      const unlockedTokens = unlockedUnenhancedCount(data.characterItems, GUILD_TOKEN_HRID, marks) || 0;
+      if (unlockedTokens < shrineRequiredTokens) {
+        return {
+          visible: true,
+          phase: "blocked",
+          inFlight: false,
+          canExecute: false,
+          canReset: Boolean(notice),
+          nextStep: null,
+          blockReason: "missing_blocker",
+          blockData: { blockers: [{ itemHrid: GUILD_TOKEN_HRID, missing: shrineRequiredTokens - unlockedTokens }] },
+          notice
+        };
+      }
+    }
+
+    // Phase B: Upgrade shrines one level per click in targetPlans order.
+    if (data.guildBuffLevelsKnown === false) {
+      return {
+        visible: true,
+        phase: "blocked",
+        inFlight: false,
+        canExecute: false,
+        canReset: Boolean(notice),
+        nextStep: null,
+        blockReason: "buff_levels_unknown",
+        blockData: null,
+        notice
+      };
+    }
+    if (!upgradablePlans.length) {
+      const unknownCap = targetPlans.some((plan) => plan.cap === null);
+      return {
+        visible: true,
+        phase: unknownCap ? "blocked" : "above_cap",
+        inFlight: false,
+        canExecute: false,
+        canReset: Boolean(notice),
+        nextStep: null,
+        blockReason: unknownCap ? "cap_unknown" : "above_cap",
+        blockData: null,
+        notice
+      };
+    }
+    if (caps.canBuyGuildBuff === false) {
+      return {
+        visible: true,
+        phase: "blocked",
+        inFlight: false,
+        canExecute: false,
+        canReset: Boolean(notice),
+        nextStep: null,
+        blockReason: "capability_unavailable",
+        blockData: null,
+        notice
+      };
+    }
+    const nextPlan = upgradablePlans[0];
+    return {
+      visible: true,
+      phase: "buy_buff",
+      inFlight: false,
+      canExecute: true,
+      canReset: Boolean(notice),
+      nextStep: {
+        kind: "buy_buff",
+        guildBuffHrid: nextPlan.guildBuffHrid,
+        label: nextPlan.label,
+        currentLevel: nextPlan.currentLevel,
+        nextLevel: nextPlan.currentLevel + 1,
+        targetLevel: nextPlan.targetLevel,
+        cap: nextPlan.cap,
+        remainingSteps: remainingUpgradeSteps
+      },
+      blockReason: "",
+      blockData: null,
+      notice
+    };
+  }
+
+  function createShrineStepperController(deps = {}) {
+    const getSnapshot = deps.getSnapshot;
+    const exchangeGuildCredits = deps.exchangeGuildCredits;
+    const buyGuildBuff = deps.buyGuildBuff;
+    const openMarketplace = deps.openMarketplace;
+    const subscribePacket = typeof deps.subscribePacket === "function" ? deps.subscribePacket : () => () => {};
+    const onChange = typeof deps.onChange === "function" ? deps.onChange : () => {};
+    const onConfirmed = typeof deps.onConfirmed === "function" ? deps.onConfirmed : () => {};
+    const setTimer = deps.setTimeout || ((fn, ms) => setTimeout(fn, ms));
+    const clearTimer = deps.clearTimeout || ((id) => clearTimeout(id));
+    const setPoll = deps.setInterval || ((fn, ms) => setInterval(fn, ms));
+    const clearPoll = deps.clearInterval || ((id) => clearInterval(id));
+    const nowFn = deps.now || (() => Date.now());
+    const timeoutMs = positiveInteger(deps.timeoutMs) || ACTION_TIMEOUT_MS;
+    const pollMs = positiveInteger(deps.pollMs) || POLL_INTERVAL_MS;
+
+    let destroyed = false;
+    let pending = null;
+    let notice = null;
+    let timeoutId = 0;
+    let pollId = 0;
+
+    function clearPending() {
+      pending = null;
+      if (timeoutId) {
+        clearTimer(timeoutId);
+        timeoutId = 0;
+      }
+      if (pollId) {
+        clearPoll(pollId);
+        pollId = 0;
+      }
+    }
+
+    function getView(snapshotOverride = null) {
+      const snap = snapshotOverride || (typeof getSnapshot === "function" ? getSnapshot() : null);
+      return planShrineStep(snap, { pending, notice });
+    }
+
+    function checkConfirmation(snap) {
+      if (!pending || !snap) return false;
+      if (pending.kind === "exchange_credit") {
+        const afterCredit = unlockedUnenhancedCount(snap.characterItems, pending.step.creditItemHrid, null);
+        const afterItem = unlockedUnenhancedCount(snap.characterItems, pending.step.itemHrid, snap.characterItemMarks);
+        const creditIncreased =
+          afterCredit !== null && pending.beforeCreditCount !== null && afterCredit > pending.beforeCreditCount;
+        const itemDecreased =
+          afterItem !== null && pending.beforeItemCount !== null && afterItem < pending.beforeItemCount;
+        if (!creditIncreased && !itemDecreased) return false;
+        clearPending();
+        notice = null;
+        return true;
+      }
+      if (pending.kind === "buy_buff") {
+        const plan = Array.isArray(snap.plans)
+          ? snap.plans.find((entry) => entry && entry.guildBuffHrid === pending.step.guildBuffHrid)
+          : null;
+        const liveLevel =
+          snap.guildBuffLevels != null
+            ? readBuffLevel(snap.guildBuffLevels, pending.step.guildBuffHrid)
+            : plan
+              ? nonNegativeInteger(plan.currentLevel)
+              : null;
+        if (liveLevel === null || liveLevel < pending.beforeLevel + 1) return false;
+        clearPending();
+        notice = null;
+        return true;
+      }
+      return false;
+    }
+
+    function sync(snapshotOverride = null) {
+      if (destroyed) return false;
+      const snap = snapshotOverride || (typeof getSnapshot === "function" ? getSnapshot() : null);
+      const changed = checkConfirmation(snap);
+      if (changed) {
+        onConfirmed(snap);
+        onChange(getView(snap));
+      }
+      return changed;
+    }
+
+    const unsubscribe = subscribePacket((type, message) => {
+      if (destroyed) return;
+      if (type === "error" && pending) {
+        clearPending();
+        const rawMessage = String((message && (message.message || message.error || message.errorMessage)) || "").trim();
+        notice = {
+          key: rawMessage ? "shrineStepServerError" : "shrineStepServerErrorGeneric",
+          values: rawMessage ? { message: rawMessage } : {},
+          isWarn: true,
+          rawMessage
+        };
+        onChange(getView());
+        return;
+      }
+      if (pending) sync();
+    });
+
+    function startWaitTimers() {
+      timeoutId = setTimer(() => {
+        timeoutId = 0;
+        if (destroyed || !pending) return;
+        clearPending();
+        notice = { key: "shrineStepTimeout", values: {}, isWarn: true };
+        onChange(getView());
+      }, timeoutMs);
+      pollId = setPoll(() => {
+        if (destroyed || !pending) {
+          if (pollId) {
+            clearPoll(pollId);
+            pollId = 0;
+          }
+          return;
+        }
+        sync();
+      }, pollMs);
+    }
+
+    function trigger() {
+      if (destroyed || pending) return false;
+      const snap = typeof getSnapshot === "function" ? getSnapshot() : null;
+      const view = planShrineStep(snap, { pending: null, notice: null });
+      if (!view.canExecute || !view.nextStep) {
+        onChange(getView(snap));
+        return false;
+      }
+      const step = view.nextStep;
+      notice = null;
+      if (step.kind === "open_market") {
+        const ok = typeof openMarketplace === "function" && openMarketplace(step.itemHrid, step.buyQuantity) !== false;
+        notice = ok
+          ? {
+              key: "shrineStepMarketOpened",
+              values: { items: step.buyQuantity, itemHrid: step.itemHrid },
+              isWarn: false
+            }
+          : { key: "shrineStepDispatchFailed", values: {}, isWarn: true };
+        onChange(getView(snap));
+        return ok;
+      }
+      if (step.kind === "exchange_credit") {
+        pending = {
+          kind: "exchange_credit",
+          step,
+          beforeCreditCount: unlockedUnenhancedCount(snap.characterItems, step.creditItemHrid, null),
+          beforeItemCount: unlockedUnenhancedCount(snap.characterItems, step.itemHrid, snap.characterItemMarks),
+          sentAt: nowFn()
+        };
+        onChange(getView(snap));
+        let sent = false;
+        try {
+          sent =
+            typeof exchangeGuildCredits === "function" &&
+            exchangeGuildCredits(step.itemHrid, step.creditItemHrid, step.batchCount) === true;
+        } catch (_) {
+          sent = false;
+        }
+        if (!sent) {
+          clearPending();
+          notice = { key: "shrineStepDispatchFailed", values: {}, isWarn: true };
+          onChange(getView(snap));
+          return false;
+        }
+        startWaitTimers();
+        return true;
+      }
+      if (step.kind === "buy_buff") {
+        pending = {
+          kind: "buy_buff",
+          step,
+          beforeLevel: step.currentLevel,
+          sentAt: nowFn()
+        };
+        onChange(getView(snap));
+        let sent = false;
+        try {
+          sent = typeof buyGuildBuff === "function" && buyGuildBuff(step.guildBuffHrid, step.currentLevel) === true;
+        } catch (_) {
+          sent = false;
+        }
+        if (!sent) {
+          clearPending();
+          notice = { key: "shrineStepDispatchFailed", values: {}, isWarn: true };
+          onChange(getView(snap));
+          return false;
+        }
+        startWaitTimers();
+        return true;
+      }
+      return false;
+    }
+
+    function reset() {
+      const had = Boolean(pending || notice);
+      clearPending();
+      notice = null;
+      if (had && !destroyed) onChange(getView());
+      return had;
+    }
+
+    function dispose() {
+      destroyed = true;
+      clearPending();
+      unsubscribe();
+    }
+
+    return {
+      getView,
+      sync,
+      trigger,
+      reset,
+      dispose,
+      isInFlight: () => Boolean(pending)
+    };
+  }
+
+  return {
+    MAX_EXCHANGE_BATCH_COUNT,
+    ACTION_TIMEOUT_MS,
+    POLL_INTERVAL_MS,
+    isItemLockedAtZero,
+    unlockedUnenhancedCount,
+    hasEnhancedOnlyInInventory,
+    readBuffLevel,
+    reconcileShrineEstimateWithLiveInventory,
+    planShrineStep,
+    createShrineStepperController
+  };
 });
 
 
@@ -10938,6 +12100,12 @@ window.MwiGuildCreditVersion = "1.2.93";
       return true;
     }
 
+    function setCharacterItemMarks(candidate) {
+      if (!candidate || typeof candidate !== "object" || Array.isArray(candidate)) return false;
+      state.characterItemMarks = candidate;
+      return true;
+    }
+
     function setGuildBuffLevelsFrom(source) {
       if (!source || typeof source !== "object") return false;
       return setGuildBuffLevels(
@@ -11023,6 +12191,7 @@ window.MwiGuildCreditVersion = "1.2.93";
       setGuildPointSummaryFrom,
       setGuildWeekStartAtFrom,
       setCharacterItems,
+      setCharacterItemMarks,
       setGuildBuffLevelsFrom,
       setGuildShrineLevelsFrom,
       setGuildShrineDetailsFrom,
@@ -11073,6 +12242,7 @@ window.MwiGuildCreditVersion = "1.2.93";
       setItemDetails,
       setGuildBuffDetails,
       setCharacterItems,
+      setCharacterItemMarks,
       setGuildBuffLevelsFrom,
       setGuildShrineLevelsFrom,
       replaceGuildShrineLevels,
@@ -11330,6 +12500,7 @@ window.MwiGuildCreditVersion = "1.2.93";
             if ("guildId" in state) state.guildId = "";
             if ("guildName" in state) state.guildName = "";
             state.characterItems = null;
+            state.characterItemMarks = null;
           }
           state.planningCharacterId = stateValue.character.id;
           if (Object.hasOwn(stateValue, "guild")) {
@@ -11360,12 +12531,23 @@ window.MwiGuildCreditVersion = "1.2.93";
           found = setGuildBuffLevelsFrom(candidate) || found;
           found = setGuildShrineDetailsFrom(candidate) || found;
           found = setGuildBuildingDetailsFrom(candidate) || found;
+          if (typeof setCharacterItemMarks === "function" && candidate.characterItemMarkDict)
+            found = setCharacterItemMarks(candidate.characterItemMarkDict) || found;
           if (state.guildStatus !== "none") {
             found = setGuildShrineLevelsFrom(candidate) || found;
             found = setGuildBuildingLevelsFrom(candidate) || found;
             found = scanGuildPointFields(candidate, 2, 40, guildPointVisited) || found;
           }
-          found = setCharacterItems(candidate.characterItems) || found;
+          const candidateItems = Array.isArray(candidate.characterItems)
+            ? candidate.characterItems
+            : candidate.characterItemMap &&
+                typeof candidate.characterItemMap.values === "function" &&
+                typeof candidate.characterItemMap.get === "function"
+              ? Array.from(candidate.characterItemMap.values())
+              : candidate.characterItemMap && typeof candidate.characterItemMap === "object"
+                ? Object.values(candidate.characterItemMap)
+                : null;
+          found = setCharacterItems(candidateItems) || found;
           if (
             state.itemDetails &&
             state.guildBuffDetails &&
@@ -11450,9 +12632,13 @@ window.MwiGuildCreditVersion = "1.2.93";
       let marketChanged = false;
       bridge.onMarketOrderBooksUpdated = hydrateBridgeData;
       bridge.onCharacterItemsUpdated = hydrateBridgeData;
+      bridge.onCharacterItemMarksUpdated = hydrateBridgeData;
       bridge.onGuildBuffLevelsUpdated = hydrateBridgeData;
       bridge.onGuildPointSummaryUpdated = hydrateBridgeData;
       bridge.onGuildContextUpdated = hydrateBridgeData;
+      if (typeof setCharacterItemMarks === "function" && bridge.characterItemMarks) {
+        setCharacterItemMarks(bridge.characterItemMarks);
+      }
       let guildContextChanged = false;
       if (bridge.guildStatus === "none") {
         guildContextChanged = syncGuildContext({ status: "none" }).changed;
@@ -11592,6 +12778,14 @@ window.MwiGuildCreditVersion = "1.2.93";
       ) {
         state.guildBuffLevelsBridgeRevision = guildBuffLevelsRevision;
         scheduleGuildDataRefresh();
+      }
+      const characterItemMarksRevision = Number(bridge.characterItemMarksRevision);
+      if (
+        Number.isSafeInteger(characterItemMarksRevision) &&
+        characterItemMarksRevision > (state.characterItemMarksBridgeRevision || 0)
+      ) {
+        state.characterItemMarksBridgeRevision = characterItemMarksRevision;
+        scheduleInventoryDataRefresh();
       }
       const guildPointSummaryRevision = Number(bridge.guildPointSummaryRevision);
       if (
@@ -14408,6 +15602,20 @@ window.MwiGuildCreditVersion = "1.2.93";
         #mwi-credit-optimizer .mwi-help-sections dd{min-width:0;margin:0;font-size:13px;line-height:1.65;overflow-wrap:anywhere;color:#b7bfd4}
         #mwi-credit-optimizer .mwi-help-sections dd p{margin:0;font-size:inherit;line-height:inherit;color:inherit}
         #mwi-credit-optimizer .mwi-help-sections dd p+p{margin-top:8px}
+        #mwi-credit-optimizer .mwi-shrine-stepper{grid-column:1/-1;display:grid;gap:4px;min-width:0;padding-top:6px;border-top:1px solid #41465f}
+        #mwi-credit-optimizer .mwi-shrine-stepper-row{display:flex;align-items:stretch;gap:6px;min-width:0}
+        #mwi-credit-optimizer .mwi-shrine-step-btn{flex:1 1 auto;min-width:0;min-height:30px!important;padding:5px 10px!important;border:1px solid #4e7e77!important;background:#244845!important;color:#ebfffb!important;font-size:12px!important;font-weight:600;text-align:left;white-space:normal;overflow-wrap:anywhere;line-height:1.35}
+        #mwi-credit-optimizer .mwi-shrine-step-btn:hover:not(:disabled){background:#2d5a56!important;border-color:#63e6c8!important}
+        #mwi-credit-optimizer .mwi-shrine-step-btn[data-kind="buy_buff"]{border-color:#7c70c4!important;background:#352f61!important;color:#f3f0ff!important}
+        #mwi-credit-optimizer .mwi-shrine-step-btn[data-kind="buy_buff"]:hover:not(:disabled){background:#443c7a!important;border-color:#a599ff!important}
+        #mwi-credit-optimizer .mwi-shrine-step-btn[data-kind="open_market"]{border-color:#8a7441!important;background:#453a23!important;color:#fff4dc!important}
+        #mwi-credit-optimizer .mwi-shrine-step-btn[data-kind="open_market"]:hover:not(:disabled){background:#57482a!important;border-color:#d7a64d!important}
+        #mwi-credit-optimizer .mwi-shrine-step-btn:disabled{opacity:.6!important;cursor:default}
+        #mwi-credit-optimizer .mwi-shrine-step-reset{flex:0 0 auto;min-height:30px!important;padding:4px 9px!important;border:1px solid #62688a!important;background:#30344b!important;color:#dce0f5!important;font-size:11px!important;white-space:nowrap}
+        #mwi-credit-optimizer .mwi-shrine-step-reset:hover:not(:disabled){background:#3f4461!important}
+        #mwi-credit-optimizer .mwi-shrine-stepper-hint{min-width:0;color:#b9bdd9;font-size:11px;line-height:1.4;overflow-wrap:anywhere}
+        #mwi-credit-optimizer .mwi-shrine-stepper-hint[data-warn="true"]{color:#f3be7a}
+        #mwi-credit-optimizer .mwi-shrine-stepper-hint:empty{display:none}
 
   `;
 
@@ -19232,6 +20440,17 @@ window.MwiGuildCreditVersion = "1.2.93";
       return itemNameForMaterial(left.itemHrid).localeCompare(itemNameForMaterial(right.itemHrid), ui().locale);
     }
 
+    function isItemLockedAtZero(itemHrid) {
+      const lockRanges = state.characterItemMarks?.[itemHrid]?.lock;
+      if (!Array.isArray(lockRanges)) return false;
+      return lockRanges.some((range) => {
+        if (!range || typeof range !== "object") return false;
+        const min = Number(range.min);
+        const max = Number(range.max);
+        return Number.isFinite(min) && Number.isFinite(max) && min <= 0 && max >= 0;
+      });
+    }
+
     function inventoryItemCounts() {
       hydrateBridgeData();
       extractItemDetailsFromReact();
@@ -19239,8 +20458,10 @@ window.MwiGuildCreditVersion = "1.2.93";
       const counts = Object.create(null);
       for (const item of state.characterItems || []) {
         if (!item || item.itemLocationHrid !== "/item_locations/inventory") continue;
+        if ((Number(item.enhancementLevel) || 0) !== 0) continue;
+        if (!item.itemHrid || isItemLockedAtZero(item.itemHrid)) continue;
         const count = Number(item.count);
-        if (!item.itemHrid || !Number.isFinite(count) || count <= 0) continue;
+        if (!Number.isFinite(count) || count <= 0) continue;
         counts[item.itemHrid] = (counts[item.itemHrid] || 0) + count;
       }
       return counts;
@@ -20070,7 +21291,9 @@ window.MwiGuildCreditVersion = "1.2.93";
         guildStatus: state.guildStatus,
         plans: shrineGuidePlans(entries, shrineLevelsByHrid),
         estimate: guideEstimate,
-        creditMaterialPlans: guideCreditMaterialPlans || {}
+        creditMaterialPlans: guideCreditMaterialPlans || {},
+        guildBuffLevelsKnown: state.guildBuffLevels != null,
+        characterItemMarks: state.characterItemMarks || null
       });
       const notices = [
         state.upgradePresetNotice ||
@@ -20702,6 +21925,10 @@ window.MwiGuildCreditVersion = "1.2.93";
       itemNameForMaterial,
       CREDIT_TYPES,
       shrineGuideApi,
+      actionStepperApi = null,
+      getBridge = () => null,
+      hydrateBridgeData = () => {},
+      openMarketplaceForItem = null,
       refreshGuildUpgrade,
       persistPluginUiState,
       scheduleGuildExchangeAdvisor,
@@ -20712,8 +21939,188 @@ window.MwiGuildCreditVersion = "1.2.93";
     const SHRINE_GUIDE_STYLE_ID = "mwi-shrine-guide-native-style";
     const SHRINE_GUIDE_QUANTITY_HINT_ID = "mwi-shrine-guide-quantity-hint";
     const creditColorByHrid = new Map(CREDIT_TYPES);
+    const creditOrder = CREDIT_TYPES.map(([itemHrid]) => itemHrid);
     let autofillInput = null;
     let autofillSignature = "";
+
+    function formatShrineStepperCopy(view) {
+      if (!view) return { label: t("shrineStepIdle"), hint: "", isWarn: false, kind: "" };
+      let label = t("shrineStepIdle");
+      let hint = "";
+      let isWarn = false;
+      let kind = "";
+      if (view.phase === "pending") {
+        label = view.pendingKind === "buy_buff" ? t("shrineStepUpgrading") : t("shrineStepExchanging");
+        kind = view.pendingKind || "pending";
+      } else if (view.phase === "exchange_credit" && view.nextStep) {
+        kind = "exchange_credit";
+        label = t("shrineStepExchange", {
+          credits: formatNumber(view.nextStep.gainCredits),
+          credit: itemNameForMaterial(view.nextStep.creditItemHrid),
+          items: formatNumber(view.nextStep.spendItems),
+          item: itemNameForMaterial(view.nextStep.itemHrid)
+        });
+      } else if (view.phase === "open_market" && view.nextStep) {
+        kind = "open_market";
+        label = t("shrineStepBuyMarket", {
+          items: formatNumber(view.nextStep.buyQuantity),
+          item: itemNameForMaterial(view.nextStep.itemHrid)
+        });
+        if (view.nextStep.hasEnhancedOnly) {
+          hint = t("shrineStepMarketEnhancedOnly");
+          isWarn = true;
+        }
+      } else if (view.phase === "buy_buff" && view.nextStep) {
+        kind = "buy_buff";
+        label = t("shrineStepBuyBuff", {
+          shrine: view.nextStep.label,
+          from: formatNumber(view.nextStep.currentLevel),
+          to: formatNumber(view.nextStep.nextLevel),
+          remaining: formatNumber(view.nextStep.remainingSteps)
+        });
+      } else if (view.phase === "complete") {
+        label = t("shrineStepComplete");
+      } else if (view.phase === "above_cap") {
+        label = t("shrineStepAboveCap");
+      } else if (view.phase === "no_guild") {
+        label = t("shrineStepNoGuild");
+      } else if (view.phase === "no_plans") {
+        label = t("shrineStepNoPlans");
+      } else if (view.phase === "loading") {
+        label = t("shrineStepLoading");
+      } else if (view.phase === "blocked") {
+        label = t("shrineStepBlocked");
+        isWarn = true;
+        const data = view.blockData || {};
+        if (view.blockReason === "item_locked") {
+          hint = t("shrineStepBlockedLocked", { item: itemNameForMaterial(data.itemHrid) });
+        } else if (view.blockReason === "token_reserve") {
+          hint = t("shrineStepBlockedTokenReserve", {
+            reserve: formatNumber(data.reserve),
+            owned: formatNumber(data.owned)
+          });
+        } else if (view.blockReason === "token_shortfall") {
+          hint = t("shrineStepBlockedTokenShortfall", {
+            needed: formatNumber(data.needed),
+            owned: formatNumber(data.owned)
+          });
+        } else if (view.blockReason === "no_material_plan") {
+          hint = t("shrineStepBlockedNoMaterial", { credit: itemNameForMaterial(data.creditItemHrid) });
+        } else if (view.blockReason === "missing_blocker") {
+          const items = (data.blockers || [])
+            .map((entry) => `${itemNameForMaterial(entry.itemHrid)} × ${formatNumber(entry.missing)}`)
+            .join(ui().locale === "zh-CN" ? "、" : ", ");
+          hint = t("shrineStepBlockedBlocker", { items });
+        } else if (view.blockReason === "buff_levels_unknown") {
+          hint = t("shrineStepBlockedBuffUnknown");
+        } else if (view.blockReason === "cap_unknown") {
+          hint = t("shrineStepBlockedCapUnknown");
+        } else if (view.blockReason === "capability_unavailable") {
+          hint = t("shrineStepBlockedUnavailable");
+        }
+      }
+      if (view.notice && view.notice.key) {
+        const noticeValues = { ...(view.notice.values || {}) };
+        if (noticeValues.itemHrid) {
+          noticeValues.item = itemNameForMaterial(noticeValues.itemHrid);
+          delete noticeValues.itemHrid;
+        }
+        if (typeof noticeValues.items === "number") noticeValues.items = formatNumber(noticeValues.items);
+        hint = t(view.notice.key, noticeValues);
+        isWarn = Boolean(view.notice.isWarn);
+      }
+      return { label, hint, isWarn, kind };
+    }
+
+    function buildShrineStepperSnapshot() {
+      hydrateBridgeData();
+      const bridge = getBridge?.() || null;
+      const live = bridge?.readLiveGuildState?.() || null;
+      const context = state.shrineGuideContext || {};
+      const characterItems =
+        (live && Array.isArray(live.characterItems) ? live.characterItems : state.characterItems) || null;
+      const characterItemMarks =
+        (live && live.characterItemMarks) || context.characterItemMarks || state.characterItemMarks || null;
+      const guildBuffLevels = (live && live.guildBuffLevels) || state.guildBuffLevels || null;
+      const guildBuffLevelsKnown =
+        guildBuffLevels != null || context.guildBuffLevelsKnown === true || state.guildBuffLevels != null;
+      const basePlans = Array.isArray(context.plans) ? context.plans : [];
+      const plans = basePlans.map((plan) => {
+        if (!actionStepperApi || !guildBuffLevels) return plan;
+        const liveLevel = actionStepperApi.readBuffLevel(guildBuffLevels, plan.guildBuffHrid);
+        return liveLevel === null ? plan : { ...plan, currentLevel: liveLevel };
+      });
+      const rawEstimate = context.estimate || null;
+      const estimate =
+        actionStepperApi && rawEstimate && Array.isArray(characterItems)
+          ? actionStepperApi.reconcileShrineEstimateWithLiveInventory(rawEstimate, characterItems, characterItemMarks)
+          : rawEstimate;
+      return {
+        guildStatus:
+          (live && live.guildStatus && live.guildStatus !== "unknown" ? live.guildStatus : null) ||
+          context.guildStatus ||
+          state.guildStatus,
+        plans,
+        estimate,
+        creditMaterialPlans: context.creditMaterialPlans || {},
+        creditOrder,
+        characterItems,
+        characterItemMarks,
+        guildBuffLevels,
+        guildBuffLevelsKnown,
+        capabilities: (live && live.capabilities) || bridge?.getActionCapabilities?.() || {}
+      };
+    }
+
+    function updateShrineStepperUi(viewOverride = null) {
+      const panel = state.panel;
+      if (!panel || !shrineStepper) return;
+      const container = panel.querySelector('[data-role="shrine-stepper"]');
+      const actionBtn = panel.querySelector('[data-role="shrine-stepper-action"]');
+      const resetBtn = panel.querySelector('[data-role="shrine-stepper-reset"]');
+      const hintNode = panel.querySelector('[data-role="shrine-stepper-hint"]');
+      if (!container || !actionBtn) return;
+      const view = viewOverride || shrineStepper.getView();
+      container.hidden = !view.visible;
+      container.dataset.phase = view.phase || "idle";
+      const copy = formatShrineStepperCopy(view);
+      setGuideText(actionBtn, copy.label);
+      actionBtn.disabled = !view.canExecute || view.inFlight;
+      actionBtn.dataset.kind = copy.kind;
+      actionBtn.dataset.phase = view.phase || "idle";
+      if (resetBtn) {
+        resetBtn.hidden = !view.canReset;
+        setGuideText(resetBtn, t("shrineStepReset"));
+      }
+      if (hintNode) {
+        setGuideText(hintNode, copy.hint);
+        hintNode.dataset.warn = String(Boolean(copy.isWarn));
+      }
+    }
+
+    const shrineStepper = actionStepperApi
+      ? actionStepperApi.createShrineStepperController({
+          getSnapshot: buildShrineStepperSnapshot,
+          exchangeGuildCredits: (itemHrid, creditItemHrid, batchCount) =>
+            getBridge?.()?.exchangeGuildCredits?.(itemHrid, creditItemHrid, batchCount) === true,
+          buyGuildBuff: (guildBuffHrid, currentLevel) =>
+            getBridge?.()?.buyGuildBuff?.(guildBuffHrid, currentLevel) === true,
+          openMarketplace: (itemHrid, quantity) => {
+            if (typeof openMarketplaceForItem !== "function") return false;
+            openMarketplaceForItem(itemHrid, itemNameForMaterial(itemHrid), quantity);
+            return true;
+          },
+          subscribePacket: (listener) => getBridge?.()?.subscribePacket?.(listener) || (() => {}),
+          onConfirmed: () => {
+            if (state.panel && state.panel.isConnected && !state.panel.hidden) refreshGuildUpgrade(state.panel);
+          },
+          onChange: (view) => updateShrineStepperUi(view),
+          setTimeout: (...args) => window.setTimeout(...args),
+          clearTimeout: (id) => window.clearTimeout(id),
+          setInterval: (...args) => window.setInterval(...args),
+          clearInterval: (id) => window.clearInterval(id)
+        })
+      : null;
 
     function ensureShrineGuideStyle() {
       if (document.getElementById(SHRINE_GUIDE_STYLE_ID)) return;
@@ -21040,6 +22447,10 @@ window.MwiGuildCreditVersion = "1.2.93";
       );
       setGuideText(route.querySelector('[data-role="shrine-guide-title"]'), copy.title);
       setGuideText(route.querySelector('[data-role="shrine-guide-detail"]'), copy.detail);
+      if (shrineStepper) {
+        shrineStepper.sync();
+        updateShrineStepperUi();
+      }
     }
 
     function applyShrineGuide(model, modal) {
@@ -21145,6 +22556,7 @@ window.MwiGuildCreditVersion = "1.2.93";
         creditMaterialPlans: context.creditMaterialPlans || {},
         creditOrder: CREDIT_TYPES.map(([itemHrid]) => itemHrid),
         characterItems: state.characterItems,
+        characterItemMarks: context.characterItemMarks ?? state.characterItemMarks,
         modal
       });
       state.shrineGuideModel = model;
@@ -21265,7 +22677,15 @@ window.MwiGuildCreditVersion = "1.2.93";
       scheduleShrineGuide,
       startShrineGuideObserver,
       stopShrineGuideObserver,
-      setShrineGuideEnabled
+      setShrineGuideEnabled,
+      triggerShrineStep: () => (shrineStepper ? shrineStepper.trigger() : false),
+      resetShrineStep: () => (shrineStepper ? shrineStepper.reset() : false),
+      syncShrineStepper: () => {
+        if (!shrineStepper) return;
+        shrineStepper.sync();
+        updateShrineStepperUi();
+      },
+      disposeShrineStepper: () => shrineStepper?.dispose()
     };
   }
 
@@ -21926,6 +23346,8 @@ window.MwiGuildCreditVersion = "1.2.93";
       updateGuildTokenCreditPlanButton,
       setGuildTokenBudget,
       setShrineGuideEnabled,
+      triggerShrineStep = () => false,
+      resetShrineStep = () => false,
       guildBuffEntries,
       currentGuildBuffLevel,
       applyGuildShrineTargets,
@@ -22437,6 +23859,13 @@ window.MwiGuildCreditVersion = "1.2.93";
           <section class="mwi-shrine-guide-route" data-role="shrine-guide-route" data-active="${String(state.shrineGuideEnabled)}" data-status="inactive" aria-live="polite">
             <button class="mwi-shrine-guide-toggle" data-role="toggle-shrine-guide" type="button" aria-pressed="${String(state.shrineGuideEnabled)}"><span class="mwi-shrine-guide-beacon" aria-hidden="true"></span><span>${escapeHtml(state.shrineGuideEnabled ? t("guideDisable") : t("guideEnable"))}</span></button>
             <span class="mwi-shrine-guide-copy"><strong data-role="shrine-guide-title">${escapeHtml(t("guideReady"))}</strong><small data-role="shrine-guide-detail"></small></span>
+            <div class="mwi-shrine-stepper" data-role="shrine-stepper" hidden>
+              <div class="mwi-shrine-stepper-row">
+                <button class="mwi-shrine-step-btn" data-role="shrine-stepper-action" type="button" disabled>${escapeHtml(t("shrineStepIdle"))}</button>
+                <button class="mwi-shrine-step-reset" data-role="shrine-stepper-reset" type="button" hidden>${escapeHtml(t("shrineStepReset"))}</button>
+              </div>
+              <small class="mwi-shrine-stepper-hint" data-role="shrine-stepper-hint" role="status" aria-live="polite"></small>
+            </div>
           </section>
           ${renderGuildTokenBudgetControl()}
           ${renderGuildTokenCreditPlanToggle()}
@@ -22916,6 +24345,12 @@ window.MwiGuildCreditVersion = "1.2.93";
       panel
         .querySelector('[data-role="toggle-shrine-guide"]')
         .addEventListener("click", () => setShrineGuideEnabled(panel, !state.shrineGuideEnabled));
+      panel.querySelector('[data-role="shrine-stepper-action"]').addEventListener("click", () => {
+        triggerShrineStep();
+      });
+      panel.querySelector('[data-role="shrine-stepper-reset"]').addEventListener("click", () => {
+        resetShrineStep();
+      });
       const guildTokenBudgetControl = panel.querySelector('[data-role="guild-token-budget-control"]');
       const guildTokenBudgetRange = panel.querySelector('[data-role="guild-token-budget-range"]');
       guildTokenBudgetControl.addEventListener("input", (event) => {
@@ -23680,13 +25115,35 @@ window.MwiGuildCreditVersion = "1.2.93";
       ["drinks", drinks]
     ]) {
       if (!rows) continue;
-      setup[field] = Array.from({ length: 3 }, (_, i) => {
-        const row = gameEntry(rows, i);
-        const id = typeof row === "string" ? row : row?.itemHrid;
-        if (!isGameItemHrid(id)) return null;
-        saveRules(id, supplyRules);
-        return id;
-      });
+      const byIdx =
+        Array.isArray(rows) &&
+        rows.some(
+          (r) => r && typeof r === "object" && Number.isInteger(r.slotIndex) && r.slotIndex >= 0 && r.slotIndex < 3
+        );
+      if (byIdx) {
+        const slots = Array(3).fill(null),
+          rest = [];
+        for (const r of rows) {
+          const id = typeof r === "string" ? r : r?.itemHrid;
+          if (!isGameItemHrid(id)) continue;
+          if (Number.isInteger(r?.slotIndex) && r.slotIndex >= 0 && r.slotIndex < 3) slots[r.slotIndex] = id;
+          else rest.push(id);
+        }
+        for (const id of rest) {
+          const i = slots.indexOf(null);
+          if (i >= 0) slots[i] = id;
+        }
+        for (const id of slots) if (id) saveRules(id, supplyRules);
+        setup[field] = slots;
+      } else {
+        setup[field] = Array.from({ length: 3 }, (_, i) => {
+          const row = gameEntry(rows, i);
+          const id = typeof row === "string" ? row : row?.itemHrid;
+          if (!isGameItemHrid(id)) return null;
+          saveRules(id, supplyRules);
+          return id;
+        });
+      }
     }
     if (setup.abilities || setup.food || setup.drinks) {
       return preset || abilityRules || supplyRules || Object.keys(triggerMap).length ? { ...setup, triggerMap } : setup;
@@ -23801,7 +25258,7 @@ window.MwiGuildCreditVersion = "1.2.93";
     return undefined;
   }
 
-  function extractGameLoadouts(source, items, abilities, talismanById = null) {
+  function extractGameLoadouts(source, items, abilities, talismanById = null, globalTriggerDict = null) {
     if (!source || typeof source !== "object") return undefined;
     const ca = "/action_types/combat";
     const lv = new Map((abilities || []).map((r) => [r.abilityHrid, r.level]));
@@ -23864,11 +25321,16 @@ window.MwiGuildCreditVersion = "1.2.93";
           const h = gameEntry(e.abilityMap, i);
           return { abilityHrid: h, level: Math.max(1, lv.get(h) || 1) };
         });
+      const abRules = hasGameEntries(e.abilityCombatTriggersMap)
+        ? e.abilityCombatTriggersMap
+        : hasGameEntries(globalTriggerDict)
+          ? globalTriggerDict
+          : e.abilityCombatTriggersMap;
       const setup = readCombatSlots(
         abAt,
         e.foodItemHrids,
         e.drinkItemHrids,
-        e.abilityCombatTriggersMap,
+        abRules,
         e.consumableCombatTriggersMap,
         true
       );
@@ -23895,7 +25357,23 @@ window.MwiGuildCreditVersion = "1.2.93";
     return rec || !rows.length ? picked : undefined;
   }
 
-  function extractLabyrinthProfile(state, character, items, abilities, talismanById = null) {
+  function countGameLoadouts(source) {
+    if (!source || typeof source !== "object") return undefined;
+    let total = 0,
+      seen = false;
+    const rows = gameEntries(source);
+    for (const [k, e] of rows) {
+      if (!e || typeof e !== "object") continue;
+      const id = +(e.id ?? k);
+      if (!Number.isSafeInteger(id) || id <= 0) continue;
+      if (typeof e.name !== "string" && (!e.wearableMap || typeof e.wearableMap !== "object")) continue;
+      seen = true;
+      total++;
+    }
+    return seen || !rows.length ? total : undefined;
+  }
+
+  function extractLabyrinthProfile(state, character, items, abilities, talismanById = null, combatLoadouts = null) {
     const resolvedTalismanById = talismanById ?? extractCharacterTalismans(state).talismanById;
     const num = (v) => {
       if (typeof v === "number" && Number.isFinite(v)) return v;
@@ -24020,6 +25498,12 @@ window.MwiGuildCreditVersion = "1.2.93";
     };
     const loadoutDict = state?.characterLoadoutDict ?? state?.characterLoadoutMap ?? null;
     const globalTriggerDict = state?.abilityCombatTriggersDict ?? state?.abilityCombatTriggersMap ?? null;
+    const combatLoadoutIds = new Set();
+    for (const lo of Array.isArray(combatLoadouts) ? combatLoadouts : []) {
+      const cid = Number(lo?.id);
+      if (Number.isSafeInteger(cid) && cid > 0) combatLoadoutIds.add(cid);
+    }
+    const loadoutIds = {};
     const loadouts = {};
     const assignedLoadoutIds = new Set();
     const skipThresholds = {};
@@ -24044,8 +25528,13 @@ window.MwiGuildCreditVersion = "1.2.93";
         if (rawLoadout && rawLoadout.actionTypeHrid !== "/action_types/combat" && rawLoadout.actionTypeHrid !== "") {
           continue;
         }
-        assignedLoadoutIds.add(Math.floor(loadoutId));
+        const lid = Math.floor(loadoutId);
+        assignedLoadoutIds.add(lid);
         detected = true;
+        if (combatLoadoutIds.has(lid)) {
+          loadoutIds[monsterHrid] = lid;
+          continue;
+        }
         if (!rawLoadout) continue;
         const equipment = {};
         let th = false;
@@ -24089,15 +25578,10 @@ window.MwiGuildCreditVersion = "1.2.93";
         const rawTrigEntries = gameEntries(rawTrigMap, true);
         const triggerMap = {};
         if (rawTrigEntries.length > 0) {
-          for (const [k, v] of rawTrigEntries) {
-            if (!String(k).startsWith("/abilities/")) continue;
-            triggerMap[String(k)] = copyGameTriggers(v);
-          }
           for (const ab of abList) {
             if (!ab.abilityHrid) continue;
-            if (!Object.hasOwn(triggerMap, ab.abilityHrid)) {
-              triggerMap[ab.abilityHrid] = [];
-            }
+            const val = gameEntry(rawTrigMap, ab.abilityHrid);
+            triggerMap[ab.abilityHrid] = Array.isArray(val) ? copyGameTriggers(val) : [];
           }
         } else if (globalTriggerDict) {
           for (const ab of abList) {
@@ -24114,7 +25598,7 @@ window.MwiGuildCreditVersion = "1.2.93";
           rawLoadout.slottedTalismans
         );
         loadouts[monsterHrid] = {
-          loadoutId: Math.floor(loadoutId),
+          loadoutId: lid,
           name: String(rawLoadout.name || ""),
           equipment,
           abilities: abList,
@@ -24172,7 +25656,8 @@ window.MwiGuildCreditVersion = "1.2.93";
       crates,
       ...(cratesDetected ? { cratesDetected: true } : {}),
       ...(teaCrateDetected ? { teaCrateDetected: true } : {}),
-      loadouts,
+      ...(Object.keys(loadoutIds).length > 0 ? { loadoutIds } : {}),
+      ...(Object.keys(loadouts).length > 0 ? { loadouts } : {}),
       ...(Object.keys(skillingLoadouts).length > 0 ? { skillingLoadouts } : {}),
       ...(assignedLoadoutIds.size > 0 ? { assignedLoadoutCount: Math.min(10, assignedLoadoutIds.size) } : {}),
       skipThresholds
@@ -24411,20 +25896,23 @@ window.MwiGuildCreditVersion = "1.2.93";
         .map(({ slotNumber, abilityHrid, level }) => [slotNumber, { abilityHrid, level }])
     );
     const combatAction = "/action_types/combat";
-    const foodSlots = state.actionTypeFoodSlotsDict ?? state.actionTypeFoodSlotsMap;
-    const drinkSlots = state.actionTypeDrinkSlotsDict ?? state.actionTypeDrinkSlotsMap;
+    const pickMap = (a, b) => (hasGameEntries(a) ? a : (b ?? a));
+    const foodSlots = pickMap(state.actionTypeFoodSlotsDict, state.actionTypeFoodSlotsMap);
+    const drinkSlots = pickMap(state.actionTypeDrinkSlotsDict, state.actionTypeDrinkSlotsMap);
+    const globalTriggerDict = pickMap(state.abilityCombatTriggersDict, state.abilityCombatTriggersMap);
     const currentCombat = readCombatSlots(
       abilityRows && ((slot) => equippedAbilities.get(slot)),
       foodSlots && (gameEntry(foodSlots, combatAction) ?? []),
       drinkSlots && (gameEntry(drinkSlots, combatAction) ?? []),
-      state.abilityCombatTriggersDict ?? state.abilityCombatTriggersMap,
-      state.consumableCombatTriggersDict ?? state.consumableCombatTriggersMap
+      globalTriggerDict,
+      pickMap(state.consumableCombatTriggersDict, state.consumableCombatTriggersMap)
     );
     const { talismanById, talismans, slottedTalismans, hasSource: hasTalismans } = extractCharacterTalismans(state);
-    const labyrinth = extractLabyrinthProfile(state, character, items, abilities, talismanById);
     const native = state.characterLoadoutDict ?? state.characterLoadoutMap;
     const source = hasGameEntries(native) ? native : (readNativeLoadoutPanel(character.id) ?? native);
-    const loadouts = extractGameLoadouts(source, items, abilities, talismanById);
+    const loadouts = extractGameLoadouts(source, items, abilities, talismanById, globalTriggerDict);
+    const totalLoadoutCount = countGameLoadouts(source);
+    const labyrinth = extractLabyrinthProfile(state, character, items, abilities, talismanById, loadouts);
     const ach = extractCharacterAchievements(state, character);
     const ownerProof = computeOwnerProof(host, state, character);
     const rawGameMode =
@@ -24458,6 +25946,7 @@ window.MwiGuildCreditVersion = "1.2.93";
       items,
       ...(hasTalismans ? { slottedTalismans, talismans } : {}),
       ...(loadouts ? { loadouts } : {}),
+      ...(totalLoadoutCount !== undefined ? { totalLoadoutCount } : {}),
       ...(currentCombat ? { currentCombat } : {}),
       abilities,
       rooms: levels(state.characterHouseRoomDict ?? state.characterHouseRoomMap, "houseRoomHrid"),
@@ -24577,13 +26066,11 @@ window.MwiGuildCreditVersion = "1.2.93";
     const ownerId = Number(game.character.id);
     const slotEntries = gameEntries(info?.partySlotMap);
     const slots = slotEntries.map(([, slot]) => slot);
-    if (
-      !Number.isSafeInteger(id) ||
-      id <= 0 ||
-      !slots.some((slot) => Number(slot?.characterID ?? slot?.characterId) === ownerId)
-    ) {
+    const ownerSlot = slots.find((slot) => Number(slot?.characterID ?? slot?.characterId) === ownerId);
+    if (!Number.isSafeInteger(id) || id <= 0 || !ownerSlot) {
       return { id: 0, members: [] };
     }
+    const ownerLoadoutId = Number(ownerSlot.characterLoadoutID ?? ownerSlot.characterLoadoutId) || 0;
     const members = new Map();
     for (const [slotKey, slot] of slotEntries) {
       const characterId = Number(slot?.characterID ?? slot?.characterId);
@@ -24611,7 +26098,8 @@ window.MwiGuildCreditVersion = "1.2.93";
       id,
       members: [...members.values()].slice(0, 4),
       ...(actionHrid && { actionHrid }),
-      ...(difficultyTier != null && { difficultyTier })
+      ...(difficultyTier != null && { difficultyTier }),
+      ...(ownerLoadoutId > 0 && { ownerLoadoutId })
     };
   }
 
@@ -24690,7 +26178,7 @@ window.MwiGuildCreditVersion = "1.2.93";
       if (!isGameItemHrid(id)) return null;
       const detail = gameEntry(detailMap, id);
       if (detail) {
-        if (!detail.consumableDetail?.usableInActionTypeMap?.[combatAction]) return null;
+        if (!gameEntry(detail.consumableDetail?.usableInActionTypeMap, combatAction)) return null;
         const field = supplyFields?.[id] || detail.categoryHrid?.split("/").pop();
         return field === "food" ? "food" : field === "drinks" || field === "drink" ? "drinks" : null;
       }
@@ -24720,44 +26208,87 @@ window.MwiGuildCreditVersion = "1.2.93";
       return [...bySlotIdx.values()].sort((a, b) => a.slotIndex - b.slotIndex);
     };
     const slottedTalismans = cleanViewedTalismans(raw.slottedTalismans);
-    const readTypedSlots = (rows, expected) =>
-      Array.from({ length: 3 }, (_, i) => {
+    const readTypedSlots = (rows, expected) => {
+      const hasSlotIndex =
+        Array.isArray(rows) &&
+        rows.some(
+          (r) => r && typeof r === "object" && Number.isInteger(r.slotIndex) && r.slotIndex >= 0 && r.slotIndex < 3
+        );
+      if (hasSlotIndex) {
+        const slots = Array(3).fill(null);
+        const pending = [];
+        for (const row of rows) {
+          const id = typeof row === "string" ? row : row?.itemHrid;
+          if (supplyCategory(id) !== expected) continue;
+          const idx = row && typeof row === "object" ? row.slotIndex : undefined;
+          if (Number.isInteger(idx) && idx >= 0 && idx < 3) slots[idx] = id;
+          else pending.push(id);
+        }
+        for (const id of pending) {
+          const idx = slots.indexOf(null);
+          if (idx >= 0) slots[idx] = id;
+        }
+        return slots;
+      }
+      return Array.from({ length: 3 }, (_, i) => {
         const row = gameEntry(rows, i);
         const id = typeof row === "string" ? row : row?.itemHrid;
         return supplyCategory(id) === expected ? id : null;
       });
+    };
     const actionSlot = (map, dict) => {
-      const src = map ?? dict;
+      const src = hasGameEntries(map) ? map : (dict ?? map);
       return src && typeof src === "object" ? gameEntry(src, combatAction) : null;
     };
-    const rawFood = [
-      raw.foodItemHrids,
-      raw.combatConsumables?.foodItemHrids,
-      raw.foodHrids,
-      actionSlot(raw.actionTypeFoodSlotsMap, raw.actionTypeFoodSlotsDict),
-      Array.isArray(raw.food) ? raw.food : raw.food?.[combatAction]
-    ].find(Array.isArray);
-    const rawDrinks = [
-      raw.drinkItemHrids,
-      raw.combatConsumables?.drinkItemHrids,
-      raw.drinkHrids,
-      actionSlot(raw.actionTypeDrinkSlotsMap, raw.actionTypeDrinkSlotsDict),
-      Array.isArray(raw.drinks) ? raw.drinks : raw.drinks?.[combatAction]
-    ].find(Array.isArray);
-    let food = rawFood ? readTypedSlots(rawFood, "food") : null;
-    let drinks = rawDrinks ? readTypedSlots(rawDrinks, "drinks") : null;
+    const pickSupplySlots = (candidates, expected) => {
+      let firstPresent = null;
+      for (const candidate of candidates) {
+        if (!candidate || typeof candidate !== "object") continue;
+        if (
+          !Array.isArray(candidate) &&
+          !isGameMap(candidate) &&
+          !Object.keys(candidate).some((k) => /^[0-2]$/.test(k))
+        )
+          continue;
+        const parsed = readTypedSlots(candidate, expected);
+        if (parsed.some(Boolean)) return parsed;
+        if (!firstPresent) firstPresent = parsed;
+      }
+      return firstPresent;
+    };
+    let food = pickSupplySlots(
+      [
+        raw.foodItemHrids,
+        raw.combatConsumables?.foodItemHrids,
+        raw.foodHrids,
+        actionSlot(raw.actionTypeFoodSlotsMap, raw.actionTypeFoodSlotsDict),
+        Array.isArray(raw.food) ? raw.food : raw.food?.[combatAction]
+      ],
+      "food"
+    );
+    let drinks = pickSupplySlots(
+      [
+        raw.drinkItemHrids,
+        raw.combatConsumables?.drinkItemHrids,
+        raw.drinkHrids,
+        actionSlot(raw.actionTypeDrinkSlotsMap, raw.actionTypeDrinkSlotsDict),
+        Array.isArray(raw.drinks) ? raw.drinks : raw.drinks?.[combatAction]
+      ],
+      "drinks"
+    );
     if (Array.isArray(raw.combatConsumables)) {
       const mixed = mixedCombatSlots(raw.combatConsumables, supplyCategory);
       if (!food || (!food.some(Boolean) && mixed.food.some(Boolean))) food = mixed.food;
       if (!drinks || (!drinks.some(Boolean) && mixed.drinks.some(Boolean))) drinks = mixed.drinks;
     }
-    const generalLoadout = isLoadout && raw.actionTypeHrid !== combatAction;
+    const actionType = raw.actionTypeHrid == null ? "" : raw.actionTypeHrid;
+    const generalLoadout = isLoadout && actionType !== combatAction;
     if (generalLoadout) {
       if (food && !food.some(Boolean)) food = null;
       if (drinks && !drinks.some(Boolean)) drinks = null;
     }
     const combatRules = !generalLoadout;
-    const isCombatLoadout = isLoadout && raw.actionTypeHrid === combatAction;
+    const isCombatLoadout = isLoadout && actionType === combatAction;
     const hasNullMap = (keys) =>
       combatRules && keys.some((k) => Object.prototype.hasOwnProperty.call(raw, k) && raw[k] === null);
     const abilityRules =
@@ -24774,8 +26305,9 @@ window.MwiGuildCreditVersion = "1.2.93";
           raw.combatConsumables?.consumableCombatTriggersMap ??
           raw.triggerMap)) ||
       (hasNullMap(["consumableCombatTriggersMap", "consumableCombatTriggersDict"]) ? {} : false);
+    const readAbilities = Array.isArray(raw.equippedAbilities) && (!generalLoadout || bySlot.size > 0);
     const setup = readCombatSlots(
-      Array.isArray(raw.equippedAbilities) && ((i) => bySlot.get(i)),
+      readAbilities && ((i) => bySlot.get(i)),
       food,
       drinks,
       abilityRules,
@@ -24783,7 +26315,7 @@ window.MwiGuildCreditVersion = "1.2.93";
       isCombatLoadout
     );
     if (isLoadout) {
-      if (!raw.hasLoadout || !["/action_types/combat", ""].includes(raw.actionTypeHrid)) return null;
+      if (!raw.hasLoadout || !["/action_types/combat", ""].includes(actionType)) return null;
       const config = {
         ...(raw.wearableItemMap && { equipment }),
         ...setup,
@@ -24871,7 +26403,8 @@ window.MwiGuildCreditVersion = "1.2.93";
       actionTypeDrinkSlotsMap: p.actionTypeDrinkSlotsMap ?? row.actionTypeDrinkSlotsMap,
       abilityCombatTriggersMap: p.abilityCombatTriggersMap ?? row.abilityCombatTriggersMap,
       consumableCombatTriggersMap: p.consumableCombatTriggersMap ?? row.consumableCombatTriggersMap,
-      triggerMap: p.triggerMap ?? row.triggerMap
+      triggerMap: p.triggerMap ?? row.triggerMap,
+      slottedTalismans: p.slottedTalismans ?? row.slottedTalismans
     };
     return readFragment(game, raw, false, observedAt);
   }
@@ -25582,6 +27115,7 @@ window.MwiGuildCreditVersion = "1.2.93";
   const localizationApi = readGlobal("MwiGuildCreditLocalization");
   const buildingDataApi = readGlobal("MwiGuildBuildingData");
   const shrineGuideApi = readGlobal("MwiGuildCreditShrineGuide");
+  const actionStepperApi = readGlobal("MwiGuildActionStepper");
   const configApi = readGlobal("MwiGuildCreditConfig");
   const storageApi = readGlobal("MwiGuildCreditStorage");
   const schedulerApi = readGlobal("MwiGuildCreditScheduler");
@@ -25609,6 +27143,7 @@ window.MwiGuildCreditVersion = "1.2.93";
     !localizationApi ||
     !buildingDataApi ||
     !shrineGuideApi ||
+    !actionStepperApi ||
     !configApi ||
     !storageApi ||
     !schedulerApi ||
@@ -25691,7 +27226,9 @@ window.MwiGuildCreditVersion = "1.2.93";
     guildShrineLevels: null,
     guildShrineDetails: null,
     characterItems: null,
+    characterItemMarks: null,
     characterItemsBridgeRevision: 0,
+    characterItemMarksBridgeRevision: 0,
     guildBuffLevelsBridgeRevision: 0,
     detectedGameLocale: null,
     panelLocale: null,
@@ -25775,6 +27312,7 @@ window.MwiGuildCreditVersion = "1.2.93";
     setItemDetails,
     setGuildBuffDetails,
     setCharacterItems,
+    setCharacterItemMarks,
     setGuildBuffLevelsFrom,
     setGuildShrineLevelsFrom,
     replaceGuildShrineLevels,
@@ -26026,6 +27564,7 @@ window.MwiGuildCreditVersion = "1.2.93";
     setItemDetails,
     setGuildBuffDetails,
     setCharacterItems,
+    setCharacterItemMarks,
     setGuildBuffLevelsFrom,
     setGuildShrineLevelsFrom,
     replaceGuildShrineLevels,
@@ -26409,14 +27948,25 @@ window.MwiGuildCreditVersion = "1.2.93";
     itemNameForMaterial,
     CREDIT_TYPES,
     shrineGuideApi,
+    actionStepperApi,
+    getBridge: () => window.__mwiGuildCreditBridge,
+    hydrateBridgeData,
+    openMarketplaceForItem,
     refreshGuildUpgrade,
     persistPluginUiState,
     scheduleGuildExchangeAdvisor: (...args) => scheduleGuildExchangeAdvisor(...args),
     guildExchangeMutationObserver: (...args) => guildExchangeMutationObserver(...args),
     findGuildExchangeModal: (...args) => findGuildExchangeModal(...args)
   });
-  const { scheduleShrineGuide, startShrineGuideObserver, stopShrineGuideObserver, setShrineGuideEnabled } =
-    shrineGuideUi;
+  const {
+    scheduleShrineGuide,
+    startShrineGuideObserver,
+    stopShrineGuideObserver,
+    setShrineGuideEnabled,
+    triggerShrineStep,
+    resetShrineStep,
+    disposeShrineStepper
+  } = shrineGuideUi;
 
   const trialHistoryView = trialHistoryViewApi.createTrialHistoryView({
     document,
@@ -26471,6 +28021,8 @@ window.MwiGuildCreditVersion = "1.2.93";
     updateGuildTokenCreditPlanButton,
     setGuildTokenBudget,
     setShrineGuideEnabled,
+    triggerShrineStep,
+    resetShrineStep,
     guildBuffEntries,
     currentGuildBuffLevel,
     applyGuildShrineTargets,
@@ -26640,6 +28192,7 @@ window.MwiGuildCreditVersion = "1.2.93";
     sidebarController.destroy();
     exchangeAdvisorFrameTask.dispose();
     window.clearTimeout(state.refreshTimer);
+    disposeShrineStepper?.();
     stopShrineGuideObserver();
     if (state.exchangeAdvisorRootObserver) state.exchangeAdvisorRootObserver.disconnect();
     if (state.exchangeAdvisorModalObserver) state.exchangeAdvisorModalObserver.disconnect();
