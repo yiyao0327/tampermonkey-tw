@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         MWITools
 // @namespace    http://tampermonkey.net/
-// @version      26.4.28
+// @version      26.4.29
 // @description  Tools for MilkyWayIdle. Includes a feedback center, action projections, market insights, asset history, DPS/HPS statistics, inventory tools, tasks, and guild utilities.
 // @author       bot7420, shykai, Stella
 // @license      CC-BY-NC-SA-4.0
@@ -79,8 +79,7 @@
 			for (var name in all) __defProp(target, name, { get: all[name], enumerable: !0 });
 		},
 		__copyProps = (to, from, except, desc) => {
-			if ((from && typeof from == "object") || typeof from == "function")
-				for (let key of __getOwnPropNames(from)) !__hasOwnProp.call(to, key) && key !== except && __defProp(to, key, { get: () => from[key], enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable });
+			if ((from && typeof from == "object") || typeof from == "function") for (let key of __getOwnPropNames(from)) !__hasOwnProp.call(to, key) && key !== except && __defProp(to, key, { get: () => from[key], enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable });
 			return to;
 		};
 	var __toESM = (mod, isNodeMode, target) => (
@@ -181,11 +180,7 @@
 					setFeatureStatus(
 						id2,
 						"waiting",
-						new Error(
-							runtime.config.isZH
-								? `依賴 ${dependencyId} 未就緒（${featureStates.get(dependencyId)?.status ?? "missing"}）：請啟用或重試該功能。`
-								: `Dependency ${dependencyId} is not ready (${featureStates.get(dependencyId)?.status ?? "missing"}); enable or retry it.`,
-						),
+						new Error(runtime.config.isZH ? `依賴 ${dependencyId} 未就緒（${featureStates.get(dependencyId)?.status ?? "missing"}）：請啟用或重試該功能。` : `Dependency ${dependencyId} is not ready (${featureStates.get(dependencyId)?.status ?? "missing"}); enable or retry it.`),
 					),
 					!1
 				);
@@ -264,12 +259,7 @@
 		init_runtime = __esm({
 			"src/core/runtime.js"() {
 				routeCharacterRequested = /[?&]characterId=/.test(globalThis.location?.search ?? "");
-				((featureDefinitions = /* @__PURE__ */ new Map()),
-					(featureStates = /* @__PURE__ */ new Map()),
-					(featureStatusListeners = /* @__PURE__ */ new Set()),
-					(runtimeStarted = !1),
-					(featureInitializationPaused = !1),
-					(activeCharacterId = ""));
+				((featureDefinitions = /* @__PURE__ */ new Map()), (featureStates = /* @__PURE__ */ new Map()), (featureStatusListeners = /* @__PURE__ */ new Set()), (runtimeStarted = !1), (featureInitializationPaused = !1), (activeCharacterId = ""));
 				runtime = {
 					api: {},
 					config: {},
@@ -384,11 +374,7 @@
 								status: staticDataMissing ? "waiting" : state.status,
 								error:
 									state.error?.message ??
-									(staticDataMissing
-										? runtime.config.isZH
-											? "靜態遊戲資料尚未就緒（物品／行動表）：請等待載入完成；若長時間不變，請重新整理遊戲後重試。"
-											: "Static game data is unavailable (items/actions): wait for loading, or refresh the game and retry if it persists."
-										: null),
+									(staticDataMissing ? (runtime.config.isZH ? "靜態遊戲資料尚未就緒（物品／行動表）：請等待載入完成；若長時間不變，請重新整理遊戲後重試。" : "Static game data is unavailable (items/actions): wait for loading, or refresh the game and retry if it persists.") : null),
 							};
 						},
 						list() {
@@ -459,10 +445,7 @@
 			return (runtime.dispatchMessage({ type: "__non_json_message__" }, message), message);
 		}
 		return (
-			payload?.type &&
-				(runtime.api.applyGameMessage(payload),
-				payload.type === "init_character_data" && runtime.features.handleCharacterData(payload).catch((error) => console.error("[MWITools] Character initialization failed", error)),
-				runtime.dispatchMessage(payload, message)),
+			payload?.type && (runtime.api.applyGameMessage(payload), payload.type === "init_character_data" && runtime.features.handleCharacterData(payload).catch((error) => console.error("[MWITools] Character initialization failed", error)), runtime.dispatchMessage(payload, message)),
 			message
 		);
 	}
@@ -673,8 +656,7 @@
 			let encoded = serialize(value);
 			if ((draft && (value = JSON.parse(encoded)[BATTLE_STORAGE_KEY]), byteLength(encoded) <= MAX_BATTLE_STORAGE_BYTES)) return { value, encoded, removed };
 			for (let state of Object.values(value.environments))
-				for (let key of Object.keys(state.data).sort((a, b) => Number(a.includes("active")) - Number(b.includes("active"))))
-					if ((delete state.data[key], (encoded = serialize(value)), byteLength(encoded) <= MAX_BATTLE_STORAGE_BYTES)) return { value, encoded, removed };
+				for (let key of Object.keys(state.data).sort((a, b) => Number(a.includes("active")) - Number(b.includes("active")))) if ((delete state.data[key], (encoded = serialize(value)), byteLength(encoded) <= MAX_BATTLE_STORAGE_BYTES)) return { value, encoded, removed };
 			for (let [env, state] of Object.entries(value.environments)) for (let entry of state.head?.entries ?? []) candidates.push({ env, entry });
 			candidates.sort((a, b) => +(a.entry.favorite === !0) - +(b.entry.favorite === !0) || time(a.entry) - time(b.entry));
 			for (let { env, entry } of candidates) {
@@ -766,8 +748,7 @@
 						});
 				}
 				(available2() && typeof host.GM_listValues == "function" && !checked && value.checkedLegacyEnvironments.push(env),
-					(checked || state.head) &&
-						deletes.push(headKey, ...fields, ...oldFields, ...names.filter((key) => key.startsWith(`${root2}recovery:`) && [DPS_HISTORY_KEY, LEGACY_HISTORY_KEY].some((candidate) => key.includes(encodeURIComponent(candidate))))));
+					(checked || state.head) && deletes.push(headKey, ...fields, ...oldFields, ...names.filter((key) => key.startsWith(`${root2}recovery:`) && [DPS_HISTORY_KEY, LEGACY_HISTORY_KEY].some((candidate) => key.includes(encodeURIComponent(candidate))))));
 			}
 			let origin = host.location?.origin,
 				local = ORIGINS.includes(origin) ? host.localStorage : null,
@@ -807,9 +788,7 @@
 			}
 			if ((ORIGINS.includes(origin) && !value.checkedOrigins.includes(origin) && value.checkedOrigins.push(origin), available2() && names.includes("new_battle"))) {
 				let state = part(value, environment2());
-				(!value.legacyBattleImported && !value.lastBattleEnvironment && ((state.data.new_battle ??= parse(host.GM_getValue("new_battle", null))), (value.lastBattleEnvironment = environment2())),
-					(value.legacyBattleImported = !0),
-					deletes.push("new_battle"));
+				(!value.legacyBattleImported && !value.lastBattleEnvironment && ((state.data.new_battle ??= parse(host.GM_getValue("new_battle", null))), (value.lastBattleEnvironment = environment2())), (value.legacyBattleImported = !0), deletes.push("new_battle"));
 			}
 			for (let key of names) {
 				if (!/^MWITools_shared_v1:(live|test):/.test(key)) continue;
@@ -1176,18 +1155,14 @@
 							else {
 								if (Object.prototype.hasOwnProperty.call(context_dictionaryToCreate, context_w)) {
 									if (context_w.charCodeAt(0) < 256) {
-										for (i = 0; i < context_numBits; i++)
-											((context_data_val = context_data_val << 1),
-												context_data_position == bitsPerChar - 1 ? ((context_data_position = 0), context_data.push(getCharFromInt(context_data_val)), (context_data_val = 0)) : context_data_position++);
+										for (i = 0; i < context_numBits; i++) ((context_data_val = context_data_val << 1), context_data_position == bitsPerChar - 1 ? ((context_data_position = 0), context_data.push(getCharFromInt(context_data_val)), (context_data_val = 0)) : context_data_position++);
 										for (value = context_w.charCodeAt(0), i = 0; i < 8; i++)
 											((context_data_val = (context_data_val << 1) | (value & 1)),
 												context_data_position == bitsPerChar - 1 ? ((context_data_position = 0), context_data.push(getCharFromInt(context_data_val)), (context_data_val = 0)) : context_data_position++,
 												(value = value >> 1));
 									} else {
 										for (value = 1, i = 0; i < context_numBits; i++)
-											((context_data_val = (context_data_val << 1) | value),
-												context_data_position == bitsPerChar - 1 ? ((context_data_position = 0), context_data.push(getCharFromInt(context_data_val)), (context_data_val = 0)) : context_data_position++,
-												(value = 0));
+											((context_data_val = (context_data_val << 1) | value), context_data_position == bitsPerChar - 1 ? ((context_data_position = 0), context_data.push(getCharFromInt(context_data_val)), (context_data_val = 0)) : context_data_position++, (value = 0));
 										for (value = context_w.charCodeAt(0), i = 0; i < 16; i++)
 											((context_data_val = (context_data_val << 1) | (value & 1)),
 												context_data_position == bitsPerChar - 1 ? ((context_data_position = 0), context_data.push(getCharFromInt(context_data_val)), (context_data_val = 0)) : context_data_position++,
@@ -1196,43 +1171,29 @@
 									(context_enlargeIn--, context_enlargeIn == 0 && ((context_enlargeIn = Math.pow(2, context_numBits)), context_numBits++), delete context_dictionaryToCreate[context_w]);
 								} else
 									for (value = context_dictionary[context_w], i = 0; i < context_numBits; i++)
-										((context_data_val = (context_data_val << 1) | (value & 1)),
-											context_data_position == bitsPerChar - 1 ? ((context_data_position = 0), context_data.push(getCharFromInt(context_data_val)), (context_data_val = 0)) : context_data_position++,
-											(value = value >> 1));
+										((context_data_val = (context_data_val << 1) | (value & 1)), context_data_position == bitsPerChar - 1 ? ((context_data_position = 0), context_data.push(getCharFromInt(context_data_val)), (context_data_val = 0)) : context_data_position++, (value = value >> 1));
 								(context_enlargeIn--, context_enlargeIn == 0 && ((context_enlargeIn = Math.pow(2, context_numBits)), context_numBits++), (context_dictionary[context_wc] = context_dictSize++), (context_w = String(context_c)));
 							}
 						if (context_w !== "") {
 							if (Object.prototype.hasOwnProperty.call(context_dictionaryToCreate, context_w)) {
 								if (context_w.charCodeAt(0) < 256) {
-									for (i = 0; i < context_numBits; i++)
-										((context_data_val = context_data_val << 1),
-											context_data_position == bitsPerChar - 1 ? ((context_data_position = 0), context_data.push(getCharFromInt(context_data_val)), (context_data_val = 0)) : context_data_position++);
+									for (i = 0; i < context_numBits; i++) ((context_data_val = context_data_val << 1), context_data_position == bitsPerChar - 1 ? ((context_data_position = 0), context_data.push(getCharFromInt(context_data_val)), (context_data_val = 0)) : context_data_position++);
 									for (value = context_w.charCodeAt(0), i = 0; i < 8; i++)
-										((context_data_val = (context_data_val << 1) | (value & 1)),
-											context_data_position == bitsPerChar - 1 ? ((context_data_position = 0), context_data.push(getCharFromInt(context_data_val)), (context_data_val = 0)) : context_data_position++,
-											(value = value >> 1));
+										((context_data_val = (context_data_val << 1) | (value & 1)), context_data_position == bitsPerChar - 1 ? ((context_data_position = 0), context_data.push(getCharFromInt(context_data_val)), (context_data_val = 0)) : context_data_position++, (value = value >> 1));
 								} else {
 									for (value = 1, i = 0; i < context_numBits; i++)
-										((context_data_val = (context_data_val << 1) | value),
-											context_data_position == bitsPerChar - 1 ? ((context_data_position = 0), context_data.push(getCharFromInt(context_data_val)), (context_data_val = 0)) : context_data_position++,
-											(value = 0));
+										((context_data_val = (context_data_val << 1) | value), context_data_position == bitsPerChar - 1 ? ((context_data_position = 0), context_data.push(getCharFromInt(context_data_val)), (context_data_val = 0)) : context_data_position++, (value = 0));
 									for (value = context_w.charCodeAt(0), i = 0; i < 16; i++)
-										((context_data_val = (context_data_val << 1) | (value & 1)),
-											context_data_position == bitsPerChar - 1 ? ((context_data_position = 0), context_data.push(getCharFromInt(context_data_val)), (context_data_val = 0)) : context_data_position++,
-											(value = value >> 1));
+										((context_data_val = (context_data_val << 1) | (value & 1)), context_data_position == bitsPerChar - 1 ? ((context_data_position = 0), context_data.push(getCharFromInt(context_data_val)), (context_data_val = 0)) : context_data_position++, (value = value >> 1));
 								}
 								(context_enlargeIn--, context_enlargeIn == 0 && ((context_enlargeIn = Math.pow(2, context_numBits)), context_numBits++), delete context_dictionaryToCreate[context_w]);
 							} else
 								for (value = context_dictionary[context_w], i = 0; i < context_numBits; i++)
-									((context_data_val = (context_data_val << 1) | (value & 1)),
-										context_data_position == bitsPerChar - 1 ? ((context_data_position = 0), context_data.push(getCharFromInt(context_data_val)), (context_data_val = 0)) : context_data_position++,
-										(value = value >> 1));
+									((context_data_val = (context_data_val << 1) | (value & 1)), context_data_position == bitsPerChar - 1 ? ((context_data_position = 0), context_data.push(getCharFromInt(context_data_val)), (context_data_val = 0)) : context_data_position++, (value = value >> 1));
 							(context_enlargeIn--, context_enlargeIn == 0 && ((context_enlargeIn = Math.pow(2, context_numBits)), context_numBits++));
 						}
 						for (value = 2, i = 0; i < context_numBits; i++)
-							((context_data_val = (context_data_val << 1) | (value & 1)),
-								context_data_position == bitsPerChar - 1 ? ((context_data_position = 0), context_data.push(getCharFromInt(context_data_val)), (context_data_val = 0)) : context_data_position++,
-								(value = value >> 1));
+							((context_data_val = (context_data_val << 1) | (value & 1)), context_data_position == bitsPerChar - 1 ? ((context_data_position = 0), context_data.push(getCharFromInt(context_data_val)), (context_data_val = 0)) : context_data_position++, (value = value >> 1));
 						for (;;)
 							if (((context_data_val = context_data_val << 1), context_data_position == bitsPerChar - 1)) {
 								context_data.push(getCharFromInt(context_data_val));
@@ -1459,8 +1420,7 @@
 	function flatten(value, path = [], output = /* @__PURE__ */ new Map()) {
 		let key = JSON.stringify(path);
 		if (value && typeof value == "object" && value.objectKey && value.at != null && Object.hasOwn(value, "xp")) output.set(key, { type: "value", value });
-		else if (Array.isArray(value) && value.length && value.every(identity) && new Set(value.map(identity)).size === value.length)
-			(output.set(key, { type: "records", order: value.map(identity) }), value.forEach((record) => flatten(record, [...path, identity(record)], output)));
+		else if (Array.isArray(value) && value.length && value.every(identity) && new Set(value.map(identity)).size === value.length) (output.set(key, { type: "records", order: value.map(identity) }), value.forEach((record) => flatten(record, [...path, identity(record)], output)));
 		else if (value && typeof value == "object" && !Array.isArray(value)) {
 			output.set(key, { type: "object" });
 			for (let [name, entry] of Object.entries(value)) {
@@ -1730,8 +1690,7 @@
 		};
 	}
 	function validateSharedBackup(backup) {
-		if (backup?.__mwitools_backup__ !== !0 || backup.version !== 1 || !backup.data || typeof backup.data != "object" || Array.isArray(backup.data) || backup.environment !== environment())
-			throw new TypeError("Invalid MWITools backup or environment");
+		if (backup?.__mwitools_backup__ !== !0 || backup.version !== 1 || !backup.data || typeof backup.data != "object" || Array.isArray(backup.data) || backup.environment !== environment()) throw new TypeError("Invalid MWITools backup or environment");
 	}
 	function readSharedBackupItem(backup, key) {
 		validateSharedBackup(backup);
@@ -1740,8 +1699,7 @@
 		for (let [encoded, record] of Object.entries(backup.data)) {
 			if (!encoded.startsWith(prefix)) continue;
 			let path = JSON.parse(decodeURIComponent(encoded.slice(prefix.length)));
-			if (!Array.isArray(path) || path.some((part) => typeof part != "string" || forbidden.has(part)) || !record || (record.deleted !== !0 && !["value", "object", "records"].includes(record.type)))
-				throw new TypeError("Invalid shared backup item");
+			if (!Array.isArray(path) || path.some((part) => typeof part != "string" || forbidden.has(part)) || !record || (record.deleted !== !0 && !["value", "object", "records"].includes(record.type))) throw new TypeError("Invalid shared backup item");
 			entries.set(JSON.stringify(path), record);
 		}
 		if (entries.size) return inflate(entries) ?? null;
@@ -1885,8 +1843,7 @@
 					(canonical = (key) => String(key).replace(/(^|:)china:/g, "$1production:")),
 					(environment = () => (String(globalThis.location?.hostname ?? "").startsWith("test.") ? "test" : "live")),
 					(root = () => `${PREFIX}${environment()}:`),
-					(shared = (key) =>
-						/^(MWITools_|script_settingsMap$|kikimeter:(settings|history):|kbd_|ep_)/.test(key) && !/cache|marketAPI|market_data|game_locale|important_update_manifest|xp_(?:object_)?migrated|popover_scroll|active:/i.test(key)),
+					(shared = (key) => /^(MWITools_|script_settingsMap$|kikimeter:(settings|history):|kbd_|ep_)/.test(key) && !/cache|marketAPI|market_data|game_locale|important_update_manifest|xp_(?:object_)?migrated|popover_scroll|active:/i.test(key)),
 					(available = () => typeof globalThis.GM_getValue == "function" && typeof globalThis.GM_setValue == "function" && typeof globalThis.GM_listValues == "function"),
 					(native = () => globalThis.localStorage),
 					(parse2 = (raw) => {
@@ -2056,22 +2013,78 @@
 			},
 		});
 
+	// src/core/mutation-channel.js
+	function optionSignature(options = {}) {
+		let normalized = Object.fromEntries(OPTION_KEYS.map((key) => [key, !!options[key]]));
+		return ((normalized.attributeFilter = [...(options.attributeFilter ?? [])].sort()), JSON.stringify(normalized));
+	}
+	function observerConstructor(target) {
+		return globalThis.MutationObserver ?? target?.ownerDocument?.defaultView?.MutationObserver ?? globalThis.document?.defaultView?.MutationObserver;
+	}
+	function t(zh, en) {
+		return runtime.config.isZH ? zh : en;
+	}
+	function reportSubscriberError(name, error) {
+		console.error(`[MWITools] Mutation channel subscriber failed (${name})`, error);
+	}
+	function subscribeMutationChannel({ name, target, options, scope }, callback) {
+		if (!name || !target || typeof callback != "function") throw new TypeError("Mutation channel subscriptions need a name, target, and callback");
+		let signature = optionSignature(options),
+			channel = channels.get(name);
+		if (channel) {
+			if (channel.target !== target || channel.signature !== signature) throw new Error(t(`頁面觀察通道 ${name} 使用了不同的根節點或配置`, `Mutation channel ${name} was reused with a different target or options`));
+		} else {
+			let Observer = observerConstructor(target);
+			if (typeof Observer != "function") throw new Error(t(`頁面觀察通道 ${name} 無法使用 MutationObserver`, `MutationObserver is unavailable for channel ${name}`));
+			let subscribers = /* @__PURE__ */ new Set(),
+				observer = new Observer((records, source) => {
+					for (let subscriber of [...subscribers])
+						try {
+							subscriber(records, source);
+						} catch (error) {
+							reportSubscriberError(name, error);
+						}
+				});
+			((channel = { name, observer, signature, subscribers, target }), observer.observe(target, options), channels.set(name, channel));
+		}
+		channel.subscribers.add(callback);
+		let active3 = !0,
+			unsubscribe = () => {
+				active3 && ((active3 = !1), channel.subscribers.delete(callback), !channel.subscribers.size && (channel.observer.disconnect(), channels.get(name) === channel && channels.delete(name)));
+			};
+		return (scope?.add?.(unsubscribe), unsubscribe);
+	}
+	function subscribeTaskSurfaceMutations({ scope, target = globalThis.document?.body } = {}, callback) {
+		return subscribeMutationChannel(
+			{
+				name: "task-surface",
+				target,
+				options: TASK_SURFACE_MUTATION_OPTIONS,
+				scope,
+			},
+			callback,
+		);
+	}
+	var channels,
+		TASK_SURFACE_MUTATION_OPTIONS,
+		OPTION_KEYS,
+		init_mutation_channel = __esm({
+			"src/core/mutation-channel.js"() {
+				init_runtime();
+				((channels = /* @__PURE__ */ new Map()),
+					(TASK_SURFACE_MUTATION_OPTIONS = Object.freeze({
+						childList: !0,
+						characterData: !0,
+						subtree: !0,
+					})),
+					(OPTION_KEYS = ["attributes", "attributeOldValue", "characterData", "characterDataOldValue", "childList", "subtree"]));
+			},
+		});
+
 	// src/core/game-assets.js
 	function normalizeKind(kind) {
 		let value = String(kind ?? "").toLowerCase();
-		return value === "ability"
-			? "abilities"
-			: value === "action"
-				? "actions"
-				: value === "avatar"
-					? "avatars"
-					: value === "monster" || value === "monsters"
-						? "combat_monsters"
-						: value === "item"
-							? "items"
-							: value === "skill"
-								? "skills"
-								: value;
+		return value === "ability" ? "abilities" : value === "action" ? "actions" : value === "avatar" ? "avatars" : value === "monster" || value === "monsters" ? "combat_monsters" : value === "item" ? "items" : value === "skill" ? "skills" : value;
 	}
 	function registerGameSpriteSource(rawValue, options = {}) {
 		let match = String(rawValue ?? "")
@@ -2083,6 +2096,38 @@
 			priority = SPRITE_SOURCE_PRIORITY[source] ?? SPRITE_SOURCE_PRIORITY.dom,
 			existing = spriteBases.get(kind);
 		return ((!existing || priority > existing.priority || (priority === existing.priority && options.replaceSamePriority === !0)) && spriteBases.set(kind, { base: match[1], priority }), !0);
+	}
+	function spriteReference(node) {
+		return node.getAttribute?.("href") || node.getAttribute?.("xlink:href") || node.getAttribute?.("src") || node.currentSrc || node.src;
+	}
+	function registerGameItemIcon(node, reference) {
+		if (!reference?.includes?.("/items_sprite") || !node.matches?.(GAME_ICON_USE) || node.closest('[id^="mwitools-"],[id^="mwi-"]') || !registerGameSpriteSource(reference, { source: "game" })) return !1;
+		if (stopWaitingForItems) {
+			(stopWaitingForItems(), (stopWaitingForItems = null));
+			let doc = node.ownerDocument,
+				EventRef = doc.defaultView?.CustomEvent ?? globalThis.CustomEvent;
+			EventRef &&
+				doc.dispatchEvent(
+					new EventRef("mwitools:game-sprite-change", {
+						detail: { kind: "items" },
+					}),
+				);
+		}
+		return !0;
+	}
+	function waitForGameItems() {
+		if (stopWaitingForItems || spriteBases.get("items")?.priority === SPRITE_SOURCE_PRIORITY.game) return;
+		let doc = globalThis.document;
+		!doc?.body ||
+			!(globalThis.MutationObserver ?? doc.defaultView?.MutationObserver) ||
+			(stopWaitingForItems = subscribeTaskSurfaceMutations({}, (records) => {
+				for (let record of records)
+					for (let root2 of record.addedNodes ?? [])
+						if (!(root2.nodeType !== 1 || !root2.isConnected)) {
+							if (root2.matches(GAME_ICON_USE) && registerGameItemIcon(root2, spriteReference(root2))) return;
+							for (let node of root2.querySelectorAll(GAME_ICON_USE)) if (registerGameItemIcon(node, spriteReference(node))) return;
+						}
+			}));
 	}
 	function scanGameSpriteSources({ force = !1 } = {}) {
 		let now = globalThis.performance?.now?.() ?? Date.now();
@@ -2096,8 +2141,11 @@
 				});
 		} catch {}
 		try {
-			for (let node of globalThis.document?.querySelectorAll?.("svg use,img[src],link[href]") ?? [])
-				registerGameSpriteSource(node.getAttribute?.("href") ?? node.getAttribute?.("xlink:href") ?? node.getAttribute?.("src") ?? node.currentSrc ?? node.src, { source: "dom" });
+			for (let node of globalThis.document?.querySelectorAll?.("svg use,img[src],link[href]") ?? []) {
+				let reference = spriteReference(node);
+				registerGameItemIcon(node, reference) || registerGameSpriteSource(reference);
+			}
+			waitForGameItems();
 		} catch {}
 		return spriteBases.size;
 	}
@@ -2136,18 +2184,24 @@
 	}
 	var SPRITE_PATTERN,
 		SPRITE_SOURCE_PRIORITY,
+		GAME_ICON_USE,
+		stopWaitingForItems,
 		spriteBases,
 		lastScanAt,
 		spriteManifestPromise,
 		init_game_assets = __esm({
 			"src/core/game-assets.js"() {
 				init_runtime();
+				init_mutation_channel();
 				((SPRITE_PATTERN = /((?:https?:\/\/[^/]+)?[^?#]*\/(abilities|actions|avatars|combat_monsters|items|misc|skills)_sprite(?:\.[^/#?]+)?\.svg(?:\?[^#]*)?)/i),
 					(SPRITE_SOURCE_PRIORITY = Object.freeze({
 						dom: 1,
 						resource: 2,
 						manifest: 3,
+						game: 4,
 					})),
+					(GAME_ICON_USE = ':is([class*="Item_iconContainer__"],[class*="Item_itemContainer__"],[class*="SkillAction_icon__"]) > svg[class*="Icon_icon__"]:not(.mwi-icon) > use'),
+					(stopWaitingForItems = null),
 					(spriteBases = /* @__PURE__ */ new Map()),
 					(lastScanAt = Number.NEGATIVE_INFINITY),
 					(spriteManifestPromise = null));
@@ -2532,9 +2586,7 @@
 						},
 						checkEquipment: {
 							id: "checkEquipment",
-							desc: isZH
-								? "頁面上方顯示：戰鬥時穿了生產裝備，或者生產時沒有穿對應的生產裝備而庫存裡有，紅字警告"
-								: "Top: Alert when fighting with production equipment equipped, or producing while matching equipment is unequipped in inventory.",
+							desc: isZH ? "頁面上方顯示：戰鬥時穿了生產裝備，或者生產時沒有穿對應的生產裝備而庫存裡有，紅字警告" : "Top: Alert when fighting with production equipment equipped, or producing while matching equipment is unequipped in inventory.",
 							isTrue: !0,
 						},
 						notifiEmptyAction: {
@@ -2584,7 +2636,7 @@
 						},
 						planningPage: {
 							id: "planningPage",
-							desc: isZH ? "在角色頁顯示獨立規劃計算器" : "Show the standalone Planning calculator on the character page.",
+							desc: isZH ? "在角色頁顯示製作與採購面板入口" : "Show the production and shopping shortcut on the character page.",
 							isTrue: !0,
 						},
 						hideReadyProductionShortage: {
@@ -2804,14 +2856,7 @@
 							"在生產次數輸入框旁提供常用次數和時長快捷按鈕；依賴目標等級與經驗功能。",
 							"Add common count and duration shortcuts beside the production input; depends on Target level & XP.",
 						],
-						[
-							"productionSummary",
-							"production",
-							"本次生產摘要",
-							"Production summary",
-							"選擇預設摺疊、始終展開或完全關閉，並即時顯示產出、庫存與最大可做次數。",
-							"Choose collapsed, always expanded, or off while showing output, inventory, and maximum craftable count.",
-						],
+						["productionSummary", "production", "本次生產摘要", "Production summary", "選擇預設摺疊、始終展開或完全關閉，並即時顯示產出、庫存與最大可做次數。", "Choose collapsed, always expanded, or off while showing output, inventory, and maximum craftable count."],
 						[
 							"productionProfit",
 							"production",
@@ -2828,14 +2873,7 @@
 							"控制購物車入口、採購計劃、生產缺料提示和市場採購導航；關閉後相關介面會立即移除，已有清單資料仍保留。",
 							"Control the shopping cart, procurement plans, production shortage hints, and marketplace navigation. Turning it off removes the related UI while preserving saved cart data.",
 						],
-						[
-							"planningPage",
-							"production",
-							"規劃計算器",
-							"Planning calculator",
-							"控制角色頁“盈虧”旁的規劃入口；可獨立於購物車與採購功能開啟或關閉，已有規劃資料會保留。",
-							"Control the Planning tab beside P/L independently from shopping cart and procurement features while preserving saved planning data.",
-						],
+						["planningPage", "production", "角色頁規劃入口", "Planning shortcut", "在角色頁“盈虧”旁開啟統一的製作與採購面板。關閉入口會保留已有計劃。", "Open the shared production and shopping panel beside P/L. Hiding this shortcut keeps saved plans."],
 						[
 							"hideReadyProductionShortage",
 							"production",
@@ -2846,41 +2884,20 @@
 						],
 						["actionPanel_foragingTotal", "production", "多產物採集收益", "Multi-output gathering value", "把同一採集動作的多個可能產物合併成期望收益。", "Combine multiple possible gathering outputs into an expected value."],
 						["assetHistory", "inventory", "每日資產盈虧", "Daily asset P/L", "在配裝右側顯示資產摘要、分項變化、歷史圖表和資料管理。", "Show asset summary, component changes, history charts, and data management beside Loadouts."],
-						[
-							"inventoryMarketDoubleClick",
-							"inventory",
-							"雙擊開啟市場",
-							"Double-click to market",
-							"雙擊庫存物品開啟對應市場視窗；貨幣和戰利品不響應。",
-							"Double-click an inventory item to open it in the marketplace; currencies and loot are excluded.",
-						],
+						["inventoryMarketDoubleClick", "inventory", "雙擊開啟市場", "Double-click to market", "雙擊庫存物品開啟對應市場視窗；貨幣和戰利品不響應。", "Double-click an inventory item to open it in the marketplace; currencies and loot are excluded."],
 						["invWorth", "inventory", "資產與能力概覽", "Assets and scores", "在庫存上方顯示戰鬥分、戰鬥著裝評分、生活評分和總資產明細。", "Show combat score, Combat Gear Score, skilling score and total assets above inventory."],
 						["showInventoryCombatPower", "inventory", "庫存戰鬥分", "Inventory combat score", "展開後模擬攻擊、防禦、治療、進攻輔助和防禦輔助。", "Expand to simulate attack, defense, healing, offensive support and defensive support."],
-						[
-							"showInventoryCombatScore",
-							"inventory",
-							"庫存戰鬥著裝評分",
-							"Inventory Combat Gear Score",
-							"檢視戰鬥房屋、已裝備技能、裝備和戰鬥神龕的估值明細。",
-							"Show the value of combat housing, equipped abilities, gear and combat shrines.",
-						],
+						["showInventoryCombatScore", "inventory", "庫存戰鬥著裝評分", "Inventory Combat Gear Score", "檢視戰鬥房屋、已裝備技能、裝備和戰鬥神龕的估值明細。", "Show the value of combat housing, equipped abilities, gear and combat shrines."],
 						["showInventorySkillingScore", "inventory", "庫存生活評分", "Inventory skilling score", "獨立顯示或隱藏庫存上方的生活評分。", "Show or hide Inventory skilling scores independently."],
 						["showInventoryTotalAssets", "inventory", "庫存總資產與盈虧", "Inventory assets and P/L", "獨立顯示或隱藏庫存上方的總資產、明細與盈虧。", "Show or hide Inventory total assets, details, and P/L independently."],
-						[
-							"includeCowbellsInAssets",
-							"inventory",
-							"牛鈴計入總資產",
-							"Include cowbells in assets",
-							"開啟後，牛鈴按市場折算價值計入不可交易代幣和總資產；預設關閉。",
-							"Include cowbells at their market-derived value under non-tradable tokens and total assets. Off by default.",
-						],
+						["includeCowbellsInAssets", "inventory", "牛鈴計入總資產", "Include cowbells in assets", "開啟後，牛鈴按市場折算價值計入不可交易代幣和總資產；預設關閉。", "Include cowbells at their market-derived value under non-tradable tokens and total assets. Off by default."],
 						[
 							"includeGuildDungeonTokensInAssets",
 							"inventory",
 							"公會與地下城代幣計入總資產",
 							"Include guild & dungeon tokens",
-							"開啟後，公會代幣以及奇幻、陰森、秘法、海盜代幣計入不可交易代幣和總資產；預設開啟。",
-							"Include Guild, Chimerical, Sinister, Enchanted, and Pirate Tokens under non-tradable tokens and total assets. On by default.",
+							"公會代幣和各地下城代幣計入不可交易代幣和總資產。預設開啟。",
+							"Include guild and dungeon tokens under non-tradable tokens and total assets. On by default.",
 						],
 						[
 							"includeTaskTokensInAssets",
@@ -2899,14 +2916,7 @@
 							"When enabled, ordinary unenhanced and unrefined back-slot equipment, including capes and quivers, uses the current value of a Mirror of Protection. Off by default. All enhanced back equipment, including refined back equipment, always uses Mirrors of Protection for enhancement costs regardless of this option.",
 						],
 						["invSort", "inventory", "按價值整理庫存", "Sort inventory by value", "可按市場價值、出售價或收購價整理庫存，並顯示整堆價值。", "Sort inventory by server value, ask, or bid and show each stack value."],
-						[
-							"profileBuildScore",
-							"inventory",
-							"人物戰力與著裝評分",
-							"Profile combat and skilling",
-							"檢視自己或他人的五維戰力圖、戰鬥著裝評分和生活著裝評分。裝備隱藏時無法模擬。",
-							"Show combat radar and both gear scores on profiles. Hidden equipment prevents simulation.",
-						],
+						["profileBuildScore", "inventory", "人物戰力與著裝評分", "Profile combat and skilling", "檢視自己或他人的五維戰力圖、戰鬥著裝評分和生活著裝評分。裝備隱藏時無法模擬。", "Show combat radar and both gear scores on profiles. Hidden equipment prevents simulation."],
 						["itemIconLevel", "inventory", "裝備等級角標", "Equipment level badges", "在裝備圖示角落顯示物品等級。", "Show item level on equipment icons."],
 						["showsKeyInfoInIcon", "inventory", "鑰匙地圖編號", "Key zone numbers", "在鑰匙和碎片圖示上顯示對應戰鬥地圖編號。", "Show the related combat zone number on keys and fragments."],
 						["itemTooltip_prices", "market", "懸浮價格", "Tooltip prices", "在物品懸浮窗顯示市場價值和當前出售價、收購價。", "Show server value and current ask and bid prices in item tooltips."],
@@ -2920,14 +2930,7 @@
 							"生產利潤、寶箱估算和強化成本在桌面端共用一個自定義單鍵；移動端均需長按。",
 							"Use one shared custom held key for production profit, loot chest, and enhancement cost estimates on desktop; use a long press on touch devices.",
 						],
-						[
-							"lootChestEstimate",
-							"market",
-							"寶箱價值估算",
-							"Loot chest estimate",
-							"在戰利品寶箱懸浮窗顯示機率加權的開箱期望，並可固定面板調整估值方式。",
-							"Show probability-weighted opening value for loot chests and pin the panel to adjust valuation.",
-						],
+						["lootChestEstimate", "market", "寶箱價值估算", "Loot chest estimate", "在戰利品寶箱懸浮窗顯示機率加權的開箱期望，並可固定面板調整估值方式。", "Show probability-weighted opening value for loot chests and pin the panel to adjust valuation."],
 						["lootSellAtAsk", "market", "寶箱產物掛單賣出", "List chest drops at ask", "開啟：按賣單掛單價估值；關閉：按買單立即賣出價估值。", "On: value drops at ask; off: value immediate sales at bid."],
 						["lootBuyAtAsk", "market", "鑰匙材料立即買入", "Buy key materials immediately", "開啟：按賣單立即買入鑰匙或碎片；關閉：按買單掛單買入。", "On: buy keys or fragments at ask; off: place buy orders at bid."],
 						[
@@ -2938,24 +2941,10 @@
 							"開啟：按實際配方、工匠減耗、濃縮倍率和泡飲成本自制鑰匙；關閉：購買成品鑰匙。",
 							"On: craft keys using the recipe, Artisan reduction, concentration, and drink costs; off: buy finished keys.",
 						],
-						[
-							"lootIgnoreCowbells",
-							"market",
-							"寶箱估值忽略牛鈴",
-							"Ignore Cowbells in loot",
-							"開啟後，所有直接或巢狀寶箱中的牛鈴和牛鈴袋均保留掉落顯示，但價值按零計算。",
-							"Keep Cowbell and Cowbell Bag drops visible but value them at zero in direct and nested loot estimates.",
-						],
+						["lootIgnoreCowbells", "market", "寶箱估值忽略牛鈴", "Ignore Cowbells in loot", "開啟後，所有直接或巢狀寶箱中的牛鈴和牛鈴袋均保留掉落顯示，但價值按零計算。", "Keep Cowbell and Cowbell Bag drops visible but value them at zero in direct and nested loot estimates."],
 						["marketFilter", "market", "裝備篩選", "Equipment filters", "在市場按等級、戰鬥職業和裝備部位篩選物品。", "Filter marketplace equipment by level, combat class, and slot."],
 						["fillMarketOrderPrice", "market", "自動填寫訂單價格", "Auto-fill order prices", "建立訂單時按最小有效檔位匹配或壓過當前最優價格。", "Fill the smallest valid price step that matches or improves the current best order."],
-						[
-							"taskInsights",
-							"tasks",
-							"平鋪任務佈局",
-							"Flat task layout",
-							"按新任務、已完成、普通任務和專業順序平鋪顯示；戰鬥任務統一置底並按地圖排序。",
-							"Show a flat list ordered by new, completed, and normal tasks, with combat last and sorted by zone.",
-						],
+						["taskInsights", "tasks", "平鋪任務佈局", "Flat task layout", "按新任務、已完成、普通任務和專業順序平鋪顯示；戰鬥任務統一置底並按地圖排序。", "Show a flat list ordered by new, completed, and normal tasks, with combat last and sorted by zone."],
 						[
 							"semiAutoTrain",
 							"tasks",
@@ -2985,55 +2974,20 @@
 						["taskQueueProgress", "tasks", "任務佇列進度", "Task queue progress", "在任務卡上顯示已經進入動作佇列的數量和進度。", "Show the quantity and progress already placed in the action queue on task cards."],
 						["taskAutoSort", "tasks", "自動整理任務", "Automatically organize tasks", "在每個專業分組內部按等級和生產鏈整理任務。", "Sort tasks within each profession by level and production chain."],
 						["taskIcons", "tasks", "任務背景圖示", "Task artwork", "用低透明度原生圖示標識任務物品或怪物。", "Use subtle native item or monster artwork on task cards."],
-						[
-							"taskDungeonIcons",
-							"tasks",
-							"地牢任務圖示",
-							"Dungeon task badges",
-							"在任務卡右上角顯示獨立的地牢小圖示；關閉後仍保留怪物主圖。",
-							"Show separate dungeon badges in the task card's top-right; monster artwork remains visible when disabled.",
-						],
-						[
-							"taskStatistics",
-							"tasks",
-							"任務統計篩選欄",
-							"Task statistics filters",
-							"顯示全部任務、十個生活專業、戰鬥和四個副本的數量，並可按圖示篩選。",
-							"Show counts for all tasks, ten professions, combat, and four dungeons, with icon filters.",
-						],
+						["taskDungeonIcons", "tasks", "地牢任務圖示", "Dungeon task badges", "在任務卡右上角顯示獨立的地牢小圖示；關閉後仍保留怪物主圖。", "Show separate dungeon badges in the task card's top-right; monster artwork remains visible when disabled."],
+						["taskStatistics", "tasks", "任務統計篩選欄", "Task statistics filters", "顯示全部任務、十個生活專業、戰鬥和四個副本的數量，並可按圖示篩選。", "Show counts for all tasks, ten professions, combat, and four dungeons, with icon filters."],
 						["taskClaimCollector", "tasks", "集中領取任務獎勵", "Collect task rewards", "把當前可領取任務集中顯示在任務頁頂部，減少逐項查詢。", "Collect currently claimable tasks at the top of the task page for faster claiming."],
 						["taskMergeActions", "tasks", "合併相同任務動作", "Merge matching task actions", "開啟動作時自動把多個相同任務的剩餘數量合併到輸入框。", "Pre-fill the combined remaining quantity for matching active tasks."],
 						["taskMapIndex", "tasks", "戰鬥任務地圖編號", "Combat task zone number", "在戰鬥任務標題旁顯示目標怪物所在地圖編號。", "Show the target monster's zone number on combat tasks."],
 						["battlePanel", "combat", "戰鬥總結", "Combat summary", "戰鬥結束後檢視遭遇次數、收益和經驗速率。", "Review encounter, revenue, and XP rates after combat."],
-						[
-							"showDamage",
-							"combat",
-							"DPS / HPS / 承傷統計",
-							"DPS / HPS / Damage Taken",
-							"記錄即時傷害、治療、承傷、戰鬥片段和歷史；詳細顯示選項在 DPS 面板內設定。",
-							"Track damage, healing, damage taken, segments, and history; configure display details in the DPS panel.",
-						],
+						["showDamage", "combat", "DPS / HPS / 承傷統計", "DPS / HPS / Damage Taken", "記錄即時傷害、治療、承傷、戰鬥片段和歷史；詳細顯示選項在 DPS 面板內設定。", "Track damage, healing, damage taken, segments, and history; configure display details in the DPS panel."],
 						["battleBuffs", "combat", "戰鬥 Buff 顯示", "Battle buff display", "在每個戰鬥單位下方顯示增益和減益圖示，帶剩餘時間倒計時環。", "Show buff and debuff icons with countdown rings below each combat unit."],
 						["battleBuffShowAuras", "combat", "戰鬥狀態條顯示光環", "Show battle auras", "關閉後隱藏光環，仍顯示其他增益和減益；不會停止狀態跟蹤。", "Hide aura icons while retaining other buffs and debuffs and tracking all effects."],
 						["mapIndex", "combat", "戰鬥地圖編號", "Combat zone numbers", "在戰鬥地圖選擇頁顯示連續編號。", "Show sequential numbers in the combat zone selector."],
 						["checkEquipment", "combat", "錯裝提醒", "Equipment warning", "戰鬥穿生產裝或生產漏穿庫存中的對應裝備時發出提醒。", "Warn about skilling gear in combat or useful unequipped gear while skilling."],
 						["enhanceSim", "combat", "強化模擬", "Enhancement simulator", "在強化裝備懸浮窗中估算成功次數、保護策略和總成本。", "Estimate attempts, protection strategy, and total cost for enhanced equipment."],
-						[
-							"leaderboardOverlay",
-							"leaderboard",
-							"排行榜名次徽章",
-							"Leaderboard rank badges",
-							"在角色名字旁顯示資訊採集助手提供的技能與名望排行榜名次徽章。",
-							"Show skill and fame leaderboard rank badges supplied by the data collector beside character names.",
-						],
-						[
-							"leaderboardXpRate",
-							"leaderboard",
-							"排行榜經驗速率",
-							"Leaderboard XP rates",
-							"在全服技能排行榜增加只讀的經驗/小時列；此開關不影響名次徽章或排行順序。",
-							"Add a read-only XP/hour column to standard skill leaderboards without affecting rank badges or row order.",
-						],
+						["leaderboardOverlay", "leaderboard", "排行榜名次徽章", "Leaderboard rank badges", "在角色名字旁顯示資訊採集助手提供的技能與名望排行榜名次徽章。", "Show skill and fame leaderboard rank badges supplied by the data collector beside character names."],
+						["leaderboardXpRate", "leaderboard", "排行榜經驗速率", "Leaderboard XP rates", "在全服技能排行榜增加只讀的經驗/小時列；此開關不影響名次徽章或排行順序。", "Add a read-only XP/hour column to standard skill leaderboards without affecting rank badges or row order."],
 						[
 							"leaderboardBadgeGlint",
 							"leaderboard",
@@ -3051,23 +3005,9 @@
 							"Compare the selected conversion with the cheapest way to obtain the same credits using market asks.",
 						],
 						["ThirdPartyLinks", "tools", "第三方工具入口", "External tool shortcuts", "在左側選單提供模擬器、計算器和第三方資料入口。", "Add sidebar shortcuts for simulators, calculators, and third-party data."],
-						[
-							"skillbook",
-							"tools",
-							"技能書計算器",
-							"Ability book calculator",
-							"在物品詞典即時計算技能書解鎖、升級所需本數與參考購買成本。",
-							"Calculate live ability-book unlock, leveling, and reference purchase requirements in the item dictionary.",
-						],
+						["skillbook", "tools", "技能書計算器", "Ability book calculator", "在物品詞典即時計算技能書解鎖、升級所需本數與參考購買成本。", "Calculate live ability-book unlock, leveling, and reference purchase requirements in the item dictionary."],
 					]));
-				catalogRows.push([
-					"inventoryLootDoubleClick",
-					"inventory",
-					"戰利品右鍵全部開啟",
-					"Right-click all loot",
-					"右鍵庫存中的戰利品，按最新庫存和鑰匙數量全部開啟；預設關閉。",
-					"Right-click inventory loot to open all available using current stock and keys; off by default.",
-				]);
+				catalogRows.push(["inventoryLootDoubleClick", "inventory", "戰利品右鍵全部開啟", "Right-click all loot", "右鍵庫存中的戰利品，按最新庫存和鑰匙數量全部開啟；預設關閉。", "Right-click inventory loot to open all available using current stock and keys; off by default."]);
 				settingsCatalog = Object.fromEntries(
 					catalogRows.map(([id2, group, zhTitle, enTitle, zhSummary, enSummary]) => [
 						id2,
@@ -3865,14 +3805,7 @@
 		return !value || typeof value != "object" || Array.isArray(value) ? !1 : Object.keys(value).some((key) => key.startsWith(prefix));
 	}
 	function validateGameLocaleResources(value) {
-		return !!(
-			value &&
-			typeof value == "object" &&
-			validResourceMap(value.itemNames, "/items/") &&
-			validResourceMap(value.actionNames, "/actions/") &&
-			validResourceMap(value.monsterNames, "/monsters/") &&
-			validResourceMap(value.abilityNames, "/abilities/")
-		);
+		return !!(value && typeof value == "object" && validResourceMap(value.itemNames, "/items/") && validResourceMap(value.actionNames, "/actions/") && validResourceMap(value.monsterNames, "/monsters/") && validResourceMap(value.abilityNames, "/abilities/"));
 	}
 	function extractGameLocaleResources(locale = getGameLocale(), target = pageGlobal2()) {
 		let normalizedLocale = normalizeGameLocale(locale),
@@ -3980,8 +3913,7 @@
 				normalizedLocale === "en"
 					? englishResources()
 					: (warnedLocales.has(normalizedLocale) ||
-							(warnedLocales.add(normalizedLocale),
-							console.warn(localizedText(`[MWITools] 官方 ${normalizedLocale} 語言資源尚未就緒，將暫時使用英文名稱。`, `[MWITools] Official ${normalizedLocale} resources are not ready; English names will be used temporarily.`))),
+							(warnedLocales.add(normalizedLocale), console.warn(localizedText(`[MWITools] 官方 ${normalizedLocale} 語言資源尚未就緒，將暫時使用英文名稱。`, `[MWITools] Official ${normalizedLocale} resources are not ready; English names will be used temporarily.`))),
 						null));
 	}
 	function registerGameLocaleResources(locale, resources) {
@@ -3990,13 +3922,7 @@
 	}
 	function refreshGameLocaleResources(locale = getGameLocale()) {
 		let normalizedLocale = normalizeGameLocale(locale);
-		return (
-			localeResources.delete(normalizedLocale),
-			localeRetryAfter.delete(normalizedLocale),
-			warnedLocales.delete(normalizedLocale),
-			normalizedLocale === "en" && ((englishResourceCache = null), (englishResourceSignature = [])),
-			getGameLocaleResources(normalizedLocale)
-		);
+		return (localeResources.delete(normalizedLocale), localeRetryAfter.delete(normalizedLocale), warnedLocales.delete(normalizedLocale), normalizedLocale === "en" && ((englishResourceCache = null), (englishResourceSignature = [])), getGameLocaleResources(normalizedLocale));
 	}
 	function entityType(kind) {
 		let normalized = TYPE_ALIASES[kind] ?? kind;
@@ -4494,8 +4420,8 @@
 		if (!match) return Number.NaN;
 		let normalized = normalizeGameNumberToken(match[1]);
 		if (!normalized) return Number.NaN;
-		let number3 = Number(normalized);
-		return Number.isFinite(number3) ? number3 * ({ k: 1e3, m: 1e6, b: 1e9, t: 1e12 }[match[2]] ?? 1) : Number.NaN;
+		let number2 = Number(normalized);
+		return Number.isFinite(number2) ? number2 * ({ k: 1e3, m: 1e6, b: 1e9, t: 1e12 }[match[2]] ?? 1) : Number.NaN;
 	}
 	function parseCompactNumber(value) {
 		return parseGameNumber(value, { allowCompactSuffix: !0 });
@@ -4505,25 +4431,25 @@
 	}
 	function formatExactNumber(value, fractionDigits = 20) {
 		if (value == null || value === "") return "—";
-		let number3 = Number(value);
-		if (!Number.isFinite(number3)) return "—";
+		let number2 = Number(value);
+		if (!Number.isFinite(number2)) return "—";
 		let maximumFractionDigits = Math.min(20, Math.max(0, Math.floor(Number(fractionDigits) || 0)));
 		return new Intl.NumberFormat(getNumberLocale(), {
 			maximumFractionDigits,
 			useGrouping: !0,
-		}).format(number3);
+		}).format(number2);
 	}
 	function numberFormatter(value, digits = 2) {
 		if (value == null || value === "") return "—";
-		let number3 = Number(value);
-		if (!Number.isFinite(number3)) return "—";
-		let absolute = Math.abs(number3),
+		let number2 = Number(value);
+		if (!Number.isFinite(number2)) return "—";
+		let absolute = Math.abs(number2),
 			maximumFractionDigits = Math.min(2, Math.max(0, Number(digits) || 0));
 		if (absolute < 1e3)
 			return new Intl.NumberFormat(getNumberLocale(), {
 				maximumFractionDigits,
 				useGrouping: !0,
-			}).format(number3);
+			}).format(number2);
 		let units = [
 				{ value: 1e3, symbol: "K" },
 				{ value: 1e6, symbol: "M" },
@@ -4532,11 +4458,11 @@
 			],
 			capAtMillions = absolute >= 1e6 && runtime.settings.get?.("displayCapMM"),
 			unit = capAtMillions ? units[1] : [...units].reverse().find(({ value: size }) => absolute >= size),
-			scaled = number3 / unit.value,
+			scaled = number2 / unit.value,
 			rounded = Number(scaled.toFixed(maximumFractionDigits)),
 			index = units.indexOf(unit);
 		return (
-			!capAtMillions && Math.abs(rounded) >= 1e3 && index < units.length - 1 && ((unit = units[index + 1]), (scaled = number3 / unit.value), (rounded = Number(scaled.toFixed(maximumFractionDigits)))),
+			!capAtMillions && Math.abs(rounded) >= 1e3 && index < units.length - 1 && ((unit = units[index + 1]), (scaled = number2 / unit.value), (rounded = Number(scaled.toFixed(maximumFractionDigits)))),
 			`${rounded.toLocaleString(getNumberLocale(), {
 				maximumFractionDigits,
 				useGrouping: !0,
@@ -4545,13 +4471,7 @@
 	}
 	function createFormattedNumber(value, options = {}) {
 		let element = document.createElement(options.tagName ?? "span");
-		return (
-			(element.className = options.className ?? "mwi-number"),
-			(element.textContent = numberFormatter(value, options.digits ?? 2)),
-			(element.title = formatExactNumber(value)),
-			options.label && element.setAttribute("aria-label", options.label),
-			element
-		);
+		return ((element.className = options.className ?? "mwi-number"), (element.textContent = numberFormatter(value, options.digits ?? 2)), (element.title = formatExactNumber(value)), options.label && element.setAttribute("aria-label", options.label), element);
 	}
 	function formatScore(value) {
 		let numericValue = Number(value);
@@ -4616,12 +4536,7 @@
 			"/items/expert_task_badge": { a: 0, b: 0 },
 		};
 		for (let [itemHrid, prices] of Object.entries(fixedPrices)) jsonObj.marketData[itemHrid] = { 0: prices };
-		return (
-			(runtime.state.marketApiJson = jsonObj),
-			markAssetValuationMarketDirty(),
-			isSave && (localStorage.setItem("MWITools_marketAPI_timestamp", String(Date.now())), localStorage.setItem("MWITools_marketAPI_json", JSON.stringify(jsonObj))),
-			jsonObj
-		);
+		return ((runtime.state.marketApiJson = jsonObj), markAssetValuationMarketDirty(), isSave && (localStorage.setItem("MWITools_marketAPI_timestamp", String(Date.now())), localStorage.setItem("MWITools_marketAPI_json", JSON.stringify(jsonObj))), jsonObj);
 	}
 	function setMarketFetchFailure(reasonZh, reasonEn) {
 		console.warn(runtime.config.isZH ? `[MWITools] ${reasonZh}；將優先使用可用的市場快取。` : `[MWITools] ${reasonEn}; using cached market data when available.`);
@@ -5142,9 +5057,7 @@
 		};
 	}
 	function isPlayerDataReady() {
-		return (
-			Array.isArray(runtime.state.initData_characterSkills) && Array.isArray(runtime.state.initData_characterItems) && runtime.state.initData_actionTypeDrinkSlotsMap !== null && runtime.state.initData_actionTypeDrinkSlotsMap !== void 0
-		);
+		return Array.isArray(runtime.state.initData_characterSkills) && Array.isArray(runtime.state.initData_characterItems) && runtime.state.initData_actionTypeDrinkSlotsMap !== null && runtime.state.initData_actionTypeDrinkSlotsMap !== void 0;
 	}
 	function getActionProductionProfile(actionOrHrid, context = {}) {
 		let action = typeof actionOrHrid == "string" ? { actionHrid: actionOrHrid } : (actionOrHrid ?? {}),
@@ -5466,11 +5379,7 @@
 				materialCostPerAction = inputs.reduce((total, input) => {
 					let effectiveCount = getEffectiveInputCount(input, lessResource),
 						priceInfo = getPriceInfo(input.itemHrid, "buy", mode);
-					return (
-						priceInfo.value === null && (missingPrices2.push(input.itemHrid), costMissingPrices.push(input.itemHrid)),
-						priceInfo.fallback && fallbackItemHrids.push(input.itemHrid),
-						total + (priceInfo.value === null ? 0 : effectiveCount * priceInfo.value)
-					);
+					return (priceInfo.value === null && (missingPrices2.push(input.itemHrid), costMissingPrices.push(input.itemHrid)), priceInfo.fallback && fallbackItemHrids.push(input.itemHrid), total + (priceInfo.value === null ? 0 : effectiveCount * priceInfo.value));
 				}, 0),
 				primaryRevenuePerAction = outputs.reduce((total, output) => {
 					let effectiveCount = output.count,
@@ -5975,11 +5884,7 @@
 					(current) => (item.id != null && current.id === item.id) || (item.id == null && current.itemHrid === item.itemHrid && current.itemLocationHrid === item.itemLocationHrid && current.enhancementLevel === item.enhancementLevel),
 				);
 				if (
-					(existingIndex >= 0
-						? item.count === 0
-							? runtime.state.initData_characterItems.splice(existingIndex, 1)
-							: (runtime.state.initData_characterItems[existingIndex] = item)
-						: item.count > 0 && runtime.state.initData_characterItems?.push(item),
+					(existingIndex >= 0 ? (item.count === 0 ? runtime.state.initData_characterItems.splice(existingIndex, 1) : (runtime.state.initData_characterItems[existingIndex] = item)) : item.count > 0 && runtime.state.initData_characterItems?.push(item),
 					item.itemLocationHrid === "/item_locations/inventory")
 				)
 					continue;
@@ -6171,7 +6076,7 @@
 		};
 	}
 	function emptyAllocations() {
-		return { manual: 0, planning: 0, projects: {} };
+		return { manual: 0, planning: 0, reserve: 0, direct: 0, projects: {} };
 	}
 	function normalizeAllocations(value, fallbackQuantity = 0) {
 		let projects = Object.fromEntries(
@@ -6182,6 +6087,8 @@
 			normalized = {
 				manual: Math.max(0, Math.ceil(Number(value?.manual) || 0)),
 				planning: Math.max(0, Math.ceil(Number(value?.planning) || 0)),
+				reserve: Math.max(0, Math.ceil(Number(value?.reserve) || 0)),
+				direct: Math.max(0, Math.ceil(Number(value?.direct) || 0)),
 				projects,
 			},
 			allocated = allocationTotal(normalized),
@@ -6189,19 +6096,26 @@
 		return (allocated < fallback && (normalized.manual += fallback - allocated), normalized);
 	}
 	function allocationTotal(allocations) {
-		return Math.max(0, Number(allocations?.manual) || 0) + Math.max(0, Number(allocations?.planning) || 0) + Object.values(allocations?.projects ?? {}).reduce((sum, quantity) => sum + Math.max(0, Number(quantity) || 0), 0);
+		return (
+			Math.max(0, Number(allocations?.manual) || 0) +
+			Math.max(0, Number(allocations?.planning) || 0) +
+			Math.max(0, Number(allocations?.reserve) || 0) +
+			Math.max(0, Number(allocations?.direct) || 0) +
+			Object.values(allocations?.projects ?? {}).reduce((sum, quantity) => sum + Math.max(0, Number(quantity) || 0), 0)
+		);
 	}
 	function allocationOwner(value = {}) {
 		if (value?.allocation?.kind === "planning" || value?.source === "planning") return { kind: "planning", id: "planning" };
+		if (value?.allocation?.kind === "direct") return { kind: "direct" };
 		let projectId = value?.allocation?.projectId ?? value?.projectId;
 		return value?.allocation?.kind === "project" && projectId ? { kind: "project", id: String(projectId) } : { kind: "manual", id: "manual" };
 	}
 	function getAllocationQuantity(row, owner) {
 		let allocations = row?.allocations ?? emptyAllocations();
-		return owner?.kind === "planning" ? (allocations.planning ?? 0) : owner?.kind === "project" ? (allocations.projects?.[owner.id] ?? 0) : (allocations.manual ?? 0);
+		return owner?.kind === "planning" ? (allocations.planning ?? 0) : owner?.kind === "reserve" ? (allocations.reserve ?? 0) : owner?.kind === "direct" ? (allocations.direct ?? 0) : owner?.kind === "project" ? (allocations.projects?.[owner.id] ?? 0) : (allocations.manual ?? 0);
 	}
 	function changeAllocation(row, owner, delta) {
-		if (((row.allocations = normalizeAllocations(row.allocations)), owner.kind === "planning")) row.allocations.planning = Math.max(0, (row.allocations.planning ?? 0) + delta);
+		if (((row.allocations = normalizeAllocations(row.allocations)), owner.kind === "planning" || owner.kind === "reserve" || owner.kind === "direct")) row.allocations[owner.kind] = Math.max(0, row.allocations[owner.kind] + delta);
 		else if (owner.kind === "project") {
 			let next = Math.max(0, (row.allocations.projects?.[owner.id] ?? 0) + delta);
 			next ? (row.allocations.projects[owner.id] = next) : delete row.allocations.projects[owner.id];
@@ -6243,7 +6157,7 @@
 	function setSetting2(id2, value) {
 		if (!Object.hasOwn(DEFAULT_SETTINGS, id2)) return !1;
 		let previous = settings[id2];
-		return ((settings = normalizeSettings({ ...settings, [id2]: value })), saveSettings(), emit("settings:change", { id: id2, value: settings[id2], previous }), !0);
+		return ((settings = normalizeSettings({ ...settings, [id2]: value })), saveSettings(), emit("settings:change", { id: id2, value: settings[id2], previous }), id2 === "autoRestockEnabled" && applyRestockThresholds(), !0);
 	}
 	function serializeData() {
 		return {
@@ -6254,7 +6168,7 @@
 		};
 	}
 	function persistData() {
-		activeStorageKey && sharedStorage.setItem(activeStorageKey, JSON.stringify(serializeData()));
+		!activeStorageKey || loadingCharacter || awaitingInventory || storageReadFailed || sharedStorage.setItem(activeStorageKey, JSON.stringify(serializeData()));
 	}
 	function normalizePlanningData(next) {
 		return {
@@ -6282,68 +6196,63 @@
 		}
 		return migrated;
 	}
-	function loadCharacterData(characterId, characterItems = runtime.state.initData_characterItems ?? []) {
+	function loadCharacterData(characterId, characterItems = runtime.state.initData_characterItems) {
 		((activeCharacterId2 = String(characterId ?? "")),
 			(activeStorageKey = activeCharacterId2 ? getCharacterStorageKey(activeCharacterId2) : ""),
+			(ready = !1),
 			cart.clear(),
 			plans.clear(),
+			planningMaterialKeys.clear(),
 			purchaseSuppressions.clear(),
-			(planningData = normalizePlanningData(null)));
-		let storedVersion = 0;
-		if (activeStorageKey)
-			try {
-				let stored = JSON.parse(sharedStorage.getItem(activeStorageKey) || "null");
-				storedVersion = Math.max(0, Number(stored?.version) || 0);
-				for (let row of stored?.cart ?? []) {
-					let key = itemKey(row.itemHrid ?? row.itemId, row.enhancementLevel);
-					key &&
-						cart.set(key, {
-							...row,
-							itemHrid: parseItemKey(key).itemHrid,
-							enhancementLevel: parseItemKey(key).enhancementLevel,
-							quantity: Math.max(0, Math.ceil(Number(row.quantity) || 0)),
-							allocations: normalizeAllocations(row.allocations, row.quantity),
-						});
-				}
-				for (let plan of stored?.plans ?? []) plan?.id && plans.set(plan.id, plan);
-				planningData = storedVersion < 3 ? migratePlanningData(stored?.planning) : normalizePlanningData(stored?.planning);
-			} catch (error) {
-				console.warn(runtime.config.isZH ? "[MWITools] 無法載入採購資料" : "[MWITools] Could not load procurement data", error);
+			unconfirmedArrivals.clear(),
+			confirmedReceipts.clear(),
+			anonymousReceipts.clear(),
+			(planningData = normalizePlanningData(null)),
+			(storageReadFailed = !1),
+			(awaitingInventory = !Array.isArray(characterItems)));
+		let migrating = !1,
+			stored;
+		try {
+			stored = activeStorageKey ? JSON.parse(sharedStorage.getItem(activeStorageKey) || "null") : null;
+			let version = Math.max(0, Number(stored?.version) || 0);
+			migrating = !!stored && version < DATA_VERSION;
+			for (let row of stored?.cart ?? []) {
+				let key = itemKey(row.itemHrid ?? row.itemId, row.enhancementLevel);
+				if (!key || (migrating && !row.starred && !row.threshold)) continue;
+				let allocations = migrating ? emptyAllocations() : normalizeAllocations(row.allocations, row.quantity);
+				cart.set(key, {
+					...row,
+					...parseItemKey(key),
+					quantity: allocationTotal(allocations),
+					allocations,
+				});
 			}
-		(rebuildInventorySnapshot(characterItems), storedVersion < 3 && storedVersion < 2 && migrateLegacyCartAllocations());
-		let recoveredShopping = !1;
-		for (let row of cart.values())
-			for (let id2 of projectIdsFromCartRow(row)) {
-				let plan = plans.get(id2);
-				plan && plan.cartManaged == null && ((plan.cartManaged = !0), (recoveredShopping = !0));
-			}
-		refreshPlanProgress();
-		let trimmed = storedVersion >= 3 && cart.size && reconcileProjectCartAllocations(!0);
-		((storedVersion < 3 || recoveredShopping || trimmed) && persistData(),
-			(ready = !!activeCharacterId2),
-			emit("character:change", { characterId: activeCharacterId2 }),
-			emit("cart:change", { reason: "load", added: 0, items: getCartItems() }),
-			emit("plan:change", { plans: getPlans() }),
-			emit("planning:change", { planning: getPlanningData() }),
-			ready && emit("ready", { characterId: activeCharacterId2 }));
+			for (let plan of stored?.plans ?? []) plan?.id && (migrating && plan.cartManaged == null && (plan.cartManaged = !0), plans.set(plan.id, plan));
+			planningData = version < 3 ? migratePlanningData(stored?.planning) : normalizePlanningData(stored?.planning);
+		} catch (error) {
+			((storageReadFailed = !0), console.warn(runtime.config.isZH ? "[MWITools] 無法載入採購資料" : "[MWITools] Could not load procurement data", error));
+		}
+		if ((rebuildInventorySnapshot(awaitingInventory ? [] : characterItems), awaitingInventory || storageReadFailed)) {
+			emit("character:change", { characterId: activeCharacterId2 });
+			return;
+		}
+		loadingCharacter = !0;
+		try {
+			(refreshPlanProgress(),
+				reconcileProjectCartAllocations(!migrating),
+				(ready = !!activeCharacterId2),
+				emit("character:change", { characterId: activeCharacterId2 }),
+				emit("plan:change", { plans: getPlans() }),
+				emit("planning:change", { reason: "load", planning: getPlanningData() }),
+				applyRestockThresholds());
+		} finally {
+			loadingCharacter = !1;
+		}
+		(stored && JSON.stringify(stored) !== JSON.stringify(serializeData()) && persistData(), emit("cart:change", { reason: "load", added: 0, items: getCartItems() }), ready && emit("ready", { characterId: activeCharacterId2 }));
 	}
 	function loadCharacterDataFromMessage(payload) {
 		let characterId = payload?.character?.id ?? payload?.character?.characterID ?? payload?.characterID ?? payload?.characterSkills?.[0]?.characterID ?? runtime.state.currentCharacterId;
-		loadCharacterData(characterId, Array.isArray(payload?.characterItems) ? payload.characterItems : runtime.state.initData_characterItems);
-	}
-	function migrateLegacyCartAllocations() {
-		let availableInventory = inventoryCounts(),
-			orderedPlans = [...plans.values()].filter((plan) => plan.status !== "completed").sort((left, right) => String(left.createdAt ?? "").localeCompare(String(right.createdAt ?? "")) || String(left.id).localeCompare(String(right.id)));
-		for (let plan of orderedPlans)
-			for (let [key, rawQuantity] of Object.entries(plan.materials ?? {})) {
-				let demand = Math.max(0, Math.ceil(Number(rawQuantity) || 0)),
-					inventory = Math.min(demand, Math.max(0, availableInventory.get(key) ?? 0));
-				availableInventory.set(key, Math.max(0, (availableInventory.get(key) ?? 0) - inventory));
-				let row = cart.get(key);
-				if (!row) continue;
-				let claim = Math.min(Math.max(0, demand - inventory), Math.max(0, row.allocations?.manual ?? 0));
-				claim && (changeAllocation(row, { kind: "manual" }, -claim), changeAllocation(row, { kind: "project", id: String(plan.id) }, claim));
-			}
+		loadCharacterData(characterId, payload?.characterItems ?? null);
 	}
 	function getPlanningData() {
 		return clone2(planningData);
@@ -6360,14 +6269,16 @@
 		return normalized ? actionName(normalized, { fallback: normalized }) : "";
 	}
 	function inventoryEntryKey(item) {
-		return String(item?.hash ?? item?.id ?? `${item?.itemLocationHrid ?? ""}:${itemKey(item?.itemHrid, item?.enhancementLevel)}`);
+		let hash = String(item?.hash ?? "").trim();
+		if (hash) return "hash:" + hash;
+		let id2 = String(item?.id ?? "").trim();
+		return id2 ? "id:" + id2 : `slot:${item?.itemLocationHrid ?? ""}:${itemKey(item?.itemHrid, item?.enhancementLevel)}`;
+	}
+	function matchesInventoryEntry(key, item, currentKey, current) {
+		return key === currentKey ? !0 : key.startsWith("slot:") || currentKey.startsWith("slot:") ? sameInventorySlot(current, item) : key.startsWith("id:") || currentKey.startsWith("id:") ? String(item.id ?? "").trim() === String(current.id ?? "").trim() : !1;
 	}
 	function sameInventorySlot(left, right) {
-		return (
-			normalizeItemHrid(left?.itemHrid) === normalizeItemHrid(right?.itemHrid) &&
-			String(left?.itemLocationHrid ?? "") === String(right?.itemLocationHrid ?? "") &&
-			normalizeEnhancementLevel(left?.enhancementLevel) === normalizeEnhancementLevel(right?.enhancementLevel)
-		);
+		return normalizeItemHrid(left?.itemHrid) === normalizeItemHrid(right?.itemHrid) && String(left?.itemLocationHrid ?? "") === String(right?.itemLocationHrid ?? "") && normalizeEnhancementLevel(left?.enhancementLevel) === normalizeEnhancementLevel(right?.enhancementLevel);
 	}
 	function rebuildInventorySnapshot(items) {
 		((inventoryCountSnapshot = null), (reservationSnapshot = null), inventoryEntries.clear());
@@ -6390,7 +6301,7 @@
 		return Math.max(0, Math.ceil(((Number(amount) || 0) * (plan.targetCount - (plan.progress || 0))) / plan.targetCount));
 	}
 	function getActivePlansInOrder() {
-		return [...plans.values()].filter((plan) => plan.status !== "completed").sort((left, right) => String(left.createdAt ?? "").localeCompare(String(right.createdAt ?? "")));
+		return [...plans.values()].filter((plan) => plan.status !== "completed" && plan.enabled !== !1).sort((left, right) => String(left.createdAt ?? "").localeCompare(String(right.createdAt ?? "")));
 	}
 	function getProjectReservations() {
 		if (reservationSnapshot) return reservationSnapshot;
@@ -6432,8 +6343,29 @@
 	function getProjectReservedInventory(itemHrid, enhancementLevel = 0) {
 		return getProjectReservations().get(itemKey(itemHrid, enhancementLevel))?.projectInventory ?? 0;
 	}
+	function getProjectedInventoryCount(itemHrid, enhancementLevel = 0) {
+		let key = itemKey(itemHrid, enhancementLevel),
+			owned = getInventoryCount2(itemHrid, enhancementLevel),
+			pending2 = getPendingPurchaseCount(key);
+		if (!pending2) return owned;
+		let reserved = getProjectReservations().get(key),
+			legacy = getActivePlansInOrder()
+				.filter((plan) => plan.cartManaged)
+				.reduce((amount, plan) => amount + getProjectShortage(plan, key, reserved), 0);
+		return owned + Math.max(0, pending2 - legacy);
+	}
 	function getInventoryAllocationSnapshot() {
-		return new Map([...getProjectReservations()].map(([key, supply]) => [key, { owned: supply.owned, projectInventory: supply.projectInventory }]));
+		let snapshot = new Map([...getProjectReservations()].map(([key, supply]) => [key, { owned: supply.owned, projectInventory: supply.projectInventory }]));
+		for (let key of purchaseSuppressions.keys()) {
+			let { itemHrid, enhancementLevel } = parseItemKey(key),
+				projected = getProjectedInventoryCount(itemHrid, enhancementLevel);
+			projected &&
+				snapshot.set(key, {
+					owned: projected,
+					projectInventory: snapshot.get(key)?.projectInventory ?? 0,
+				});
+		}
+		return snapshot;
 	}
 	function isCoin(itemHrid) {
 		return normalizeItemHrid(itemHrid) === "/items/coin";
@@ -6464,8 +6396,7 @@
 	function getGuzzlingPouchLevel() {
 		if (settings.guzzlingPouchLevel >= 0) return settings.guzzlingPouchLevel;
 		let level = -1;
-		for (let item of inventoryEntries.values())
-			normalizeItemHrid(item.itemHrid) === "/items/guzzling_pouch" && item.itemLocationHrid !== "/item_locations/inventory" && (level = Math.max(level, normalizeEnhancementLevel(item.enhancementLevel)));
+		for (let item of inventoryEntries.values()) normalizeItemHrid(item.itemHrid) === "/items/guzzling_pouch" && item.itemLocationHrid !== "/item_locations/inventory" && (level = Math.max(level, normalizeEnhancementLevel(item.enhancementLevel)));
 		return level;
 	}
 	function getProductionProfile(actionHrid) {
@@ -6483,8 +6414,8 @@
 	function isBackEquipmentForProcurement(itemHrid) {
 		let detail = runtime.state.initData_itemDetailMap?.[normalizeItemHrid(itemHrid)],
 			equipment = detail?.equipmentDetail;
-		return [detail?.itemLocationHrid, detail?.equipmentSlotHrid, detail?.slotHrid, equipment?.itemLocationHrid, equipment?.equipmentSlotHrid, equipment?.slotHrid, equipment?.equipmentTypeHrid, equipment?.typeHrid, equipment?.type].some(
-			(value) => /(?:^|[/_])back(?:$|[/_])/.test(String(value ?? "")),
+		return [detail?.itemLocationHrid, detail?.equipmentSlotHrid, detail?.slotHrid, equipment?.itemLocationHrid, equipment?.equipmentSlotHrid, equipment?.slotHrid, equipment?.equipmentTypeHrid, equipment?.typeHrid, equipment?.type].some((value) =>
+			/(?:^|[/_])back(?:$|[/_])/.test(String(value ?? "")),
 		);
 	}
 	function isRefinedBackUpgrade(detail) {
@@ -6508,7 +6439,7 @@
 			owned = getInventoryCount2(itemHrid, enhancementLevel),
 			locked = getLockedDetails(itemHrid, enhancementLevel, options.excludePlanId, options.excludeActionHrids),
 			effectiveOwned = Math.max(0, owned - locked.total),
-			cartQuantity = cart.get(itemKey(itemHrid, enhancementLevel))?.quantity ?? 0;
+			cartQuantity = getRequirementCartCount(itemHrid, enhancementLevel, options.productionPreview ? options.excludeActionHrids : null);
 		return {
 			itemHrid,
 			enhancementLevel,
@@ -6527,10 +6458,12 @@
 	function projectionOptions(actionHrid, count, options) {
 		return options.excludeActionHrids || "excludePlanId" in options
 			? options
-			: {
-					...options,
-					excludePlanId: findMatchingPlan(actionHrid, count)?.id,
-				};
+			: options.productionPreview
+				? { ...options, excludeActionHrids: /* @__PURE__ */ new Set([actionHrid]) }
+				: {
+						...options,
+						excludePlanId: findMatchingPlan(actionHrid, count)?.id,
+					};
 	}
 	function calculateRequirements(actionHrid, count, options = {}) {
 		let detail = runtime.state.initData_actionDetailMap?.[actionHrid],
@@ -6650,9 +6583,7 @@
 					if (upgradeMaterial?.purchasable !== !1)
 						if (producer) {
 							let effectiveOutput = getEffectiveProducerOutput(producer, upgradeHrid);
-							!effectiveOutput.known || effectiveOutput.count > 0
-								? visit(producer.actionHrid, Math.ceil(Math.max(0, Number(upgradeMaterial?.suggested) || 0) / effectiveOutput.count), depth + 1)
-								: (unavailableOutputs.add(upgradeHrid), mergeMaterial(leaves, upgradeMaterial));
+							!effectiveOutput.known || effectiveOutput.count > 0 ? visit(producer.actionHrid, Math.ceil(Math.max(0, Number(upgradeMaterial?.suggested) || 0) / effectiveOutput.count), depth + 1) : (unavailableOutputs.add(upgradeHrid), mergeMaterial(leaves, upgradeMaterial));
 						} else upgradeMaterial && mergeMaterial(leaves, upgradeMaterial);
 				}
 				visited.delete(currentHrid);
@@ -6688,6 +6619,14 @@
 				name: resolveItemName(item.itemHrid) || item.name,
 			})),
 		);
+	}
+	function getRequirementCartCount(itemHrid, enhancementLevel = 0, previewActions = null) {
+		let row = cart.get(itemKey(itemHrid, enhancementLevel));
+		if (!row) return 0;
+		if (!previewActions) return row.quantity - row.allocations.manual - row.allocations.reserve;
+		let covered = row.allocations.direct;
+		for (let [id2, quantity] of Object.entries(row.allocations.projects)) previewActions.has(plans.get(id2)?.actionHrid) && (covered += quantity);
+		return covered;
 	}
 	function getCartItem(itemHrid, enhancementLevel = 0) {
 		let item = cart.get(itemKey(itemHrid, enhancementLevel));
@@ -6726,13 +6665,13 @@
 				let amount = Math.min(remove, getAllocationQuantity(row, owner));
 				amount && (changeAllocation(row, owner, -amount), (remove -= amount));
 			};
-		(take({ kind: "manual" }), take({ kind: "planning" }));
+		(take({ kind: "manual" }), take({ kind: "direct" }), take({ kind: "reserve" }), take({ kind: "planning" }));
 		let newestProjects = [...plans.values()].sort((left, right) => String(right.createdAt ?? "").localeCompare(String(left.createdAt ?? "")) || String(right.id).localeCompare(String(left.id))).map((plan) => String(plan.id));
 		for (let id2 of newestProjects) take({ kind: "project", id: id2 });
 		for (let id2 of Object.keys(row.allocations.projects ?? {})) take({ kind: "project", id: id2 });
 		row.quantity = allocationTotal(row.allocations);
 	}
-	function consumeCartAllocations(row, quantity) {
+	function consumeCartAllocations(row, quantity, confirmed) {
 		let remaining = Math.max(0, Math.floor(Number(quantity) || 0)),
 			take = (owner) => {
 				if (remaining <= 0) return;
@@ -6741,9 +6680,8 @@
 			},
 			oldestProjects = [...plans.values()].sort((left, right) => String(left.createdAt ?? "").localeCompare(String(right.createdAt ?? "")) || String(left.id).localeCompare(String(right.id))).map((plan) => String(plan.id));
 		for (let id2 of oldestProjects) take({ kind: "project", id: id2 });
-		(take({ kind: "planning" }), take({ kind: "manual" }));
 		for (let id2 of Object.keys(row.allocations.projects ?? {})) take({ kind: "project", id: id2 });
-		row.quantity = allocationTotal(row.allocations);
+		(take({ kind: "planning" }), take({ kind: "reserve" }), take({ kind: "direct" }), confirmed && take({ kind: "manual" }));
 	}
 	function getCartAllocationSummary(itemHrid, enhancementLevel = 0) {
 		let row = cart.get(itemKey(itemHrid, enhancementLevel)),
@@ -6752,6 +6690,8 @@
 			total: allocationTotal(allocations),
 			manual: allocations.manual,
 			planning: allocations.planning,
+			...(allocations.direct ? { direct: allocations.direct } : {}),
+			reserve: allocations.reserve,
 			project: Object.values(allocations.projects).reduce((sum, quantity) => sum + quantity, 0),
 			projects: allocations.projects,
 		});
@@ -6790,6 +6730,58 @@
 		let moved = Math.min(Math.max(0, Math.ceil(Number(quantity) || 0)), getAllocationQuantity(row, owner));
 		return moved ? (changeAllocation(row, owner, -moved), changeAllocation(row, { kind: "manual" }, moved), saveCartAndEmit({ reason: "allocation" }), moved) : 0;
 	}
+	function newCartRow(itemHrid, enhancementLevel, source) {
+		return {
+			itemHrid,
+			enhancementLevel,
+			name: resolveItemName(itemHrid),
+			quantity: 0,
+			allocations: emptyAllocations(),
+			starred: !1,
+			threshold: null,
+			baselineStock: getInventoryCount2(itemHrid, enhancementLevel),
+			source,
+			updatedAt: /* @__PURE__ */ new Date().toISOString(),
+		};
+	}
+	function updateAllocationRow(key, row) {
+		((row.quantity = allocationTotal(row.allocations)), (row.baselineStock = getInventoryCount2(row.itemHrid, row.enhancementLevel)), (row.updatedAt = /* @__PURE__ */ new Date().toISOString()), row.quantity || row.starred ? cart.set(key, row) : cart.delete(key));
+	}
+	function setManualQuantity(itemHrid, quantity, enhancementLevel = 0) {
+		let key = itemKey(itemHrid, enhancementLevel),
+			amount = Math.max(0, Math.ceil(Number(quantity) || 0));
+		if (!key || !Number.isFinite(amount) || isCoin(itemHrid)) return { ok: !1 };
+		let row = cart.get(key);
+		return row ? ((row.allocations.manual = amount), updateAllocationRow(key, row), saveCartAndEmit(), { ok: !0 }) : addToCart({ itemHrid, enhancementLevel, quantity: amount });
+	}
+	function reserveShortageFor(row) {
+		if (!settings.autoRestockEnabled || !row.starred || !row.threshold) return 0;
+		let available2 = getProjectedInventoryCount(row.itemHrid, row.enhancementLevel) - getProjectReservedInventory(row.itemHrid, row.enhancementLevel);
+		return Math.max(0, row.threshold - available2);
+	}
+	function syncPlanningRequirements(materials = []) {
+		let demand = /* @__PURE__ */ new Map();
+		for (let material of materials) {
+			let key = itemKey(material.itemHrid, material.enhancementLevel);
+			if (!key || material.purchasable === !1 || isCoin(material.itemHrid)) continue;
+			let total = Math.max(0, Math.ceil(Number(material.remainingShortage) || 0)),
+				reserve = Math.min(total, Math.max(0, Math.ceil(Number(material.reserveShortage) || 0)));
+			demand.set(key, { planning: total - reserve, reserve });
+		}
+		planningMaterialKeys = new Set(demand.keys());
+		let added = 0,
+			changed = !1;
+		for (let key of /* @__PURE__ */ new Set([...cart.keys(), ...planningMaterialKeys])) {
+			let required = demand.get(key),
+				{ itemHrid, enhancementLevel } = parseItemKey(key),
+				row = cart.get(key) ?? newCartRow(itemHrid, enhancementLevel, "planning"),
+				planning2 = required?.planning ?? 0,
+				reserve = required?.reserve ?? reserveShortageFor(row);
+			(row.allocations.planning === planning2 && row.allocations.reserve === reserve) ||
+				(planning2 + reserve > row.allocations.planning + row.allocations.reserve && added++, (row.allocations.planning = planning2), (row.allocations.reserve = reserve), updateAllocationRow(key, row), (changed = !0));
+		}
+		return (changed && saveCartAndEmit({ reason: added ? "add" : "allocation", added }), { ok: !0, added, skipped: 0, changed });
+	}
 	function addToCart(input) {
 		let rows2 = Array.isArray(input) ? input : [input],
 			added = 0,
@@ -6803,22 +6795,17 @@
 				continue;
 			}
 			let key = itemKey(itemHrid, enhancementLevel),
-				existing = cart.get(key),
-				owner = allocationOwner(value),
-				row = {
-					itemHrid,
-					enhancementLevel,
-					name: value.name || existing?.name || resolveItemName(itemHrid),
-					quantity: existing?.quantity ?? 0,
-					allocations: normalizeAllocations(existing?.allocations, existing?.quantity),
-					starred: !!(existing?.starred ?? value.starred),
-					threshold: existing?.threshold ?? value.threshold ?? null,
-					baselineStock: getInventoryCount2(itemHrid, enhancementLevel),
-					source: value.source ?? existing?.source ?? "manual",
-					updatedAt: /* @__PURE__ */ new Date().toISOString(),
-					manualOverrideUntil: existing?.manualOverrideUntil ?? 0,
-				};
-			(changeAllocation(row, owner, quantity), cart.set(key, row), (added += 1));
+				row = cart.get(key) ?? newCartRow(itemHrid, enhancementLevel, value.source ?? "manual");
+			(value.name && (row.name = value.name),
+				value.source && (row.source = value.source),
+				value.starred && (row.starred = !0),
+				row.threshold == null && value.threshold != null && (row.threshold = Math.max(0, Math.ceil(Number(value.threshold) || 0))),
+				(row.baselineStock = getInventoryCount2(itemHrid, enhancementLevel)),
+				(row.updatedAt = /* @__PURE__ */ new Date().toISOString()),
+				changeAllocation(row, allocationOwner(value), quantity),
+				planningMaterialKeys.has(key) || ((row.allocations.reserve = reserveShortageFor(row)), (row.quantity = allocationTotal(row.allocations))),
+				cart.set(key, row),
+				(added += 1));
 		}
 		return (added && saveCartAndEmit({ reason: "add", added }), { ok: added > 0, added, skipped });
 	}
@@ -6832,7 +6819,9 @@
 					name: material.name,
 					quantity: material.addableShortage,
 					source,
-					allocation,
+					// Ad hoc recipe shopping is independent of explicit extras and
+					// must survive a subsequent refresh of the automatic plan.
+					allocation: allocation ?? { kind: "direct" },
 				})),
 		);
 	}
@@ -6848,39 +6837,52 @@
 		let affectedProjects = projectIdsFromCartRow(row),
 			normalized = Math.max(0, Math.ceil(Number(quantity) || 0));
 		return (
-			!normalized && !row.starred
-				? cart.delete(key)
-				: (resizeCartAllocations(row, normalized),
-					(row.baselineStock = getInventoryCount2(row.itemHrid, row.enhancementLevel)),
-					(row.manualOverrideUntil = Date.now() + MANUAL_OVERRIDE_MS),
-					(row.updatedAt = /* @__PURE__ */ new Date().toISOString())),
+			!normalized && !row.starred ? cart.delete(key) : (resizeCartAllocations(row, normalized), (row.baselineStock = getInventoryCount2(row.itemHrid, row.enhancementLevel)), (row.updatedAt = /* @__PURE__ */ new Date().toISOString())),
 			saveCartAndEmit(),
 			pauseUnlistedProjectShopping(affectedProjects),
 			{ ok: !0 }
 		);
 	}
 	function updateCartItem(itemHrid, enhancementLevel, patch) {
-		let row = cart.get(itemKey(itemHrid, enhancementLevel));
-		if (!row) return !1;
-		let affectedProjects = projectIdsFromCartRow(row);
+		let key = itemKey(itemHrid, enhancementLevel);
+		if (!key || isCoin(itemHrid)) return !1;
+		let row = cart.get(key) ?? newCartRow(normalizeItemHrid(itemHrid), normalizeEnhancementLevel(enhancementLevel), "manual"),
+			affectedProjects = projectIdsFromCartRow(row);
 		return (
-			Object.assign(row, patch, { updatedAt: /* @__PURE__ */ new Date().toISOString() }),
-			Object.hasOwn(patch, "quantity") && (resizeCartAllocations(row, patch.quantity), (row.manualOverrideUntil = Date.now() + MANUAL_OVERRIDE_MS)),
-			Object.hasOwn(patch, "threshold") && (row.threshold = patch.threshold == null ? null : Math.max(0, Math.ceil(Number(patch.threshold) || 0))),
+			Object.hasOwn(patch, "quantity") && resizeCartAllocations(row, patch.quantity),
+			Object.hasOwn(patch, "threshold") && ((row.threshold = patch.threshold == null ? null : Math.max(0, Math.ceil(Number(patch.threshold) || 0))), row.threshold && (row.starred = !0)),
+			Object.hasOwn(patch, "starred") && (row.starred = !!patch.starred),
+			Object.hasOwn(patch, "starred") || Object.hasOwn(patch, "threshold")
+				? ((!planningMaterialKeys.has(key) || !row.starred) && (row.allocations.reserve = reserveShortageFor(row)),
+					updateAllocationRow(key, row),
+					emit("settings:change", {
+						id: "threshold",
+						itemHrid: row.itemHrid,
+						enhancementLevel: row.enhancementLevel,
+						value: row.threshold,
+					}))
+				: updateAllocationRow(key, row),
 			saveCartAndEmit(),
-			pauseUnlistedProjectShopping(affectedProjects),
+			Object.hasOwn(patch, "quantity") && pauseUnlistedProjectShopping(affectedProjects),
 			!0
 		);
 	}
-	function removeFromCart(itemHrid, enhancementLevel = 0) {
+	function clearCartRow(key, row, preservePlanning) {
+		if (!preservePlanning || !row.allocations.planning) return cart.delete(key);
+		let { planning: planning2, reserve } = row.allocations;
+		return row.quantity === planning2 + reserve ? !1 : ((row.allocations = { ...emptyAllocations(), planning: planning2, reserve }), updateAllocationRow(key, row), !0);
+	}
+	function removeFromCart(itemHrid, enhancementLevel = 0, { preservePlanning = !1 } = {}) {
 		let key = itemKey(itemHrid, enhancementLevel),
-			affectedProjects = projectIdsFromCartRow(cart.get(key)),
-			removed = cart.delete(key);
+			row = cart.get(key);
+		if (!row) return { ok: !1 };
+		let affectedProjects = projectIdsFromCartRow(row),
+			removed = clearCartRow(key, row, preservePlanning);
 		return (removed && (saveCartAndEmit(), pauseUnlistedProjectShopping(affectedProjects)), { ok: removed });
 	}
-	function clearCart({ includeStarred = !1 } = {}) {
+	function clearCart({ includeStarred = !1, preservePlanning = !1 } = {}) {
 		let affectedProjects = /* @__PURE__ */ new Set();
-		for (let [key, row] of cart) (includeStarred || !row.starred) && (projectIdsFromCartRow(row).forEach((id2) => affectedProjects.add(id2)), cart.delete(key));
+		for (let [key, row] of cart) (includeStarred || !row.starred) && (projectIdsFromCartRow(row).forEach((id2) => affectedProjects.add(id2)), clearCartRow(key, row, preservePlanning));
 		return (saveCartAndEmit(), pauseUnlistedProjectShopping(affectedProjects), { ok: !0 });
 	}
 	function applyAcquisition(itemHrid, enhancementLevel, quantity, options = {}) {
@@ -6891,7 +6893,8 @@
 		let before = row.quantity,
 			orderedBefore = [...cart.values()].filter((item) => item.quantity > 0),
 			fulfilledIndex = orderedBefore.indexOf(row);
-		(consumeCartAllocations(row, acquired), (row.baselineStock = getInventoryCount2(row.itemHrid, row.enhancementLevel)), (row.updatedAt = /* @__PURE__ */ new Date().toISOString()));
+		if ((options.arrivedFirst ? changeAllocation(row, { kind: "manual" }, -acquired) : consumeCartAllocations(row, acquired, options.source === "market-confirmation"), row.quantity === before)) return !1;
+		((row.baselineStock = getInventoryCount2(row.itemHrid, row.enhancementLevel)), (row.updatedAt = /* @__PURE__ */ new Date().toISOString()));
 		let fulfilled = !1;
 		if ((row.quantity <= 0 && ((fulfilled = !0), row.starred ? (row.quantity = 0) : cart.delete(key)), saveCartAndEmit(), fulfilled)) {
 			let next = [...orderedBefore.slice(fulfilledIndex + 1), ...orderedBefore.slice(0, fulfilledIndex)].find((item) => item.quantity > 0 && cart.has(itemKey(item.itemHrid, item.enhancementLevel)));
@@ -6904,21 +6907,58 @@
 		}
 		return row.quantity !== before || fulfilled;
 	}
-	function confirmMarketPurchase(itemHrid, quantity, enhancementLevel = 0) {
+	function rememberArrival(key, quantity, row) {
+		if (!row?.quantity || !settings.inventorySyncEnabled) return;
+		let now = Date.now(),
+			queue3 = (unconfirmedArrivals.get(key) ?? []).filter((entry) => entry.until > now),
+			automatic = row.quantity - row.allocations.manual;
+		(queue3.push({
+			quantity,
+			extra: Math.min(row.allocations.manual, Math.max(0, quantity - automatic)),
+			until: now + PURCHASE_SUPPRESSION_MS,
+		}),
+			unconfirmedArrivals.set(key, queue3.slice(-32)));
+	}
+	function matchArrival(key, quantity) {
+		let now = Date.now(),
+			queue3 = (unconfirmedArrivals.get(key) ?? []).filter((entry) => entry.until > now),
+			index = queue3.findIndex((entry) => entry.quantity === quantity),
+			arrived = index === -1 ? null : queue3.splice(index, 1)[0];
+		return (queue3.length ? unconfirmedArrivals.set(key, queue3) : unconfirmedArrivals.delete(key), arrived);
+	}
+	function confirmMarketPurchase(itemHrid, quantity, enhancementLevel = 0, receiptId = null, fromNotification = !1) {
 		let key = itemKey(itemHrid, enhancementLevel),
 			acquired = Math.max(0, Math.floor(Number(quantity) || 0));
-		if (!acquired) return !1;
+		if (!key || !acquired || !Number.isFinite(acquired) || !settings.inventorySyncEnabled) return !1;
+		if (receiptId != null) {
+			let id2 = key + ":" + receiptId;
+			if (confirmedReceipts.has(id2)) return !1;
+			(confirmedReceipts.add(id2), confirmedReceipts.size > 512 && confirmedReceipts.delete(confirmedReceipts.values().next().value));
+		}
+		let arrival = matchArrival(key, acquired);
+		if (fromNotification && receiptId == null) {
+			let previous = anonymousReceipts.get(key);
+			if (!arrival && previous?.quantity === acquired && previous.until > Date.now()) return ((previous.awaiting += 1), !1);
+			anonymousReceipts.set(key, {
+				quantity: acquired,
+				awaiting: 0,
+				until: Date.now() + PURCHASE_SUPPRESSION_MS,
+			});
+		}
+		if (arrival)
+			return applyAcquisition(itemHrid, enhancementLevel, arrival.extra, {
+				source: "market-confirmation",
+				arrivedFirst: !0,
+			});
+		if (!cart.get(key)?.quantity) return !1;
+		purchaseSuppressions.set(key, {
+			quantity: getPendingPurchaseCount(key) + acquired,
+			expiresAt: Date.now() + PURCHASE_SUPPRESSION_MS,
+		});
 		let applied = applyAcquisition(itemHrid, enhancementLevel, acquired, {
 			source: "market-confirmation",
 		});
-		return (
-			applied &&
-				purchaseSuppressions.set(key, {
-					quantity: getPendingPurchaseCount(key) + acquired,
-					expiresAt: Date.now() + PURCHASE_SUPPRESSION_MS,
-				}),
-			applied
-		);
+		return (runtime.api.planning?.recalculate?.(), applied);
 	}
 	function consumePurchaseSuppression(key, delta) {
 		let suppression = purchaseSuppressions.get(key);
@@ -6928,22 +6968,14 @@
 	}
 	function getPendingPurchaseCount(key) {
 		let pending2 = purchaseSuppressions.get(key);
-		return pending2 && Date.now() <= pending2.expiresAt ? pending2.quantity : 0;
+		return pending2 ? (Date.now() <= pending2.expiresAt ? pending2.quantity : (purchaseSuppressions.delete(key), 0)) : 0;
 	}
 	function getProjectShortage(plan, key, reserved) {
 		let quantity = reserved?.byPlan.find(({ id: id2 }) => id2 === plan.id)?.quantity ?? 0;
 		return Math.max(0, getRemainingPlanDemand(plan, plan.materials?.[key]) - quantity);
 	}
-	function getPlanningCartCoverage(itemHrid, enhancementLevel = 0) {
-		let key = itemKey(itemHrid, enhancementLevel),
-			row = cart.get(key),
-			allocations = normalizeAllocations(row?.allocations, row?.quantity);
-		if (!allocations.manual) return 0;
-		let reserved = getProjectReservations().get(key),
-			projectShortage = getActivePlansInOrder()
-				.filter((plan) => plan.cartManaged)
-				.reduce((total, plan) => total + getProjectShortage(plan, key, reserved), 0);
-		return Math.max(0, allocations.manual - Math.max(0, projectShortage - getPendingPurchaseCount(key)));
+	function getPlanningCartCoverage() {
+		return 0;
 	}
 	function reconcileProjectCartAllocations(trimOnly = !1) {
 		let activePlans = getActivePlansInOrder().filter((plan) => plan.cartManaged),
@@ -6956,8 +6988,7 @@
 			}
 		let desiredByKey = /* @__PURE__ */ new Map();
 		for (let [key, demands] of demandsByKey) {
-			let row = cart.get(key),
-				coverage = normalizeAllocations(row?.allocations, row?.quantity).manual + getPendingPurchaseCount(key),
+			let coverage = getPendingPurchaseCount(key),
 				desired = {};
 			for (let { planId, demand } of demands) {
 				let applied = Math.min(demand, coverage);
@@ -6996,20 +7027,17 @@
 		let added = additions.length ? addToCart(additions).added : 0;
 		return changed || added > 0;
 	}
-	function applyInventoryUpdates(items) {
+	function applyInventoryUpdates(items, source = "inventory") {
 		let before = inventoryCounts();
 		for (let item of items ?? []) {
 			if (!item?.itemHrid) continue;
-			let key = inventoryEntryKey(item),
-				lacksStableId = item.hash == null && item.id == null,
-				matchingKeys = [...inventoryEntries].filter(([currentKey, current]) => currentKey === key || ((Number(item.count) <= 0 || lacksStableId) && sameInventorySlot(current, item))).map(([currentKey]) => currentKey);
-			for (let currentKey of matchingKeys) inventoryEntries.delete(currentKey);
+			let key = inventoryEntryKey(item);
+			for (let [currentKey, current] of inventoryEntries) matchesInventoryEntry(key, item, currentKey, current) && inventoryEntries.delete(currentKey);
 			Number(item.count) > 0 && inventoryEntries.set(key, { ...item });
 		}
 		((inventoryCountSnapshot = null), (reservationSnapshot = null));
 		let after = inventoryCounts(),
-			keys = /* @__PURE__ */ new Set([...before.keys(), ...after.keys()]),
-			changes = [...keys]
+			changes = [.../* @__PURE__ */ new Set([...before.keys(), ...after.keys()])]
 				.map((key) => ({
 					key,
 					...parseItemKey(key),
@@ -7019,36 +7047,47 @@
 				}))
 				.filter((change) => change.delta !== 0);
 		if (changes.length) {
-			for (let key of keys) {
-				let delta = (after.get(key) ?? 0) - (before.get(key) ?? 0),
-					row = cart.get(key);
-				if ((row && (row.baselineStock = after.get(key) ?? 0), delta > 0)) {
-					let unsuppressed = consumePurchaseSuppression(key, delta);
-					if (unsuppressed > 0) {
-						let parsed = parseItemKey(key);
-						applyAcquisition(parsed.itemHrid, parsed.enhancementLevel, unsuppressed, {
-							source: "inventory",
-						});
+			for (let { key, delta, itemHrid, enhancementLevel, after: owned } of changes) {
+				let row = cart.get(key);
+				if ((row && (row.baselineStock = owned), delta <= 0)) continue;
+				let incoming = source === "production" ? delta : consumePurchaseSuppression(key, delta);
+				if (incoming) {
+					if (source === "inventory") {
+						let receipt = anonymousReceipts.get(key);
+						if (receipt?.awaiting && receipt.until > Date.now()) {
+							let fills = Math.min(receipt.awaiting, Math.floor(incoming / receipt.quantity));
+							if (fills) {
+								let confirmed = fills * receipt.quantity;
+								((receipt.awaiting -= fills),
+									(incoming -= confirmed),
+									applyAcquisition(itemHrid, enhancementLevel, confirmed, {
+										source: "market-confirmation",
+									}));
+							}
+						}
+						incoming && rememberArrival(key, incoming, row);
 					}
+					incoming && applyAcquisition(itemHrid, enhancementLevel, incoming, { source });
 				}
 			}
-			(applyRestockThresholds(),
-				reconcileProjectCartAllocations(),
+			(reconcileProjectCartAllocations(),
 				refreshPlanProgress(),
-				persistData(),
 				emit("inventory:change", {
 					changes: changes.map(({ key: _key, ...change }) => change),
-				}));
+				}),
+				applyRestockThresholds(),
+				persistData());
 		}
 	}
 	function replaceInventorySnapshot(items) {
-		let snapshot = (items ?? []).filter((item) => item?.itemHrid && Number(item.count) > 0).map((item) => ({ ...item })),
+		if (!Array.isArray(items)) return null;
+		let snapshot = items.filter((item) => item?.itemHrid && Number(item.count) > 0).map((item) => ({ ...item })),
 			before = inventoryCounts(),
 			removals = [...inventoryEntries.values()].map((item) => ({
 				...item,
 				count: 0,
 			}));
-		(applyInventoryUpdates([...removals, ...snapshot]), applyRestockThresholds(), reconcileProjectCartAllocations());
+		awaitingInventory ? loadCharacterData(activeCharacterId2, snapshot) : applyInventoryUpdates([...removals, ...snapshot], "snapshot");
 		let after = inventoryCounts(),
 			changedItemCount = [.../* @__PURE__ */ new Set([...before.keys(), ...after.keys()])].filter((key) => (before.get(key) ?? 0) !== (after.get(key) ?? 0)).length;
 		return {
@@ -7059,21 +7098,14 @@
 		};
 	}
 	function applyRestockThresholds() {
-		if (!settings.autoRestockEnabled) return;
-		let now = Date.now(),
-			changed = !1,
+		let changed = !1,
 			added = 0;
-		for (let row of cart.values()) {
-			if (!row.starred || !row.threshold || row.manualOverrideUntil > now) continue;
-			let owned = getInventoryCount2(row.itemHrid, row.enhancementLevel),
-				required = Math.max(0, row.threshold - owned);
-			required !== row.quantity && (required > row.quantity && (added += 1), resizeCartAllocations(row, required), (row.baselineStock = owned), (changed = !0));
+		for (let [key, row] of cart) {
+			if (planningMaterialKeys.has(key)) continue;
+			let required = reserveShortageFor(row);
+			required !== row.allocations.reserve && (required > row.allocations.reserve && (added += 1), (row.allocations.reserve = required), updateAllocationRow(key, row), (changed = !0));
 		}
-		changed &&
-			saveCartAndEmit({
-				reason: added ? "add" : "update",
-				added,
-			});
+		changed && saveCartAndEmit({ reason: added ? "add" : "allocation", added });
 	}
 	function getPlans() {
 		return (
@@ -7087,7 +7119,7 @@
 		);
 	}
 	function savePlansAndEmit() {
-		(refreshPlanProgress(), (reservationSnapshot = null), reconcileProjectCartAllocations(), persistData(), emit("plan:change", { plans: getPlans() }));
+		(refreshPlanProgress(), (reservationSnapshot = null), reconcileProjectCartAllocations(), persistData(), emit("plan:change", { plans: getPlans() }), applyRestockThresholds());
 	}
 	function collectPlanMaterials(materials) {
 		let totals = /* @__PURE__ */ new Map();
@@ -7159,9 +7191,7 @@
 		for (let plan of plans.values()) {
 			if (plan.status === "completed") continue;
 			let previous = plan.progress;
-			((plan.progress = Math.min(plan.targetCount, Math.max(plan.progress ?? 0, plan.onlineProgress ?? 0))),
-				plan.progress >= plan.targetCount && (plan.status = "completed"),
-				(previous !== plan.progress || plan.status === "completed") && (reservationSnapshot = null));
+			((plan.progress = Math.min(plan.targetCount, Math.max(plan.progress ?? 0, plan.onlineProgress ?? 0))), plan.progress >= plan.targetCount && (plan.status = "completed"), (previous !== plan.progress || plan.status === "completed") && (reservationSnapshot = null));
 		}
 	}
 	function recordActionCompletion(payload) {
@@ -7171,23 +7201,30 @@
 		if (!actionHrid || !remaining) return;
 		let changed = !1;
 		for (let plan of plans.values()) {
-			if (plan.status === "completed" || plan.actionHrid !== actionHrid || plan.progress >= plan.targetCount) continue;
+			if (plan.status === "completed" || plan.enabled === !1 || plan.actionHrid !== actionHrid || plan.progress >= plan.targetCount) continue;
 			let applied = Math.min(remaining, plan.targetCount - plan.progress);
 			if (((plan.onlineProgress = plan.progress + applied), (remaining -= applied), (plan.updatedAt = /* @__PURE__ */ new Date().toISOString()), (changed = !0), !remaining)) break;
 		}
-		changed && savePlansAndEmit();
+		(changed && savePlansAndEmit(),
+			remaining > 0 &&
+				emit("production:completed", {
+					actionHrid,
+					count: remaining,
+					// A combined action frame also contains the legacy project's outputs.
+					// Let the new goal use only the unclaimed count in that case.
+					payload: changed ? null : payload,
+				}));
 	}
 	function updatePlan(id2, patch) {
 		let plan = plans.get(id2);
 		if (!plan) return !1;
-		if (Object.hasOwn(patch, "targetCount")) {
+		if ((Object.hasOwn(patch, "enabled") && (plan.enabled = !!patch.enabled), Object.hasOwn(patch, "targetCount"))) {
 			plan.targetCount = Math.max(1, Math.ceil(Number(patch.targetCount) || 1));
 			let chain = settings.upgradeChainEnabled ? calculateUpgradeChain(plan.actionHrid, plan.targetCount).leaves : calculateRequirements(plan.actionHrid, plan.targetCount).materials;
 			plan.materials = collectPlanMaterials(chain);
 		}
 		return (
-			(patch.status === "completed" || patch.status === "active") &&
-				(patch.status === "active" && plan.status === "completed" && plan.progress >= plan.targetCount && ((plan.progress = 0), (plan.onlineProgress = 0)), (plan.status = patch.status)),
+			(patch.status === "completed" || patch.status === "active") && (patch.status === "active" && plan.status === "completed" && plan.progress >= plan.targetCount && ((plan.progress = 0), (plan.onlineProgress = 0)), (plan.status = patch.status)),
 			(plan.updatedAt = /* @__PURE__ */ new Date().toISOString()),
 			savePlansAndEmit(),
 			runtime.api.planning?.reconcilePlanningCart?.(),
@@ -7202,6 +7239,7 @@
 		if (payload?.type !== "info" || payload?.message !== "infoNotification.buyOrderCompleted") return null;
 		let variables = new Map((Array.isArray(payload.variables) ? payload.variables : []).filter((entry) => entry?.name).map((entry) => [entry.name, entry.data]));
 		return {
+			receiptId: payload.transactionId ?? payload.notificationId ?? payload.messageId ?? payload.eventId ?? payload.id ?? variables.get("transactionId") ?? variables.get("tradeId") ?? null,
 			itemHrid: normalizeItemHrid(variables.get("itemHrid")),
 			quantity: Math.max(0, Math.floor(Number(variables.get("count")) || 0)),
 			enhancementLevel: normalizeEnhancementLevel(variables.get("enhancementLevel")),
@@ -7212,15 +7250,17 @@
 			loadCharacterDataFromMessage(payload);
 		}),
 			runtime.onMessage("items_updated", (payload) => {
-				applyInventoryUpdates(payload.endCharacterItems ?? []);
+				awaitingInventory || applyInventoryUpdates(payload.endCharacterItems ?? []);
 			}),
 			runtime.onMessage("action_completed", (payload) => {
-				(recordActionCompletion(payload), payload.endCharacterItems?.length && applyInventoryUpdates(payload.endCharacterItems));
-			}),
-			runtime.onMessage("info", (payload) => {
-				let purchase = parsePurchaseConfirmation(payload);
-				purchase?.itemHrid && purchase.quantity && confirmMarketPurchase(purchase.itemHrid, purchase.quantity, purchase.enhancementLevel);
+				awaitingInventory || (recordActionCompletion(payload), payload.endCharacterItems?.length && applyInventoryUpdates(payload.endCharacterItems, "production"));
 			}));
+		let notified = /* @__PURE__ */ new WeakSet();
+		runtime.onMessage("info", (payload) => {
+			if (awaitingInventory) return;
+			let purchase = parsePurchaseConfirmation(payload);
+			purchase?.itemHrid && purchase.quantity && !notified.has(payload) && (notified.add(payload), confirmMarketPurchase(purchase.itemHrid, purchase.quantity, purchase.enhancementLevel, purchase.receiptId, !0));
+		});
 	}
 	function exposePublicApi() {
 		let pageWindow3 = globalThis.unsafeWindow ?? globalThis.window ?? globalThis,
@@ -7251,7 +7291,6 @@
 	var DATA_VERSION,
 		SETTINGS_KEY,
 		DATA_PREFIX,
-		MANUAL_OVERRIDE_MS,
 		PURCHASE_SUPPRESSION_MS,
 		MAX_CHAIN_DEPTH,
 		DEFAULT_SETTINGS,
@@ -7261,6 +7300,13 @@
 		plans,
 		inventoryEntries,
 		purchaseSuppressions,
+		unconfirmedArrivals,
+		confirmedReceipts,
+		anonymousReceipts,
+		planningMaterialKeys,
+		loadingCharacter,
+		awaitingInventory,
+		storageReadFailed,
 		inventoryCountSnapshot,
 		reservationSnapshot,
 		planningData,
@@ -7277,10 +7323,9 @@
 				init_runtime();
 				init_localization();
 				init_message_state();
-				((DATA_VERSION = 3),
+				((DATA_VERSION = 4),
 					(SETTINGS_KEY = "MWITools_procurement_settings_v1"),
 					(DATA_PREFIX = "MWITools_procurement_v1"),
-					(MANUAL_OVERRIDE_MS = 300 * 1e3),
 					(PURCHASE_SUPPRESSION_MS = 30 * 1e3),
 					(MAX_CHAIN_DEPTH = 25),
 					(DEFAULT_SETTINGS = Object.freeze({
@@ -7316,6 +7361,13 @@
 					(plans = /* @__PURE__ */ new Map()),
 					(inventoryEntries = /* @__PURE__ */ new Map()),
 					(purchaseSuppressions = /* @__PURE__ */ new Map()),
+					(unconfirmedArrivals = /* @__PURE__ */ new Map()),
+					(confirmedReceipts = /* @__PURE__ */ new Set()),
+					(anonymousReceipts = /* @__PURE__ */ new Map()),
+					(planningMaterialKeys = /* @__PURE__ */ new Set()),
+					(loadingCharacter = !1),
+					(awaitingInventory = !1),
+					(storageReadFailed = !1),
 					(inventoryCountSnapshot = null),
 					(reservationSnapshot = null),
 					(planningData = {
@@ -7352,6 +7404,7 @@
 						setSetting: setSetting2,
 						loadCharacterData,
 						getInventoryCount: getInventoryCount2,
+						getProjectedInventoryCount,
 						getEffectiveInventory,
 						getLockedDetails,
 						getProjectReservedInventory,
@@ -7364,8 +7417,11 @@
 						aggregateRequirements,
 						getCartItems,
 						getCartItem,
+						getRequirementCartCount,
 						setCartOrder,
 						getCartAllocationSummary,
+						syncPlanningRequirements,
+						setManualQuantity,
 						getPlanningCartCoverage,
 						addToCart,
 						addRequirementsToCart,
@@ -7394,15 +7450,15 @@
 					},
 				});
 				globalThis.addEventListener?.("mwitools-shared-storage", (event) => {
-					event.detail?.key === activeStorageKey.replace(":china:", ":production:") && loadCharacterData(activeCharacterId2);
+					!awaitingInventory && event.detail?.key === activeStorageKey.replace(":china:", ":production:") && loadCharacterData(activeCharacterId2);
 				});
 			},
 		});
 
 	// src/core/planning.js
 	function positiveInteger(value, fallback = 1) {
-		let number3 = Math.ceil(Number(value) || 0);
-		return number3 > 0 ? number3 : fallback;
+		let number2 = Math.ceil(Number(value) || 0);
+		return Number.isSafeInteger(number2) && number2 > 0 ? number2 : fallback;
 	}
 	function normalizePolicy(value, fallback = "chain") {
 		return value === "produce" ? "chain" : value === "acquire" ? "buy" : POLICIES.has(value) ? value : fallback;
@@ -7414,22 +7470,29 @@
 		return levels.length ? Math.max(...levels) : 0;
 	}
 	function normalizeGoal(value) {
-		let kind = value?.kind === "house" ? "house" : "item",
+		let kind = ["house", "craft"].includes(value?.kind) ? value.kind : "item",
 			targetHrid = String(value?.targetHrid ?? value?.hrid ?? "").trim();
 		if (!targetHrid) return null;
 		let maximum = kind === "house" ? maxHouseLevel(targetHrid) : 1 / 0;
-		return kind === "house" && maximum <= 0
-			? null
-			: {
-					id: value?.id ?? `${kind}:${targetHrid}`,
-					kind,
-					targetHrid,
-					target: Math.min(positiveInteger(value?.target), maximum),
-					policy: normalizePolicy(value?.policy),
-					enabled: value?.enabled !== !1,
-					createdAt: value?.createdAt ?? /* @__PURE__ */ new Date().toISOString(),
-					updatedAt: value?.updatedAt ?? /* @__PURE__ */ new Date().toISOString(),
-				};
+		if (kind === "house" && maximum <= 0 && runtime.state.initData_houseRoomDetailMap?.[targetHrid]) return null;
+		let target = Math.min(positiveInteger(value?.target), maximum || 1 / 0);
+		return {
+			id: value?.id ?? `${kind}:${targetHrid}`,
+			kind,
+			targetHrid,
+			target,
+			...(kind === "craft"
+				? {
+						actionHrid: value.actionHrid,
+						progress: Math.max(0, Number(value.progress) || 0),
+						...(value.enabled === !1 && Array.isArray(value.queuedIds) ? { queuedIds: value.queuedIds.map(String) } : {}),
+					}
+				: {}),
+			policy: normalizePolicy(value?.policy, kind === "craft" ? "train" : "chain"),
+			enabled: value?.enabled !== !1,
+			createdAt: value?.createdAt ?? /* @__PURE__ */ new Date().toISOString(),
+			updatedAt: value?.updatedAt ?? /* @__PURE__ */ new Date().toISOString(),
+		};
 	}
 	function normalizeOverrides(value) {
 		let result = {};
@@ -7458,16 +7521,61 @@
 	function invalidate() {
 		((calculationRevision += 1), (cachedResult = null), (recipeCache = /* @__PURE__ */ new Map()));
 	}
-	function clearDecisionResult() {
-		((decisionResult = null), (decisionCalculatedAt = null), (decisionInventorySnapshot = null));
-	}
 	function saveState(state, reason) {
-		return (invalidate(), reason === "goal" && clearDecisionResult(), procurement.setPlanningData(state, reason));
+		return procurement.setPlanningData(state, reason);
 	}
 	function getGoals() {
 		return getState().goals;
 	}
+	function addCraftGoal(actionHrid, count, { units = !1, itemHrid } = {}) {
+		let detail = runtime.state.initData_actionDetailMap?.[actionHrid],
+			output = runtime.api.getExpectedOutputs?.(detail)?.find((row) => !itemHrid || row.itemHrid === itemHrid),
+			targetHrid = procurement.normalizeItemHrid(output?.itemHrid),
+			amount = positiveInteger(count, 0);
+		if (!detail || !targetHrid || !amount || !(output.count > 0)) return null;
+		let state = getState(),
+			previous = state.goals.find((g) => g.kind === "craft" && g.targetHrid === targetHrid),
+			add = units ? amount : Math.ceil(amount * output.count - EPSILON),
+			total = (previous?.target ?? 0) + add;
+		if (!Number.isSafeInteger(total) || total <= 0) return null;
+		let goal = normalizeGoal({
+			kind: "craft",
+			actionHrid,
+			targetHrid,
+			policy: "train",
+			...previous,
+			target: total,
+			enabled: !0,
+			updatedAt: /* @__PURE__ */ new Date().toISOString(),
+		});
+		return (previous ? (state.goals[state.goals.indexOf(previous)] = goal) : state.goals.push(goal), saveState(state, "goal"), goal);
+	}
+	function recordCraftProgress({ actionHrid, count, payload }) {
+		if (!(count > 0)) return;
+		let state = getState(),
+			completedId = payload?.endCharacterAction?.id ?? payload?.characterAction?.id ?? payload?.id,
+			goal = state.goals.find((g) => g.kind === "craft" && (g.enabled || (completedId != null && g.queuedIds?.includes(String(completedId)))) && g.actionHrid === actionHrid && g.progress < g.target);
+		if (!goal) return;
+		let detail = runtime.state.initData_actionDetailMap?.[actionHrid],
+			output = runtime.api.getExpectedOutputs?.(detail)?.find((row) => row.itemHrid === goal.targetHrid);
+		if (!output) return;
+		let received = payload?.endCharacterItems?.find((row) => row.itemHrid === goal.targetHrid && row.itemLocationHrid === "/item_locations/inventory" && !Number(row.enhancementLevel)),
+			delta = Number(received?.count) - procurement.getInventoryCount(goal.targetHrid, 0),
+			produced = delta > 0 ? delta : Math.max(1, Math.round(count * output.count));
+		((goal.progress = Math.min(goal.target, goal.progress + produced)), (goal.updatedAt = /* @__PURE__ */ new Date().toISOString()), saveState(state, "progress"));
+	}
+	function moveGoal(id2, direction) {
+		let state = getState(),
+			index = state.goals.findIndex((g) => g.id === id2),
+			to = index + Math.sign(direction);
+		return index < 0 || to < 0 || to >= state.goals.length || index === to ? !1 : (state.goals.splice(to, 0, ...state.goals.splice(index, 1)), saveState(state, "order"), !0);
+	}
 	function upsertGoal(value) {
+		if (value?.kind === "craft")
+			return addCraftGoal(value.actionHrid, value.target, {
+				units: !0,
+				itemHrid: value.targetHrid,
+			});
 		let state = getState(),
 			goal = normalizeGoal({
 				...value,
@@ -7475,7 +7583,11 @@
 			});
 		if (!goal) return null;
 		let index = state.goals.findIndex((entry) => entry.kind === goal.kind && entry.targetHrid === goal.targetHrid);
-		return (index >= 0 ? ((goal.id = state.goals[index].id), (goal.createdAt = state.goals[index].createdAt), (state.goals[index] = goal), delete state.overrides[goal.id]) : state.goals.push(goal), saveState(state, "goal"), goal);
+		if (index >= 0) {
+			let previous = state.goals[index];
+			((goal.id = previous.id), (goal.createdAt = previous.createdAt), value.policy == null && (goal.policy = previous.policy), goal.policy !== previous.policy && delete state.overrides[goal.id], (state.goals[index] = goal));
+		} else state.goals.push(goal);
+		return (saveState(state, "goal"), goal);
 	}
 	function updateGoal(id2, patch) {
 		let state = getState(),
@@ -7488,12 +7600,18 @@
 				id: id2,
 				updatedAt: /* @__PURE__ */ new Date().toISOString(),
 			});
-		return next ? ((state.goals[index] = next), Object.hasOwn(patch ?? {}, "policy") && delete state.overrides[id2], saveState(state, "goal"), !0) : !1;
+		return next
+			? (previous.kind === "craft" && previous.enabled && !next.enabled && (next.queuedIds = (runtime.state.currentActionsHridList ?? []).filter((action) => action.id != null && action.actionHrid === previous.actionHrid && !action.isDone).map((action) => String(action.id))),
+				(state.goals[index] = next),
+				Object.hasOwn(patch ?? {}, "policy") && delete state.overrides[id2],
+				saveState(state, "goal"),
+				!0)
+			: !1;
 	}
 	function removeGoal(id2) {
 		let state = getState(),
 			next = state.goals.filter((goal) => goal.id !== id2);
-		return next.length === state.goals.length ? !1 : ((state.goals = next), delete state.overrides[id2], saveState(state, "goal"), reconcilePlanningCart(calculate()), !0);
+		return next.length === state.goals.length ? !1 : ((state.goals = next), delete state.overrides[id2], saveState(state, "goal"), !0);
 	}
 	function getDefaultPolicy(kind) {
 		return getState().defaults[kind === "house" ? "house" : "item"];
@@ -7522,7 +7640,6 @@
 			: ((state.overrides[goalId] = { ...(state.overrides[goalId] ?? {}) }),
 				policy == null || policy === "inherit" ? (delete state.overrides[goalId][item], Object.keys(state.overrides[goalId]).length || delete state.overrides[goalId]) : (state.overrides[goalId][item] = normalizePolicy(policy)),
 				saveState(state, "node-policy"),
-				updateDecisionPolicy(goalId, item, getNodePolicy(goalId, item)),
 				!0);
 	}
 	function rows(value) {
@@ -7570,8 +7687,8 @@
 		}
 		return (matches.sort((left, right) => left.id.localeCompare(right.id)), matches[0] ?? null);
 	}
-	function findProductionRecipe(itemHrid) {
-		let actionHrid = runtime.api.resolveProductionActionByItemHrid?.(itemHrid);
+	function findProductionRecipe(itemHrid, preferredAction) {
+		let actionHrid = preferredAction ?? runtime.api.resolveProductionActionByItemHrid?.(itemHrid);
 		if (!actionHrid) return null;
 		let profile = runtime.api.getActionProductionProfile?.(actionHrid);
 		if (profile?.status !== "complete") return null;
@@ -7588,7 +7705,8 @@
 					}
 				: null;
 	}
-	function recipeFor(itemHrid) {
+	function recipeFor(itemHrid, preferredAction) {
+		if (preferredAction) return findProductionRecipe(itemHrid, preferredAction);
 		let item = procurement.normalizeItemHrid(itemHrid);
 		return (recipeCache.has(item) || recipeCache.set(item, findProductionRecipe(item) ?? findShopRecipe(item)), recipeCache.get(item) ?? null);
 	}
@@ -7624,26 +7742,61 @@
 			otherUsed = allocateProportionally(other, available2 - buyUsed, field);
 		return buyUsed + otherUsed;
 	}
-	function calculateFresh({ inventorySnapshot = null } = {}) {
+	function trainRecipe(itemHrid, recipe) {
+		let train = runtime.api.trainPlanning,
+			upgrade = train?.findUpgradeActionToItem(itemHrid);
+		if (upgrade) return findProductionRecipe(itemHrid, upgrade.actionHrid) ?? recipe;
+		let offer = train?.findCoinShopOffer(itemHrid),
+			ask = Number(runtime.api.getAskPrice?.(itemHrid, 0));
+		return !offer || (ask > 0 && offer.unitPrice > ask)
+			? recipe
+			: {
+					kind: "exchange",
+					id: offer.shopHrid,
+					outputCount: offer.rewardCount,
+					costs: [{ itemHrid: "/items/coin", count: offer.unitPrice * offer.rewardCount }],
+				};
+	}
+	function orderSteps(steps, goals) {
+		let producers = new Map(steps.map((step) => [step.itemHrid, step])),
+			sorted = [],
+			seen = /* @__PURE__ */ new Set();
+		function visit(step) {
+			if (!(!step || seen.has(step.key))) {
+				seen.add(step.key);
+				for (let input of step.inputs) {
+					let producer = producers.get(input);
+					producer && [...producer.sourceIds].some((id2) => step.sourceIds.has(id2)) && visit(producer);
+				}
+				sorted.push({
+					...step,
+					inputs: [...step.inputs],
+					sourceIds: [...step.sourceIds],
+				});
+			}
+		}
+		for (let goal of goals) for (let step of steps) step.sourceIds.has(goal.id) && visit(step);
+		return sorted;
+	}
+	function calculateFresh() {
 		calculationCount += 1;
 		let state = getState(),
-			goals = state.goals.filter((goal) => goal.enabled).sort((left, right) => left.kind.localeCompare(right.kind) || left.targetHrid.localeCompare(right.targetHrid)),
-			inventoryPool = /* @__PURE__ */ new Map(),
+			goals = state.goals.filter((goal) => goal.enabled),
+			craftActions = new Map(goals.filter((g) => g.kind === "craft").map((g) => [g.targetHrid, g.actionHrid])),
+			reserved = /* @__PURE__ */ new Map();
+		if (procurement.getSettings().autoRestockEnabled) for (let row of procurement.getCartItems()) row.starred && row.threshold > 0 && !row.enhancementLevel && reserved.set(row.itemHrid, row.threshold);
+		let inventoryPool = /* @__PURE__ */ new Map(),
 			virtualPool = /* @__PURE__ */ new Map(),
+			retained = /* @__PURE__ */ new Map(),
 			decisions = /* @__PURE__ */ new Map(),
 			steps = /* @__PURE__ */ new Map(),
 			materials = /* @__PURE__ */ new Map(),
 			warnings = [],
 			pending2 = [],
-			supplyFor = (itemHrid) => {
-				let key = procurement.itemKey(itemHrid, 0);
-				return inventorySnapshot
-					? (inventorySnapshot.get(key) ?? { owned: 0, projectInventory: 0 })
-					: {
-							owned: procurement.getInventoryCount(itemHrid, 0),
-							projectInventory: procurement.getProjectReservedInventory(itemHrid, 0),
-						};
-			},
+			supplyFor = (itemHrid) => ({
+				owned: procurement.getProjectedInventoryCount?.(itemHrid, 0) ?? procurement.getInventoryCount(itemHrid, 0),
+				projectInventory: procurement.getProjectReservedInventory(itemHrid, 0),
+			}),
 			inventoryFor = (itemHrid) => {
 				let key = procurement.itemKey(itemHrid, 0);
 				if (!inventoryPool.has(key)) {
@@ -7652,7 +7805,7 @@
 				}
 				return inventoryPool.get(key) ?? 0;
 			},
-			addPending = ({ itemHrid, amount, goalId, inheritedPolicy, lineage, depth }) => {
+			addPending = ({ itemHrid, amount, goalId, inheritedPolicy, lineage, depth, fresh = !1 }) => {
 				let item = procurement.normalizeItemHrid(itemHrid),
 					count = Math.max(0, Number(amount) || 0);
 				!item ||
@@ -7660,6 +7813,7 @@
 					pending2.push({
 						itemHrid: item,
 						amount: count,
+						fresh,
 						goalId,
 						inheritedPolicy: normalizePolicy(inheritedPolicy),
 						lineage: [...(lineage ?? [])],
@@ -7670,6 +7824,7 @@
 				if (!recipe) return;
 				let decision = decisions.get(entry.itemHrid) ?? {
 						itemHrid: entry.itemHrid,
+						recipeKind: recipe.kind,
 						outputCount: recipe.outputCount,
 						policies: /* @__PURE__ */ new Set(),
 						branches: /* @__PURE__ */ new Map(),
@@ -7702,12 +7857,7 @@
 					reasons: /* @__PURE__ */ new Set(),
 					branches: /* @__PURE__ */ new Map(),
 				};
-				((material.required += entry.amount),
-					(material.inventoryUsed += entry.inventoryUsed),
-					(material.virtualUsed += entry.virtualUsed),
-					material.sourceIds.add(entry.goalId),
-					material.lineages.add([...entry.lineage, entry.itemHrid].join(" > ")),
-					material.reasons.add(reason));
+				((material.required += entry.amount), (material.inventoryUsed += entry.inventoryUsed), (material.virtualUsed += entry.virtualUsed), material.sourceIds.add(entry.goalId), material.lineages.add([...entry.lineage, entry.itemHrid].join(" > ")), material.reasons.add(reason));
 				let branch = material.branches.get(entry.goalId) ?? {
 					goalId: entry.goalId,
 					required: 0,
@@ -7732,17 +7882,19 @@
 						id: recipe.id,
 						itemHrid,
 						requiredOutput: 0,
+						inputs: /* @__PURE__ */ new Set(),
 						actionCount: 0,
 						outputCount: recipe.outputCount,
 						sourceIds: /* @__PURE__ */ new Set(),
 					};
-				((step.requiredOutput += amount), (step.actionCount += actionCount), entries.forEach((entry) => step.sourceIds.add(entry.goalId)), steps.set(key, step));
+				return ((step.requiredOutput += amount), (step.actionCount += actionCount), entries.forEach((entry) => step.sourceIds.add(entry.goalId)), steps.set(key, step), step);
 			};
 		for (let goal of goals) {
-			if (goal.kind === "item") {
+			if (goal.kind !== "house") {
 				addPending({
 					itemHrid: goal.targetHrid,
-					amount: goal.target,
+					amount: goal.target - (goal.progress ?? 0),
+					fresh: goal.kind === "craft",
 					goalId: goal.id,
 					inheritedPolicy: goal.policy,
 					lineage: [],
@@ -7785,20 +7937,30 @@
 								goalId: entry.goalId,
 								lineage: [...entry.lineage, itemHrid],
 							}));
+				let preferred = entries.some((e) => e.fresh) ? craftActions.get(itemHrid) : void 0,
+					recipe = recipeFor(itemHrid, preferred);
+				(!preferred && entries.some((entry) => entry.policy === "train") && (recipe = trainRecipe(itemHrid, recipe)), preferred && !recipe && warnings.push({ type: "unavailable", itemHrid }));
+				let finished = recipe ? (entries.find((entry) => entry.fresh)?.amount ?? 0) : 0,
+					holding = entries.find((entry) => !entry.fresh && !entry.lineage.length);
+				(holding && finished && ((holding.virtualUsed = Math.min(holding.amount, finished)), (holding.remaining -= holding.virtualUsed)), (holding || finished) && retained.set(itemHrid, Math.max(holding?.amount ?? 0, finished)));
 				let key = procurement.itemKey(itemHrid, 0),
-					inventoryUsed = allocatePool(entries, inventoryFor(itemHrid), "inventoryUsed");
+					reusable = entries.filter((entry) => !entry.fresh),
+					inventoryUsed = allocatePool(reusable, inventoryFor(itemHrid), "inventoryUsed");
 				inventoryPool.set(key, Math.max(0, inventoryFor(itemHrid) - inventoryUsed));
-				let virtualUsed = allocatePool(entries, Math.max(0, virtualPool.get(itemHrid) ?? 0), "virtualUsed");
-				virtualPool.set(itemHrid, Math.max(0, (virtualPool.get(itemHrid) ?? 0) - virtualUsed));
-				let recipe = recipeFor(itemHrid);
-				entries.forEach((entry) => recordDecision(entry, recipe));
+				let virtualUsed = allocatePool(reusable, Math.max(0, virtualPool.get(itemHrid) ?? 0), "virtualUsed");
+				(virtualPool.set(itemHrid, Math.max(0, (virtualPool.get(itemHrid) ?? 0) - virtualUsed)), entries.forEach((entry) => recordDecision(entry, recipe)));
 				let produced = entries.filter((entry) => !entry.forcedLeaf && entry.policy !== "buy" && recipe && entry.remaining > EPSILON);
-				for (let entry of entries) entry.forcedLeaf ? recordLeaf(entry, "cycle") : entry.policy === "buy" ? recordLeaf(entry, "buy") : recipe || recordLeaf(entry, "leaf");
+				for (let entry of entries)
+					if (entry.forcedLeaf) recordLeaf(entry, "cycle");
+					else {
+						if (entry.fresh && !recipe) continue;
+						entry.policy === "buy" ? recordLeaf(entry, "buy") : recipe || recordLeaf(entry, "leaf");
+					}
 				if (!produced.length) continue;
 				let totalRemaining = produced.reduce((sum, entry) => sum + entry.remaining, 0),
-					actionCount = Math.max(1, Math.ceil(totalRemaining / recipe.outputCount - EPSILON));
-				addStep(recipe, itemHrid, totalRemaining, actionCount, produced);
-				let producedTarget = actionCount * recipe.outputCount;
+					actionCount = Math.max(1, Math.ceil(totalRemaining / recipe.outputCount - EPSILON)),
+					step = addStep(recipe, itemHrid, totalRemaining, actionCount, produced),
+					producedTarget = actionCount * recipe.outputCount;
 				virtualPool.set(itemHrid, (virtualPool.get(itemHrid) ?? 0) + Math.max(0, producedTarget - totalRemaining));
 				let requirements =
 					recipe.kind === "exchange"
@@ -7812,20 +7974,41 @@
 						let outputHrid = procurement.normalizeItemHrid(output.itemHrid);
 						!outputHrid || outputHrid === itemHrid || virtualPool.set(outputHrid, (virtualPool.get(outputHrid) ?? 0) + Math.max(0, Number(output.count) || 0) * actionCount);
 					}
+				let upgradeInput = runtime.state.initData_actionDetailMap?.[recipe.id]?.upgradeItemHrid;
 				for (let material of requirements ?? [])
-					for (let entry of produced)
-						addPending({
-							itemHrid: material.itemHrid,
-							amount: Math.max(0, Number(material.suggested) || 0) * (entry.remaining / totalRemaining),
-							goalId: entry.goalId,
-							inheritedPolicy: entry.policy === "single" ? "buy" : "chain",
-							lineage: [...entry.lineage, itemHrid],
-							depth: entry.depth + 1,
-						});
+					if (!(material.itemHrid === upgradeInput && material.purchasable === !1)) {
+						step.inputs.add(material.itemHrid);
+						for (let entry of produced)
+							addPending({
+								itemHrid: material.itemHrid,
+								amount: Math.max(0, Number(material.suggested) || 0) * (entry.remaining / totalRemaining),
+								goalId: entry.goalId,
+								inheritedPolicy: entry.policy === "train" ? (upgradeInput === material.itemHrid ? "train" : "buy") : entry.policy === "single" ? "buy" : "chain",
+								lineage: [...entry.lineage, itemHrid],
+								depth: entry.depth + 1,
+							});
+					}
 			}
 		}
-		let resultSteps = [...steps.values()].map((step) => ({ ...step, sourceIds: [...step.sourceIds] })).sort((left, right) => left.itemHrid.localeCompare(right.itemHrid)),
-			actionsByItem = /* @__PURE__ */ new Map();
+		let resultSteps = orderSteps([...steps.values()], goals),
+			projectedStock = (itemHrid) => inventoryFor(itemHrid) + (virtualPool.get(itemHrid) ?? 0) + (retained.get(itemHrid) ?? 0);
+		for (let [itemHrid, threshold] of reserved) {
+			if (!inventoryPool.has(procurement.itemKey(itemHrid, 0))) continue;
+			let deficit = Math.max(0, Math.ceil(threshold - projectedStock(itemHrid) - EPSILON));
+			(materials.has(itemHrid) ||
+				materials.set(itemHrid, {
+					itemHrid,
+					required: 0,
+					inventoryUsed: 0,
+					virtualUsed: 0,
+					sourceIds: /* @__PURE__ */ new Set(),
+					lineages: /* @__PURE__ */ new Set(),
+					reasons: /* @__PURE__ */ new Set(["reserve"]),
+					branches: /* @__PURE__ */ new Map(),
+				}),
+				(materials.get(itemHrid).reserveShortage = deficit));
+		}
+		let actionsByItem = /* @__PURE__ */ new Map();
 		for (let step of resultSteps) actionsByItem.set(step.itemHrid, (actionsByItem.get(step.itemHrid) ?? 0) + step.actionCount);
 		let nodes = [...decisions.values()]
 				.map((decision) => {
@@ -7837,6 +8020,7 @@
 						.sort((left, right) => left.goalId.localeCompare(right.goalId) || left.policy.localeCompare(right.policy));
 					return {
 						itemHrid: decision.itemHrid,
+						recipeKind: decision.recipeKind,
 						name: itemName(decision.itemHrid),
 						requiredOutput: branches.reduce((sum, branch) => sum + branch.requiredOutput, 0),
 						requiredAfterSupply: branches.reduce((sum, branch) => sum + branch.remaining, 0),
@@ -7861,8 +8045,8 @@
 							}))
 							.sort((left, right) => left.goalId.localeCompare(right.goalId)),
 						requiredAfterSupply = branches.reduce((sum, branch) => sum + branch.requiredAfterSupply, 0),
-						remainingShortage = Math.max(0, Math.ceil(requiredAfterSupply - EPSILON)),
-						addableShortage = getAddableShortage(entry.itemHrid, requiredAfterSupply, cart2.planning),
+						remainingShortage = Math.max(0, Math.ceil(requiredAfterSupply - EPSILON) + (entry.reserveShortage ?? 0)),
+						addableShortage = Math.max(0, remainingShortage - cart2.planning - (cart2.reserve ?? 0)),
 						detail = runtime.state.initData_itemDetailMap?.[entry.itemHrid];
 					return {
 						...entry,
@@ -7874,6 +8058,7 @@
 						owned,
 						projectInventory,
 						availableInventory: Math.max(0, owned - projectInventory),
+						projectedStock: projectedStock(entry.itemHrid),
 						requiredAfterSupply,
 						remainingShortage,
 						cart: cart2,
@@ -7892,41 +8077,13 @@
 		};
 	}
 	function calculate() {
-		return (
-			(cachedResult && cachedRevision === calculationRevision) || ((cachedResult = calculateFresh()), (cachedRevision = calculationRevision), (lastResult = cachedResult), (lastCalculatedAt = /* @__PURE__ */ new Date().toISOString())),
-			cachedResult
-		);
+		return ((cachedResult && cachedRevision === calculationRevision) || ((cachedResult = calculateFresh()), (cachedRevision = calculationRevision), (lastResult = cachedResult), (lastCalculatedAt = /* @__PURE__ */ new Date().toISOString())), cachedResult);
 	}
-	function calculateDecisions() {
-		return (
-			(decisionInventorySnapshot = procurement.getInventoryAllocationSnapshot()),
-			(decisionResult = calculateFresh({
-				inventorySnapshot: decisionInventorySnapshot,
-			})),
-			(decisionCalculatedAt = /* @__PURE__ */ new Date().toISOString()),
-			decisionResult
-		);
+	function getResult() {
+		return lastResult;
 	}
-	function getDecisionResult() {
-		return decisionResult;
-	}
-	function updateDecisionPolicy(goalId, itemHrid, policy) {
-		let node = decisionResult?.nodes?.find((entry) => entry.itemHrid === itemHrid);
-		if (!node) return;
-		let merged = /* @__PURE__ */ new Map();
-		for (let branch of node.branches) {
-			let next = branch.goalId === goalId ? { ...branch, policy, policies: [policy] } : branch,
-				key = `${next.goalId}\0${next.policy}`,
-				current = merged.get(key);
-			if (!current) {
-				merged.set(key, { ...next });
-				continue;
-			}
-			for (let field of ["requiredOutput", "inventoryUsed", "virtualUsed", "remaining"]) current[field] += next[field];
-		}
-		((node.branches = [...merged.values()].sort((left, right) => left.goalId.localeCompare(right.goalId) || left.policy.localeCompare(right.policy))),
-			(node.policies = [...new Set(node.branches.map((branch) => branch.policy))]),
-			(node.policy = node.policies.length === 1 ? node.policies[0] : "mixed"));
+	function isDirty() {
+		return !lastResult || cachedRevision !== calculationRevision;
 	}
 	function getPolicy(itemHrid) {
 		let item = procurement.normalizeItemHrid(itemHrid),
@@ -7939,67 +8096,31 @@
 		if (!item || !state.goals.length) return !1;
 		let mapped = normalizePolicy(policy);
 		for (let goal of state.goals) ((state.overrides[goal.id] = { ...(state.overrides[goal.id] ?? {}) }), (state.overrides[goal.id][item] = mapped));
-		saveState(state, "legacy-policy");
-		for (let goal of state.goals) updateDecisionPolicy(goal.id, item, mapped);
-		return !0;
+		return (saveState(state, "legacy-policy"), !0);
 	}
-	function getAddableShortage(itemHrid, requiredAfterSupply, listed) {
-		return Math.max(0, Math.ceil(requiredAfterSupply - procurement.getPlanningCartCoverage(itemHrid) - listed - EPSILON));
+	function refreshAllocationSummary(result) {
+		for (let material of result?.materials ?? []) {
+			let allocation = procurement.getCartAllocationSummary(material.itemHrid, 0);
+			((material.cart = allocation), (material.addableShortage = Math.max(0, material.remainingShortage - allocation.planning - (allocation.reserve ?? 0))));
+		}
 	}
 	function reconcilePlanningCart(result) {
-		if ((!result && lastResult && (result = calculateFresh()), !result)) return null;
-		let allowed = new Map(result.materials.map((material) => [procurement.itemKey(material.itemHrid, 0), getAddableShortage(material.itemHrid, material.requiredAfterSupply, 0)]));
-		for (let row of procurement.getCartItems()) {
-			let summary = procurement.getCartAllocationSummary(row.itemHrid, row.enhancementLevel);
-			if (!summary.planning) continue;
-			let excess = Math.max(0, summary.planning - (allowed.get(procurement.itemKey(row.itemHrid, row.enhancementLevel)) ?? 0));
-			excess > 0 && procurement.removeCartAllocation(row.itemHrid, row.enhancementLevel, { kind: "planning" }, excess);
+		if (publishing || !procurement.ready) return result;
+		publishing = !0;
+		try {
+			let current = result ?? calculate();
+			return (procurement.syncPlanningRequirements?.(current.materials), refreshAllocationSummary(current), current);
+		} finally {
+			publishing = !1;
 		}
-		return result;
 	}
-	function refreshResultCartState(result) {
-		if (!result) return result;
-		for (let material of result.materials) {
-			let cart2 = procurement.getCartAllocationSummary(material.itemHrid, 0);
-			((material.cart = cart2),
-				(material.addableShortage = getAddableShortage(material.itemHrid, material.requiredAfterSupply, cart2.planning)),
-				(material.remainingShortage = Math.max(0, Math.ceil(material.requiredAfterSupply - EPSILON))));
-		}
-		return result;
+	function recalculate() {
+		return (invalidate(), reconcilePlanningCart(calculate()));
 	}
-	function recalculate({ inventorySnapshot = null } = {}) {
-		let result = inventorySnapshot ? calculateFresh({ inventorySnapshot }) : calculate();
-		return (reconcilePlanningCart(result), refreshResultCartState(result), (cachedResult = result), (lastResult = result), (cachedRevision = calculationRevision), result);
-	}
-	function calculateMaterials() {
-		return ((cachedResult = null), recalculate({ inventorySnapshot: decisionInventorySnapshot }));
-	}
-	function getResult() {
-		return lastResult;
-	}
-	function isDirty() {
-		return !lastResult || cachedRevision !== calculationRevision;
-	}
-	function addShortagesToCart(materials = lastResult?.materials ?? []) {
-		return procurement.addToCart(
-			materials
-				.map((material) => {
-					let cart2 = procurement.getCartAllocationSummary(material.itemHrid, 0);
-					return {
-						...material,
-						currentShortage: getAddableShortage(material.itemHrid, material.requiredAfterSupply, cart2.planning),
-					};
-				})
-				.filter((material) => material.purchasable && material.currentShortage > 0)
-				.map((material) => ({
-					itemHrid: material.itemHrid,
-					enhancementLevel: 0,
-					name: material.name,
-					quantity: material.currentShortage,
-					source: "planning",
-					allocation: { kind: "planning" },
-				})),
-		);
+	function addShortagesToCart() {
+		let current = calculate(),
+			added = current.materials.filter((m) => m.purchasable && m.addableShortage > 0).length;
+		return (reconcilePlanningCart(current), { ok: added > 0, added, skipped: 0 });
 	}
 	var MAX_DEPTH,
 		EPSILON,
@@ -8011,9 +8132,7 @@
 		cachedResult,
 		lastResult,
 		lastCalculatedAt,
-		decisionResult,
-		decisionCalculatedAt,
-		decisionInventorySnapshot,
+		publishing,
 		recipeCache,
 		init_planning = __esm({
 			"src/core/planning.js"() {
@@ -8021,7 +8140,7 @@
 				init_localization();
 				((MAX_DEPTH = 40),
 					(EPSILON = 1e-9),
-					(POLICIES = /* @__PURE__ */ new Set(["chain", "single", "buy"])),
+					(POLICIES = /* @__PURE__ */ new Set(["train", "chain", "single", "buy"])),
 					(procurement = runtime.api.procurement),
 					(calculationRevision = 0),
 					(calculationCount = 0),
@@ -8029,31 +8148,25 @@
 					(cachedResult = null),
 					(lastResult = null),
 					(lastCalculatedAt = null),
-					(decisionResult = null),
-					(decisionCalculatedAt = null),
-					(decisionInventorySnapshot = null),
+					(publishing = !1),
 					(recipeCache = /* @__PURE__ */ new Map()));
-				procurement.on("planning:change", (event) => {
-					(invalidate(), (event?.reason === "goal" || event?.reason === "load") && clearDecisionResult());
-				});
-				procurement.on("cart:change", invalidate);
-				for (let eventName of ["plan:change", "inventory:change", "settings:change"]) procurement.on(eventName, invalidate);
+				procurement.on("production:completed", recordCraftProgress);
+				procurement.on("cart:change", () => refreshAllocationSummary(cachedResult));
 				procurement.on("character:change", () => {
-					(invalidate(), clearDecisionResult(), (lastResult = null), (lastCalculatedAt = null));
+					(invalidate(), (lastResult = null), (lastCalculatedAt = null));
 				});
-				for (let messageType of [
-					"house_rooms_updated",
-					"community_buffs_updated",
-					"consumable_buffs_updated",
-					"action_type_consumable_slots_updated",
-					"equipment_buffs_updated",
-					"personal_buffs_updated",
-					"guild_buffs_updated",
-					"init_character_data",
-				])
-					runtime.onMessage(messageType, invalidate);
+				for (let event of ["planning:change", "plan:change", "inventory:change", "settings:change"])
+					procurement.on(event, () => {
+						publishing || recalculate();
+					});
+				for (let message of ["init_client_data", "house_rooms_updated", "community_buffs_updated", "consumable_buffs_updated", "action_type_consumable_slots_updated", "equipment_buffs_updated", "personal_buffs_updated", "guild_buffs_updated", "init_character_data"])
+					runtime.onMessage(message, () => {
+						procurement.ready && (recalculate(), procurement.emit("planning:refresh"));
+					});
 				runtime.api.planning = {
 					getGoals,
+					addCraftGoal,
+					moveGoal,
 					upsertGoal,
 					updateGoal,
 					removeGoal,
@@ -8066,9 +8179,9 @@
 					getPolicy,
 					setPolicy,
 					isCraftableItem,
-					calculateDecisions,
-					getDecisionResult,
-					calculateMaterials,
+					calculateDecisions: calculate,
+					getDecisionResult: getResult,
+					calculateMaterials: calculate,
 					calculate,
 					recalculate,
 					getResult,
@@ -8079,7 +8192,6 @@
 						calculationCount,
 						dirty: isDirty(),
 						lastCalculatedAt,
-						decisionCalculatedAt,
 					}),
 					reconcilePlanningCart,
 					addShortagesToCart,
@@ -8092,8 +8204,8 @@
 
 	// src/core/train-planning.js
 	function positiveNumber(value) {
-		let number3 = Number(value);
-		return Number.isFinite(number3) && number3 > 0 ? number3 : 0;
+		let number2 = Number(value);
+		return Number.isFinite(number2) && number2 > 0 ? number2 : 0;
 	}
 	function normalizeItemHrid2(value) {
 		return runtime.api.procurement?.normalizeItemHrid?.(value) ?? String(value ?? "");
@@ -8342,6 +8454,42 @@
 		let count = Math.floor(parseCompactNumber(raw));
 		return Number.isFinite(count) && count > 0 ? count : null;
 	}
+	function getUnifiedQueuedCount(actionHrid) {
+		if (!actionHrid) return 0;
+		let queued = 0;
+		for (let action of runtime.state.currentActionsHridList ?? []) {
+			if (action?.id == null || action.actionHrid !== actionHrid || action.isDone === !0) continue;
+			if (action.hasMaxCount === !1) return 1 / 0;
+			let remaining = runtime.api.getActionRemainingCount(action);
+			Number.isFinite(remaining) && (queued += remaining);
+		}
+		if (!queued) return 0;
+		for (let plan of runtime.api.procurement?.getPlans?.() ?? []) if (plan.actionHrid === actionHrid && plan.enabled !== !1 && plan.status !== "completed" && ((queued -= positiveNumber(plan.targetCount - (plan.progress ?? 0))), queued <= 0)) return 0;
+		return queued;
+	}
+	function unifiedTrainStops(steps) {
+		let stops = [];
+		for (let step of steps) {
+			let shop = step.kind === "exchange",
+				count = Math.ceil(positiveNumber(step.actionCount));
+			if (!count || !step.id || !step.itemHrid) continue;
+			let actionHrid = shop ? null : step.id,
+				pending2 = count - getUnifiedQueuedCount(actionHrid);
+			if (pending2 <= 0) continue;
+			let inputHrid = runtime.state.initData_actionDetailMap?.[actionHrid]?.upgradeItemHrid ?? null;
+			stops.push({
+				kind: shop ? "shop" : inputHrid ? "upgrade" : "craft",
+				actionHrid,
+				shopHrid: shop ? step.id : null,
+				outputHrid: step.itemHrid,
+				outputCount: positiveNumber(step.outputCount) || 1,
+				inputHrid,
+				count: pending2,
+				sourceIds: step.sourceIds,
+			});
+		}
+		return stops;
+	}
 	var MAX_TRAIN_DEPTH,
 		cachedActionMap,
 		cachedUpgradeActions,
@@ -8365,21 +8513,26 @@
 					trainChainRoot,
 					trainChainDepth,
 					parseTrainCount,
+					unifiedTrainStops,
 				};
 				runtime.api.trainPlanning = trainPlanning;
+				runtime.api.getUnifiedQueuedCount = getUnifiedQueuedCount;
 			},
 		});
 
 	// src/core/asset-values.js
 	function positiveNumber2(value) {
-		let number3 = Number(value);
-		return Number.isFinite(number3) && number3 > 0 ? number3 : 0;
+		let number2 = Number(value);
+		return Number.isFinite(number2) && number2 > 0 ? number2 : 0;
 	}
 	function entriesOfMap(value) {
 		return Array.isArray(value) ? value.map((record, index) => [record?.hrid ?? record?.itemHrid ?? record?.guildBuffHrid ?? String(index), record]) : Object.entries(value ?? {});
 	}
 	function invalidateAssetValueCache() {
 		(assetValueCache.clear(),
+			supplementalQuotes.clear(),
+			(lastPriceTable = null),
+			(lastMarketValues = null),
 			assetLiquidationCache.clear(),
 			(guildCreditHridCache = null),
 			(actionOutputIndexSource = null),
@@ -8419,8 +8572,8 @@
 		if (itemLocationHrid === "/item_locations/back" || /(?:^|_)cape(?:_refined)?$/.test(String(itemHrid).split("/").at(-1))) return !0;
 		let detail = getItemDetails(itemHrid),
 			equipment = detail?.equipmentDetail;
-		return [detail?.itemLocationHrid, detail?.equipmentSlotHrid, detail?.slotHrid, equipment?.itemLocationHrid, equipment?.equipmentSlotHrid, equipment?.slotHrid, equipment?.equipmentTypeHrid, equipment?.typeHrid, equipment?.type].some(
-			(value) => /(?:^|[/_])back(?:$|[/_])/.test(String(value ?? "")),
+		return [detail?.itemLocationHrid, detail?.equipmentSlotHrid, detail?.slotHrid, equipment?.itemLocationHrid, equipment?.equipmentSlotHrid, equipment?.slotHrid, equipment?.equipmentTypeHrid, equipment?.typeHrid, equipment?.type].some((value) =>
+			/(?:^|[/_])back(?:$|[/_])/.test(String(value ?? "")),
 		);
 	}
 	function isEquipment(itemHrid) {
@@ -8530,10 +8683,30 @@
 			: [];
 	}
 	function getShopDetails() {
-		return [runtime.state.initData_shopItemDetailMap, runtime.state.initData_taskShopItemDetailMap, runtime.state.initData_labyrinthShopItemDetailMap].flatMap((map) => entriesOfMap(map).map(([, detail]) => detail));
+		return [runtime.state.initData_shopItemDetailMap, runtime.state.initData_taskShopItemDetailMap, runtime.state.initData_labyrinthShopItemDetailMap].flatMap((map) =>
+			entriesOfMap(map)
+				.filter(([key, detail]) => ![key, detail?.hrid, detail?.shopItemHrid].some((hrid) => String(hrid ?? "").startsWith("/shop_items/test/")))
+				.map(([, detail]) => detail),
+		);
 	}
 	function assetItemKey(itemHrid, enhancementLevel = 0) {
 		return `${itemHrid}#${Number(enhancementLevel) || 0}`;
+	}
+	function getSessionAssetPrice(itemHrid, level) {
+		let frozen = positiveNumber2(runtime.api.getAssetFairValue(itemHrid, level));
+		if (frozen) return frozen;
+		let key = assetItemKey(itemHrid, level),
+			quote = supplementalQuotes.get(key);
+		return (quote || ((quote = { itemHrid, level, value: 0 }), supplementalQuotes.set(key, quote)), !quote.value && runtime.api.isAssetValuationMarketDirty?.() && (quote.value = positiveNumber2(runtime.api.getFairValue?.(itemHrid, level))), quote.value);
+	}
+	function refreshSupplementalQuotes(changedItem) {
+		let { marketApiJson: marketApiJson2, marketItemValues: marketItemValues2 } = runtime.state;
+		if (marketApiJson2 !== lastPriceTable || marketItemValues2 !== lastMarketValues) ((lastPriceTable = marketApiJson2), (lastMarketValues = marketItemValues2), (changedItem = null));
+		else if (!changedItem) return;
+		if (!runtime.api.isAssetValuationMarketDirty?.()) return;
+		let updated = !1;
+		for (let quote of supplementalQuotes.values()) quote.value || (changedItem && quote.itemHrid !== changedItem) || (getSessionAssetPrice(quote.itemHrid, quote.level) && (updated = !0));
+		updated && (assetValueCache.clear(), assetLiquidationCache.clear());
 	}
 	function getActionOutputIndexes() {
 		let source = runtime.state.initData_actionDetailMap;
@@ -8874,13 +9047,14 @@
 		}
 		return Number.isFinite(bestValue) ? bestValue : 0;
 	}
-	function getCraftedAcquisitionValue(itemHrid, enhancementLevel, context) {
+	function getCraftedAcquisitionValue(itemHrid, enhancementLevel, context, singleProduct = !1) {
 		let bestValue = Number.POSITIVE_INFINITY,
 			candidates = getActionOutputIndexes().byItemAndLevel.get(assetItemKey(itemHrid, enhancementLevel)) ?? [];
 		for (let { action, outputCount } of candidates) {
+			let inputItems = action?.inputItems ?? [];
+			if (singleProduct && (action.outputItems.length !== 1 || !positiveNumber2(action.outputItems[0].count) || Number(action.outputItems[0].dropRate ?? 1) !== 1 || inputItems.some((input) => !(input?.itemHrid ?? input?.hrid) || !positiveNumber2(input.count)))) continue;
 			let totalCost = 0,
 				complete = !0,
-				inputItems = action?.inputItems ?? [],
 				upgradeItemHrid = action?.upgradeItemHrid;
 			if (upgradeItemHrid) {
 				let retainedLevel = action.retainAllEnhancement ? enhancementLevel : 0,
@@ -8940,13 +9114,13 @@
 		if (!itemHrid) return 0;
 		if (itemHrid === "/items/coin") return 1;
 		let level = Number(enhancementLevel) || 0,
-			directFairValue = runtime.api.getAssetFairValue(itemHrid, level),
+			directFairValue = getSessionAssetPrice(itemHrid, level),
 			backEquipment = isBackEquipment(itemHrid, options.itemLocationHrid),
 			enhancedEquipment = level > 0 && isEquipment(itemHrid),
 			refinedBackEquipment = backEquipment && String(itemHrid).endsWith("_refined"),
 			ordinaryBackMirrorValue = level === 0 && backEquipment && !refinedBackEquipment && options.forceAcquisitionValue !== !0 && settingEnabled("valueBackEquipmentWithProtectionMirror"),
 			preferAcquisitionValue = options.forceAcquisitionValue === !0 || refinedBackEquipment,
-			cacheKey = `${itemHrid}:${level}:${enhancedEquipment ? (backEquipment ? "enhancement-protected-mirror" : "enhancement-protected") : ordinaryBackMirrorValue ? "protection-mirror-value" : preferAcquisitionValue ? "acquisition" : "market"}`;
+			cacheKey = `${itemHrid}:${level}:${directFairValue}:${enhancedEquipment ? (backEquipment ? "enhancement-protected-mirror" : "enhancement-protected") : ordinaryBackMirrorValue ? "protection-mirror-value" : preferAcquisitionValue ? "acquisition" : "market"}`;
 		if (assetValueCache.has(cacheKey)) return assetValueCache.get(cacheKey);
 		if (context.has(cacheKey)) return 0;
 		if (ordinaryBackMirrorValue) {
@@ -8976,17 +9150,19 @@
 			value = candidates.length ? Math.min(...candidates) : 0;
 		} else value = Math.max(backEquipment ? 0 : getShopAcquisitionValue(itemHrid, level, context), getRefinedAcquisitionValue(itemHrid, level, context), getOpenableValue(itemHrid, context));
 		if ((context.delete(cacheKey), !!getItemDetails(itemHrid)?.openKeyItemHrid && getDropRecords(itemHrid).length > 0 && !(value > 0))) return (assetValueCache.set(cacheKey, 0), 0);
-		(value > 0 || (value = directFairValue), value > 0 || (value = positiveNumber2(getItemDetails(itemHrid)?.sellPrice)));
+		(value > 0 || (value = directFairValue),
+			value > 0 || (value = positiveNumber2(getItemDetails(itemHrid)?.sellPrice)),
+			!(value > 0) && !preferAcquisitionValue && !level && !backEquipment && getItemDetails(itemHrid)?.isTradable === !0 && !getDropRecords(itemHrid).length && (value = getCraftedAcquisitionValue(itemHrid, level, context, !0)));
 		let normalizedValue = Number.isFinite(value) && value > 0 ? value : 0;
 		return (assetValueCache.set(cacheKey, normalizedValue), normalizedValue);
 	}
 	function getAssetValue(itemHrid, enhancementLevel = 0, options = {}) {
-		return getAssetValueInternal(itemHrid, enhancementLevel, /* @__PURE__ */ new Set(), options);
+		return (refreshSupplementalQuotes(), getAssetValueInternal(itemHrid, enhancementLevel, /* @__PURE__ */ new Set(), options));
 	}
 	function directLiquidationValue(itemHrid, enhancementLevel, mode) {
 		if (mode === "conservative") return positiveNumber2(runtime.api.getAssetNetSellPrice?.(itemHrid, enhancementLevel));
 		if (mode === "aggressive") return positiveNumber2(runtime.api.getAssetNetSellPriceAtAsk?.(itemHrid, enhancementLevel));
-		let fairValue = positiveNumber2(runtime.api.getAssetFairValue?.(itemHrid, enhancementLevel));
+		let fairValue = getSessionAssetPrice(itemHrid, enhancementLevel);
 		if (!fairValue) return 0;
 		let taxRate = Number(runtime.api.getMarketTaxRate?.(itemHrid)) || 0;
 		return fairValue * Math.max(0, 1 - taxRate);
@@ -9174,7 +9350,7 @@
 		return (assetLiquidationCache.set(cacheKey, result), result);
 	}
 	function getAssetLiquidationValue(itemHrid, enhancementLevel = 0, mode = "fair") {
-		return getAssetLiquidationValueInternal(itemHrid, enhancementLevel, mode, /* @__PURE__ */ new Set());
+		return (refreshSupplementalQuotes(), getAssetLiquidationValueInternal(itemHrid, enhancementLevel, mode, /* @__PURE__ */ new Set()));
 	}
 	function getGuildBuffLevel(guildBuffHrid, levels) {
 		let record = Array.isArray(levels) ? levels.find((value) => (value?.guildBuffHrid ?? value?.hrid) === guildBuffHrid) : levels?.[guildBuffHrid],
@@ -9245,13 +9421,17 @@
 	function refreshConfiguredAssetValues() {
 		(invalidateAssetValueCache(), runtime.api.scheduleNetworthRefresh?.(), runtime.settings.settingsMap.assetHistory.isTrue && runtime.api.scheduleAssetSnapshotRefresh?.(0));
 	}
-	var SHOP_CURRENCY_HRIDS,
+	var DUNGEON_TOKEN_HRIDS,
+		SHOP_CURRENCY_HRIDS,
 		COWBELL_VALUE_HRIDS,
 		OPTIONAL_TOKEN_ASSET_HRIDS,
 		ENHANCED_EQUIPMENT_MAX_MARKET_DEVIATION,
 		MAX_ACQUISITION_DEPTH,
 		DUNGEON_CHEST_HRID_PATTERN,
 		assetValueCache,
+		supplementalQuotes,
+		lastPriceTable,
+		lastMarketValues,
 		assetLiquidationCache,
 		guildCreditHridCache,
 		actionOutputIndexSource,
@@ -9261,19 +9441,26 @@
 		init_asset_values = __esm({
 			"src/core/asset-values.js"() {
 				init_runtime();
-				((SHOP_CURRENCY_HRIDS = /* @__PURE__ */ new Set(["/items/chimerical_token", "/items/sinister_token", "/items/enchanted_token", "/items/pirate_token", "/items/task_token", "/items/labyrinth_token"])),
+				((DUNGEON_TOKEN_HRIDS = ["/items/chimerical_token", "/items/sinister_token", "/items/enchanted_token", "/items/pirate_token", "/items/constellation_token"]),
+					(SHOP_CURRENCY_HRIDS = /* @__PURE__ */ new Set([...DUNGEON_TOKEN_HRIDS, "/items/task_token", "/items/labyrinth_token"])),
 					(COWBELL_VALUE_HRIDS = /* @__PURE__ */ new Set(["/items/cowbell", "/items/bag_of_10_cowbells"])),
-					(OPTIONAL_TOKEN_ASSET_HRIDS = /* @__PURE__ */ new Set(["/items/guild_token", "/items/chimerical_token", "/items/sinister_token", "/items/enchanted_token", "/items/pirate_token"])),
+					(OPTIONAL_TOKEN_ASSET_HRIDS = /* @__PURE__ */ new Set(["/items/guild_token", ...DUNGEON_TOKEN_HRIDS])),
 					(ENHANCED_EQUIPMENT_MAX_MARKET_DEVIATION = 0.2),
 					(MAX_ACQUISITION_DEPTH = 12),
 					(DUNGEON_CHEST_HRID_PATTERN = /^\/items\/(.+)_chest$/),
 					(assetValueCache = /* @__PURE__ */ new Map()),
+					(supplementalQuotes = /* @__PURE__ */ new Map()),
+					(lastPriceTable = null),
+					(lastMarketValues = null),
 					(assetLiquidationCache = /* @__PURE__ */ new Map()),
 					(guildCreditHridCache = null),
 					(actionOutputIndexSource = null),
 					(actionOutputIndexes = null),
 					(shopRewardIndexSources = null),
 					(shopRewardIndex = null));
+				runtime.onMessage("market_item_order_books_updated", (payload) => {
+					refreshSupplementalQuotes((payload.marketItemOrderBooks ?? payload).itemHrid);
+				});
 				Object.assign(runtime.api, {
 					getAssetValue,
 					getAssetLiquidationValue,
@@ -9335,9 +9522,7 @@
 			visible2 = (value) => (hidden ? "-" : format2(value)),
 			secondary = combat ? [zh ? "技能：" : "Abilities: ", visible2(values.abilities)] : [zh ? "工具：" : "Tools: ", visible2(values.tools)],
 			shrine = combat ? (zh ? "戰鬥神龕：" : "Combat shrine: ") : zh ? "生活神龕：" : "Skilling shrine: ";
-		return [[zh ? "房屋：" : "House: ", format2(values.house)], secondary, [zh ? "裝備：" : "Equipment: ", visible2(values.equipment)], [shrine, Number.isFinite(values.shrine) ? format2(values.shrine) : "—"]]
-			.map(([label, value]) => renderRow(label, value))
-			.join("");
+		return [[zh ? "房屋：" : "House: ", format2(values.house)], secondary, [zh ? "裝備：" : "Equipment: ", visible2(values.equipment)], [shrine, Number.isFinite(values.shrine) ? format2(values.shrine) : "—"]].map(([label, value]) => renderRow(label, value)).join("");
 	}
 	var init_gear_score_rows = __esm({
 		"src/features/gear-score-rows.js"() {
@@ -9492,11 +9677,7 @@
 				});
 			}
 		}
-		return !characterTalismans.length && aggregate && !raw?.length
-			? typeof aggregate != "object" || Array.isArray(aggregate) || !Object.values(aggregate).every(Number.isFinite)
-				? { error: "unsupported" }
-				: { talismanCombatStats: { ...aggregate } }
-			: { characterTalismans };
+		return !characterTalismans.length && aggregate && !raw?.length ? (typeof aggregate != "object" || Array.isArray(aggregate) || !Object.values(aggregate).every(Number.isFinite) ? { error: "unsupported" } : { talismanCombatStats: { ...aggregate } }) : { characterTalismans };
 	}
 	function readCombatCharacter(profile = null) {
 		let state = runtime.state;
@@ -9808,8 +9989,7 @@
 							if (!def) throw Error("unsupported");
 							let index = def.isSpecialAbility ? 0 : slot;
 							if (
-								(index == null &&
-									((index = source.abilities.findIndex((a, j) => a?.hrid === hrid2 && !used.has(j))), index < 1 && (index = abilities.findIndex((a, j) => j > 0 && !a)), index < 1 && (index = [4, 3, 2, 1].find((j) => !used.has(j)))),
+								(index == null && ((index = source.abilities.findIndex((a, j) => a?.hrid === hrid2 && !used.has(j))), index < 1 && (index = abilities.findIndex((a, j) => j > 0 && !a)), index < 1 && (index = [4, 3, 2, 1].find((j) => !used.has(j)))),
 								!Number.isInteger(index) || index < 0 || index >= abilities.length || used.has(index) || !!def.isSpecialAbility != (index === 0))
 							)
 								throw Error("unsupported");
@@ -10132,9 +10312,7 @@
 	}
 	function estimateNote(partialMaps, isZH3) {
 		let list = (isZH3 ? ["石頭", "暮光", "地獄", "巨龍", "星座神殿"] : ["Golem Cave", "Twilight Zone", "Infernal Abyss", "Dragon Planet", "Constellation Temple"]).filter((_, i) => partialMaps?.includes(i)).join(isZH3 ? "、" : ", "),
-			description = isZH3
-				? `${list}部分攻擊樣本未完成。DPS = 累計傷害 ÷ 實際交戰時間。其他四項獨立計算。`
-				: `Some attack samples${list ? " in " + list : ""} were incomplete. DPS = damage dealt ÷ time in combat. The other four scores are calculated separately.`;
+			description = isZH3 ? `${list}部分攻擊樣本未完成。DPS = 累計傷害 ÷ 實際交戰時間。其他四項獨立計算。` : `Some attack samples${list ? " in " + list : ""} were incomplete. DPS = damage dealt ÷ time in combat. The other four scores are calculated separately.`;
 		return `<details class="mwi-power-estimate" style="display:block">
     <summary aria-label="${isZH3 ? "檢視攻擊估算說明" : "Explain estimated attack"}" title="${description}" style="position:absolute;display:block;left:0;top:0;padding:4px;color:#ffbe96;font-size:.8rem;cursor:pointer;list-style:none;outline-offset:1px">≈ ${isZH3 ? "估算說明" : "Estimate"}</summary>
     <div style="position:absolute;left:0;top:10%;z-index:1;box-sizing:border-box;max-width:100%;padding:7px 9px;border:1px solid #836855;border-radius:6px;background:#192739;color:#ffe4cc;font-size:.78rem;line-height:1.4">${description}</div>
@@ -10629,10 +10807,10 @@
 			let toggle = panel.querySelector(`#${toggleId}`),
 				details = panel.querySelector(`#${detailsId}`);
 			if (!toggle || !details) return;
-			let icon = toggle.querySelector(".mwi-profile-toggle-icon");
+			let icon2 = toggle.querySelector(".mwi-profile-toggle-icon");
 			toggle.addEventListener("click", () => {
 				let isCollapsed = details.style.display === "none";
-				((details.style.display = isCollapsed ? "block" : "none"), toggle.setAttribute("aria-expanded", String(isCollapsed)), isCollapsed && onOpen?.(details), icon && (icon.textContent = isCollapsed ? "↓" : "+"));
+				((details.style.display = isCollapsed ? "block" : "none"), toggle.setAttribute("aria-expanded", String(isCollapsed)), isCollapsed && onOpen?.(details), icon2 && (icon2.textContent = isCollapsed ? "↓" : "+"));
 			});
 		};
 		(attachCombatPowerHelp(panel.querySelector("#toggleCombatPower_profile"), runtime.config.isZH),
@@ -10886,14 +11064,7 @@
 				scan: scan2,
 				schedule: schedule2,
 				destroy() {
-					destroyed ||
-						((destroyed = !0),
-						(pending2 = !1),
-						pendingTimer !== null && clearTimeoutRef(pendingTimer),
-						(pendingTimer = null),
-						observer?.disconnect(),
-						intervalId !== void 0 && clearIntervalRef?.(intervalId),
-						documentRef?.getElementById(WARNING_ID)?.remove());
+					destroyed || ((destroyed = !0), (pending2 = !1), pendingTimer !== null && clearTimeoutRef(pendingTimer), (pendingTimer = null), observer?.disconnect(), intervalId !== void 0 && clearIntervalRef?.(intervalId), documentRef?.getElementById(WARNING_ID)?.remove());
 				},
 			}
 		);
@@ -11018,8 +11189,8 @@
 	// src/features/asset-history/00-snapshot.js
 	function finiteOrNull(value) {
 		if (value == null || value === "") return null;
-		let number3 = Number(value);
-		return Number.isFinite(number3) ? number3 : null;
+		let number2 = Number(value);
+		return Number.isFinite(number2) ? number2 : null;
 	}
 	function sumKnown(values) {
 		return values.reduce((total, value) => total + (Number.isFinite(value) ? value : 0), 0);
@@ -11059,12 +11230,7 @@
 			inventoryAsk = 0,
 			inventoryBid = 0;
 		for (let item of runtime.state.initData_characterItems) {
-			if (
-				runtime.api.shouldExcludeItemFromAssets?.(item.itemHrid) ||
-				(item.itemHrid === "/items/cowbell" && !runtime.api.shouldIncludeCowbellsInAssets()) ||
-				(runtime.api.isOptionalTokenAsset?.(item.itemHrid) && !runtime.api.shouldIncludeGuildDungeonTokensInAssets?.())
-			)
-				continue;
+			if (runtime.api.shouldExcludeItemFromAssets?.(item.itemHrid) || (item.itemHrid === "/items/cowbell" && !runtime.api.shouldIncludeCowbellsInAssets()) || (runtime.api.isOptionalTokenAsset?.(item.itemHrid) && !runtime.api.shouldIncludeGuildDungeonTokensInAssets?.())) continue;
 			let count = Math.max(0, Number(item.count ?? 0)),
 				enhancementLevel = item.enhancementLevel ?? 0,
 				fairValue = runtime.api.getAssetValue(item.itemHrid, enhancementLevel, { itemLocationHrid: item.itemLocationHrid }),
@@ -11150,11 +11316,7 @@
 		init_snapshot3 = __esm({
 			"src/features/asset-history/00-snapshot.js"() {
 				init_runtime();
-				((ASSET_COMPONENT_KEYS = ["equipment", "inventory", "marketListings", "houses", "abilities", "nonTradableTokens", "shrine"]),
-					(snapshotListeners = /* @__PURE__ */ new Set()),
-					(latestSnapshot = null),
-					(refreshPromise = null),
-					(refreshTimer = null));
+				((ASSET_COMPONENT_KEYS = ["equipment", "inventory", "marketListings", "houses", "abilities", "nonTradableTokens", "shrine"]), (snapshotListeners = /* @__PURE__ */ new Set()), (latestSnapshot = null), (refreshPromise = null), (refreshTimer = null));
 				Object.assign(runtime.api, {
 					ASSET_COMPONENT_KEYS,
 					calculateMarketListingValues,
@@ -11243,8 +11405,8 @@
 	}
 	function finiteOrNull2(value) {
 		if (value == null || value === "") return null;
-		let number3 = Number(value);
-		return Number.isFinite(number3) ? number3 : null;
+		let number2 = Number(value);
+		return Number.isFinite(number2) ? number2 : null;
 	}
 	function sumIfComplete(values, keys) {
 		let parts = keys.map((key) => finiteOrNull2(values[key]));
@@ -11755,8 +11917,7 @@
 									.map((migration) => migration?.legacyRoleName)
 									.filter(Boolean),
 							),
-							resolvedRoleName =
-								(roleName && Object.hasOwn(totalBuckets, roleName) && roleName) || (characterId && Object.hasOwn(totalBuckets, characterId) && characterId) || Object.keys(totalBuckets).find((name) => !usedBuckets.has(name)) || roleName,
+							resolvedRoleName = (roleName && Object.hasOwn(totalBuckets, roleName) && roleName) || (characterId && Object.hasOwn(totalBuckets, characterId) && characterId) || Object.keys(totalBuckets).find((name) => !usedBuckets.has(name)) || roleName,
 							imported = this.importLegacyPayload(payload, {
 								scopeKey,
 								roleName: resolvedRoleName,
@@ -11941,7 +12102,7 @@
 		let firstValue = values[0]?.[1]?.values?.total,
 			latestValue = values.at(-1)?.[1]?.values?.total,
 			age = values.length > 1 ? dayGap(values[0][0], values.at(-1)[0]) : 0;
-		return ACHIEVEMENT_DEFINITIONS.map(([id2, icon, zhName, enName, zhDescription, enDescription, kind, target]) => {
+		return ACHIEVEMENT_DEFINITIONS.map(([id2, icon2, zhName, enName, zhDescription, enDescription, kind, target]) => {
 			let match = null;
 			if (kind === "networth") match = values.find(([, record]) => record.values.total >= target);
 			else if (kind === "profit") match = changes.find((change) => change.totalChange >= target);
@@ -11983,7 +12144,7 @@
 				unlocked = !!(match || saved?.unlocked);
 			return {
 				id: id2,
-				icon,
+				icon: icon2,
 				zhName,
 				enName,
 				zhDescription,
@@ -12142,74 +12303,6 @@
 		"src/core/frame-scheduler.js"() {},
 	});
 
-	// src/core/mutation-channel.js
-	function optionSignature(options = {}) {
-		let normalized = Object.fromEntries(OPTION_KEYS.map((key) => [key, !!options[key]]));
-		return ((normalized.attributeFilter = [...(options.attributeFilter ?? [])].sort()), JSON.stringify(normalized));
-	}
-	function observerConstructor(target) {
-		return globalThis.MutationObserver ?? target?.ownerDocument?.defaultView?.MutationObserver ?? globalThis.document?.defaultView?.MutationObserver;
-	}
-	function t(zh, en) {
-		return runtime.config.isZH ? zh : en;
-	}
-	function reportSubscriberError(name, error) {
-		console.error(`[MWITools] Mutation channel subscriber failed (${name})`, error);
-	}
-	function subscribeMutationChannel({ name, target, options, scope }, callback) {
-		if (!name || !target || typeof callback != "function") throw new TypeError("Mutation channel subscriptions need a name, target, and callback");
-		let signature = optionSignature(options),
-			channel = channels.get(name);
-		if (channel) {
-			if (channel.target !== target || channel.signature !== signature) throw new Error(t(`頁面觀察通道 ${name} 使用了不同的根節點或配置`, `Mutation channel ${name} was reused with a different target or options`));
-		} else {
-			let Observer = observerConstructor(target);
-			if (typeof Observer != "function") throw new Error(t(`頁面觀察通道 ${name} 無法使用 MutationObserver`, `MutationObserver is unavailable for channel ${name}`));
-			let subscribers = /* @__PURE__ */ new Set(),
-				observer = new Observer((records, source) => {
-					for (let subscriber of [...subscribers])
-						try {
-							subscriber(records, source);
-						} catch (error) {
-							reportSubscriberError(name, error);
-						}
-				});
-			((channel = { name, observer, signature, subscribers, target }), observer.observe(target, options), channels.set(name, channel));
-		}
-		channel.subscribers.add(callback);
-		let active3 = !0,
-			unsubscribe = () => {
-				active3 && ((active3 = !1), channel.subscribers.delete(callback), !channel.subscribers.size && (channel.observer.disconnect(), channels.get(name) === channel && channels.delete(name)));
-			};
-		return (scope?.add?.(unsubscribe), unsubscribe);
-	}
-	function subscribeTaskSurfaceMutations({ scope, target = globalThis.document?.body } = {}, callback) {
-		return subscribeMutationChannel(
-			{
-				name: "task-surface",
-				target,
-				options: TASK_SURFACE_MUTATION_OPTIONS,
-				scope,
-			},
-			callback,
-		);
-	}
-	var channels,
-		TASK_SURFACE_MUTATION_OPTIONS,
-		OPTION_KEYS,
-		init_mutation_channel = __esm({
-			"src/core/mutation-channel.js"() {
-				init_runtime();
-				((channels = /* @__PURE__ */ new Map()),
-					(TASK_SURFACE_MUTATION_OPTIONS = Object.freeze({
-						childList: !0,
-						characterData: !0,
-						subtree: !0,
-					})),
-					(OPTION_KEYS = ["attributes", "attributeOldValue", "characterData", "characterDataOldValue", "childList", "subtree"]));
-			},
-		});
-
 	// src/features/character-tabs.js
 	function tabLabel(button) {
 		return String(button.getAttribute("script_translatedfrom") || button.getAttribute("aria-label") || button.textContent.trim() || button.title)
@@ -12286,14 +12379,7 @@
 		for (let key of ["aria-labelledby", "title", "script_translatedfrom"]) tab.removeAttribute(key);
 		(tab.setAttribute("aria-label", label), tab.setAttribute("aria-controls", panelId));
 		for (let className of [...tab.classList]) /(?:^|[_-])(?:active|selected)(?:[_-]|$)/i.test(className) && tab.classList.remove(className);
-		return (
-			(tab.dataset.active = "false"),
-			tab.hasAttribute("data-selected") && (tab.dataset.selected = "false"),
-			tab.hasAttribute("data-state") && (tab.dataset.state = "inactive"),
-			tab.setAttribute("aria-selected", "false"),
-			tab.setAttribute("tabindex", "-1"),
-			tab
-		);
+		return ((tab.dataset.active = "false"), tab.hasAttribute("data-selected") && (tab.dataset.selected = "false"), tab.hasAttribute("data-state") && (tab.dataset.state = "inactive"), tab.setAttribute("aria-selected", "false"), tab.setAttribute("tabindex", "-1"), tab);
 	}
 	function watchCharacterTabs(scope, ensureMounted) {
 		let scheduler = createFrameScheduler(ensureMounted);
@@ -12414,14 +12500,7 @@
 					}
 					renderWithOptions(entries, { mode = "total", range = null, maWindow = 7, lineTension = 0.25, tags = [] } = {}) {
 						let Chart = globalThis.Chart;
-						if (typeof Chart != "function")
-							return (
-								this.destroy(),
-								(this.canvas.hidden = !0),
-								(this.fallback.hidden = !1),
-								(this.fallback.textContent = t2("圖表依賴未載入；資產資料與明細仍可正常使用。", "Chart dependencies did not load; asset data is still available.")),
-								!1
-							);
+						if (typeof Chart != "function") return (this.destroy(), (this.canvas.hidden = !0), (this.fallback.hidden = !1), (this.fallback.textContent = t2("圖表依賴未載入；資產資料與明細仍可正常使用。", "Chart dependencies did not load; asset data is still available.")), !1);
 						let filtered = filterEntries(entries, range),
 							labels2 = filtered.map(([date]) => date),
 							datasets,
@@ -12786,8 +12865,8 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 							this.bind(),
 							this.applyTheme());
 					}
-					nav(route, icon, label) {
-						return `<button class="ep-nav-item" data-route="${route}"><span class="ep-nav-icon">${icon}</span><span class="ep-nav-text">${label}</span></button>`;
+					nav(route, icon2, label) {
+						return `<button class="ep-nav-item" data-route="${route}"><span class="ep-nav-icon">${icon2}</span><span class="ep-nav-text">${label}</span></button>`;
 					}
 					bind() {
 						(this.root.addEventListener("click", (event) => {
@@ -12926,8 +13005,8 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 							["components", "所選資產變化", "Selected assets"],
 							["cash", "純現金變化", "Cash balance change"],
 						]) {
-							let option = document.createElement("option");
-							((option.value = value), (option.textContent = this.t(zh, en)), modeSelect.append(option));
+							let option2 = document.createElement("option");
+							((option2.value = value), (option2.textContent = this.t(zh, en)), modeSelect.append(option2));
 						}
 						((modeSelect.value = this.store.getProfitMode(this.scopeKey)),
 							modeSelect.addEventListener("change", () => {
@@ -12937,10 +13016,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 							body.append(modeLabel));
 						let note = document.createElement("p");
 						((note.className = "ep-profit-category-note"),
-							(note.textContent = this.t(
-								"所選資產盈虧扣除公會代幣價值。現金模式比較背包金幣餘額。歷史明細不足時顯示不可計算。",
-								"Selected asset P/L excludes Guild Tokens. Cash mode compares wallet coin balances. Historical comparisons require a detailed record.",
-							)),
+							(note.textContent = this.t("所選資產盈虧扣除公會代幣價值。現金模式比較背包金幣餘額。歷史明細不足時顯示不可計算。", "Selected asset P/L excludes Guild Tokens. Cash mode compares wallet coin balances. Historical comparisons require a detailed record.")),
 							selection.append(legend));
 						for (let key of ASSET_COMPONENT_KEYS) {
 							let label = document.createElement("label");
@@ -13057,9 +13133,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 							page.querySelectorAll("[data-period-shift]").forEach((button) =>
 								button.addEventListener("click", () => {
 									let direction = Number(button.dataset.periodShift);
-									(this.reportMode === "week"
-										? ((this.reportDate = new Date(this.reportDate)), this.reportDate.setDate(this.reportDate.getDate() + direction * 7))
-										: (this.reportDate = new Date(this.reportDate.getFullYear(), this.reportDate.getMonth() + direction, 1)),
+									(this.reportMode === "week" ? ((this.reportDate = new Date(this.reportDate)), this.reportDate.setDate(this.reportDate.getDate() + direction * 7)) : (this.reportDate = new Date(this.reportDate.getFullYear(), this.reportDate.getMonth() + direction, 1)),
 										this.render());
 								}),
 							));
@@ -13220,10 +13294,7 @@ ${values.map((item) => item.date).join(`
 							page
 								.querySelectorAll(".ep-section-body")
 								.item(2)
-								?.insertAdjacentHTML(
-									"beforeend",
-									`<details class="ep-section"><summary>${this.t("完整 MIT 許可", "Full MIT License")}</summary><pre style="white-space:pre-wrap;font-size:10px;color:hsl(var(--ep-muted))">${escapeHtml(EP_MIT_LICENSE)}</pre></details>`,
-								),
+								?.insertAdjacentHTML("beforeend", `<details class="ep-section"><summary>${this.t("完整 MIT 許可", "Full MIT License")}</summary><pre style="white-space:pre-wrap;font-size:10px;color:hsl(var(--ep-muted))">${escapeHtml(EP_MIT_LICENSE)}</pre></details>`),
 							page
 								.querySelector(".ep-section-body")
 								.insertAdjacentHTML(
@@ -13772,9 +13843,7 @@ ${values.map((item) => item.date).join(`
       <dialog class="mwi-asset-edit-dialog" id="mwi-asset-edit-dialog"><h3>${t3("編輯分項資產", "Edit asset components")}</h3><div class="mwi-asset-edit-grid">${ASSET_COMPONENT_KEYS.map((key) => {
 				let row = ROWS.find(([candidate]) => candidate === key);
 				return `<label>${t3(row[1], row[2])}<input type="number" min="0" step="any" data-component="${key}"></label>`;
-			}).join(
-				"",
-			)}</div><div class="mwi-asset-edit-actions"><button type="button" class="mwi-asset-action" data-edit-cancel>${t3("取消", "Cancel")}</button><button type="button" class="mwi-asset-action" data-edit-save>${t3("儲存", "Save")}</button></div></dialog>
+			}).join("")}</div><div class="mwi-asset-edit-actions"><button type="button" class="mwi-asset-action" data-edit-cancel>${t3("取消", "Cancel")}</button><button type="button" class="mwi-asset-action" data-edit-save>${t3("儲存", "Save")}</button></div></dialog>
     `),
 							(this.chart = new AssetHistoryChart(this.host.querySelector("#mwi-asset-chart"), this.host.querySelector(".mwi-asset-chart-fallback"))),
 							this.bind());
@@ -13977,10 +14046,7 @@ ${preview}`,
 											percent,
 											gapDays: comparison.gapDays,
 										});
-									let label =
-										key === "total"
-											? t3(zh, en)
-											: `<button type="button" class="mwi-asset-component-share" data-component-share="${key}" title="${t3(`點選炫耀${zh}變化`, `Click to flex ${en} changes`)}"${canShare ? "" : " disabled"}>${t3(zh, en)}</button>`;
+									let label = key === "total" ? t3(zh, en) : `<button type="button" class="mwi-asset-component-share" data-component-share="${key}" title="${t3(`點選炫耀${zh}變化`, `Click to flex ${en} changes`)}"${canShare ? "" : " disabled"}>${t3(zh, en)}</button>`;
 									return (
 										(row.innerHTML = `<td>${label}</td><td title="${Number.isFinite(currentValue) ? runtime.api.formatExactNumber(currentValue, 0) : ""}">${formatNumber(currentValue)}</td><td class="${valueClass(change)}" title="${Number.isFinite(change) ? runtime.api.formatExactNumber(change, 0) : ""}">${formatNumber(change, !0)}</td><td class="${valueClass(change)}">${formatPercent(currentValue, previousValue)}</td>`),
 										row
@@ -14175,12 +14241,63 @@ ${preview}`,
 			},
 		});
 
+	// src/features/planning-styles.js
+	var planningStyles,
+		init_planning_styles = __esm({
+			"src/features/planning-styles.js"() {
+				planningStyles = `
+.up-panel{display:flex;flex-direction:column;min-width:0;gap:7px;font-size:13px;container-type:inline-size;color:var(--text)}
+.up-panel .up-line,.up-panel .up-buttons,.up-panel .up-caption,.up-panel .up-edit label,.up-panel .up-target,.up-panel .up-material,.up-panel .up-stop,.up-panel .up-route{display:flex;align-items:center;gap:6px;min-width:0}
+.up-panel .up-line,.up-panel .up-route{flex-wrap:wrap}.up-panel .up-line{justify-content:space-between}
+.up-panel .up-heading{gap:8px;min-height:31px}
+.up-panel .up-heading strong{font-size:14px}
+.up-panel small,.up-panel .up-target span,.up-panel .up-empty{color:var(--muted);font-size:12px;display:block;line-height:1.45}
+.up-panel .up-empty{margin:12px 0}
+.up-panel input,.up-panel select,.up-panel button{border:1px solid var(--line);background:var(--card);color:var(--text);font:inherit;border-radius:6px;min-width:0;max-width:100%;padding:5px 7px;min-height:30px}
+.up-panel button,.up-panel select,.up-panel summary,.up-panel .up-caption{cursor:pointer}
+.up-panel button:hover:not(:disabled),.up-panel select:hover{border-color:var(--gold)}
+.up-panel button:disabled{opacity:.45;cursor:default}
+.up-panel button[data-action=start],.up-panel button[data-action=resume],.up-panel button.up-main,.up-panel button[data-action=craft]{background:var(--accent);color:white;border-color:transparent;font-weight:600}
+.up-panel input[type=number]{width:77px;text-align:right;font-variant-numeric:tabular-nums}
+.up-panel input[type=checkbox]{flex:none;min-height:auto;margin:0;accent-color:var(--accent);width:16px;height:16px}
+.up-panel .up-default[hidden]{display:none}
+.up-panel .up-room{flex:1;min-width:100px}
+.up-panel .up-edit{padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+.up-panel .up-edit .up-line+.up-line{margin-top:8px}
+.up-panel .up-caption{flex:1;min-width:115px;font-weight:600}
+.up-panel .up-caption span,.up-panel .up-material span,.up-panel .up-stop span{min-width:0;overflow-wrap:anywhere}
+.up-panel .up-caption small,.up-panel .up-stop small{font-weight:400;margin-top:2px}
+.up-panel .up-goal{padding:11px 0;border-bottom:1px solid var(--line)}
+.up-panel .up-goal:first-child{padding-top:0}
+.up-panel .up-goal[data-paused=true] .up-caption span{color:var(--muted);font-weight:400}
+.up-panel .up-icon,.up-panel .up-initial{display:inline-grid;place-items:center;flex:none;width:29px;height:29px;vertical-align:middle}
+.up-panel .up-initial{border-radius:6px;color:var(--gold);background:var(--card)}
+.up-panel .up-tools{margin-top:7px}
+.up-panel .up-tools button{font-size:16px;min-width:30px;line-height:1}
+.up-panel .up-tools [data-action=remove]:hover{color:#ff9f98}
+.up-panel .up-tools select{font-size:12px}
+.up-panel summary{font-size:12px;color:var(--gold);padding-top:7px}
+.up-panel .up-material{margin-top:6px;background:var(--card);border-radius:6px;padding:7px}
+.up-panel .up-material select,.up-panel .up-balance{margin-inline-start:auto;font-size:12px;flex:none}
+.up-panel .up-balance{color:var(--gold)}
+.up-panel [role=alert]:not(:empty){color:#ffbd96;margin-top:6px}
+.up-panel .up-stop{background:var(--card);max-width:100%;padding:7px 10px;border-radius:7px;font-size:12px}
+.up-panel .up-stop b{font-size:12px;color:var(--gold)}
+.up-panel .up-stop[data-current=true]{box-shadow:inset 0 0 0 1px var(--gold)}
+.up-panel .up-stop .up-icon{width:24px;height:24px}
+@container (max-width:320px){
+ .up-panel .up-target{flex-direction:column;align-items:flex-end;gap:1px}
+ .up-panel .up-route{display:grid;grid-template-columns:minmax(0,1fr)}
+ .up-panel input[type=number]{width:70px}
+}
+@media(pointer:coarse){.up-panel input[type=number]{font-size:16px}.up-panel select,.up-panel button,.up-panel input[type=number]{min-height:36px}.up-panel .up-tools button{min-width:36px}.up-panel summary{padding-block:8px}}
+`;
+			},
+		});
+
 	// src/features/planning.js
 	function t4(zh, en) {
 		return runtime.config.isZH ? zh : en;
-	}
-	function number(value) {
-		return runtime.api.numberFormatter?.(value) ?? String(value ?? "—");
 	}
 	function wholeNumber(value) {
 		let numeric = Number(value);
@@ -14225,17 +14342,6 @@ ${preview}`,
 	function goalLabel(goal) {
 		return goal.kind === "house" ? houseName(goal.targetHrid) : itemName(goal.targetHrid);
 	}
-	function itemCandidates() {
-		return Object.entries(runtime.state.initData_itemDetailMap ?? {})
-			.filter(([hrid]) => hrid.startsWith("/items/") && planning.isCraftableItem(hrid))
-			.map(([hrid, detail]) => ({
-				hrid,
-				name: itemName(hrid),
-				english: String(detail?.name ?? ""),
-				sortIndex: Number(detail?.sortIndex) || Number.MAX_SAFE_INTEGER,
-			}))
-			.sort((left, right) => left.sortIndex - right.sortIndex || left.name.localeCompare(right.name));
-	}
 	function houseCandidates() {
 		return Object.entries(runtime.state.initData_houseRoomDetailMap ?? {})
 			.filter(([hrid]) => maxHouseLevel2(hrid) > 0)
@@ -14247,937 +14353,319 @@ ${preview}`,
 			}))
 			.sort((left, right) => left.sortIndex - right.sortIndex || left.name.localeCompare(right.name));
 	}
-	function catalogSignature() {
-		return JSON.stringify([
-			Object.keys(runtime.state.initData_itemDetailMap ?? {}),
-			Object.keys(runtime.state.initData_actionDetailMap ?? {}),
-			Object.entries(runtime.state.initData_houseRoomDetailMap ?? {}).map(([hrid, detail]) => [hrid, detail?.skillHrid, detail?.upgradeCostsMap]),
-		]);
-	}
-	function resolveItemInput(value, candidates) {
-		let query = String(value ?? "")
-			.trim()
-			.toLowerCase();
-		if (!query) return null;
-		let normalized = procurement2.normalizeItemHrid(query);
-		return candidates.find((candidate) => candidate.hrid.toLowerCase() === query || candidate.hrid === normalized || candidate.name.toLowerCase() === query || candidate.english.toLowerCase() === query) ?? null;
-	}
-	function findSpriteBase(kind) {
-		let cached = spriteBaseCache.get(kind);
-		if (cached) return cached;
-		let needle = `${kind}_sprite`;
-		for (let entry of globalThis.performance?.getEntriesByType?.("resource") ?? [])
-			if (!(!entry.name?.includes(needle) || !entry.name.endsWith(".svg")))
-				try {
-					let pathname = new URL(entry.name).pathname;
-					return (spriteBaseCache.set(kind, pathname), pathname);
-				} catch {
-					return (spriteBaseCache.set(kind, entry.name), entry.name);
-				}
-		let use = document.querySelector(`svg use[href*="${needle}"],svg use[xlink\\:href*="${needle}"]`),
-			href = use?.getAttribute("href") ?? use?.getAttribute("xlink:href") ?? "",
-			base = href.includes("#") ? href.split("#")[0] : "";
-		return (base && spriteBaseCache.set(kind, base), base);
-	}
-	function iconMarkup(kind, hrid, label) {
-		let bare = String(hrid ?? "")
-				.split("/")
-				.at(-1),
-			sprite = findSpriteBase(kind);
-		if (!bare || !sprite)
-			return `<span class="planning-icon-fallback">${escapeHtml2(
-				String(label || "?")
-					.trim()
-					.charAt(0) || "?",
-			)}</span>`;
-		let href = `${sprite}#${bare}`;
-		return `<svg viewBox="0 0 32 32" aria-hidden="true"><use href="${escapeHtml2(href)}" xlink:href="${escapeHtml2(href)}"></use></svg>`;
-	}
-	function itemIcon(itemHrid, label = itemName(itemHrid)) {
-		return iconMarkup("items", itemHrid, label);
-	}
-	function houseIcon(candidate) {
-		return iconMarkup("skills", candidate?.skillHrid, candidate?.name);
+	function icon(hrid, label, kind = "items") {
+		let href = getGameSpriteHref(kind, hrid);
+		return href ? `<svg class="up-icon" aria-hidden="true"><use href="${escapeHtml2(href)}"></use></svg>` : `<span class="up-initial" aria-hidden="true">${escapeHtml2(label[0])}</span>`;
 	}
 	function goalIcon(goal) {
-		if (goal.kind === "item") return itemIcon(goal.targetHrid, goalLabel(goal));
-		let candidate = houseCandidates().find((house) => house.hrid === goal.targetHrid);
-		return houseIcon(candidate);
+		return goal.kind === "house" ? icon(runtime.state.initData_houseRoomDetailMap?.[goal.targetHrid]?.skillHrid, goalLabel(goal), "skills") : icon(goal.targetHrid, goalLabel(goal));
 	}
-	function goalSources(ids, goals) {
-		let byId = new Map(goals.map((goal) => [goal.id, goalLabel(goal)]));
-		return ids.map((id2) => byId.get(id2) ?? id2).join(t4("、", ", "));
+	function option(value, label, current) {
+		return `<option value="${escapeHtml2(value)}" ${value === current ? "selected" : ""}>${escapeHtml2(label)}</option>`;
 	}
-	function policyLabel(policy) {
-		if (policy === "mixed") return t4("混合", "Mixed");
-		let option = POLICY_OPTIONS.find(([value]) => value === policy);
-		return option ? t4(option[1], option[2]) : t4("全鏈條製作", "Full chain");
-	}
-	function createPolicyControl(value, onChange, { disabled = !1 } = {}) {
-		if (value === "mixed") {
-			let mixed = document.createElement("span");
-			return (
-				(mixed.className = "planning-policy-mixed"),
-				(mixed.textContent = policyLabel("mixed")),
-				(mixed.title = t4("來源目標策略不同，請展開後分別調整。", "Source goals use different policies; expand to edit them separately.")),
-				mixed
-			);
-		}
-		let control = document.createElement("span");
-		((control.className = "planning-policy-switch"), control.setAttribute("role", "group"));
-		let current = value,
-			sync = () => {
-				for (let button of control.querySelectorAll("button")) {
-					let active3 = button.dataset.policy === current;
-					((button.dataset.active = String(active3)), button.setAttribute("aria-pressed", String(active3)));
-				}
-			};
-		for (let [policy, zh, en] of POLICY_OPTIONS) {
-			let button = document.createElement("button");
-			((button.type = "button"),
-				(button.dataset.policy = policy),
-				(button.textContent = t4(zh, en)),
-				(button.disabled = disabled),
-				button.addEventListener("click", (event) => {
-					(event.preventDefault(), event.stopPropagation(), current !== policy && ((current = policy), sync(), onChange?.(policy)));
-				}),
-				control.append(button));
-		}
-		return (sync(), control);
-	}
-	function addStyles4() {
-		if (document.getElementById(STYLE_ID4)) return;
-		let style = document.createElement("style");
-		((style.id = STYLE_ID4),
-			(style.textContent = `
-    #${TAB_ID2}[data-active="true"]{color:#7dd3fc!important;font-weight:700}
-    [data-mwitools-planning-active="true"] button:not(#${TAB_ID2}){border-color:var(--mwi-planning-idle-border,rgba(255,255,255,.16))!important;background:var(--mwi-planning-idle-background,rgba(255,255,255,.08))!important;box-shadow:var(--mwi-planning-idle-shadow,none)!important;color:var(--mwi-planning-idle-color,var(--color-text-secondary,#aeb5c0))!important;filter:none!important}
-    #${PANEL_ID2}{box-sizing:border-box;width:100%;max-width:100%;min-width:0;max-height:calc(100% - 34px);overflow-x:hidden;overflow-y:auto;overflow-anchor:none;overscroll-behavior:contain;scrollbar-gutter:stable;padding:12px 12px 28px;color:var(--color-text-primary,#eee);background:#111b2b;font-family:"PingFang SC","Microsoft YaHei",Roboto,system-ui,sans-serif}
-    #${PANEL_ID2} *{box-sizing:border-box}#${PANEL_ID2} button,#${PANEL_ID2} input,#${PANEL_ID2} select{font:inherit}
-    .planning-intro{margin:0 0 10px;color:var(--color-text-secondary,#aeb5c0);font-size:.72rem;line-height:1.5}
-    .planning-subtabs{display:flex;gap:4px;margin:0 0 10px;padding:3px;border:1px solid rgba(255,255,255,.09);border-radius:7px;background:#0c141f}.planning-subtabs button{flex:1;min-height:34px;border:0;border-radius:5px;background:transparent;color:#94a3b8;font-weight:700;cursor:pointer}.planning-subtabs button[data-active="true"]{background:#287fb4;color:#fff}.planning-page[hidden],.planning-stage[hidden]{display:none!important}.planning-stage-title{margin:0 0 10px;color:#dce8f5;font-size:.9rem}.planning-calculate-bar{display:flex;align-items:center;gap:10px;margin:10px 0;padding:9px 10px;border:1px solid rgba(56,189,248,.2);border-radius:8px;background:rgba(40,127,180,.08)}.planning-calculate-bar .planning-primary{margin-left:auto}.planning-dirty{color:#ffad62;font-size:.68rem}.planning-clean{color:#43d17f;font-size:.68rem}
-    .planning-editor-grid{display:grid;grid-template-columns:1fr;gap:10px;margin-bottom:12px}
-    .planning-add-card,.planning-section{position:relative;min-width:0;border:1px solid rgba(255,255,255,.09);border-radius:8px;background:#0c141f}
-    .planning-add-title,.planning-section>h3,.planning-section-heading{min-height:38px;padding:9px 11px;border-bottom:1px solid rgba(255,255,255,.08);font-size:.82rem;font-weight:700}.planning-add-title{display:flex;align-items:center;gap:8px}.planning-add-title>span:first-child{min-width:max-content;flex:1}.planning-add-title .planning-policy-switch{width:min(100%,246px);min-width:232px}.planning-add-title .planning-policy-switch button{padding-inline:3px;font-size:clamp(.56rem,.76vw,.64rem);text-overflow:clip}
-    .planning-add-body{display:flex;align-items:stretch;gap:7px;padding:9px;position:relative}
-    .planning-search-wrap,.planning-house-wrap{position:relative;min-width:0;flex:1}
-    .planning-search-input,.planning-count-input,.planning-level-select,.planning-picker-button{width:100%;height:34px;border:1px solid rgba(255,255,255,.16);border-radius:5px;outline:0;background:#18243a;color:#eef2f7;padding:5px 8px}
-    .planning-search-input:focus,.planning-count-input:focus,.planning-level-select:focus,.planning-picker-button:focus{border-color:#38bdf8;box-shadow:0 0 0 2px rgba(56,189,248,.16)}
-    .planning-count-input{width:82px;flex:0 0 82px;text-align:center}.planning-level-select{width:92px;flex:0 0 92px}
-    .planning-primary{min-height:34px;border:0;border-radius:5px;background:#287fb4;color:#fff;padding:6px 12px;font-weight:700;white-space:nowrap;cursor:pointer}.planning-primary:hover{background:#3299d1}.planning-primary:disabled{opacity:.45;cursor:default}
-    .planning-results{position:absolute;left:0;right:0;top:39px;z-index:20;display:none;max-height:min(390px,55vh);overflow:auto;padding:4px;border:1px solid rgba(125,211,252,.36);border-radius:6px;background:#182236;box-shadow:0 12px 28px rgba(0,0,0,.48)}.planning-results[data-open="true"]{display:block}
-    .planning-option{display:flex;width:100%;min-width:0;align-items:center;gap:8px;border:0;border-bottom:1px solid rgba(152,167,233,.22);border-radius:4px;background:transparent;color:#eef2f7;padding:6px 7px;text-align:left;cursor:pointer}.planning-option:last-child{border-bottom:0}.planning-option:hover,.planning-option[data-active="true"]{background:#35425f}.planning-option-icon,.planning-picker-icon,.planning-goal-icon{display:grid;width:32px;height:32px;flex:0 0 32px;place-items:center;border-radius:5px;background:rgba(255,255,255,.05)}.planning-option-icon svg,.planning-picker-icon svg,.planning-goal-icon svg{width:28px;height:28px}.planning-icon-fallback{color:#aebbd2;font-size:.75rem;font-weight:700}.planning-option-copy{min-width:0;flex:1}.planning-option-copy strong,.planning-option-copy small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.planning-option-copy strong{font-size:.76rem}.planning-option-copy small{margin-top:2px;color:#94a3b8;font-size:.61rem}
-    .planning-picker-button{display:flex;align-items:center;gap:7px;text-align:left;cursor:pointer}.planning-picker-icon{width:28px;height:28px;flex-basis:28px}.planning-picker-icon svg{width:25px;height:25px}.planning-picker-copy{min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.planning-picker-arrow{color:#94a3b8}
-    .planning-content-grid,.planning-results-column{display:grid;grid-template-columns:1fr;gap:10px;min-width:0}.planning-section{overflow:visible}.planning-section-heading{display:flex;align-items:center;justify-content:space-between}.planning-section-heading h3{margin:0;font-size:.82rem}.planning-empty{padding:18px 11px;color:#94a3b8;font-size:.72rem;text-align:center}
-    .planning-goal{display:grid;grid-template-columns:18px 34px minmax(150px,1fr) minmax(216px,280px) 28px;align-items:center;gap:7px;padding:8px 9px;border-bottom:1px solid rgba(255,255,255,.065);font-size:.72rem;content-visibility:auto;contain-intrinsic-size:48px}.planning-goal:last-child{border-bottom:0}.planning-goal[data-enabled="false"]{opacity:.5}.planning-goal-values{display:flex;min-width:0;align-items:center;justify-content:center;gap:5px;color:#94a3b8;white-space:nowrap}.planning-goal-arrow{color:#64748b}.planning-goal input[type="number"]{width:70px;height:30px;border:1px solid rgba(255,255,255,.14);border-radius:5px;background:#18243a;color:#eef2f7;padding:4px 6px;text-align:center}.planning-remove{grid-column:-2/-1;grid-row:1;width:28px;height:28px;border:0;border-radius:5px;background:transparent;color:#ff8d96;font-size:1.05rem;cursor:pointer}.planning-remove:hover{background:rgba(224,90,100,.16)}
-    .planning-policy-switch{display:inline-grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;min-width:216px;padding:2px;border:1px solid rgba(255,255,255,.12);border-radius:6px;background:#111b2b}.planning-policy-switch button{min-width:0;min-height:26px;overflow:hidden;border:0;border-radius:4px;background:transparent;color:#94a3b8;padding:3px 4px;font-size:clamp(.52rem,.72vw,.61rem);line-height:1.15;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}.planning-policy-switch button[data-active="true"]{background:#287fb4;color:#fff}.planning-policy-mixed{display:inline-flex;width:100%;min-width:216px;min-height:30px;align-items:center;justify-content:center;border:1px dashed rgba(255,255,255,.18);border-radius:6px;color:#ffad62;font-size:.65rem}.planning-step,.planning-material{border-bottom:1px solid rgba(255,255,255,.065);content-visibility:auto;contain-intrinsic-size:54px}.planning-step:last-child,.planning-material:last-child{border-bottom:0}.planning-step summary{display:grid;grid-template-columns:30px minmax(130px,1fr) minmax(92px,.4fr) minmax(216px,.85fr);align-items:center;gap:8px;padding:8px 9px;cursor:pointer;font-size:.72rem}.planning-material summary{display:flex;align-items:center;gap:8px;padding:8px 9px;cursor:pointer;font-size:.72rem}.planning-row-icon{display:grid;width:30px;height:30px;flex:0 0 30px;place-items:center;border-radius:5px;background:rgba(255,255,255,.05)}.planning-row-icon svg{width:27px;height:27px}.planning-step-name,.planning-material-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}.planning-step-count{color:#94a3b8;white-space:nowrap}.planning-source-list{display:grid;gap:5px;padding:0 9px 9px 47px}.planning-source-row{display:grid;grid-template-columns:minmax(140px,1fr) minmax(92px,.4fr) minmax(216px,.85fr);align-items:center;gap:8px;padding:6px;border-radius:5px;background:rgba(255,255,255,.035);color:#94a3b8;font-size:.64rem}.planning-source-copy{display:flex;min-width:0;align-items:center;gap:7px}.planning-source-copy strong{overflow:hidden;color:#d8e0ec;text-overflow:ellipsis;white-space:nowrap}.planning-source-icon{display:grid;width:26px;height:26px;flex:0 0 26px;place-items:center}.planning-source-icon svg{width:24px;height:24px}.planning-material-actions button{border:0;border-radius:5px;background:rgba(255,255,255,.08);color:#b8c2d3;padding:5px 8px;font-size:.66rem;font-weight:700;cursor:pointer}.planning-material[data-missing="true"] summary strong{color:#ffad62}.planning-material[data-missing="false"] summary strong{color:#43d17f}.planning-material summary strong{font-size:.67rem;white-space:nowrap}
-    .planning-material-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;padding:0 9px 8px}.planning-material-grid>div{min-width:0;padding:6px;border-radius:5px;background:rgba(255,255,255,.045)}.planning-material-grid span,.planning-material-grid small{display:block;overflow:hidden;color:#94a3b8;font-size:.58rem;text-overflow:ellipsis;white-space:nowrap}.planning-material-grid b{display:block;margin:2px 0;color:#e8c87f;font-size:.78rem}.planning-material-actions{display:flex;align-items:center;gap:6px;padding:0 9px 9px}.planning-material-actions span{min-width:0;flex:1;overflow:hidden;color:#94a3b8;font-size:.61rem;text-align:right;text-overflow:ellipsis;white-space:nowrap}.planning-material-actions button:disabled{opacity:.45;cursor:default}.planning-warning{margin:8px;padding:8px;border:1px solid rgba(255,173,98,.35);border-radius:6px;color:#ffad62;font-size:.67rem}.planning-footer{margin-top:10px;color:#94a3b8;font-size:.67rem;text-align:right}
-    @media(max-width:900px){.planning-editor-grid,.planning-content-grid{grid-template-columns:1fr}.planning-editor-grid{gap:8px}.planning-add-body{flex-wrap:wrap}.planning-search-wrap,.planning-house-wrap{flex:1 1 calc(100% - 180px)}.planning-material-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.planning-goal{grid-template-columns:18px 34px minmax(130px,1fr) minmax(210px,260px) 28px}.planning-step summary{grid-template-columns:30px minmax(0,1fr) auto}.planning-step summary>.planning-policy-switch,.planning-step summary>.planning-policy-mixed{grid-column:2/4}.planning-source-row{grid-template-columns:minmax(0,1fr) auto}.planning-source-row>.planning-policy-switch{grid-column:1/3;min-width:0}}
-    @media(max-width:760px){#${PANEL_ID2}{min-height:0;padding:10px 8px calc(22px + env(safe-area-inset-bottom,0px));overflow-y:auto;-webkit-overflow-scrolling:touch}.planning-add-title .planning-policy-switch{width:min(100%,238px);min-width:224px}.planning-count-input{width:70px;flex-basis:70px}.planning-level-select{width:84px;flex-basis:84px}.planning-goal{grid-template-columns:18px 34px minmax(0,1fr) 28px}.planning-goal>.planning-policy-switch,.planning-goal>.planning-policy-mixed{grid-column:2/5;min-width:0}.planning-goal-values{justify-content:flex-start}.planning-policy-switch button{font-size:.54rem}.planning-add-title .planning-policy-switch button{font-size:.58rem}}
-    @media(max-width:420px){.planning-add-title{display:grid;grid-template-columns:1fr}.planning-add-title .planning-policy-switch{width:100%;min-width:0}}
-  `),
-			(document.head ?? document.documentElement).appendChild(style));
-	}
-	function createOption(candidate, kind, onSelect) {
-		let button = document.createElement("button");
-		((button.type = "button"), (button.className = "planning-option"));
-		let icon = kind === "item" ? itemIcon(candidate.hrid, candidate.name) : houseIcon(candidate),
-			meta = kind === "item" ? candidate.hrid : `${t4("當前", "Current")} ${currentHouseLevel2(candidate.hrid)} · ${t4("最高", "Max")} ${maxHouseLevel2(candidate.hrid)}`,
-			iconHost = document.createElement("span");
-		((iconHost.className = "planning-option-icon"), (iconHost.innerHTML = icon));
-		let copy = document.createElement("span");
-		copy.className = "planning-option-copy";
-		let name = document.createElement("strong");
-		name.textContent = candidate.name;
-		let detail = document.createElement("small");
+	function policyOptions(value, { material = !1, craft = !1 } = {}) {
+		let options = [
+			["train", t4("火車模式", "Train mode")],
+			["chain", t4("全鏈條製作", "Full chain")],
+			["single", t4("單步製作", "One step")],
+			["buy", t4("直接購買", "Buy")],
+		];
 		return (
-			(detail.textContent = meta),
-			copy.append(name, detail),
-			button.append(iconHost, copy),
-			button.addEventListener("pointerdown", (event) => event.preventDefault()),
-			button.addEventListener("click", () => onSelect(candidate)),
-			button
+			material && options.unshift(["inherit", t4("跟隨目標", "Follow goal")]),
+			options
+				.filter(([key]) => !(craft && key === "buy"))
+				.map(([key, label]) => option(key, label, value))
+				.join("")
 		);
 	}
-	function createItemPicker(host, onSelect, cleanup4) {
-		let candidates = itemCandidates(),
-			input = document.createElement("input");
-		((input.type = "search"), (input.className = "planning-search-input"), (input.placeholder = t4("搜尋物品名稱、英文名或 HRID", "Search name or HRID")), input.setAttribute("aria-label", t4("選擇規劃物品", "Choose planning item")));
-		let results = document.createElement("div");
-		results.className = "planning-results";
-		let selected = null,
-			shown = [],
-			activeIndex = 0,
-			close = () => {
-				results.dataset.open = "false";
-			},
-			choose = (candidate) => {
-				candidate && ((selected = candidate), (input.value = candidate.name), close(), onSelect(candidate));
-			},
-			render = () => {
-				let query = input.value.trim().toLowerCase();
-				((shown = candidates.filter((candidate) => !query || candidate.name.toLowerCase().includes(query) || candidate.english.toLowerCase().includes(query) || candidate.hrid.toLowerCase().includes(query)).slice(0, 80)),
-					(activeIndex = Math.min(activeIndex, Math.max(0, shown.length - 1))),
-					results.replaceChildren(
-						...shown.map((candidate, index) => {
-							let option = createOption(candidate, "item", choose);
-							return ((option.dataset.active = String(index === activeIndex)), option);
-						}),
-					),
-					(results.dataset.open = String(shown.length > 0)));
-			},
-			syncActive = () => {
-				([...results.children].forEach((option, index) => {
-					option.dataset.active = String(index === activeIndex);
-				}),
-					results.children[activeIndex]?.scrollIntoView?.({ block: "nearest" }));
-			};
-		(input.addEventListener("focus", render),
-			input.addEventListener("input", () => {
-				((selected = null), (activeIndex = 0), render());
-			}),
-			input.addEventListener("keydown", (event) => {
-				event.key === "ArrowDown" || event.key === "ArrowUp"
-					? (event.preventDefault(), results.dataset.open !== "true" && render(), (activeIndex = Math.max(0, Math.min(shown.length - 1, activeIndex + (event.key === "ArrowDown" ? 1 : -1)))), syncActive())
-					: event.key === "Enter"
-						? (event.preventDefault(), choose(shown[activeIndex] ?? resolveItemInput(input.value, candidates)))
-						: event.key === "Escape" && close();
-			}));
-		let outside = (event) => {
-			host.contains(event.target) || close();
-		};
-		return (
-			document.addEventListener("pointerdown", outside, !0),
-			cleanup4.push(() => document.removeEventListener("pointerdown", outside, !0)),
-			host.append(input, results),
-			{
-				input,
-				getSelected: () => selected ?? resolveItemInput(input.value, candidates),
-				clear() {
-					((selected = null), (input.value = ""), close());
-				},
-			}
-		);
+	function actionButton(action, label, text = label, disabled = !1) {
+		return `<button type="button" data-action="${action}" title="${escapeHtml2(label)}" aria-label="${escapeHtml2(label)}" ${disabled ? "disabled" : ""}>${escapeHtml2(text)}</button>`;
 	}
-	function createHousePicker(host, onSelect, cleanup4) {
-		let candidates = houseCandidates(),
-			button = document.createElement("button");
-		((button.type = "button"), (button.className = "planning-picker-button"), button.setAttribute("aria-label", t4("選擇房屋", "Choose house")));
-		let results = document.createElement("div");
-		results.className = "planning-results";
-		let selected = candidates[0] ?? null,
-			paintButton = () => {
-				button.replaceChildren();
-				let copy = document.createElement("span");
-				if (((copy.className = "planning-picker-copy"), !selected)) {
-					((copy.textContent = t4("暫無房屋", "No houses")), button.append(copy));
-					return;
-				}
-				let icon = document.createElement("span");
-				((icon.className = "planning-picker-icon"), (icon.innerHTML = houseIcon(selected)), (copy.textContent = selected.name));
-				let arrow = document.createElement("span");
-				((arrow.className = "planning-picker-arrow"), (arrow.textContent = "▾"), button.append(icon, copy, arrow));
-			},
-			close = () => {
-				results.dataset.open = "false";
-			},
-			choose = (candidate) => {
-				((selected = candidate), paintButton(), close(), onSelect(candidate));
-			},
-			renderOptions = () => {
-				results.replaceChildren(...candidates.map((candidate) => createOption(candidate, "house", choose)));
-			};
-		button.addEventListener("click", (event) => {
-			event.stopPropagation();
-			let opening = results.dataset.open !== "true";
-			(opening && renderOptions(), (results.dataset.open = String(opening)));
-		});
-		let outside = (event) => {
-			host.contains(event.target) || close();
-		};
-		return (
-			document.addEventListener("pointerdown", outside, !0),
-			cleanup4.push(() => document.removeEventListener("pointerdown", outside, !0)),
-			paintButton(),
-			host.append(button, results),
-			{
-				getSelected: () => selected,
-				refresh() {
-					(paintButton(),
-						results.querySelectorAll(".planning-option-copy small").forEach((meta, index) => {
-							let candidate = candidates[index];
-							meta.textContent = `${t4("當前", "Current")} ${currentHouseLevel2(candidate.hrid)} · ${t4("最高", "Max")} ${maxHouseLevel2(candidate.hrid)}`;
-						}));
-				},
-			}
-		);
-	}
-	function createPlanningEditor(host, cleanup4) {
-		let grid = document.createElement("div");
-		grid.className = "planning-editor-grid";
-		let title = (zh, en, kind) => {
-				let heading = document.createElement("div");
-				heading.className = "planning-add-title";
-				let copy = document.createElement("span");
-				copy.textContent = t4(zh, en);
-				let defaultPolicy = planning.getDefaultPolicy(kind),
-					policy = createPolicyControl(defaultPolicy, (next) => {
-						((defaultPolicy = next), planning.setDefaultPolicy(kind, next));
-					});
-				return (heading.append(copy, policy), { heading, getPolicy: () => defaultPolicy });
-			},
-			itemCard = document.createElement("section");
-		itemCard.className = "planning-add-card";
-		let itemTitle = title("新增物品目標", "Add item target", "item");
-		itemCard.append(itemTitle.heading);
-		let itemBody = document.createElement("div");
-		itemBody.className = "planning-add-body";
-		let itemSearch = document.createElement("div");
-		itemSearch.className = "planning-search-wrap";
-		let chosenItem = null,
-			itemPicker = createItemPicker(
-				itemSearch,
-				(candidate) => {
-					chosenItem = candidate;
-				},
-				cleanup4,
-			),
-			itemCount = document.createElement("input");
-		((itemCount.type = "number"), (itemCount.min = "1"), (itemCount.step = "1"), (itemCount.value = "1"), (itemCount.className = "planning-count-input"), itemCount.setAttribute("aria-label", t4("最終持有量", "Final quantity")));
-		let itemAdd = document.createElement("button");
-		((itemAdd.type = "button"), (itemAdd.className = "planning-primary"), (itemAdd.textContent = t4("新增", "Add")));
-		let submitItem = () => {
-			let candidate = chosenItem ?? itemPicker.getSelected();
-			if (!candidate) {
-				(itemPicker.input.setCustomValidity?.(t4("請先選擇有效物品", "Choose a valid item")), itemPicker.input.reportValidity?.());
-				return;
-			}
-			(itemPicker.input.setCustomValidity?.(""),
-				planning.upsertGoal({
-					kind: "item",
-					targetHrid: candidate.hrid,
-					target: itemCount.value,
-					policy: itemTitle.getPolicy(),
-				}),
-				(chosenItem = null),
-				itemPicker.clear(),
-				(itemCount.value = "1"));
-		};
-		(itemAdd.addEventListener("click", submitItem),
-			itemCount.addEventListener("keydown", (event) => {
-				event.key === "Enter" && submitItem();
-			}),
-			itemBody.append(itemSearch, itemCount, itemAdd),
-			itemCard.append(itemBody));
-		let houseCard = document.createElement("section");
-		houseCard.className = "planning-add-card";
-		let houseTitle = title("新增房屋目標", "Add house target", "house");
-		houseCard.append(houseTitle.heading);
-		let houseBody = document.createElement("div");
-		houseBody.className = "planning-add-body";
-		let houseWrap = document.createElement("div");
-		houseWrap.className = "planning-house-wrap";
-		let level = document.createElement("select");
-		((level.className = "planning-level-select"), level.setAttribute("aria-label", t4("房屋目標等級", "House target level")));
-		let levelSignature = "",
-			levelHouseHrid = "",
-			refreshLevels = (candidate) => {
-				let signature = candidate ? `${candidate.hrid}:${currentHouseLevel2(candidate.hrid)}:${maxHouseLevel2(candidate.hrid)}` : "none";
-				if (signature === levelSignature) return;
-				let previous = candidate?.hrid === levelHouseHrid ? String(level.value ?? "") : "";
-				if (((levelSignature = signature), (levelHouseHrid = candidate?.hrid ?? ""), level.replaceChildren(), !candidate)) {
-					level.disabled = !0;
-					return;
-				}
-				let current = currentHouseLevel2(candidate.hrid);
-				for (let targetLevel = current + 1; targetLevel <= maxHouseLevel2(candidate.hrid); targetLevel += 1) {
-					let option = document.createElement("option");
-					((option.value = String(targetLevel)), (option.textContent = `${t4("等級", "Level")} ${targetLevel}`), level.append(option));
-				}
-				((level.disabled = level.options.length === 0), [...level.options].some((option) => option.value === previous) && (level.value = previous));
-			},
-			housePicker = createHousePicker(houseWrap, refreshLevels, cleanup4);
-		refreshLevels(housePicker.getSelected());
-		let houseAdd = document.createElement("button");
-		return (
-			(houseAdd.type = "button"),
-			(houseAdd.className = "planning-primary"),
-			(houseAdd.textContent = t4("新增", "Add")),
-			houseAdd.addEventListener("click", () => {
-				let candidate = housePicker.getSelected();
-				!candidate ||
-					!level.value ||
-					planning.upsertGoal({
-						kind: "house",
-						targetHrid: candidate.hrid,
-						target: level.value,
-						policy: houseTitle.getPolicy(),
-					});
-			}),
-			houseBody.append(houseWrap, level, houseAdd),
-			houseCard.append(houseBody),
-			grid.append(itemCard, houseCard),
-			host.append(grid),
-			{
-				refresh() {
-					(housePicker.refresh(), refreshLevels(housePicker.getSelected()));
-				},
-			}
-		);
-	}
-	function renderGoals(host, goals) {
-		host.replaceChildren();
-		let section = document.createElement("section");
-		section.className = "planning-section";
-		let heading = document.createElement("h3");
-		if (((heading.textContent = `${t4("規劃目標", "Planning goals")} · ${goals.length}`), section.append(heading), !goals.length)) {
-			let empty = document.createElement("div");
-			((empty.className = "planning-empty"), (empty.textContent = t4("從上方選擇物品或房屋開始規劃。", "Choose an item or house above to begin.")), section.append(empty));
+	function startEditor(host, kind, itemHrid) {
+		let editor = host.querySelector(".up-editor"),
+			house = kind === "house",
+			rooms = house ? houseCandidates().filter((room2) => currentHouseLevel2(room2.hrid) < maxHouseLevel2(room2.hrid)) : [];
+		if (house && !rooms.length) {
+			editor.textContent = t4("沒有可升級的房屋", "No available upgrades");
+			return;
 		}
-		for (let goal of goals) {
-			let row = document.createElement("article");
-			((row.className = "planning-goal"), (row.dataset.enabled = String(goal.enabled)));
-			let toggle = document.createElement("input");
-			((toggle.type = "checkbox"),
-				(toggle.checked = goal.enabled),
-				(toggle.title = t4("啟用目標", "Enable goal")),
-				toggle.addEventListener("change", () => {
-					planning.updateGoal(goal.id, { enabled: toggle.checked });
-				}));
-			let icon = document.createElement("span");
-			((icon.className = "planning-goal-icon"), (icon.innerHTML = goalIcon(goal)), (icon.title = goalLabel(goal)), icon.setAttribute("role", "img"), icon.setAttribute("aria-label", goalLabel(goal)));
-			let values = document.createElement("div");
-			values.className = "planning-goal-values";
-			let current = document.createElement("span");
-			((current.className = "planning-goal-current"),
-				(current.dataset.goalId = goal.id),
-				(current.textContent = `${t4("當前", "Current")} ${number(goal.kind === "house" ? currentHouseLevel2(goal.targetHrid) : procurement2.getInventoryCount(goal.targetHrid, 0))}`));
-			let arrow = document.createElement("span");
-			((arrow.className = "planning-goal-arrow"), (arrow.textContent = "→"));
-			let target = document.createElement("input");
-			((target.type = "number"),
-				(target.min = "1"),
-				(target.max = goal.kind === "house" ? String(maxHouseLevel2(goal.targetHrid)) : ""),
-				(target.step = "1"),
-				(target.value = String(goal.target)),
-				(target.title = goal.kind === "house" ? t4("目標等級", "Target level") : t4("最終持有量", "Final quantity")),
-				target.addEventListener("change", () => {
-					planning.updateGoal(goal.id, { target: target.value });
-				}),
-				values.append(current, arrow, target));
-			let policy = createPolicyControl(goal.policy, (next) => {
-					planning.setGoalPolicy(goal.id, next);
-				}),
-				remove = document.createElement("button");
-			((remove.type = "button"),
-				(remove.className = "planning-remove"),
-				(remove.textContent = "×"),
-				(remove.title = t4("刪除", "Remove")),
-				remove.setAttribute("aria-label", t4(`刪除${goalLabel(goal)}目標`, `Remove ${goalLabel(goal)} goal`)),
-				remove.addEventListener("click", () => planning.removeGoal(goal.id)),
-				row.append(toggle, icon, values, policy, remove),
-				section.append(row));
-		}
-		host.append(section);
-	}
-	function updateGoalCurrentValues(host, goals) {
-		let nodes = new Map([...host.querySelectorAll(".planning-goal-current")].map((node) => [node.dataset.goalId, node]));
-		for (let goal of goals) {
-			let node = nodes.get(goal.id);
-			if (!node) continue;
-			let current = goal.kind === "house" ? currentHouseLevel2(goal.targetHrid) : procurement2.getInventoryCount(goal.targetHrid, 0);
-			node.textContent = `${t4("當前", "Current")} ${number(current)}`;
-		}
-	}
-	function renderSteps(host, result) {
-		host.replaceChildren();
-		let section = document.createElement("section");
-		section.className = "planning-section";
-		let heading = document.createElement("h3");
-		if (((heading.textContent = `${t4("第 2 步：選擇製作方式", "Step 2: Choose production methods")} · ${result.nodes.length}`), section.append(heading), !result.nodes.length)) {
-			let empty = document.createElement("div");
-			((empty.className = "planning-empty"), (empty.textContent = t4("當前沒有需要製作的物品。", "Nothing to produce.")), section.append(empty));
-		}
-		for (let node of result.nodes) {
-			let row = document.createElement("details");
-			row.className = "planning-step";
-			let summary = document.createElement("summary"),
-				icon = document.createElement("span");
-			((icon.className = "planning-row-icon"), (icon.innerHTML = itemIcon(node.itemHrid)));
-			let label = document.createElement("span");
-			((label.className = "planning-step-name"), (label.textContent = node.name));
-			let required = document.createElement("span");
-			((required.className = "planning-step-count"), (required.textContent = `${t4("所需", "Required")} ${number(node.requiredAfterSupply ?? node.requiredOutput)}`));
-			let policy = createPolicyControl(node.policy, (next) => {
-				for (let goalId of new Set(node.branches.map((branch) => branch.goalId))) planning.setNodePolicy(goalId, node.itemHrid, next);
+		let label = house ? t4("房屋升級", "Upgrade room") : itemName(itemHrid);
+		editor.innerHTML = `
+   <form class="up-edit">
+    <div class="up-line"><strong>${house ? "" : icon(itemHrid, label)} ${escapeHtml2(label)}</strong>
+    ${actionButton("cancel", t4("取消", "Cancel"), "×")}</div>
+    <div class="up-line">
+     ${
+				house
+					? `<select class="up-room" aria-label="${t4("房屋", "Room")}">${rooms.map((r) => option(r.hrid, r.name)).join("")}</select>`
+					: `<select class="up-mode" aria-label="${t4("目標型別", "Goal type")}">
+     ${option("craft", t4("再製作", "Make more"))}${option("item", t4("持有至", "Own at least"))}</select>`
+			}
+     <label>${house ? t4("升至", "To Lv.") : t4("數量", "Quantity")}
+      <input type="number" min="1" step="1" value="1" required class="up-amount">
+     </label>
+     <button class="up-main" type="submit">${t4("加入計劃", "Add to plan")}</button>
+    </div>
+    <div class="up-line up-default" ${house ? "" : "hidden"}>
+     <label>${t4("新目標預設方式", "Default for new goals")}
+      <select>${policyOptions(planning.getDefaultPolicy(house ? "house" : "item"))}</select>
+     </label>
+    </div>
+    <div role="alert"></div>
+   </form>`;
+		let form = editor.querySelector("form"),
+			amount = form.querySelector("input"),
+			room = form.querySelector(".up-room"),
+			goalType = form.querySelector(".up-mode"),
+			defaults = form.querySelector(".up-default"),
+			policy = defaults.querySelector("select");
+		goalType &&
+			(goalType.onchange = () => {
+				defaults.hidden = goalType.value === "craft";
 			});
-			summary.append(icon, label, required, policy);
-			let sources = document.createElement("div");
-			sources.className = "planning-source-list";
-			let goals = new Map(result.goals.map((goal) => [goal.id, goal]));
-			for (let branch of node.branches) {
-				let source = document.createElement("div");
-				source.className = "planning-source-row";
-				let sourceCopy = document.createElement("span");
-				sourceCopy.className = "planning-source-copy";
-				let sourceIcon = document.createElement("span");
-				sourceIcon.className = "planning-source-icon";
-				let goal = goals.get(branch.goalId);
-				goal && (sourceIcon.innerHTML = goalIcon(goal));
-				let name = document.createElement("strong");
-				((name.textContent = goal ? goalLabel(goal) : branch.goalId), (name.title = name.textContent), sourceCopy.append(sourceIcon, name));
-				let count = document.createElement("span");
-				count.textContent = `${t4("所需", "Required")} ${number(branch.remaining ?? branch.requiredOutput)}`;
-				let branchPolicy = createPolicyControl(branch.policy, (next) => {
-					planning.setNodePolicy(branch.goalId, node.itemHrid, next);
-				});
-				if ((source.append(sourceCopy, count, branchPolicy), goal?.type === "house" || goal?.kind === "house" || goal?.houseHrid)) {
-					let remove = document.createElement("button");
-					((remove.type = "button"), (remove.textContent = t4("刪除該房屋目標", "Remove house goal")), remove.addEventListener("click", () => planning.removeGoal(goal.id)), source.append(remove));
+		function setRoom() {
+			((amount.min = String(currentHouseLevel2(room.value) + 1)), (amount.max = String(maxHouseLevel2(room.value))), (amount.value = String(planning.getGoals().find((g) => g.kind === "house" && g.targetHrid === room.value)?.target ?? amount.min)));
+		}
+		(house && ((room.onchange = setRoom), setRoom()),
+			(editor.querySelector('[data-action="cancel"]').onclick = () => editor.replaceChildren()),
+			(form.onsubmit = (event) => {
+				event.preventDefault();
+				let target = amount.valueAsNumber;
+				if (!Number.isSafeInteger(target) || target <= 0) return;
+				let mode = house ? "house" : goalType.value;
+				if (
+					(mode !== "craft" && policy.value !== planning.getDefaultPolicy(mode) && planning.setDefaultPolicy(mode, policy.value),
+					!(mode === "craft"
+						? planning.addCraftGoal(runtime.api.resolveProductionActionByItemHrid(itemHrid), target, { units: !0, itemHrid })
+						: planning.upsertGoal({
+								kind: mode,
+								targetHrid: house ? room.value : itemHrid,
+								target,
+							})))
+				) {
+					form.querySelector('[role="alert"]').textContent = t4("未找到可用配方", "Recipe unavailable");
+					return;
 				}
-				sources.append(source);
-			}
-			(row.append(summary, sources), section.append(row));
-		}
-		host.append(section);
-	}
-	function renderMaterials(host, result) {
-		host.replaceChildren();
-		let section = document.createElement("section");
-		section.className = "planning-section";
-		let heading = document.createElement("div");
-		heading.className = "planning-section-heading";
-		let title = document.createElement("h3");
-		title.textContent = `${t4("基礎材料", "Base materials")} · ${result.materials.length}`;
-		let addAll = document.createElement("button");
-		if (
-			((addAll.type = "button"),
-			(addAll.className = "planning-primary"),
-			(addAll.textContent = t4("一鍵補齊", "Add all")),
-			(addAll.disabled = !result.materials.some((material) => material.purchasable && material.addableShortage > 0)),
-			addAll.addEventListener("click", () => {
-				planning.addShortagesToCart(result.materials);
+				(editor.replaceChildren(), renderUnifiedGoals(host));
 			}),
-			heading.append(title, addAll),
-			section.append(heading),
-			!result.materials.length)
-		) {
-			let empty = document.createElement("div");
-			((empty.className = "planning-empty"), (empty.textContent = t4("當前沒有基礎材料需求。", "No base materials needed.")), section.append(empty));
-		}
-		for (let material of result.materials) {
-			let row = document.createElement("details");
-			((row.className = "planning-material"), (row.dataset.missing = String(material.remainingShortage > 0)));
-			let summary = document.createElement("summary"),
-				icon = document.createElement("span");
-			((icon.className = "planning-row-icon"), (icon.innerHTML = itemIcon(material.itemHrid, material.name)));
-			let name = document.createElement("span");
-			((name.className = "planning-material-name"), (name.textContent = material.name), (name.title = material.itemHrid));
-			let missing = document.createElement("strong");
-			((missing.textContent = material.remainingShortage ? `${t4("還需", "Need")} ${wholeNumber(material.remainingShortage)}` : t4("已覆蓋", "Covered")), summary.append(icon, name, missing));
-			let grid = document.createElement("div");
-			grid.className = "planning-material-grid";
-			let metric3 = (label, value, sub = "") => {
-				let cell = document.createElement("div");
-				return ((cell.innerHTML = `<span>${label}</span><b>${value}</b>${sub ? `<small>${sub}</small>` : ""}`), cell);
-			};
-			grid.append(
-				metric3(t4("規劃需求", "Required"), wholeNumber(material.required)),
-				metric3(t4("庫存", "Inventory"), wholeNumber(material.owned), `${t4("專案佔用", "Project")} ${wholeNumber(material.projectInventory)} · ${t4("規劃使用", "Planning")} ${wholeNumber(material.inventoryUsed)}`),
-				metric3(
-					t4("購物車", "Cart"),
-					wholeNumber(material.cart.total),
-					`${t4("專案", "Project")} ${wholeNumber(material.cart.project)} · ${t4("規劃", "Planning")} ${wholeNumber(material.cart.planning)} · ${t4("手工", "Manual")} ${wholeNumber(material.cart.manual)}`,
-				),
-				metric3(t4("材料缺口", "Shortage"), wholeNumber(material.remainingShortage)),
-			);
-			let actions = document.createElement("div");
-			actions.className = "planning-material-actions";
-			let add = document.createElement("button");
-			((add.type = "button"),
-				(add.textContent = material.purchasable ? t4("加入購物車", "Add to cart") : t4("不可購買", "Not tradable")),
-				(add.disabled = !material.purchasable || !material.addableShortage),
-				add.addEventListener("click", () => planning.addShortagesToCart([material])));
-			let source = document.createElement("span");
-			((source.textContent = `${t4("來源", "Sources")}: ${goalSources(material.sourceIds, result.goals)}`), actions.append(add, source), row.append(summary, grid, actions), section.append(row));
-		}
-		host.append(section);
+			amount.focus(),
+			amount.select());
 	}
-	function isCompactViewport2() {
-		return window.matchMedia?.("(max-width:760px)")?.matches ?? Number(window.innerWidth) <= 760;
+	function renderGoal(goal, index, all, result, overrides, open) {
+		let isHouse = goal.kind === "house",
+			craft = goal.kind === "craft",
+			current = isHouse ? currentHouseLevel2(goal.targetHrid) : craft ? goal.progress : procurement2.getInventoryCount(goal.targetHrid),
+			done = current >= goal.target,
+			caption = isHouse ? t4("等級", "Level") : craft ? t4("已製作", "Made") : t4("持有", "Owned"),
+			title = goalLabel(goal),
+			settings2 = result.nodes.flatMap((node) => {
+				if (node.itemHrid === goal.targetHrid) return [];
+				let sources = node.branches.filter((b) => b.goalId === goal.id);
+				if (!sources.length) return [];
+				let key = node.itemHrid,
+					label = itemName(key),
+					amount = sources.reduce((total, src) => total + src.remaining, 0),
+					choices = new Set(sources.map((s) => s.policy)),
+					decision = amount <= 0 ? t4("已備齊", "Ready") : choices.size > 1 ? t4("混合", "Mixed") : choices.has("buy") ? t4("購買", "Buy") : node.recipeKind === "exchange" ? t4("商店兌換", "Shop") : t4("自制", "Make");
+				return [
+					`<label class="up-material">${icon(key, label)}<span>${escapeHtml2(label)}
+   <small>${decision}${amount > 0 ? " ×" + wholeNumber(amount) : ""}</small></span>
+   <select data-material="${escapeHtml2(key)}" aria-label="${escapeHtml2(label)}">${policyOptions(overrides?.[key] ?? "inherit", { material: !0 })}</select></label>`,
+				];
+			}),
+			info = goal.enabled ? (done ? t4("已完成", "Done") : `${caption} ${wholeNumber(current)}/${wholeNumber(goal.target)}`) : t4("暫停備料", "Paused"),
+			goalType = isHouse ? t4("目標等級", "Level") : craft ? t4("製作總數", "Total to make") : t4("持有目標", "Stock target");
+		return `<div class="up-goal" data-index="${index}" data-paused="${!goal.enabled}">
+  <div class="up-line">
+   <label class="up-caption"><input type="checkbox" data-enabled aria-label="${escapeHtml2(t4("本次備料", "Include") + " · " + title)}" ${goal.enabled ? "checked" : ""}>
+   ${goalIcon(goal)}<span>${escapeHtml2(title)}<small>${info}</small></span></label>
+   <label class="up-target"><span>${goalType}</span><input type="number" data-target required step="1" min="${craft ? Math.max(1, current) : 1}" ${isHouse ? `max="${maxHouseLevel2(goal.targetHrid)}"` : ""} value="${goal.target}"></label>
+  </div>
+  <div class="up-line up-tools">
+   <select data-policy aria-label="${escapeHtml2(t4("製作方式", "Policy") + " · " + title)}">${policyOptions(goal.policy, { craft })}</select>
+   <div class="up-buttons">
+    ${actionButton("up", t4("上移", "Move up"), "↑", !index)}
+    ${actionButton("down", t4("下移", "Move down"), "↓", index === all.length - 1)}
+    ${actionButton("remove", t4("刪除目標", "Remove goal"), "×")}
+   </div>
+  </div>
+  ${settings2.length ? `<details ${open ? "open" : ""}><summary>${t4("材料來源", "Material sources")} · ${settings2.length}</summary>${settings2.join("")}</details>` : ""}
+ </div>`;
+	}
+	function mountGoals(host) {
+		((host.dataset.character = procurement2.activeCharacterId),
+			(host.innerHTML = `<style>${planningStyles}</style>
+ <div class="up-panel">
+  <div class="up-line up-heading">
+   <strong>${t4("本次計劃", "Plan")}</strong>
+   <div class="up-buttons">
+   ${actionButton("craft", t4("＋ 製作", "＋ Craft"))}
+   ${actionButton("house", t4("＋ 房屋", "＋ Room"))}
+   </div>
+  </div>
+  <div class="up-editor"></div><div class="up-list"></div><div class="up-materials"></div>
+ </div>`));
+		let panel = host.querySelector(".up-panel"),
+			goalFor = (target) => planning.getGoals()[Number(target.closest("[data-index]")?.dataset.index)];
+		((panel.onclick = (event) => {
+			let btn = event.target.closest("button[data-action]");
+			if (!btn) return;
+			let op = btn.dataset.action;
+			if (op === "craft")
+				return runtime.api.pickUnifiedItem?.({
+					filter: (id2) => planning.isCraftableItem(id2),
+					onSelect: (id2) => startEditor(host, "craft", id2),
+				});
+			if (op === "house") return startEditor(host, "house");
+			let goal = goalFor(btn);
+			goal && (op === "remove" ? planning.removeGoal(goal.id) : (op === "up" || op === "down") && planning.moveGoal(goal.id, op === "up" ? -1 : 1), renderUnifiedGoals(host));
+		}),
+			(panel.onchange = (event) => {
+				let el4 = event.target,
+					goal = goalFor(el4);
+				if (goal) {
+					if (el4.hasAttribute("data-enabled")) planning.updateGoal(goal.id, { enabled: el4.checked });
+					else if (el4.hasAttribute("data-policy")) planning.setGoalPolicy(goal.id, el4.value);
+					else if (el4.dataset.material) planning.setNodePolicy(goal.id, el4.dataset.material, el4.value);
+					else if (el4.hasAttribute("data-target")) {
+						if (!el4.validity.valid || !Number.isSafeInteger(el4.valueAsNumber)) {
+							el4.value = goal.target;
+							return;
+						}
+						planning.updateGoal(goal.id, { target: el4.valueAsNumber });
+					}
+					renderUnifiedGoals(host);
+				}
+			}));
+	}
+	function renderUnifiedGoals(host) {
+		if (!host) return;
+		(!host.querySelector(".up-panel") || host.dataset.character !== procurement2.activeCharacterId) && mountGoals(host);
+		let list = host.querySelector(".up-list"),
+			goals = planning.getGoals(),
+			result = planning.calculate(),
+			overrides = procurement2.getPlanningData().overrides,
+			open = new Set([...list.querySelectorAll("details[open]")].map((el4) => el4.closest("[data-index]").dataset.index)),
+			html = goals.map((goal, i) => renderGoal(goal, i, goals, result, overrides[goal.id], open.has(String(i)))).join("") || `<p class="up-empty">${t4("新增製作或房屋目標，購物車會合並計算缺料。", "Add a craft or room to calculate shared shortages.")}</p>`,
+			active3 = host.getRootNode().activeElement,
+			draft = active3?.matches("[data-target]") && list.contains(active3) ? active3 : null;
+		if (list.upMarkup !== html) {
+			let prior = draft?.closest("[data-index]").dataset.index;
+			if (((list.innerHTML = html), (list.upMarkup = html), draft)) {
+				let next = list.querySelector(`[data-index="${prior}"] [data-target]`);
+				next && draft.defaultValue === next.defaultValue && ((next.value = draft.value), next.focus({ preventScroll: !0 }));
+			}
+		}
+		let materials = host.querySelector(".up-materials"),
+			rows2 = result.materials,
+			text = rows2
+				.map((row) => {
+					let label = itemName(row.itemHrid),
+						need = row.remainingShortage;
+					return `<div class="up-material">${icon(row.itemHrid, label)}<span>${escapeHtml2(label)}
+    <small>${t4("需求", "Need")} ${wholeNumber(row.required)} · ${t4("可用", "Available")} ${wholeNumber(row.availableInventory)}</small></span>
+    <span class="up-balance">${need > 0 ? `${row.purchasable ? t4("待買", "Buy") : t4("缺少", "Missing")} ${wholeNumber(need)}` : t4("已備齊", "Ready")}</span></div>`;
+				})
+				.join(""),
+			summary =
+				`<small role="alert">${result.warnings.length ? t4("部分配方不可用或存在迴圈，請檢查材料來源。", "Check unavailable or cyclic recipes.") : ""}</small>` +
+				(text ? `<details ${materials.querySelector("details")?.open ? "open" : ""}><summary>${t4("全部用料", "All materials")} · ${rows2.length}</summary>${text}</details>` : "");
+		materials.upMarkup !== summary && ((materials.innerHTML = summary), (materials.upMarkup = summary));
+	}
+	function renderUnifiedTrain(host) {
+		if (!host) return;
+		let { steps, warnings } = planning.calculate(),
+			active3 = runtime.api.getUnifiedTrainState?.(),
+			current = active3?.steps?.[active3.index],
+			disabled = runtime.settings.settingsMap.semiAutoTrain?.isTrue === !1,
+			buttons = "";
+		disabled
+			? (buttons = actionButton("enable", t4("啟用火車", "Enable train")))
+			: current
+				? (buttons = actionButton("resume", t4("返回當前站", "Current stop")) + actionButton("stop", t4("停止火車", "Stop train")))
+				: (buttons = actionButton("start", t4("啟動火車", "Start train"), void 0, !steps.length || !!warnings.length));
+		let stations = steps
+				.map((step, i) => {
+					let queued = step.kind === "exchange" ? 0 : Math.min(step.actionCount, runtime.api.getUnifiedQueuedCount?.(step.id) ?? 0),
+						label = itemName(step.itemHrid),
+						hint = step.kind === "exchange" ? t4("商店", "Shop") : queued ? t4(`已入隊 ${queued}`, `${queued} queued`) : t4("製作", "Craft");
+					return `<div class="up-stop" data-current="${current?.outputHrid === step.itemHrid}"><b>${i + 1}</b>${icon(step.itemHrid, label)}
+   <span>${escapeHtml2(label)} <strong>×${wholeNumber(step.actionCount)}</strong><small>${hint}</small></span></div>`;
+				})
+				.join(""),
+			markup = `<style>${planningStyles}</style><div class="up-panel">
+  <div class="up-line up-heading"><strong>${t4("火車製作", "Train")} · ${steps.length}</strong><div class="up-buttons">${buttons}</div></div>
+  <div class="up-route">${stations || `<small>${t4("當前沒有待制作步驟", "No pending production steps")}</small>`}</div>
+ </div>`;
+		host.upMarkup !== markup &&
+			((host.upMarkup = markup),
+			(host.innerHTML = markup),
+			(host.onclick = async (event) => {
+				switch (event.target.closest("button")?.dataset.action) {
+					case "enable":
+						(await runtime.settings.set("semiAutoTrain", !0), renderUnifiedTrain(host));
+						break;
+					case "start":
+						runtime.api.startUnifiedTrain?.(planning.calculate().steps);
+						break;
+					case "resume":
+						runtime.api.returnToUnifiedTrain?.();
+						break;
+					case "stop":
+						runtime.api.stopUnifiedTrain?.();
+						break;
+				}
+			}));
 	}
 	function createPlanningUi({ scope }) {
-		let active3 = !1,
-			tab = null,
-			host = null,
-			panel = null,
-			shell2 = null,
-			navigationBranch = null,
-			lastActiveNativeTab = null,
-			hiddenNodes = /* @__PURE__ */ new Map(),
-			restoreNative = () => {
-				for (let [node, state] of hiddenNodes) ((node.hidden = state.hidden), state.styleDisplay === null ? node.style.removeProperty("display") : (node.style.display = state.styleDisplay));
-				hiddenNodes.clear();
-			},
-			clearTabOverride = () => {
-				if (navigationBranch) {
-					delete navigationBranch.dataset.mwitoolsPlanningActive;
-					for (let property of ["--mwi-planning-idle-background", "--mwi-planning-idle-border", "--mwi-planning-idle-color", "--mwi-planning-idle-shadow"]) navigationBranch.style.removeProperty(property);
-				}
-			},
-			captureIdleStyle = () => {
-				if (!navigationBranch || typeof getComputedStyle != "function") return;
-				let idle = navigationBranch.querySelector(`button:not(#${TAB_ID2}):not([aria-selected="true"]):not(.Mui-selected)`);
-				if (!idle) return;
-				let style = getComputedStyle(idle),
-					background = style.background || style.backgroundColor;
-				(background && background !== "transparent" && navigationBranch.style.setProperty("--mwi-planning-idle-background", background),
-					style.borderColor && navigationBranch.style.setProperty("--mwi-planning-idle-border", style.borderColor),
-					style.color && navigationBranch.style.setProperty("--mwi-planning-idle-color", style.color),
-					style.boxShadow && style.boxShadow !== "none" && navigationBranch.style.setProperty("--mwi-planning-idle-shadow", style.boxShadow));
-			},
-			ensurePanel = () => (panel || !host?.isConnected ? !1 : ((panel = new PlanningPanel(host)), !0)),
-			syncViewport = () => {
-				if (!host) return;
-				if (!isCompactViewport2() || !active3) {
-					(host.style.removeProperty("height"), host.style.removeProperty("max-height"));
-					return;
-				}
-				let available2 = `calc(100dvh - ${Math.max(0, Math.round(host.getBoundingClientRect().top))}px - env(safe-area-inset-bottom,0px))`;
-				((host.style.height = available2), (host.style.maxHeight = available2));
-			},
-			setActive = (next) => {
-				let nextActive = !!next,
-					activating = nextActive && !active3;
-				if (
-					(nextActive && !active3 && captureIdleStyle(),
-					(active3 = nextActive),
-					tab &&
-						((tab.dataset.active = String(active3)),
-						tab.setAttribute("aria-selected", String(active3)),
-						tab.classList.toggle("Mui-selected", active3),
-						tab.hasAttribute("data-selected") && (tab.dataset.selected = String(active3)),
-						tab.hasAttribute("data-state") && (tab.dataset.state = active3 ? "active" : "inactive"),
-						active3 || tab.blur()),
-					navigationBranch && active3)
-				) {
-					let selected = navigationBranch.querySelector(`button[aria-selected="true"]:not(#${TAB_ID2}):not(#${ASSET_TAB_ID}),button.Mui-selected:not(#${TAB_ID2}):not(#${ASSET_TAB_ID})`);
-					selected && (lastActiveNativeTab = selected);
-				}
-				if ((host && (host.hidden = !active3), !active3)) {
-					(restoreNative(), clearTabOverride(), syncViewport());
-					return;
-				}
-				navigationBranch.dataset.mwitoolsPlanningActive = "true";
-				let panelCreated = ensurePanel();
-				for (let node of [...(shell2?.children ?? [])])
-					node === navigationBranch ||
-						node === host ||
-						node.tagName === "STYLE" ||
-						(hiddenNodes.has(node) ||
-							hiddenNodes.set(node, {
-								hidden: node.hidden,
-								styleDisplay: node.style.display || null,
-							}),
-						(node.hidden = !0),
-						(node.style.display = "none"));
-				(syncViewport(), !panelCreated && (activating || panel?.updatePending) && panel?.update());
-			},
-			teardown = () => {
-				(setActive(!1), panel?.destroy(), (panel = null), tab?.remove(), host?.remove(), (tab = null), (host = null), (shell2 = null), (navigationBranch = null), (lastActiveNativeTab = null));
-			},
-			mount = (anchor, found) => {
-				(({ shell: shell2, navigationBranch } = found),
-					(tab = makeCharacterTab(anchor, TAB_ID2, PANEL_ID2, t4("規劃", "Planning"))),
-					tab.addEventListener("click", (event) => {
-						(event.preventDefault(), event.stopPropagation(), setActive(!active3));
-					}),
-					anchor.insertAdjacentElement("afterend", tab),
-					(host = document.createElement("section")),
-					(host.id = PANEL_ID2),
-					(host.hidden = !0),
-					shell2.appendChild(host));
-			},
+		let tab = null,
 			ensureMounted = () => {
 				let loadout = findCharacterManagementLoadoutTab(),
-					assetTab = document.getElementById(ASSET_TAB_ID),
-					anchor = assetTab?.parentElement === loadout?.parentElement ? assetTab : loadout,
-					found = anchor && findPanelShell(anchor);
-				if (!anchor || !found) {
-					(tab || host) && teardown();
+					asset = document.getElementById(ASSET_TAB_ID),
+					anchor = asset?.parentElement === loadout?.parentElement ? asset : loadout;
+				if (!anchor || !findPanelShell(anchor)) {
+					(tab?.remove(), (tab = null));
 					return;
 				}
-				let correctlyMounted = tab?.previousElementSibling === anchor && tab?.parentElement === anchor.parentElement && host?.parentElement === found.shell;
-				if (tab?.isConnected && host?.isConnected && correctlyMounted) {
-					let otherSelected = navigationBranch?.querySelector(`button[aria-selected="true"]:not(#${TAB_ID2}):not(#${ASSET_TAB_ID}),button.Mui-selected:not(#${TAB_ID2}):not(#${ASSET_TAB_ID})`);
-					(otherSelected && otherSelected !== lastActiveNativeTab) || tab.getAttribute("aria-selected") !== "true" ? active3 && setActive(!1) : active3 && syncViewport();
-					return;
-				}
-				(teardown(), mount(anchor, found));
+				(tab?.isConnected && tab.previousElementSibling === anchor) ||
+					(tab?.remove(),
+					(tab = makeCharacterTab(anchor, TAB_ID2, PANEL_ID2, t4("規劃", "Planning"))),
+					(tab.tabIndex = 0),
+					tab.removeAttribute("aria-selected"),
+					(tab.onclick = async (event) => {
+						if ((event.preventDefault(), event.stopPropagation(), !runtime.api.openUnifiedPanel && runtime.settings.get("procurementAssistant") === !1)) {
+							if (!window.confirm(t4("需要啟用購物車與採購才能檢視計劃，是否啟用？", "Enable Shopping cart & procurement to view your plans?"))) return;
+							await runtime.settings.set("procurementAssistant", !0);
+						}
+						runtime.api.openUnifiedPanel?.("plans", !0);
+					}),
+					anchor.insertAdjacentElement("afterend", tab));
 			};
-		(addStyles4(), ensureMounted(), watchCharacterTabs(scope, ensureMounted));
-		let closeFromOtherTab = (event) => {
-			active3 && !event.target.closest(`#${TAB_ID2}`) && !event.target.closest(`#${PANEL_ID2}`) && navigationBranch?.contains(event.target) && setActive(!1);
-		};
-		(scope.event(document, "pointerdown", closeFromOtherTab, !0),
-			scope.event(document, "click", closeFromOtherTab, !0),
-			scope.event(window, "resize", syncViewport),
-			scope.event(document, "keydown", (event) => {
-				active3 && isCompactViewport2() && event.key === "Escape" && setActive(!1);
-			}));
-		for (let messageType of ["community_buffs_updated", "consumable_buffs_updated", "action_type_consumable_slots_updated", "equipment_buffs_updated", "personal_buffs_updated", "guild_buffs_updated"])
-			scope.add(runtime.onMessage(messageType, () => panel?.scheduleUpdate()));
 		return (
-			scope.add(runtime.onMessage("house_rooms_updated", () => panel?.refreshHouses())),
-			scope.add(runtime.onMessage("init_character_data", () => panel?.refreshCatalog())),
+			ensureMounted(),
+			watchCharacterTabs(scope, ensureMounted),
 			{
-				update() {
-					panel?.scheduleUpdate();
-				},
 				destroy() {
-					(teardown(), document.getElementById(STYLE_ID4)?.remove());
-				},
-				getDiagnostics() {
-					return {
-						panelMounted: !!panel,
-						updateCount: panel?.updateCount ?? 0,
-					};
+					(tab?.remove(), (tab = null));
 				},
 			}
 		);
 	}
 	var TAB_ID2,
 		PANEL_ID2,
-		STYLE_ID4,
 		ASSET_TAB_ID,
 		procurement2,
 		planning,
-		spriteBaseCache,
-		POLICY_OPTIONS,
-		PlanningPanel,
 		init_planning2 = __esm({
 			"src/features/planning.js"() {
-				init_frame_scheduler();
+				init_game_assets();
+				init_planning_styles();
 				init_localization();
 				init_game_localization();
 				init_runtime();
 				init_character_tabs();
-				((TAB_ID2 = "mwitools-planning-tab"),
-					(PANEL_ID2 = "mwitools-planning-panel"),
-					(STYLE_ID4 = "mwitools-planning-style"),
-					(ASSET_TAB_ID = "mwitools-asset-history-tab"),
-					(procurement2 = runtime.api.procurement),
-					(planning = runtime.api.planning),
-					(spriteBaseCache = /* @__PURE__ */ new Map()));
-				POLICY_OPTIONS = Object.freeze([
-					["chain", "全鏈條製作", "Full chain"],
-					["single", "單步製作", "One step"],
-					["buy", "直接購買", "Buy"],
-				]);
-				PlanningPanel = class {
-					constructor(host) {
-						((this.host = host),
-							(this.cleanup = []),
-							(this.signatures = {}),
-							(this.route = "targets"),
-							(this.result = planning.getResult()),
-							(this.decisionResult = planning.getDecisionResult()),
-							(this.catalogDirty = !1),
-							(this.houseDirty = !1),
-							(this.updatePending = !1),
-							(this.updateCount = 0),
-							this.build(),
-							(this.catalogSignature = catalogSignature()),
-							(this.unsubscribe = [
-								procurement2.on("planning:change", () => this.scheduleUpdate()),
-								procurement2.on("cart:change", () => this.scheduleUpdate()),
-								procurement2.on("plan:change", () => this.scheduleUpdate()),
-								procurement2.on("inventory:change", () => this.scheduleUpdate()),
-							]),
-							(this.updateScheduler = createFrameScheduler(() => this.update())),
-							this.update());
-					}
-					build() {
-						this.host.replaceChildren();
-						let tabs = document.createElement("nav");
-						tabs.className = "planning-subtabs";
-						let targetTab = document.createElement("button");
-						((targetTab.type = "button"), (targetTab.dataset.route = "targets"), (targetTab.textContent = t4("目標", "Targets")));
-						let listTab = document.createElement("button");
-						((listTab.type = "button"),
-							(listTab.dataset.route = "list"),
-							(listTab.textContent = t4("清單", "List")),
-							targetTab.addEventListener("click", () => this.setRoute("targets")),
-							listTab.addEventListener("click", () => this.setRoute("list")),
-							tabs.append(targetTab, listTab),
-							(this.targetPage = document.createElement("div")),
-							(this.targetPage.className = "planning-page"),
-							(this.targetPage.dataset.page = "targets"));
-						let stageOneTitle = document.createElement("h2");
-						((stageOneTitle.className = "planning-stage-title"), (stageOneTitle.textContent = t4("第 1 步：選擇目標", "Step 1: Choose targets")));
-						let intro = document.createElement("p");
-						((intro.className = "planning-intro"),
-							(intro.textContent = t4(
-								"設定目標不會自動重算。房屋成本固定；計算第 2 步時，製作鏈才會讀取當前茶飲、裝備、社群 Buff、暴飲之囊、庫存和安全餘量。",
-								"Editing targets does not recalculate automatically. House costs stay fixed; calculating Step 2 reads current buffs, inventory, and safety margins.",
-							)));
-						let calculateBar = document.createElement("div");
-						((calculateBar.className = "planning-calculate-bar"),
-							(this.targetStatus = document.createElement("span")),
-							(this.targetCalculate = document.createElement("button")),
-							(this.targetCalculate.type = "button"),
-							(this.targetCalculate.className = "planning-primary"),
-							(this.targetCalculate.textContent = t4("計算第 2 步", "Calculate Step 2")),
-							this.targetCalculate.addEventListener("click", () => this.calculateDecisions()),
-							calculateBar.append(this.targetStatus, this.targetCalculate),
-							(this.editorHost = document.createElement("div")),
-							(this.goalsHost = document.createElement("div")),
-							(this.decisionStage = document.createElement("div")),
-							(this.decisionStage.className = "planning-stage"),
-							(this.stepsHost = document.createElement("div")));
-						let stageTwoBar = document.createElement("div");
-						((stageTwoBar.className = "planning-calculate-bar"),
-							(this.decisionStatus = document.createElement("span")),
-							(this.materialCalculate = document.createElement("button")),
-							(this.materialCalculate.type = "button"),
-							(this.materialCalculate.className = "planning-primary"),
-							(this.materialCalculate.textContent = t4("計算第 3 步", "Calculate Step 3")),
-							this.materialCalculate.addEventListener("click", () => this.calculateMaterials()),
-							stageTwoBar.append(this.decisionStatus, this.materialCalculate),
-							this.decisionStage.append(this.stepsHost, stageTwoBar),
-							this.targetPage.append(stageOneTitle, intro, this.editorHost, this.goalsHost, calculateBar, this.decisionStage),
-							(this.listPage = document.createElement("div")),
-							(this.listPage.className = "planning-page planning-results-column"),
-							(this.listPage.dataset.page = "list"));
-						let listBar = document.createElement("div");
-						listBar.className = "planning-calculate-bar";
-						let stageThreeTitle = document.createElement("strong");
-						((stageThreeTitle.textContent = t4("第 3 步：基礎材料清單", "Step 3: Base-material list")),
-							(this.listStatus = document.createElement("span")),
-							listBar.append(stageThreeTitle, this.listStatus),
-							(this.materialsHost = document.createElement("div")),
-							(this.warningHost = document.createElement("div")),
-							(this.footer = document.createElement("div")),
-							(this.footer.className = "planning-footer"),
-							this.listPage.append(listBar, this.materialsHost, this.warningHost, this.footer),
-							this.host.append(tabs, this.targetPage, this.listPage),
-							(this.editor = createPlanningEditor(this.editorHost, this.cleanup)),
-							this.setRoute(this.route),
-							this.renderDecision(!0),
-							this.renderResult(!0));
-					}
-					setRoute(route) {
-						this.route = route === "list" ? "list" : "targets";
-						for (let button of this.host.querySelectorAll(".planning-subtabs button")) button.dataset.active = String(button.dataset.route === this.route);
-						((this.targetPage.hidden = this.route !== "targets"), (this.listPage.hidden = this.route !== "list"));
-					}
-					blurCalculationControl() {
-						let activeElement = document.activeElement;
-						activeElement && this.host.contains(activeElement) && activeElement.blur?.();
-					}
-					scrollStageWithinPanel(stage) {
-						if (!stage || !this.host) return;
-						let panelRect = this.host.getBoundingClientRect?.(),
-							stageRect = stage.getBoundingClientRect?.();
-						if (!panelRect || !stageRect) return;
-						let target = Number(this.host.scrollTop || 0) + stageRect.top - panelRect.top - 8;
-						this.host.scrollTop = Math.max(0, target);
-					}
-					calculateDecisions() {
-						(this.blurCalculationControl(), (this.decisionResult = planning.calculateDecisions()), (this.signatures.decisions = null), this.renderDecision(!0), this.updateStatus(), this.scrollStageWithinPanel(this.decisionStage));
-					}
-					calculateMaterials() {
-						(this.blurCalculationControl(), (this.result = planning.calculateMaterials()), (this.signatures.materials = null), this.renderResult(!0), this.updateStatus(), this.setRoute("list"), (this.host.scrollTop = 0));
-					}
-					scheduleUpdate({ catalog = !1, house = !1 } = {}) {
-						if (((this.catalogDirty ||= catalog), (this.houseDirty ||= house), this.host.hidden)) {
-							this.updatePending = !0;
-							return;
-						}
-						this.updateScheduler?.schedule();
-					}
-					update() {
-						if (!this.host?.isConnected) return;
-						if (((this.updatePending = !1), (this.updateCount += 1), this.catalogDirty)) {
-							let nextCatalogSignature = catalogSignature();
-							if (((this.catalogDirty = !1), this.catalogSignature !== nextCatalogSignature)) {
-								let route = this.route,
-									result = this.result,
-									decisionResult2 = this.decisionResult;
-								(this.cleanup.forEach((dispose) => dispose()),
-									(this.cleanup = []),
-									(this.signatures = {}),
-									(this.route = route),
-									(this.result = result),
-									(this.decisionResult = decisionResult2),
-									this.build(),
-									(this.catalogSignature = nextCatalogSignature));
-							}
-						}
-						this.houseDirty && ((this.houseDirty = !1), this.editor?.refresh());
-						let goals = planning.getGoals(),
-							goalsSignature = JSON.stringify(goals);
-						this.signatures.goals !== goalsSignature ? (renderGoals(this.goalsHost, goals), (this.signatures.goals = goalsSignature)) : updateGoalCurrentValues(this.goalsHost, goals);
-						let currentDecision = planning.getDecisionResult();
-						(currentDecision !== this.decisionResult ? ((this.decisionResult = currentDecision), this.renderDecision(!0)) : currentDecision && this.renderDecision(), this.updateStatus());
-					}
-					updateStatus() {
-						let dirty = planning.isDirty(),
-							diagnostics = planning.getDiagnostics(),
-							listCopy = dirty ? t4("目標已更改，等待計算", "Targets changed; calculation pending") : diagnostics.lastCalculatedAt ? t4("當前清單已計算", "List is up to date") : t4("尚未計算", "Not calculated yet");
-						((this.listStatus.className = dirty ? "planning-dirty" : "planning-clean"), (this.listStatus.textContent = listCopy));
-						let decisionReady = !!this.decisionResult;
-						((this.targetStatus.className = decisionReady ? "planning-clean" : "planning-dirty"),
-							(this.targetStatus.textContent = decisionReady ? t4("第 2 步已生成", "Step 2 is ready") : t4("等待計算第 2 步", "Step 2 is pending")),
-							(this.decisionStatus.className = "planning-dirty"),
-							(this.decisionStatus.textContent = t4("調整策略不會自動計算材料", "Policy edits do not calculate materials automatically")));
-					}
-					renderDecision(force = !1) {
-						let result = this.decisionResult;
-						if (((this.decisionStage.hidden = !result), !result)) {
-							(this.stepsHost.replaceChildren(), (this.signatures.decisions = null));
-							return;
-						}
-						let signature = JSON.stringify(result.nodes);
-						(force || this.signatures.decisions !== signature) && (renderSteps(this.stepsHost, result), (this.signatures.decisions = signature));
-					}
-					renderResult(force = !1) {
-						let result = this.result;
-						if (!result) {
-							if (!force && this.signatures.empty) return;
-							this.materialsHost.replaceChildren();
-							let empty = document.createElement("div");
-							((empty.className = "planning-empty planning-section"),
-								(empty.textContent = t4("請在“目標”頁點選開始計算。", "Choose Start calculation on the Targets tab.")),
-								this.materialsHost.append(empty),
-								this.warningHost.replaceChildren(),
-								(this.footer.textContent = ""),
-								(this.signatures.empty = !0));
-							return;
-						}
-						this.signatures.empty = !1;
-						let materialsSignature = JSON.stringify(result.materials);
-						if (((force || this.signatures.materials !== materialsSignature) && (renderMaterials(this.materialsHost, result), (this.signatures.materials = materialsSignature)), this.warningHost.replaceChildren(), result.warnings.length)) {
-							let warning = document.createElement("div");
-							((warning.className = "planning-warning"),
-								(warning.textContent = t4(
-									`有 ${result.warnings.length} 條鏈路出現迴圈或超過深度限制，已作為基礎材料顯示。`,
-									`${result.warnings.length} paths contained a cycle or exceeded the depth limit and were shown as base materials.`,
-								)),
-								this.warningHost.append(warning));
-						}
-						this.footer.textContent = t4(`規劃 ${result.goals.length} 項 · 基礎材料 ${result.materials.length} 種`, `${result.goals.length} goals · ${result.materials.length} base materials`);
-					}
-					refreshCatalog() {
-						this.scheduleUpdate({ catalog: !0, house: !0 });
-					}
-					refreshHouses() {
-						this.scheduleUpdate({ house: !0 });
-					}
-					destroy() {
-						(this.updateScheduler?.cancel(), this.unsubscribe?.forEach((unsubscribe) => unsubscribe?.()), this.cleanup.forEach((dispose) => dispose()), (this.cleanup = []));
-					}
-				};
+				((TAB_ID2 = "mwitools-planning-tab"), (PANEL_ID2 = "mwitools-procurement-host"), (ASSET_TAB_ID = "mwitools-asset-history-tab"), (procurement2 = runtime.api.procurement), (planning = runtime.api.planning));
+				Object.assign(runtime.api, { renderUnifiedGoals, renderUnifiedTrain });
 				runtime.features.register({
 					id: "planningPage",
 					setting: "planningPage",
@@ -15193,8 +14681,8 @@ ${preview}`,
 	// src/features/public-api.js
 	function finiteOrNull3(value) {
 		if (value == null) return null;
-		let number3 = Number(value);
-		return Number.isFinite(number3) ? number3 : null;
+		let number2 = Number(value);
+		return Number.isFinite(number2) ? number2 : null;
 	}
 	function cloneForConsumer(value) {
 		if (value == null) return value ?? null;
@@ -15317,12 +14805,12 @@ ${preview}`,
 	}
 	function validExperienceRate(value) {
 		if (value == null || value === "") return null;
-		let number3 = Number(value);
-		return Number.isFinite(number3) && number3 >= 0 ? number3 : null;
+		let number2 = Number(value);
+		return Number.isFinite(number2) && number2 >= 0 ? number2 : null;
 	}
 	function formatExperienceRate(value) {
-		let number3 = validExperienceRate(value);
-		return number3 == null ? "—" : number3 >= 1e6 ? roundedCompact(number3, 1e6, "M") : roundedCompact(number3, 1e3, "K");
+		let number2 = validExperienceRate(value);
+		return number2 == null ? "—" : number2 >= 1e6 ? roundedCompact(number2, 1e6, "M") : roundedCompact(number2, 1e3, "K");
 	}
 	function compareRateRows(left, right, mode) {
 		let leftRate = validExperienceRate(left?.xpPerHour),
@@ -15334,14 +14822,14 @@ ${preview}`,
 		return mode === "official" ? leftRank - rightRank : leftValid !== rightValid ? (leftValid ? -1 : 1) : (leftValid && (mode === "ascending" ? leftRate - rightRate : rightRate - leftRate)) || leftRank - rightRank;
 	}
 	function ensureStyles(documentRef) {
-		if (documentRef.getElementById(STYLE_ID5)) return;
+		if (documentRef.getElementById(STYLE_ID4)) return;
 		let mount = documentRef.head || documentRef.documentElement;
 		if (!mount) {
 			documentRef.addEventListener("readystatechange", () => ensureStyles(documentRef), { once: !0 });
 			return;
 		}
 		let style = documentRef.createElement("style");
-		((style.id = STYLE_ID5),
+		((style.id = STYLE_ID4),
 			(style.textContent = `
     [${BADGE_CONTAINER_ATTRIBUTE}]{display:inline-flex;align-items:center;flex-wrap:nowrap;gap:1px;margin-inline-start:2px;vertical-align:middle;min-width:0;max-width:calc(100% - 2px);overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
     [${BADGE_CONTAINER_ATTRIBUTE}][data-mwi-leaderboard-placement="profile"]{display:flex;flex-wrap:wrap;flex-basis:100%;width:100%;max-width:100%;overflow:visible;margin-block-start:4px;margin-inline-start:0}
@@ -15365,16 +14853,16 @@ ${preview}`,
 	function createBadgeIcon(documentRef, category, customIconBaseUrl = "") {
 		let miscSymbol = MISC_CATEGORY_SYMBOLS[category];
 		if (customIconBaseUrl && !miscSymbol) {
-			let icon2 = documentRef.createElement("img");
-			return ((icon2.className = "mwi-lb-badge-icon"), (icon2.src = `${customIconBaseUrl}/${encodeURIComponent(category)}.png`), (icon2.alt = ""), icon2.setAttribute("aria-hidden", "true"), icon2);
+			let icon3 = documentRef.createElement("img");
+			return ((icon3.className = "mwi-lb-badge-icon"), (icon3.src = `${customIconBaseUrl}/${encodeURIComponent(category)}.png`), (icon3.alt = ""), icon3.setAttribute("aria-hidden", "true"), icon3);
 		}
 		let spriteKind = miscSymbol ? "misc" : "skills",
 			symbol = miscSymbol || category,
-			icon = documentRef.createElementNS("http://www.w3.org/2000/svg", "svg");
-		(icon.classList.add("mwi-lb-badge-icon"), icon.setAttribute("viewBox", "0 0 40 40"), icon.setAttribute("aria-hidden", "true"));
+			icon2 = documentRef.createElementNS("http://www.w3.org/2000/svg", "svg");
+		(icon2.classList.add("mwi-lb-badge-icon"), icon2.setAttribute("viewBox", "0 0 40 40"), icon2.setAttribute("aria-hidden", "true"));
 		let use = documentRef.createElementNS("http://www.w3.org/2000/svg", "use"),
 			href = getGameSpriteHref(spriteKind, symbol);
-		return (href && (use.setAttribute("href", href), icon.append(use)), icon);
+		return (href && (use.setAttribute("href", href), icon2.append(use)), icon2);
 	}
 	function createOverlay(options = {}) {
 		let documentRef = options.document ?? (typeof document < "u" ? document : null);
@@ -15460,11 +14948,7 @@ ${preview}`,
 					placement = profilePlacement ? "profile" : guildPlacement ? "guild" : friendPlacement ? "friend" : settingsNameColor ? "settings" : "inline",
 					signature = `${badgeSignature(visibleBadges)}|effects:${state.showEffects}`,
 					previousPlacement = container?.dataset.mwiLeaderboardPlacement || "";
-				if (
-					(container || ((container = documentRef.createElement("span")), container.setAttribute(BADGE_CONTAINER_ATTRIBUTE, "")),
-					container.dataset.mwiLeaderboardPlacement !== placement && (container.dataset.mwiLeaderboardPlacement = placement),
-					profilePlacement)
-				) {
+				if ((container || ((container = documentRef.createElement("span")), container.setAttribute(BADGE_CONTAINER_ATTRIBUTE, "")), container.dataset.mwiLeaderboardPlacement !== placement && (container.dataset.mwiLeaderboardPlacement = placement), profilePlacement)) {
 					let profileName = profileNameBlock ? nameElement.closest('[class*="CharacterName_characterName"]') || nameElement : host;
 					(container.parentElement !== badgeMount || container.previousElementSibling !== profileName) && profileName.insertAdjacentElement("afterend", container);
 				} else
@@ -15480,8 +14964,8 @@ ${preview}`,
 							let badge = documentRef.createElement("span"),
 								animated = state.showEffects && item.rank <= 5;
 							((badge.className = `mwi-lb-badge mwi-lb-badge--${item.tier}${animated ? " mwi-lb-badge--top-five" : ""}`), animated && badge.style.setProperty("--mwi-lb-effect-delay", `${-((nameIndex + badgeIndex) % 5)}s`));
-							let icon = createBadgeIcon(documentRef, item.category, iconBaseUrl);
-							badge.append(icon, documentRef.createTextNode(String(item.rank)));
+							let icon2 = createBadgeIcon(documentRef, item.category, iconBaseUrl);
+							badge.append(icon2, documentRef.createTextNode(String(item.rank)));
 							let label = categoryLabel(item.label, item.category),
 								typeLabel = item.leaderboardType === "ironcow" ? t5("鐵牛排行榜", "Iron Cow leaderboard") : t5("標準排行榜", "Standard leaderboard");
 							return ((badge.title = runtime.config.isZH ? `${label}·${typeLabel}第 ${item.rank} 名` : `${label} · ${typeLabel} rank ${item.rank}`), badge);
@@ -15585,8 +15069,7 @@ ${preview}`,
 					(state.showBadges && !nextBadges && removeBadges(), state.showRates && !nextRates && removeRateColumn(), (state.showBadges = nextBadges), (state.showRates = nextRates), (state.showEffects = nextEffects), scheduleRefresh());
 				},
 				destroy() {
-					state.destroyed ||
-						((state.destroyed = !0), observer.disconnect(), removeBadges(), removeRateColumn(), (activeInstances = Math.max(0, activeInstances - 1)), activeInstances === 0 && documentRef.getElementById(STYLE_ID5)?.remove());
+					state.destroyed || ((state.destroyed = !0), observer.disconnect(), removeBadges(), removeRateColumn(), (activeInstances = Math.max(0, activeInstances - 1)), activeInstances === 0 && documentRef.getElementById(STYLE_ID4)?.remove());
 				},
 			}
 		);
@@ -15877,7 +15360,7 @@ ${preview}`,
 		LEGACY_LEADERBOARD_CACHE_KEY,
 		LEADERBOARD_TYPES,
 		LEADERBOARD_REFRESH_INTERVAL,
-		STYLE_ID5,
+		STYLE_ID4,
 		BADGE_CONTAINER_ATTRIBUTE,
 		RATE_HEADER_ATTRIBUTE,
 		RATE_CELL_ATTRIBUTE,
@@ -15904,7 +15387,7 @@ ${preview}`,
 					(LEGACY_LEADERBOARD_CACHE_KEY = "MWITools_leaderboard_overlay_cache_v2"),
 					(LEADERBOARD_TYPES = ["standard", "ironcow"]),
 					(LEADERBOARD_REFRESH_INTERVAL = 900 * 1e3),
-					(STYLE_ID5 = "mwi-leaderboard-overlay-style"),
+					(STYLE_ID4 = "mwi-leaderboard-overlay-style"),
 					(BADGE_CONTAINER_ATTRIBUTE = "data-mwi-leaderboard-badges"),
 					(RATE_HEADER_ATTRIBUTE = "data-mwi-leaderboard-rate-header"),
 					(RATE_CELL_ATTRIBUTE = "data-mwi-leaderboard-rate-cell"),
@@ -15933,25 +15416,7 @@ ${preview}`,
 						["labyrinth_depth", { zh: "迷宮深度", en: "Labyrinth Depth" }],
 						["fame_points", { zh: "名望", en: "Fame" }],
 					]),
-					(RATE_CATEGORIES = /* @__PURE__ */ new Set([
-						"milking",
-						"foraging",
-						"woodcutting",
-						"cheesesmithing",
-						"crafting",
-						"tailoring",
-						"cooking",
-						"brewing",
-						"alchemy",
-						"enhancing",
-						"stamina",
-						"intelligence",
-						"attack",
-						"defense",
-						"melee",
-						"ranged",
-						"magic",
-					])),
+					(RATE_CATEGORIES = /* @__PURE__ */ new Set(["milking", "foraging", "woodcutting", "cheesesmithing", "crafting", "tailoring", "cooking", "brewing", "alchemy", "enhancing", "stamina", "intelligence", "attack", "defense", "melee", "ranged", "magic"])),
 					(MISC_CATEGORY_SYMBOLS = Object.freeze({
 						total_level: "leaderboard",
 						task_points: "tasks",
@@ -16072,9 +15537,9 @@ ${preview}`,
 		});
 	}
 	function ensureBuffStyles(scope) {
-		if (document.getElementById(STYLE_ID6)) return;
+		if (document.getElementById(STYLE_ID5)) return;
 		let style = document.createElement("style");
-		((style.id = STYLE_ID6),
+		((style.id = STYLE_ID5),
 			(style.textContent = `
 	.mwi-has-buffbar{height:auto!important;min-height:0;overflow:visible!important}
 	.mwi-buff-shell{width:100%;height:21px;box-sizing:border-box;margin-top:4px}
@@ -16356,15 +15821,11 @@ ${preview}`,
 			((chip.className = `mwi-chip ${effect.kind === "buff" ? "mwi-buff" : "mwi-debuff"}`), (chip.dataset.effectKey = effectKey(effect.kind, effect.abilityHrid)));
 			let iconWrap = document.createElement("span");
 			iconWrap.className = "mwi-icon-wrap";
-			let icon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-			(icon.setAttribute("role", "img"),
-				icon.setAttribute("aria-label", runtime.config.isZH ? "技能" : "Ability"),
-				icon.setAttribute("class", "Icon_icon__2LtL_ mwi-icon"),
-				icon.setAttribute("width", "100%"),
-				icon.setAttribute("height", "100%"));
+			let icon2 = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+			(icon2.setAttribute("role", "img"), icon2.setAttribute("aria-label", runtime.config.isZH ? "技能" : "Ability"), icon2.setAttribute("class", "Icon_icon__2LtL_ mwi-icon"), icon2.setAttribute("width", "100%"), icon2.setAttribute("height", "100%"));
 			let use = document.createElementNS("http://www.w3.org/2000/svg", "use"),
 				spriteRef = getGameSpriteHref("abilities", effect.abilityHrid);
-			spriteRef ? (use.setAttribute("href", spriteRef), use.setAttribute("xlink:href", spriteRef), icon.appendChild(use), iconWrap.appendChild(icon)) : (iconWrap.textContent = "?");
+			spriteRef ? (use.setAttribute("href", spriteRef), use.setAttribute("xlink:href", spriteRef), icon2.appendChild(use), iconWrap.appendChild(icon2)) : (iconWrap.textContent = "?");
 			let countdown = document.createElement("span");
 			return ((countdown.className = "mwi-countdown"), iconWrap.append(countdown), chip.append(iconWrap), chip);
 		}
@@ -16410,9 +15871,9 @@ ${preview}`,
 			return String(unitEl?.querySelector('[class*="CombatUnit_name"]')?.textContent ?? "").trim();
 		}
 		function formatCombatRate(value) {
-			let number3 = Number(value) || 0,
-				absolute = Math.abs(number3);
-			return absolute >= 1e6 ? `${(number3 / 1e6).toFixed(1)}M` : absolute >= 1e3 ? `${(number3 / 1e3).toFixed(1)}K` : number3.toFixed(1);
+			let number2 = Number(value) || 0,
+				absolute = Math.abs(number2);
+			return absolute >= 1e6 ? `${(number2 / 1e6).toFixed(1)}M` : absolute >= 1e3 ? `${(number2 / 1e3).toFixed(1)}K` : number2.toFixed(1);
 		}
 		function updateBarTitle(bar, state) {
 			if (state.side !== "players") {
@@ -16454,10 +15915,7 @@ ${preview}`,
 				return;
 			}
 			let buffSignature = `buffs:${entries.map((effect) => effectKey(effect.kind, effect.abilityHrid)).join("")}`;
-			(state.renderSignature !== buffSignature ? (rebuildEffectTrack(bar, entries), (state.renderSignature = buffSignature)) : updateMarqueeMetrics(bar, entries.length),
-				delete bar.dataset.displayMode,
-				updateBarTitle(bar, state),
-				updateCountdownLabels(bar, entries, now));
+			(state.renderSignature !== buffSignature ? (rebuildEffectTrack(bar, entries), (state.renderSignature = buffSignature)) : updateMarqueeMetrics(bar, entries.length), delete bar.dataset.displayMode, updateBarTitle(bar, state), updateCountdownLabels(bar, entries, now));
 		}
 		function updateUnitEffect(unitEl, kind, abilityHrid, durationSec, timing = {}) {
 			let state = getState2(unitEl),
@@ -16574,7 +16032,7 @@ ${preview}`,
 			removeAllBuffBars,
 		};
 	}
-	var STYLE_ID6,
+	var STYLE_ID5,
 		STATIC_EFFECT_CAPACITY,
 		MARQUEE_SPEED_PX_PER_SECOND,
 		abilityEffectIndexSource,
@@ -16588,12 +16046,8 @@ ${preview}`,
 			"src/features/battle-buffs.js"() {
 				init_runtime();
 				init_game_assets();
-				((STYLE_ID6 = "mwi-buff-style"), (STATIC_EFFECT_CAPACITY = 3), (MARQUEE_SPEED_PX_PER_SECOND = 24), (abilityEffectIndexSource = null), (abilityEffectIndex = null));
-				((BUFFS = dynamicCollection("buffs")),
-					(DEBUFFS = dynamicCollection("debuffs")),
-					(TEAM_BUFFS = dynamicCollection("teamBuffs")),
-					(SINGLE_TARGET_DEBUFFS = dynamicCollection("singleTargetDebuffs")),
-					(ALL_TARGET_DEBUFFS = dynamicCollection("allTargetDebuffs")));
+				((STYLE_ID5 = "mwi-buff-style"), (STATIC_EFFECT_CAPACITY = 3), (MARQUEE_SPEED_PX_PER_SECOND = 24), (abilityEffectIndexSource = null), (abilityEffectIndex = null));
+				((BUFFS = dynamicCollection("buffs")), (DEBUFFS = dynamicCollection("debuffs")), (TEAM_BUFFS = dynamicCollection("teamBuffs")), (SINGLE_TARGET_DEBUFFS = dynamicCollection("singleTargetDebuffs")), (ALL_TARGET_DEBUFFS = dynamicCollection("allTargetDebuffs")));
 				runtime.features.register({
 					id: "battleBuffs",
 					setting: "battleBuffs",
@@ -16800,9 +16254,7 @@ ${preview}`,
 		let display = {
 			snapshot,
 			categoryValues: calculateInventoryCategoryValues(),
-			itemValues: new Map(
-				(runtime.state.initData_characterItems ?? []).filter((item) => item.itemLocationHrid === "/item_locations/inventory").map((item) => [`${item.itemHrid}:${item.enhancementLevel ?? 0}`, getInventoryStackAssetValue(item)]),
-			),
+			itemValues: new Map((runtime.state.initData_characterItems ?? []).filter((item) => item.itemLocationHrid === "/item_locations/inventory").map((item) => [`${item.itemHrid}:${item.enhancementLevel ?? 0}`, getInventoryStackAssetValue(item)])),
 			version: ++inventoryDisplayVersion,
 		};
 		return (frozenInventoryDisplays.set(key, display), display);
@@ -17016,13 +16468,7 @@ ${preview}`,
 		if (!button) return;
 		let available2 = !!currentAssetShareStats();
 		((button.disabled = !available2),
-			(button.title = available2
-				? runtime.config.isZH
-					? "生成資產對比文案並放入聊天框"
-					: "Generate an asset comparison and paste it into chat"
-				: runtime.config.isZH
-					? "需要至少兩天可對比的資產記錄"
-					: "At least two comparable asset records are required"));
+			(button.title = available2 ? (runtime.config.isZH ? "生成資產對比文案並放入聊天框" : "Generate an asset comparison and paste it into chat") : runtime.config.isZH ? "需要至少兩天可對比的資產記錄" : "At least two comparable asset records are required"));
 	}
 	async function addInvSortButton(invElem) {
 		let showSort = runtime.settings.settingsMap.invSort.isTrue,
@@ -17402,8 +16848,8 @@ ${preview}`,
 			.replaceAll("'", "&#39;");
 	}
 	function positiveNumber3(value) {
-		let number3 = Number(value);
-		return Number.isFinite(number3) && number3 > 0 ? number3 : 0;
+		let number2 = Number(value);
+		return Number.isFinite(number2) && number2 > 0 ? number2 : 0;
 	}
 	function formatNumber2(value, digits = 2) {
 		return Number.isFinite(Number(value)) ? (runtime.api.numberFormatter?.(Number(value), digits) ?? String(value)) : "—";
@@ -17426,8 +16872,8 @@ ${preview}`,
 	function findVisibleItemSelector(documentRef = document) {
 		return [...documentRef.querySelectorAll(ITEM_SELECTOR)].filter(isVisible).at(-1);
 	}
-	function itemHridFromIcon(icon) {
-		return resolveEntityFromElement("item", icon);
+	function itemHridFromIcon(icon2) {
+		return resolveEntityFromElement("item", icon2);
 	}
 	function guildCreditHrids() {
 		let result = /* @__PURE__ */ new Set();
@@ -17622,9 +17068,7 @@ ${preview}`,
 	}
 	function itemIconMarkup(itemHrid, name) {
 		let href = getGameSpriteHref("items", itemHrid);
-		return href
-			? `<svg class="item-icon" viewBox="0 0 32 32" role="img" aria-label="${escapeHtml3(name)}"><use href="${escapeHtml3(href)}" xlink:href="${escapeHtml3(href)}"></use></svg>`
-			: `<span class="icon-fallback" aria-label="${escapeHtml3(name)}">?</span>`;
+		return href ? `<svg class="item-icon" viewBox="0 0 32 32" role="img" aria-label="${escapeHtml3(name)}"><use href="${escapeHtml3(href)}" xlink:href="${escapeHtml3(href)}"></use></svg>` : `<span class="icon-fallback" aria-label="${escapeHtml3(name)}">?</span>`;
 	}
 	function creditColor(creditItemHrid) {
 		let key = String(creditItemHrid ?? "")
@@ -17697,14 +17141,14 @@ ${preview}`,
 		let advisor = document.createElement("aside");
 		return ((advisor.className = "advisor"), advisor.setAttribute("role", "complementary"), advisor.setAttribute("aria-live", "polite"), shadow2.append(style, advisor), host);
 	}
-	function rankRowMarkup(option, index, { current = !1, separate = !1 } = {}) {
-		let name = itemName2(option.itemHrid),
-			pricePrefix = option.estimated ? "≈" : "";
+	function rankRowMarkup(option2, index, { current = !1, separate = !1 } = {}) {
+		let name = itemName2(option2.itemHrid),
+			pricePrefix = option2.estimated ? "≈" : "";
 		return `<div class="rank-row${index === 0 ? " best" : ""}${separate ? " current-row" : ""}">
     <span class="rank">${separate ? "—" : index + 1}</span>
-    ${itemIconMarkup(option.itemHrid, name)}
-    <span class="copy"><span class="name-line"><span class="name" title="${escapeHtml3(name)}">${escapeHtml3(name)}</span>${current ? `<span class="tag">${escapeHtml3(t6("當前", "Current"))}</span>` : ""}</span><span class="ratio">${escapeHtml3(formatExact(option.itemCount))} ${escapeHtml3(t6("個物品", "items"))} → ${escapeHtml3(formatExact(option.creditCount))} ${escapeHtml3(t6("點信用", "credits"))}</span></span>
-    <span class="price" title="${escapeHtml3(formatExact(option.costPerCredit))}">${pricePrefix}${escapeHtml3(formatNumber2(option.costPerCredit))}<small>${escapeHtml3(t6("每信用點", "per credit"))}</small></span>
+    ${itemIconMarkup(option2.itemHrid, name)}
+    <span class="copy"><span class="name-line"><span class="name" title="${escapeHtml3(name)}">${escapeHtml3(name)}</span>${current ? `<span class="tag">${escapeHtml3(t6("當前", "Current"))}</span>` : ""}</span><span class="ratio">${escapeHtml3(formatExact(option2.itemCount))} ${escapeHtml3(t6("個物品", "items"))} → ${escapeHtml3(formatExact(option2.creditCount))} ${escapeHtml3(t6("點信用", "credits"))}</span></span>
+    <span class="price" title="${escapeHtml3(formatExact(option2.costPerCredit))}">${pricePrefix}${escapeHtml3(formatNumber2(option2.costPerCredit))}<small>${escapeHtml3(t6("每信用點", "per credit"))}</small></span>
   </div>`;
 	}
 	function replacementSummaryMarkup(result, best) {
@@ -17731,9 +17175,9 @@ ${preview}`,
 			creditName = itemName2(context.creditItemHrid),
 			selectedInTop = top.some(({ itemHrid }) => itemHrid === context.selectedItemHrid),
 			ranking = top
-				.map((option, index) =>
-					rankRowMarkup(option, index, {
-						current: option.itemHrid === context.selectedItemHrid,
+				.map((option2, index) =>
+					rankRowMarkup(option2, index, {
+						current: option2.itemHrid === context.selectedItemHrid,
 					}),
 				)
 				.join(""),
@@ -17758,9 +17202,7 @@ ${preview}`,
 		return !(blocker?.width > 0) || !(blocker?.height > 0) ? !1 : !(left + width <= blocker.left || left >= blocker.right || top + height <= blocker.top || top >= blocker.bottom);
 	}
 	function restoreGuildExchangeAnchor(state = advisorPositionState) {
-		!state?.anchor ||
-			state.originalTranslate === void 0 ||
-			(state.originalTranslate ? state.anchor.style.setProperty("translate", state.originalTranslate, state.originalTranslatePriority) : state.anchor.style.removeProperty("translate"), (state.shiftY = 0));
+		!state?.anchor || state.originalTranslate === void 0 || (state.originalTranslate ? state.anchor.style.setProperty("translate", state.originalTranslate, state.originalTranslatePriority) : state.anchor.style.removeProperty("translate"), (state.shiftY = 0));
 	}
 	function shiftGuildExchangeAnchor(state, shiftY) {
 		let amount = Math.round(shiftY);
@@ -17900,22 +17342,18 @@ ${preview}`,
 		let procurement4 = runtime.api.procurement,
 			count = runtime.api.getGuildCreditRecommendationCount?.() ?? 3,
 			owned = ranked
-				.map((option) => ({
-					...option,
-					owned: procurement4?.getInventoryCount?.(option.itemHrid, 0) ?? 0,
+				.map((option2) => ({
+					...option2,
+					owned: procurement4?.getInventoryCount?.(option2.itemHrid, 0) ?? 0,
 				}))
-				.filter((option) => option.owned >= option.itemCount)
+				.filter((option2) => option2.owned >= option2.itemCount)
 				.slice(0, count);
 		if (owned.length) {
 			let section = document.createElement("section"),
 				ownedMarkup =
 					`<div class="current-heading">${escapeHtml3(t6("倉庫可兌換前 N 名", "Top owned exchange materials"))}</div>` +
 					owned
-						.map(
-							(option, index) =>
-								rankRowMarkup(option, index) +
-								`<div class="ratio">${escapeHtml3(t6("持有", "Owned"))} ${formatExact(option.owned)} · ${escapeHtml3(t6("可兌換批次", "Available batches"))} ${formatExact(Math.floor(option.owned / option.itemCount))}</div>`,
-						)
+						.map((option2, index) => rankRowMarkup(option2, index) + `<div class="ratio">${escapeHtml3(t6("持有", "Owned"))} ${formatExact(option2.owned)} · ${escapeHtml3(t6("可兌換批次", "Available batches"))} ${formatExact(Math.floor(option2.owned / option2.itemCount))}</div>`)
 						.join("");
 			((section.innerHTML = ownedMarkup), advisor.append(section));
 		}
@@ -17924,10 +17362,7 @@ ${preview}`,
 				shortage = () =>
 					Math.max(
 						0,
-						selectedConversion.itemCount * context.batchCount +
-							procurement4.getLockedDetails(selectedConversion.itemHrid, 0).total -
-							procurement4.getInventoryCount(selectedConversion.itemHrid, 0) -
-							procurement4.getCartAllocationSummary(selectedConversion.itemHrid, 0).total,
+						selectedConversion.itemCount * context.batchCount + procurement4.getLockedDetails(selectedConversion.itemHrid, 0).total - procurement4.getInventoryCount(selectedConversion.itemHrid, 0) - procurement4.getCartAllocationSummary(selectedConversion.itemHrid, 0).total,
 					);
 			((button.textContent = shortage() ? t6("加入購物車", "Add to cart") : t6("庫存或購物車已足夠", "Covered by inventory or cart")),
 				(button.disabled = shortage() <= 0),
@@ -18093,10 +17528,10 @@ ${preview}`,
 						.charAt(0) || "?",
 				)}</span>`;
 	}
-	function addStyles5() {
-		if (document.getElementById(STYLE_ID7)) return;
+	function addStyles4() {
+		if (document.getElementById(STYLE_ID6)) return;
 		let style = document.createElement("style");
-		((style.id = STYLE_ID7),
+		((style.id = STYLE_ID6),
 			(style.textContent = `#${PANEL_ID3}{position:fixed;z-index:2147483000;width:min(760px,calc(100vw - 24px));max-height:min(78vh,760px);box-sizing:border-box;overflow:auto;pointer-events:none;color:var(--color-text-primary,#f2f2f2);border:1px solid rgba(255,255,255,.16);border-radius:10px;background:linear-gradient(145deg,rgba(35,39,47,.985),rgba(19,22,28,.985));box-shadow:0 18px 48px rgba(0,0,0,.48),0 2px 8px rgba(0,0,0,.3);font-family:inherit;font-size:calc(12px * var(--mwi-ui-font-scale,1) * var(--mwi-hover-font-scale,1));line-height:1.35;scrollbar-width:thin}#${PANEL_ID3} *{box-sizing:border-box}.mwi-profit-header{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid rgba(255,255,255,.1)}.mwi-profit-header-icon{display:grid;width:38px;height:38px;flex:0 0 38px;place-items:center;border-radius:8px;background:rgba(255,255,255,.065)}.mwi-profit-header-main{min-width:0}.mwi-profit-title{color:#fff;font-size:calc(14px * var(--mwi-hover-font-scale,1));font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mwi-profit-subtitle{margin-top:2px;color:var(--color-text-secondary,#aeb4bf);font-size:calc(11px * var(--mwi-hover-font-scale,1))}.mwi-profit-status{margin-left:auto;padding:3px 8px;border:1px solid currentColor;border-radius:999px;font-size:max(calc(.6875rem * var(--mwi-hover-font-scale,1)),calc(10px * var(--mwi-hover-font-scale,1)));font-weight:650;white-space:nowrap}.mwi-profit-status.complete{color:#7bd69a;background:rgba(66,185,108,.1)}.mwi-profit-status.partial{color:#e7bd68;background:rgba(221,164,51,.1)}.mwi-profit-status.incomplete{color:#ef8c86;background:rgba(218,73,65,.1)}.mwi-profit-status.waiting{color:#9fb8df;background:rgba(74,119,187,.1)}.mwi-profit-body{display:grid;grid-template-columns:minmax(0,1fr) 138px minmax(0,1fr);gap:10px;padding:12px;align-items:stretch}.mwi-profit-card{min-width:0;padding:10px;border:1px solid rgba(255,255,255,.095);border-radius:8px;background:rgba(255,255,255,.035)}.mwi-profit-card.cost{border-top:2px solid rgba(239,124,111,.72)}.mwi-profit-card.income{border-top:2px solid rgba(83,201,132,.72)}.mwi-profit-card-title{display:flex;align-items:center;justify-content:space-between;margin-bottom:7px;color:#fff;font-size:calc(11px * var(--mwi-hover-font-scale,1));font-weight:700;letter-spacing:.04em}.mwi-profit-card-total{color:var(--color-text-secondary,#aeb4bf);font-size:calc(10px * var(--mwi-hover-font-scale,1));font-weight:600}.mwi-profit-item{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:7px;align-items:center;padding:7px 0;border-top:1px solid rgba(255,255,255,.065)}.mwi-profit-item:first-of-type{border-top:0}.mwi-profit-item-name{min-width:0;color:#edf0f4;font-size:calc(11px * var(--mwi-hover-font-scale,1));font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mwi-profit-item-meta{margin-top:2px;color:var(--color-text-secondary,#9ba2ad);font-size:calc(9.5px * var(--mwi-hover-font-scale,1))}.mwi-profit-item-value{min-width:64px;text-align:right}.mwi-profit-item-value strong{display:block;color:#fff;font-size:calc(11px * var(--mwi-hover-font-scale,1))}.mwi-profit-item-value span{display:block;margin-top:2px;color:var(--color-text-secondary,#9ba2ad);font-size:calc(9.5px * var(--mwi-hover-font-scale,1))}.mwi-profit-kind{display:inline-block;margin-right:4px;padding:0 4px;border-radius:3px;background:rgba(255,255,255,.075);color:#bdc5d1;font-size:calc(8.5px * var(--mwi-hover-font-scale,1))}.mwi-profit-player{display:flex;min-width:0;flex-direction:column;align-items:center;justify-content:center;gap:7px;padding:9px 7px;border:1px solid rgba(255,255,255,.095);border-radius:8px;background:rgba(255,255,255,.025);text-align:center}.mwi-profit-player-title{color:#fff;font-size:calc(11px * var(--mwi-hover-font-scale,1));font-weight:700}.mwi-profit-teas{display:flex;min-height:28px;align-items:center;justify-content:center;gap:4px}.mwi-profit-tea{display:grid;width:27px;height:27px;place-items:center;border-radius:6px;background:rgba(255,255,255,.07)}.mwi-profit-no-tea{color:var(--color-text-secondary,#9ba2ad);font-size:calc(9.5px * var(--mwi-hover-font-scale,1))}.mwi-profit-effects{display:flex;flex-wrap:wrap;justify-content:center;gap:3px}.mwi-profit-effect{padding:2px 5px;border-radius:999px;color:#d5dbe4;background:rgba(255,255,255,.07);font-size:calc(9px * var(--mwi-hover-font-scale,1))}.mwi-profit-flow{color:var(--color-primary,#70a8ff);font-size:calc(24px * var(--mwi-hover-font-scale,1));line-height:1}.mwi-profit-stat-list{width:100%}.mwi-profit-stat{display:flex;justify-content:space-between;gap:6px;padding:3px 0;border-top:1px solid rgba(255,255,255,.055);color:var(--color-text-secondary,#a4abb6);font-size:calc(9.5px * var(--mwi-hover-font-scale,1))}.mwi-profit-stat strong{color:#edf0f4;font-weight:650}.mwi-profit-valuations{display:flex;flex-direction:column;gap:4px;padding:0 12px 10px}.mwi-profit-valuation-row{display:grid;grid-template-columns:126px repeat(6,minmax(0,1fr));min-width:0;overflow:hidden;border:1px solid rgba(255,255,255,.1);border-left:3px solid var(--mwi-valuation-color);border-radius:7px;background:rgba(255,255,255,.03)}.mwi-profit-valuation-row[data-mode=fair]{--mwi-valuation-color:#74a9ef}.mwi-profit-valuation-row[data-mode=conservative]{--mwi-valuation-color:#e1b65d}.mwi-profit-valuation-row[data-mode=aggressive]{--mwi-valuation-color:#68c98e}.mwi-profit-valuation-row.mwi-loot-valuation-row{grid-template-columns:126px repeat(3,minmax(0,1fr))}.mwi-profit-valuation-row.mwi-loot-valuation-row.has-entry-key{grid-template-columns:126px repeat(4,minmax(0,1fr))}.mwi-profit-valuation-row.incomplete{opacity:.72}.mwi-profit-valuation-name{display:flex;min-width:0;flex-direction:column;justify-content:center;gap:1px;padding:5px 8px;border-right:1px solid rgba(255,255,255,.08)}.mwi-profit-valuation-title{color:#fff;font-size:calc(10.5px * var(--mwi-hover-font-scale,1));font-weight:750;line-height:1.2}.mwi-profit-valuation-state{color:var(--mwi-valuation-color);font-size:calc(.6875rem * var(--mwi-hover-font-scale,1));line-height:1.15}.mwi-profit-valuation-metric{min-width:0;padding:5px 4px;border-left:1px solid rgba(255,255,255,.055);text-align:center}.mwi-profit-valuation-name+.mwi-profit-valuation-metric{border-left:0}.mwi-profit-valuation-label{min-height:2.2em;color:var(--color-text-secondary,#9da5b0);font-size:calc(.6875rem * var(--mwi-hover-font-scale,1));line-height:1.1}.mwi-profit-valuation-value{margin-top:2px;color:#fff;font-size:calc(10.5px * var(--mwi-hover-font-scale,1));font-weight:700;overflow-wrap:anywhere}.mwi-profit-valuation-metric.profit{background:rgba(55,160,97,.075)}.mwi-profit-valuation-metric.profit .mwi-profit-valuation-value{color:#82dfa4}.mwi-profit-warning{margin:0 12px 12px;padding:8px 10px;border:1px solid rgba(224,177,75,.25);border-radius:7px;background:rgba(195,139,30,.09);color:#e3c276;font-size:calc(10px * var(--mwi-hover-font-scale,1))}.mwi-profit-hint{margin:0 12px 12px;color:var(--color-text-secondary,#8b93a0);font-size:calc(9.5px * var(--mwi-hover-font-scale,1));line-height:1.35}#${PANEL_ID3}.mwi-profit-pinned{pointer-events:auto}.mwi-profit-close{flex:0 0 auto;width:22px;height:22px;margin-left:auto;padding:0;border:1px solid rgba(255,255,255,.16);border-radius:5px;background:rgba(255,255,255,.06);color:#e7e9ef;font-size:calc(14px * var(--mwi-hover-font-scale,1));line-height:1;cursor:pointer}.mwi-profit-close:hover{background:rgba(255,255,255,.14)}.mwi-loot-controls{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin:10px 12px 0;padding:8px 10px;border:1px solid rgba(255,255,255,.08);border-radius:7px;background:rgba(0,0,0,.12)}.mwi-loot-controls.has-key{grid-template-columns:repeat(3,minmax(0,1fr))}.mwi-loot-control{display:grid;min-width:0;min-height:38px;grid-template-columns:minmax(0,1fr) 36px;grid-template-rows:auto 20px;align-items:center;gap:2px 7px;padding:0 7px;border-left:1px solid rgba(255,255,255,.07)}.mwi-loot-control:first-child{padding-left:0;border-left:0}.mwi-loot-control-label{min-width:0;grid-column:1 / 3;color:#edf0f4;font-size:calc(10.5px * var(--mwi-hover-font-scale,1));font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mwi-loot-control-state{min-width:0;color:var(--color-text-secondary,#aeb4bf);font-size:calc(9.5px * var(--mwi-hover-font-scale,1));overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mwi-loot-switch{position:relative;width:36px;height:20px;flex:0 0 36px}.mwi-loot-switch input{position:absolute;opacity:0;pointer-events:none}.mwi-loot-switch span{position:absolute;inset:0;border-radius:999px;cursor:pointer;background:#555;transition:.16s}.mwi-loot-switch span::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.16s}.mwi-loot-switch input:checked+span{background:var(--color-primary,#70a8ff)}.mwi-loot-switch input:checked+span::after{transform:translateX(16px)}.mwi-loot-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:6px;margin-top:8px}.mwi-loot-cell{position:relative;display:flex;min-width:0;align-items:center;gap:6px;padding:5px 7px;border:1px solid rgba(255,255,255,.08);border-radius:6px;background:rgba(255,255,255,.03)}.mwi-loot-cell.unpriced{opacity:.6}.mwi-loot-cell.best-redemption{border-color:rgba(255,193,74,.86);background:linear-gradient(135deg,rgba(255,185,55,.16),rgba(255,255,255,.035));box-shadow:0 0 0 1px rgba(255,184,55,.12),0 0 14px rgba(255,171,42,.12)}.mwi-loot-best-badge{position:absolute;top:-6px;right:-4px;z-index:1;padding:1px 5px;border:1px solid rgba(255,211,112,.72);border-radius:999px;background:#7b5410;color:#fff3cf;font-size:calc(8px * var(--mwi-hover-font-scale,1));font-weight:750;line-height:1.35;white-space:nowrap}.mwi-loot-cell-icon{position:relative;flex:0 0 26px;width:26px;height:26px}.mwi-loot-cell-icon .mwi-profit-icon,.mwi-loot-cell-icon .mwi-profit-icon-fallback{width:26px;height:26px}.mwi-loot-cell-chance{position:absolute;right:-3px;bottom:-3px;padding:0 3px;border-radius:6px;background:rgba(15,18,28,.92);color:#cbd3f4;font-size:calc(8px * var(--mwi-hover-font-scale,1));line-height:1.3;box-shadow:0 0 0 1px rgba(255,255,255,.1)}.mwi-loot-cell-main{min-width:0}.mwi-loot-cell-name{overflow:hidden;color:#edf0f4;font-size:calc(10.5px * var(--mwi-hover-font-scale,1));font-weight:600;text-overflow:ellipsis;white-space:nowrap}.mwi-loot-cell-value{margin-top:1px;color:#82dfa4;font-size:calc(10px * var(--mwi-hover-font-scale,1));font-weight:650}.mwi-loot-cell.unpriced .mwi-loot-cell-value{color:var(--color-text-secondary,#9ba2ad)}.mwi-profit-state{margin:12px;padding:18px;border:1px solid rgba(255,255,255,.09);border-radius:8px;background:rgba(255,255,255,.03);color:var(--color-text-secondary,#acb3be);text-align:center}.mwi-profit-icon,.mwi-profit-icon-fallback{width:26px;height:26px}.mwi-profit-icon-fallback{display:grid;place-items:center;border-radius:5px;background:rgba(255,255,255,.09);color:#fff;font-weight:700}.mwi-profit-header-icon .mwi-profit-icon,.mwi-profit-header-icon .mwi-profit-icon-fallback{width:32px;height:32px}.mwi-profit-tea .mwi-profit-icon,.mwi-profit-tea .mwi-profit-icon-fallback{width:23px;height:23px}@media(max-width:760px){#${PANEL_ID3}{max-height:72vh}.mwi-profit-body{grid-template-columns:1fr}.mwi-profit-player{order:-1;flex-direction:row;flex-wrap:wrap}.mwi-profit-flow{transform:rotate(90deg)}.mwi-profit-stat-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 8px}.mwi-profit-valuation-row{grid-template-columns:repeat(2,minmax(0,1fr))}.mwi-profit-valuation-name{grid-column:1 / 3;border-right:0;border-bottom:1px solid rgba(255,255,255,.08)}.mwi-profit-valuation-metric{border-top:1px solid rgba(255,255,255,.055)}.mwi-profit-valuation-name+.mwi-profit-valuation-metric{border-left:0}}`),
 			(document.head ?? document.documentElement).appendChild(style));
 	}
@@ -18171,9 +17606,7 @@ ${preview}`,
 			detail = projection.detail,
 			directAction = !!options.directAction,
 			title = directAction ? actionName2(projection.actionHrid, detail) : productName,
-			subtitle = directAction
-				? `${t7("全部期望產物", "All expected outputs")} · ${t7("當前玩家即時配置", "Current player configuration")}`
-				: `${actionName2(projection.actionHrid, detail)} · ${t7("當前玩家即時配置", "Current player configuration")}`;
+			subtitle = directAction ? `${t7("全部期望產物", "All expected outputs")} · ${t7("當前玩家即時配置", "Current player configuration")}` : `${actionName2(projection.actionHrid, detail)} · ${t7("當前玩家即時配置", "Current player configuration")}`;
 		if (
 			((panel.dataset.status = status.className),
 			(panel.innerHTML = `
@@ -18187,10 +17620,7 @@ ${preview}`,
     </header>`),
 			projection.status === "waiting")
 		) {
-			panel.insertAdjacentHTML(
-				"beforeend",
-				`<div class="mwi-profit-state">${t7("正在等待當前角色的裝備、技能與茶飲資料，未使用任何預設配置。", "Waiting for this character's equipment, skills, and drink data. No defaults are being used.")}</div>`,
-			);
+			panel.insertAdjacentHTML("beforeend", `<div class="mwi-profit-state">${t7("正在等待當前角色的裝備、技能與茶飲資料，未使用任何預設配置。", "Waiting for this character's equipment, skills, and drink data. No defaults are being used.")}</div>`);
 			return;
 		}
 		let inputRows = (projection.inputs ?? []).map((item) => renderItemRow(item, "input")).join(""),
@@ -18254,12 +17684,9 @@ ${preview}`,
 		unpricedByproducts.length && warningParts.push(`${t7("以下副產物沒有市場價，已從利潤中排除：", "These byproducts have no market price and were excluded: ")}${unpricedByproducts.map(itemName3).join(runtime.config.isZH ? "、" : ", ")}`);
 		let derivedMissingPrices = [...new Set(VALUATION_ROWS.flatMap(({ mode }) => projection.valuations?.[mode]?.derivedMissingPrices ?? []))];
 		derivedMissingPrices.length &&
-			warningParts.push(
-				`${t7("派生期望值仍有內部產物缺價，當前利潤只計入已知部分：", "Some contents used by derived expected values are unpriced; profit includes only known contents: ")}${derivedMissingPrices.map(itemName3).join(runtime.config.isZH ? "、" : ", ")}`,
-			);
+			warningParts.push(`${t7("派生期望值仍有內部產物缺價，當前利潤只計入已知部分：", "Some contents used by derived expected values are unpriced; profit includes only known contents: ")}${derivedMissingPrices.map(itemName3).join(runtime.config.isZH ? "、" : ", ")}`);
 		let fallbackItemHrids = [...new Set(VALUATION_ROWS.flatMap(({ mode }) => projection.valuations?.[mode]?.fallbackItemHrids ?? []))];
-		(fallbackItemHrids.length &&
-			warningParts.push(`${t7("以下物品缺少所選訂單簿價格，已使用市場價值兜底：", "Market value was used where the selected order-book price was unavailable: ")}${fallbackItemHrids.map(itemName3).join(runtime.config.isZH ? "、" : ", ")}`),
+		(fallbackItemHrids.length && warningParts.push(`${t7("以下物品缺少所選訂單簿價格，已使用市場價值兜底：", "Market value was used where the selected order-book price was unavailable: ")}${fallbackItemHrids.map(itemName3).join(runtime.config.isZH ? "、" : ", ")}`),
 			warningParts.length && panel.insertAdjacentHTML("beforeend", `<div class="mwi-profit-warning">${escapeHtml4(warningParts.join(runtime.config.isZH ? "；" : "; "))}</div>`));
 	}
 	function renderLootChestDropCell(drop) {
@@ -18382,9 +17809,7 @@ ${t7("機率", "Chance")}: ${chance} · ${t7("數量", "Count")}: ${countRange} 
 			chest.missing.length &&
 				panel.insertAdjacentHTML(
 					"beforeend",
-					`<div class="mwi-profit-warning">${escapeHtml4(
-						`${t7("以下物品缺少所選口徑的價格或配方，未計入期望：", "These items lack prices or recipes for the selected mode and were excluded: ")}${chest.missing.map(itemName3).join(runtime.config.isZH ? "、" : ", ")}`,
-					)}</div>`,
+					`<div class="mwi-profit-warning">${escapeHtml4(`${t7("以下物品缺少所選口徑的價格或配方，未計入期望：", "These items lack prices or recipes for the selected mode and were excluded: ")}${chest.missing.map(itemName3).join(runtime.config.isZH ? "、" : ", ")}`)}</div>`,
 				));
 	}
 	function clamp2(value, minimum, maximum) {
@@ -18498,7 +17923,7 @@ ${t7("機率", "Chance")}: ${chance} · ${t7("數量", "Count")}: ${countRange} 
 		if (runtime.api.shouldSuppressMarketFeatures?.()) return (hideProductionProfitPanel(), null);
 		let actionHrid = options.actionHrid ?? runtime.api.resolveProductionActionByItemHrid?.(itemHrid);
 		if (!anchor?.isConnected || !actionHrid) return (hideProductionProfitPanel(), null);
-		(hideProductionProfitPanel(), addStyles5());
+		(hideProductionProfitPanel(), addStyles4());
 		let projection = runtime.api.projectAction(actionHrid, 1),
 			primaryItemHrid = itemHrid ?? runtime.api.getExpectedOutputs?.(projection.detail)?.[0]?.itemHrid;
 		if (!primaryItemHrid) return null;
@@ -18532,7 +17957,7 @@ ${t7("機率", "Chance")}: ${chance} · ${t7("數量", "Count")}: ${countRange} 
 		if (!pinned && activePanel?.pinned) return null;
 		let chest = runtime.api.projectLootChest?.(itemHrid);
 		if (!anchor?.isConnected || !chest) return (hideProductionProfitPanel(), null);
-		(hideProductionProfitPanel(), addStyles5());
+		(hideProductionProfitPanel(), addStyles4());
 		let panel = createPanelElement();
 		return (
 			panel.classList.toggle("mwi-profit-pinned", sticky),
@@ -18576,7 +18001,7 @@ ${t7("機率", "Chance")}: ${chance} · ${t7("數量", "Count")}: ${countRange} 
 		activePanel?.pinned || activePanel?.sticky || hideProductionProfitPanel();
 	}
 	var PANEL_ID3,
-		STYLE_ID7,
+		STYLE_ID6,
 		VIEWPORT_MARGIN2,
 		PANEL_GAP2,
 		activePanel,
@@ -18586,7 +18011,7 @@ ${t7("機率", "Chance")}: ${chance} · ${t7("數量", "Count")}: ${countRange} 
 				init_runtime();
 				init_localization();
 				init_game_assets();
-				((PANEL_ID3 = "mwitools-production-profit-panel"), (STYLE_ID7 = "mwitools-production-profit-panel-style"), (VIEWPORT_MARGIN2 = 12), (PANEL_GAP2 = 10), (activePanel = null));
+				((PANEL_ID3 = "mwitools-production-profit-panel"), (STYLE_ID6 = "mwitools-production-profit-panel-style"), (VIEWPORT_MARGIN2 = 12), (PANEL_GAP2 = 10), (activePanel = null));
 				VALUATION_ROWS = [
 					{
 						mode: "fair",
@@ -18760,9 +18185,7 @@ ${t7("機率", "Chance")}: ${chance} · ${t7("數量", "Count")}: ${countRange} 
 		let value = Number(marketValue),
 			efficiency =
 				Number.isFinite(value) && value > 0
-					? restores
-							.map(({ amount, unit }) => (runtime.config.isZH ? `${numberFormatter2((value * 100) / amount, 0)}金/100${unit}` : `${numberFormatter2((value * 100) / amount, 0)} coins/100${unit}`))
-							.join(runtime.config.isZH ? "，" : ", ")
+					? restores.map(({ amount, unit }) => (runtime.config.isZH ? `${numberFormatter2((value * 100) / amount, 0)}金/100${unit}` : `${numberFormatter2((value * 100) / amount, 0)} coins/100${unit}`)).join(runtime.config.isZH ? "，" : ", ")
 					: "-",
 			label = runtime.config.isZH ? "消耗品價效比：" : "Consumable efficiency: ";
 		return `<div data-mwitools-tooltip-market="true" style="color: ${runtime.config.SCRIPT_COLOR_TOOLTIP};">${label}${efficiency}</div>`;
@@ -18945,9 +18368,7 @@ ${t7("機率", "Chance")}: ${chance} · ${t7("數量", "Count")}: ${countRange} 
 			amount = 0,
 			insertAfterElem = null,
 			amountSpan = tooltip.querySelectorAll("span")[1];
-		amountSpan
-			? ((amount = runtime.api.parseCompactNumber(runtime.api.getOriTextFromElement(amountSpan).split(": ")[1])), (insertAfterElem = amountSpan.parentNode.nextSibling))
-			: (insertAfterElem = tooltip.querySelectorAll("span")[0].parentNode.nextSibling);
+		amountSpan ? ((amount = runtime.api.parseCompactNumber(runtime.api.getOriTextFromElement(amountSpan).split(": ")[1])), (insertAfterElem = amountSpan.parentNode.nextSibling)) : (insertAfterElem = tooltip.querySelectorAll("span")[0].parentNode.nextSibling);
 		let appendHTMLStr = "",
 			marketJson = null,
 			ask = null,
@@ -19172,10 +18593,7 @@ ${t7("機率", "Chance")}: ${chance} · ${t7("數量", "Count")}: ${countRange} 
 								window,
 								"keydown",
 								(event) => {
-									event.repeat ||
-										(isEditableTarget(event.target) && !isModifierShortcutEvent(event)) ||
-										!runtime.api.matchesTooltipProfitShortcut?.(event) ||
-										((hoverPanelShortcutHeld = !0), requiresHoverPanelShortcut() && showHoverPanelContext());
+									event.repeat || (isEditableTarget(event.target) && !isModifierShortcutEvent(event)) || !runtime.api.matchesTooltipProfitShortcut?.(event) || ((hoverPanelShortcutHeld = !0), requiresHoverPanelShortcut() && showHoverPanelContext());
 								},
 								!0,
 							),
@@ -19216,10 +18634,7 @@ ${t7("機率", "Chance")}: ${chance} · ${t7("數量", "Count")}: ${countRange} 
 								"pointermove",
 								(event) => {
 									let press = touchHoverPanelPress;
-									!press ||
-										press.pointerId !== event.pointerId ||
-										Math.hypot(event.clientX - press.x, event.clientY - press.y) <= TOUCH_PROFIT_MOVE_TOLERANCE ||
-										(clearTimeout(press.timer), (touchHoverPanelPress = null), (touchHoverPanelAuthorizedUntil = 0));
+									!press || press.pointerId !== event.pointerId || Math.hypot(event.clientX - press.x, event.clientY - press.y) <= TOUCH_PROFIT_MOVE_TOLERANCE || (clearTimeout(press.timer), (touchHoverPanelPress = null), (touchHoverPanelAuthorizedUntil = 0));
 								},
 								!0,
 							));
@@ -19347,9 +18762,7 @@ ${t7("機率", "Chance")}: ${chance} · ${t7("數量", "Count")}: ${countRange} 
 					for (let level = currentLevel2; level < targetLevel; level++) {
 						let needExpToNextLevel = null;
 						if (!Number.isFinite(runtime.state.initData_levelExperienceTable?.[level + 1])) return null;
-						level === currentLevel2
-							? (needExpToNextLevel = runtime.state.initData_levelExperienceTable[level + 1] - currentExp)
-							: (needExpToNextLevel = runtime.state.initData_levelExperienceTable[level + 1] - runtime.state.initData_levelExperienceTable[level]);
+						level === currentLevel2 ? (needExpToNextLevel = runtime.state.initData_levelExperienceTable[level + 1] - currentExp) : (needExpToNextLevel = runtime.state.initData_levelExperienceTable[level + 1] - runtime.state.initData_levelExperienceTable[level]);
 						let extraLevelEffBuff = (level - currentLevel2) * (1 + Number(efficiencyDetails.skillLevelRatio || 0)) * 0.01,
 							needNumOfActionsToNextLevel = Math.ceil(needExpToNextLevel / exp2);
 						((needTotalNumOfActions += needNumOfActionsToNextLevel), (needTotalTimeSec += (needNumOfActionsToNextLevel / (effBuff2 + extraLevelEffBuff)) * duration2));
@@ -19378,9 +18791,7 @@ ${t7("機率", "Chance")}: ${chance} · ${t7("數量", "Count")}: ${countRange} 
 			};
 			(addNativeStat("expPerHour", runtime.config.isZH ? "經驗/小時" : "XP/hour", runtime.api.numberFormatter(Math.round((3600 / duration) * exp * effBuff))),
 				addNativeStat("currentEfficiency", runtime.config.isZH ? "當前效率" : "Efficiency", `+${Number((effBuff - 1) * 100).toFixed(1)}%`),
-				runtime.api.mountProductionModule
-					? runtime.api.mountProductionModule(panel, levelCard, "targetLevel")
-					: (panel.querySelector('div[class*="SkillActionDetail_actionContainer"]') ?? inputElem.parentElement).insertAdjacentElement("afterend", levelCard));
+				runtime.api.mountProductionModule ? runtime.api.mountProductionModule(panel, levelCard, "targetLevel") : (panel.querySelector('div[class*="SkillActionDetail_actionContainer"]') ?? inputElem.parentElement).insertAdjacentElement("afterend", levelCard));
 			let targetLevelEdited = !1,
 				updateTargetLevel = () => {
 					let targetLevel = Number(tillLevelInput.value);
@@ -19400,10 +18811,7 @@ ${t7("機率", "Chance")}: ${chance} · ${t7("數量", "Count")}: ${countRange} 
 			}),
 				updateTargetLevel());
 		}
-		if (
-			((panel.dataset.mwitoolsActionPanel = "true"),
-			(panel.querySelector('div[class*="SkillActionDetail_dropTable"]')?.children.length ?? 0) > 1 && runtime.settings.settingsMap.actionPanel_foragingTotal.isTrue && !runtime.api.shouldSuppressMarketFeatures?.())
-		) {
+		if (((panel.dataset.mwitoolsActionPanel = "true"), (panel.querySelector('div[class*="SkillActionDetail_dropTable"]')?.children.length ?? 0) > 1 && runtime.settings.settingsMap.actionPanel_foragingTotal.isTrue && !runtime.api.shouldSuppressMarketFeatures?.())) {
 			let profitPerHour = runtime.api.projectAction?.(actionHrid, 1)?.valuations?.conservative?.profitPerHour;
 			if (!Number.isFinite(profitPerHour)) return !0;
 			let profitPerDay = 24 * profitPerHour,
@@ -19574,11 +18982,7 @@ ${t7("機率", "Chance")}: ${chance} · ${t7("數量", "Count")}: ${countRange} 
 							let text = element.style.width;
 							text = Number(text.replace("%", "")).toFixed(2) + "%";
 							let span = document.createElement("span");
-							((span.textContent = text),
-								span.classList.add("insertedSpan"),
-								(span.style.fontSize = "0.875rem"),
-								(span.style.color = runtime.config.SCRIPT_COLOR_MAIN),
-								(element.parentNode.parentNode.querySelector("span.NavigationBar_level__3C7eR").style.width = "auto"));
+							((span.textContent = text), span.classList.add("insertedSpan"), (span.style.fontSize = "0.875rem"), (span.style.color = runtime.config.SCRIPT_COLOR_MAIN), (element.parentNode.parentNode.querySelector("span.NavigationBar_level__3C7eR").style.width = "auto"));
 							let insertParent = element.parentNode.parentNode.children[0];
 							insertParent.insertBefore(span, insertParent.children[1]);
 						}));
@@ -19676,9 +19080,7 @@ ${t7("機率", "Chance")}: ${chance} · ${t7("數量", "Count")}: ${countRange} 
 						scope.add(() => {
 							(clearActionPanelRetries(),
 								targetLevelSelections.clear(),
-								document
-									.querySelectorAll("#showTotalTime,#quickInputHourButtons,#quickInputCountButtons,#mwi-level-progress,#tillLevel,#expPerHour,#currentEfficiency,#totalProfit,.mwi-native-level-stat,.mwi-production-duration-inline")
-									.forEach((node) => node.remove()),
+								document.querySelectorAll("#showTotalTime,#quickInputHourButtons,#quickInputCountButtons,#mwi-level-progress,#tillLevel,#expPerHour,#currentEfficiency,#totalProfit,.mwi-native-level-stat,.mwi-production-duration-inline").forEach((node) => node.remove()),
 								document.querySelectorAll('[data-mwitools-action-panel="true"]').forEach((panel) => delete panel.dataset.mwitoolsActionPanel));
 						});
 					},
@@ -19705,13 +19107,18 @@ ${t7("機率", "Chance")}: ${chance} · ${t7("數量", "Count")}: ${countRange} 
 		}
 		return parts.join(isZH3 ? "" : " ");
 	}
-	function format24HourClock(timestamp2, isZH3 = !0) {
+	function formatQueueDuration(seconds, isZH3 = !0) {
+		if (seconds < 3600) return formatRemainingDuration(seconds, isZH3);
+		let unit = seconds >= 86400 ? 3600 : 60;
+		return formatRemainingDuration(Math.floor(seconds / unit) * unit, isZH3);
+	}
+	function format24HourClock(timestamp2, isZH3 = !0, showSeconds = !0) {
 		return Number.isFinite(timestamp2)
 			? new Intl.DateTimeFormat(isZH3 ? "zh-CN" : "en-US", {
 					hour: "2-digit",
 					hourCycle: "h23",
 					minute: "2-digit",
-					second: "2-digit",
+					second: showSeconds ? "2-digit" : void 0,
 				}).format(new Date(timestamp2))
 			: "—";
 	}
@@ -19723,15 +19130,17 @@ ${t7("機率", "Chance")}: ${chance} · ${t7("數量", "Count")}: ${countRange} 
 			toDay = Date.UTC(to.getFullYear(), to.getMonth(), to.getDate());
 		return Math.round((toDay - fromDay) / 864e5);
 	}
-	function formatRemainingTiming(totalSeconds, finishAt, { isZH: isZH3 = !0, now = Date.now() } = {}) {
-		let duration = formatRemainingDuration(totalSeconds, isZH3);
-		if (!Number.isFinite(finishAt)) return duration;
-		let clock = format24HourClock(finishAt, isZH3),
+	function formatRemainingFinish(finishAt, { isZH: isZH3 = !0, now = Date.now(), showSeconds = !0 } = {}) {
+		if (!Number.isFinite(finishAt)) return "";
+		let clock = format24HourClock(finishAt, isZH3, showSeconds),
 			dayOffset = Math.max(0, calendarDayOffset(now, finishAt)),
 			finish = isZH3 ? `（${clock}）` : ` (${clock})`;
-		if (dayOffset === 0) return `${duration}${finish}`;
+		if (dayOffset === 0) return finish;
 		let offset = isZH3 ? `（+${dayOffset}天）` : ` (+${dayOffset} ${dayOffset === 1 ? "day" : "days"})`;
-		return `${duration}${finish}${offset}`;
+		return `${finish}${offset}`;
+	}
+	function formatRemainingTiming(totalSeconds, finishAt, options = {}) {
+		return formatRemainingDuration(totalSeconds, options.isZH) + formatRemainingFinish(finishAt, options);
 	}
 	var init_time_format = __esm({
 		"src/core/time-format.js"() {},
@@ -19752,7 +19161,7 @@ ${t7("機率", "Chance")}: ${chance} · ${t7("數量", "Count")}: ${countRange} 
 			parts = [t8(`${days}天`, `${days}d`)];
 		return (hours > 0 && parts.push(t8(`${hours}小時`, `${hours}h`)), minutes > 0 && parts.push(t8(`${minutes}分`, `${minutes}m`)), parts.join(runtime.config.isZH ? "" : " "));
 	}
-	function number2(value) {
+	function number(value) {
 		return runtime.api.createFormattedNumber(value);
 	}
 	function outputItemName(itemHrid) {
@@ -19805,12 +19214,12 @@ ${t7("機率", "Chance")}: ${chance} · ${t7("數量", "Count")}: ${countRange} 
 			exactCount = runtime.api.formatExactNumber?.(normalizedCount) ?? String(normalizedCount);
 		((item.title = `${name} ×${exactCount}`), item.setAttribute("aria-label", item.title), item.append(nativeProductionItem(panel, output.itemHrid, name) ?? fallbackProductionItem(output.itemHrid, name)));
 		let count = document.createElement("span");
-		return ((count.className = "mwi-production-output-count"), count.append("×", number2(output.expectedCount)), item.append(count), item);
+		return ((count.className = "mwi-production-output-count"), count.append("×", number(output.expectedCount)), item.append(count), item);
 	}
-	function addStyles6() {
-		if (document.getElementById(STYLE_ID8)) return;
+	function addStyles5() {
+		if (document.getElementById(STYLE_ID7)) return;
 		let style = document.createElement("style");
-		style.id = STYLE_ID8;
+		style.id = STYLE_ID7;
 		let productionFont = runtime.config.isZH ? "inherit" : 'ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif';
 		((style.textContent = `
     .mwi-action-dashboard-host { position:relative!important; }
@@ -19862,11 +19271,7 @@ ${t7("機率", "Chance")}: ${chance} · ${t7("數量", "Count")}: ${countRange} 
 		let bar = (host?.closest?.('[class*="Header_currentAction"]') ?? host?.parentElement)?.querySelector?.('[class*="ProgressBar_progressBar"]');
 		if (!bar) return {};
 		let durationPerAction = Number(bar.style?.getPropertyValue?.("--duration"));
-		if (
-			((!Number.isFinite(durationPerAction) || durationPerAction <= 0) && (durationPerAction = parseProductionDurationSeconds(bar.querySelector('[class*="ProgressBar_text"]')?.textContent)),
-			!Number.isFinite(durationPerAction) || durationPerAction <= 0)
-		)
-			return {};
+		if (((!Number.isFinite(durationPerAction) || durationPerAction <= 0) && (durationPerAction = parseProductionDurationSeconds(bar.querySelector('[class*="ProgressBar_text"]')?.textContent)), !Number.isFinite(durationPerAction) || durationPerAction <= 0)) return {};
 		let active3 = bar.querySelector('[class*="ProgressBar_active"]'),
 			transform = active3 ? (active3.ownerDocument?.defaultView?.getComputedStyle(active3).transform ?? active3.style?.transform) : null,
 			match = String(transform ?? "").match(/^matrix(?:3d)?\(\s*(-?[\d.]+)/),
@@ -19886,18 +19291,18 @@ ${t7("機率", "Chance")}: ${chance} · ${t7("數量", "Count")}: ${countRange} 
 			.trim()
 			.match(/^(\d[\d.,]*(?:[ \u00a0\u202f]\d{3})*(?:[.,]\d+)?)\s*s$/i)?.[1];
 		if (!token) return null;
-		let number3 = runtime.api.parseGameNumber(token);
-		return Number.isFinite(number3) && number3 > 0 ? number3 : null;
+		let number2 = runtime.api.parseGameNumber(token);
+		return Number.isFinite(number2) && number2 > 0 ? number2 : null;
 	}
 	function parseProductionQuickPresets(value, { integer = !1, fallback = [] } = {}) {
 		let result = [],
 			seen = /* @__PURE__ */ new Set();
 		for (let token of String(value ?? "").split(/[,;\s]+/)) {
 			if (!token) continue;
-			let number3 = Number(token);
-			if (!Number.isFinite(number3) || number3 <= 0 || (integer && !Number.isSafeInteger(number3))) continue;
-			let key = String(number3);
-			seen.has(key) || (seen.add(key), result.push(number3));
+			let number2 = Number(token);
+			if (!Number.isFinite(number2) || number2 <= 0 || (integer && !Number.isSafeInteger(number2))) continue;
+			let key = String(number2);
+			seen.has(key) || (seen.add(key), result.push(number2));
 		}
 		return result.length ? result : [...fallback];
 	}
@@ -19928,9 +19333,7 @@ ${t7("機率", "Chance")}: ${chance} · ${t7("數量", "Count")}: ${countRange} 
 		return foundDurationLabel ? null : fallback;
 	}
 	function clearActionDashboard() {
-		(document.querySelector("#mwi-action-dashboard")?.remove(),
-			document.querySelectorAll(".mwi-action-dashboard-host").forEach((element) => element.classList.remove("mwi-action-dashboard-host")),
-			(enhancementTimingCache = { identity: "", count: null }));
+		(document.querySelector("#mwi-action-dashboard")?.remove(), document.querySelectorAll(".mwi-action-dashboard-host").forEach((element) => element.classList.remove("mwi-action-dashboard-host")), (enhancementTimingCache = { identity: "", count: null }));
 	}
 	function nativeActionText(host) {
 		return [...(host?.childNodes ?? [])]
@@ -19990,7 +19393,7 @@ ${t7("機率", "Chance")}: ${chance} · ${t7("數量", "Count")}: ${countRange} 
 		};
 	}
 	function renderActionDashboard() {
-		addStyles6();
+		addStyles5();
 		let host = document.querySelector('div[class*="Header_actionName"]'),
 			current = orderCharacterActions(runtime.state.currentActionsHridList)[0];
 		if (!host || !current) return (clearActionDashboard(), null);
@@ -20012,13 +19415,9 @@ ${t7("機率", "Chance")}: ${chance} · ${t7("數量", "Count")}: ${countRange} 
 			(root2.style.position = "absolute"));
 		let lastNativeChild = [...host.children].filter((element) => element !== root2 && element.id !== "script_item_warning").at(-1),
 			{ left, availableWidth } = actionDashboardLayout(host, lastNativeChild);
-		((root2.style.left = `${left}px`),
-			root2.style.setProperty("--mwi-action-dashboard-left", `${left}px`),
-			availableWidth > 0 ? root2.style.setProperty("--mwi-action-dashboard-max-width", `${availableWidth}px`) : root2.style.removeProperty("--mwi-action-dashboard-max-width"));
+		((root2.style.left = `${left}px`), root2.style.setProperty("--mwi-action-dashboard-left", `${left}px`), availableWidth > 0 ? root2.style.setProperty("--mwi-action-dashboard-max-width", `${availableWidth}px`) : root2.style.removeProperty("--mwi-action-dashboard-max-width"));
 		let viewportWidth = Number(host.ownerDocument?.defaultView?.innerWidth) || 0;
-		((root2.dataset.compact = String((availableWidth > 0 && availableWidth < 420) || (availableWidth === 0 && viewportWidth > 0 && viewportWidth <= 520))),
-			(root2.dataset.tight = String(availableWidth > 0 && availableWidth < 180)),
-			root2.removeAttribute("title"));
+		((root2.dataset.compact = String((availableWidth > 0 && availableWidth < 420) || (availableWidth === 0 && viewportWidth > 0 && viewportWidth <= 520))), (root2.dataset.tight = String(availableWidth > 0 && availableWidth < 180)), root2.removeAttribute("title"));
 		let primary = root2.querySelector(":scope > .mwi-action-line");
 		primary || ((primary = document.createElement("div")), (primary.className = "mwi-action-line"), root2.append(primary));
 		let currentTime = primary.querySelector(":scope > .mwi-action-time");
@@ -20042,14 +19441,9 @@ ${t7("機率", "Chance")}: ${chance} · ${t7("數量", "Count")}: ${countRange} 
 	function shouldScheduleActionUi(records) {
 		return records.some((record) => {
 			let target = mutationElement(record.target);
-			if ([...(record.removedNodes ?? [])].some((node) => node?.nodeType === 1 && (node.matches?.(".mwi-production-extensions") || node.querySelector?.(".mwi-production-extensions"))) && target?.closest?.(ACTION_SURFACE_SELECTOR))
-				return !0;
+			if ([...(record.removedNodes ?? [])].some((node) => node?.nodeType === 1 && (node.matches?.(".mwi-production-extensions") || node.querySelector?.(".mwi-production-extensions"))) && target?.closest?.(ACTION_SURFACE_SELECTOR)) return !0;
 			let changed = [...(record.addedNodes ?? []), ...(record.removedNodes ?? [])].filter((node) => node?.nodeType === 1);
-			return isOwnedActionUi(target) || (changed.length && changed.every(isOwnedActionUi))
-				? !1
-				: target?.closest?.(ACTION_SURFACE_SELECTOR)
-					? !0
-					: changed.some((node) => node.matches?.(ACTION_SURFACE_SELECTOR) || node.querySelector?.(ACTION_SURFACE_SELECTOR));
+			return isOwnedActionUi(target) || (changed.length && changed.every(isOwnedActionUi)) ? !1 : target?.closest?.(ACTION_SURFACE_SELECTOR) ? !0 : changed.some((node) => node.matches?.(ACTION_SURFACE_SELECTOR) || node.querySelector?.(ACTION_SURFACE_SELECTOR));
 		});
 	}
 	function shouldSettleActionUi(records) {
@@ -20097,9 +19491,7 @@ ${t7("機率", "Chance")}: ${chance} · ${t7("數量", "Count")}: ${countRange} 
 					.some((node) => node.matches?.(PRODUCTION_DROPDOWN_SELECTOR) || node.querySelector?.(PRODUCTION_DROPDOWN_SELECTOR) || node.matches?.(ACTION_SURFACE_SELECTOR) || node.querySelector?.(ACTION_SURFACE_SELECTOR))
 				? !0
 				: [...(record.removedNodes ?? [])].some(
-						(node) =>
-							node?.nodeType === 1 &&
-							(node.matches?.(PRODUCTION_RECOVERY_MODULE_SELECTOR) || node.querySelector?.(PRODUCTION_RECOVERY_MODULE_SELECTOR) || node.matches?.(ACTION_SURFACE_SELECTOR) || node.querySelector?.(ACTION_SURFACE_SELECTOR)),
+						(node) => node?.nodeType === 1 && (node.matches?.(PRODUCTION_RECOVERY_MODULE_SELECTOR) || node.querySelector?.(PRODUCTION_RECOVERY_MODULE_SELECTOR) || node.matches?.(ACTION_SURFACE_SELECTOR) || node.querySelector?.(ACTION_SURFACE_SELECTOR)),
 					);
 		});
 	}
@@ -20244,7 +19636,7 @@ ${t7("機率", "Chance")}: ${chance} · ${t7("數量", "Count")}: ${countRange} 
 		return (row.append(caption, buttons), row);
 	}
 	function renderProductionQuickInputs() {
-		addStyles6();
+		addStyles5();
 		let context = resolveActiveProductionPanelContext(),
 			panel = context?.panel ?? null,
 			input = context?.input ?? null,
@@ -20384,7 +19776,7 @@ ${t7("機率", "Chance")}: ${chance} · ${t7("數量", "Count")}: ${countRange} 
 		return ((content.className = "mwi-production-value"), value?.nodeType ? content.append(value) : (content.textContent = value), box.append(caption, content), box);
 	}
 	function renderProductionPanel() {
-		addStyles6();
+		addStyles5();
 		let summaryMode = runtime.settings.getPreference?.("productionSummaryMode") ?? (runtime.settings.get("productionSummary") ? "collapsed" : "off");
 		if (!runtime.settings.get("productionSummary") || summaryMode === "off") {
 			(document.querySelectorAll("#mwi-production-summary").forEach((card2) => card2.remove()), document.querySelectorAll(".mwi-max-action-button").forEach((button) => button.remove()), renderProductionDuration());
@@ -20463,14 +19855,14 @@ ${t7("機率", "Chance")}: ${chance} · ${t7("數量", "Count")}: ${countRange} 
 			grid.append(
 				outputMetric,
 				metric(t8("當前擁有", "Owned"), projection.outputs?.length ? projection.outputs.map((output) => runtime.api.numberFormatter(output.owned)).join(" · ") : "—"),
-				metric(t8("庫存最多可做", "Max craftable"), projection.maxCraftable === 1 / 0 ? "∞" : number2(projection.maxCraftable)),
+				metric(t8("庫存最多可做", "Max craftable"), projection.maxCraftable === 1 / 0 ? "∞" : number(projection.maxCraftable)),
 			),
 			showProfit &&
 				grid.append(
-					metric(t8("每次淨利潤", "Per action"), number2(projection.netProfitPerAction)),
-					metric(t8("每小時淨利潤", "Per hour"), number2(projection.profitPerHour)),
-					metric(t8("每天淨利潤", "Per day"), number2(projection.profitPerHour === null ? null : projection.profitPerHour * 24)),
-					metric(t8("本次總淨利潤", "Total profit"), projection.netProfitPerAction === null ? number2(null) : projection.effectivelyInfinite ? "∞" : number2(projection.totalProfit)),
+					metric(t8("每次淨利潤", "Per action"), number(projection.netProfitPerAction)),
+					metric(t8("每小時淨利潤", "Per hour"), number(projection.profitPerHour)),
+					metric(t8("每天淨利潤", "Per day"), number(projection.profitPerHour === null ? null : projection.profitPerHour * 24)),
+					metric(t8("本次總淨利潤", "Total profit"), projection.netProfitPerAction === null ? number(null) : projection.effectivelyInfinite ? "∞" : number(projection.totalProfit)),
 				),
 			body.append(grid),
 			showProfit && projection.status === "incomplete")
@@ -20491,7 +19883,7 @@ ${t7("機率", "Chance")}: ${chance} · ${t7("數量", "Count")}: ${countRange} 
 	}
 	var PRODUCTION_PROFILE_MESSAGES,
 		PRODUCTION_PANEL_REBUILD_MESSAGES,
-		STYLE_ID8,
+		STYLE_ID7,
 		DEFAULT_QUICK_HOURS,
 		DEFAULT_QUICK_COUNTS,
 		ACTION_SURFACE_SELECTOR,
@@ -20532,7 +19924,7 @@ ${t7("機率", "Chance")}: ${chance} · ${t7("數量", "Count")}: ${countRange} 
 					"character_abilities_updated",
 				])),
 					(PRODUCTION_PANEL_REBUILD_MESSAGES = /* @__PURE__ */ new Set(["abilities_updated", "character_abilities_updated"])),
-					(STYLE_ID8 = "mwitools-action-dashboard-style"),
+					(STYLE_ID7 = "mwitools-action-dashboard-style"),
 					(DEFAULT_QUICK_HOURS = [0.5, 1, 2, 3, 4, 5, 6, 10, 12, 24]),
 					(DEFAULT_QUICK_COUNTS = [10, 100, 300, 500, 1e3, 2e3]),
 					(ACTION_SURFACE_SELECTOR = 'div[class*="Header_actionName"],div[class*="SkillActionDetail_regularComponent"],div[class*="SkillActionDetail_skillActionDetail"]'),
@@ -20582,7 +19974,7 @@ ${t7("機率", "Chance")}: ${chance} · ${t7("數量", "Count")}: ${countRange} 
 					setting: "totalActionTime",
 					scope: "character",
 					initialize({ scope }) {
-						addStyles6();
+						addStyles5();
 						let refreshTimer2 = null,
 							render = () => {
 								let mounted = renderActionDashboard();
@@ -20672,6 +20064,368 @@ ${t7("機率", "Chance")}: ${chance} · ${t7("數量", "Count")}: ${countRange} 
 			},
 		});
 
+	// src/features/procurement-picker.js
+	function favoritesFor(key) {
+		try {
+			let ids = JSON.parse(sharedStorage.getItem(key) ?? "[]");
+			return new Set(Array.isArray(ids) ? ids : []);
+		} catch {
+			return /* @__PURE__ */ new Set();
+		}
+	}
+	function createItemPicker(shadow2, { t: t20, renderItemIcon: renderItemIcon3 }) {
+		let api = runtime.api.procurement,
+			dialog = document.createElement("dialog");
+		((dialog.className = "item-picker"),
+			dialog.setAttribute("aria-label", t20("選擇物品", "Choose an item")),
+			(dialog.innerHTML = `
+    <div class="picker-header">${t20("選擇物品", "Choose an item")}<button type="button" aria-label="${t20("關閉", "Close")}">×</button></div>
+    <input type="search" class="picker-search" autocomplete="off" aria-label="${t20("搜尋物品", "Search items")}" placeholder="${t20("搜尋物品名稱", "Search items by name")}">
+    <div class="picker-items">
+      <div class="picker-favorites"><div class="picker-label">${t20("收藏", "Favorites")}</div><div class="picker-grid"></div></div>
+      <div class="picker-label"><span class="picker-result-count"></span><span>${t20("右鍵或長按切換收藏", "Right-click or hold to favorite")}</span></div>
+      <div class="picker-grid picker-all"></div>
+    </div>
+    <div class="picker-caption" aria-live="polite"></div>`),
+			shadow2.append(dialog));
+		let search = dialog.querySelector(".picker-search"),
+			list = dialog.querySelector(".picker-items"),
+			top = list.querySelector(".picker-favorites"),
+			grid = list.querySelector(".picker-all"),
+			caption = dialog.querySelector(".picker-caption"),
+			key = `MWITools_itemPicker_v1:${runtime.api.getMarketEnvironment?.() ?? "production"}:${api.activeCharacterId}`,
+			favorites = favoritesFor(key),
+			candidates = [],
+			select,
+			timer = null,
+			held = null;
+		function cancelHold() {
+			(clearTimeout(timer), (timer = null));
+		}
+		function close() {
+			(cancelHold(), dialog.close ? dialog.close() : dialog.removeAttribute("open"), top.querySelector(".picker-grid").replaceChildren(), grid.replaceChildren(), (candidates = []), (select = null));
+		}
+		function tile(item) {
+			let button = document.createElement("button");
+			return (
+				(button.type = "button"),
+				(button.className = "picker-item"),
+				(button.dataset.itemHrid = item.itemHrid),
+				(button.dataset.favorite = String(favorites.has(item.itemHrid))),
+				(button.title = item.name),
+				button.setAttribute("aria-label", item.name),
+				(button.innerHTML = renderItemIcon3(item)),
+				button
+			);
+		}
+		function renderFavorites() {
+			let pinned = search.value.trim() ? [] : candidates.filter((x) => favorites.has(x.itemHrid));
+			((top.hidden = !pinned.length), top.querySelector(".picker-grid").replaceChildren(...pinned.map(tile)));
+		}
+		function render() {
+			let term = search.value.trim().toLocaleLowerCase();
+			renderFavorites();
+			let items = candidates.filter((x) => x.search.includes(term));
+			((list.querySelector(".picker-result-count").textContent = term ? t20(`匹配 ${items.length} 項`, `${items.length} matches`) : t20(`全部物品 · ${items.length}`, `All items · ${items.length}`)),
+				grid.replaceChildren(...items.map(tile)),
+				(list.scrollTop = 0),
+				(caption.textContent = items.length ? "" : t20("沒有匹配的物品", "No matching items")));
+		}
+		function toggle(button) {
+			let id2 = button.dataset.itemHrid;
+			(favorites.has(id2) ? favorites.delete(id2) : favorites.add(id2), sharedStorage.setItem(key, JSON.stringify([...favorites])));
+			for (let node of grid.children) node.dataset.itemHrid === id2 && (node.dataset.favorite = String(favorites.has(id2)));
+			(renderFavorites(), (caption.textContent = button.title + " · " + (favorites.has(id2) ? t20("已收藏", "Favorited") : t20("已取消收藏", "Removed from favorites"))));
+		}
+		((search.oninput = render),
+			(search.onkeydown = (event) => {
+				event.key === "Enter" && !event.isComposing && grid.childElementCount === 1 && (event.preventDefault(), grid.firstElementChild.click());
+			}),
+			(dialog.querySelector(".picker-header button").onclick = close),
+			(dialog.oncancel = (event) => {
+				(event.preventDefault(), close());
+			}),
+			(dialog.onclick = (event) => {
+				if (event.target === dialog) {
+					let r = dialog.getBoundingClientRect();
+					(event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) && close();
+				}
+			}));
+		let target = (event) => event.target.closest(".picker-item");
+		((list.onfocusin = list.onpointerover =
+			(event) => {
+				let button = target(event);
+				button && (caption.textContent = button.title);
+			}),
+			(list.oncontextmenu = (event) => {
+				let button = target(event);
+				button && (event.preventDefault(), cancelHold(), held !== button && toggle(button));
+			}),
+			(list.onpointerdown = (event) => {
+				(cancelHold(), (held = null));
+				let button = target(event);
+				!button ||
+					event.button !== 0 ||
+					(timer = setTimeout(() => {
+						((held = button), toggle(button));
+					}, 500));
+			}),
+			(list.onpointerup = list.onpointercancel = list.onpointerleave = list.onscroll = cancelHold),
+			(list.onpointerout = (event) => {
+				target(event) && !target(event).contains(event.relatedTarget) && cancelHold();
+			}),
+			(list.onclick = (event) => {
+				let button = target(event);
+				if (!button || held === button) {
+					held = null;
+					return;
+				}
+				let callback = select;
+				(close(), callback?.(button.dataset.itemHrid));
+			}));
+		function open({ filter = () => !0, onSelect } = {}) {
+			((select = onSelect),
+				(held = null),
+				(search.value = ""),
+				(candidates = Object.entries(runtime.state.initData_itemDetailMap ?? {})
+					.filter(([itemHrid]) => filter(itemHrid))
+					.map(([itemHrid, detail]) => {
+						let name = api.resolveItemName(itemHrid);
+						return {
+							itemHrid,
+							name,
+							sortIndex: detail?.sortIndex ?? 1 / 0,
+							search: `${name} ${detail?.name ?? ""} ${itemHrid}`.toLocaleLowerCase(),
+						};
+					})
+					.sort((a, b) => a.sortIndex - b.sortIndex)),
+				render(),
+				dialog.open || (dialog.showModal ? dialog.showModal() : dialog.setAttribute("open", "")),
+				search.focus());
+		}
+		function refresh() {
+			if (dialog.open)
+				for (let button of list.querySelectorAll(".picker-item"))
+					button.innerHTML = renderItemIcon3({
+						itemHrid: button.dataset.itemHrid,
+						name: button.title,
+					});
+		}
+		return { open, close, refresh };
+	}
+	function editManualItem(container, itemHrid, { t: t20, renderItemIcon: renderItemIcon3 }) {
+		let api = runtime.api.procurement,
+			detail = runtime.state.initData_itemDetailMap?.[itemHrid],
+			item = { itemHrid, name: api.resolveItemName(itemHrid) },
+			form = document.createElement("form");
+		((form.className = "manual-entry"),
+			(form.innerHTML = `
+    <div class="manual-meta">${renderItemIcon3(item)}<span></span></div>
+    <div class="manual-fields">
+      <label>${t20("額外購買", "Extra quantity")}<input class="manual-count" inputmode="numeric" value="1" autocomplete="off"></label>
+      <label class="manual-level">${t20("強化等級", "Upgrade")}<select></select></label>
+      <label>${t20("最低備貨", "Min. stock")}<input class="manual-stock" inputmode="numeric" placeholder="0" autocomplete="off"></label>
+    </div>
+    <div class="error" role="alert" hidden></div>
+    <div class="manual-actions"><button type="button">${t20("取消", "Cancel")}</button><button class="confirm" type="submit">${t20("加入購物車", "Add to cart")}</button></div>`),
+			(form.querySelector(".manual-meta > span:last-child").textContent = item.name));
+		let level = form.querySelector("select"),
+			count = form.querySelector(".manual-count"),
+			stock = form.querySelector(".manual-stock"),
+			error = form.querySelector(".error"),
+			maximum = detail?.enhancementCosts?.length
+				? Math.max(
+						0,
+						...Object.keys(
+							runtime.state.initData_enhancementLevelTotalBonusMultiplierTable ?? {
+								20: 0,
+							},
+						).map(Number),
+					)
+				: 0;
+		for (let i = 0; i <= maximum; i++) {
+			let option2 = document.createElement("option");
+			((option2.value = String(i)), (option2.textContent = `+${i}`), level.append(option2));
+		}
+		form.querySelector(".manual-level").hidden = !maximum;
+		function updateStock() {
+			stock.value = api.getCartItem(itemHrid, Number(level.value))?.threshold ?? "";
+		}
+		((level.onchange = updateStock),
+			updateStock(),
+			(form.querySelector('button[type="button"]').onclick = () => form.remove()),
+			(form.onsubmit = (event) => {
+				event.preventDefault();
+				let quantity = count.value.trim() ? parseCompactNumber(count.value) : 0,
+					threshold = stock.value.trim() ? parseCompactNumber(stock.value) : 0;
+				if (!Number.isSafeInteger(quantity) || quantity < 0 || !Number.isSafeInteger(threshold) || threshold < 0 || !(quantity || threshold)) {
+					((error.hidden = !1), (error.textContent = t20("請輸入有效的購買量或最低備貨量", "Enter an extra quantity or minimum stock")));
+					return;
+				}
+				let enhancementLevel = Number(level.value),
+					before = api.getCartItem(itemHrid, enhancementLevel);
+				(quantity && api.addToCart({ ...item, enhancementLevel, quantity, source: "manual" }),
+					threshold !== (before?.threshold ?? 0) &&
+						api.updateCartItem(itemHrid, enhancementLevel, {
+							threshold: threshold || null,
+						}),
+					form.remove());
+			}),
+			container.replaceChildren(form),
+			count.focus(),
+			count.select());
+	}
+	var pickerStyles,
+		init_procurement_picker = __esm({
+			"src/features/procurement-picker.js"() {
+				init_runtime();
+				init_shared_storage();
+				init_market();
+				pickerStyles = `
+  .item-picker{position:fixed;inset:0;margin:auto;width:min(604px,calc(100vw - 20px));height:min(548px,calc(100dvh - 36px));max-width:none;max-height:none;padding:16px;border:1px solid var(--line);border-radius:12px;color:var(--text);background:var(--panel);box-shadow:0 12px 48px #0007;pointer-events:auto}
+  .item-picker[open]{display:flex;flex-direction:column;gap:10px}
+  .item-picker::backdrop{background:#070c19a8}
+  .picker-header,.picker-label{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .picker-header{font-weight:650;font-size:16px}.picker-header button{width:30px;height:30px;font-size:20px}
+  .picker-search,.manual-entry input,.manual-entry select{padding:8px 10px;min-width:0;border:1px solid var(--line);border-radius:6px;color:var(--text);background:var(--card)}
+  .picker-search{width:100%;font-size:14px}
+  .picker-items{min-height:0;overflow-y:auto;overscroll-behavior:contain}
+  .picker-label{color:var(--muted);font-size:12px;margin:4px 0 9px}
+  .picker-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:5px}
+  .picker-favorites{padding-bottom:12px;margin-bottom:12px;border-bottom:1px solid var(--line)}
+  .picker-item{position:relative;display:grid;place-items:center;min-height:48px;padding:5px;border-radius:6px;background:var(--card);border:1px solid transparent;touch-action:pan-y;user-select:none;-webkit-touch-callout:none}
+  .picker-item:hover,.picker-item:focus-visible{border-color:#aabfff;background:#303e61}
+  .picker-item svg{height:36px;width:36px;pointer-events:none}
+  .picker-item[data-favorite=true]::after{content:"★";font-size:15px;position:absolute;bottom:0;right:3px;color:var(--gold);text-shadow:0 1px 3px #000}
+  .picker-caption{font-size:12px;min-height:18px;color:var(--muted)}
+  .manual-entry{margin:0 10px 6px;padding:10px;background:var(--card);border:1px solid var(--line);border-radius:8px;font-size:12px}
+  .manual-meta,.manual-fields,.manual-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .manual-meta{font-weight:600;overflow-wrap:anywhere}.manual-meta svg{width:25px;height:25px}
+  .manual-fields{margin:8px 0;align-items:end}.manual-fields label{flex:1;min-width:64px;color:var(--muted)}
+  .manual-entry input,.manual-entry select{display:block;width:100%;background:var(--panel);margin-top:4px;padding:6px;font-size:13px}
+  .manual-actions{justify-content:end}
+  .manual-actions button{padding:6px 12px;border-radius:5px;font-weight:600;background:var(--panel)}
+  .manual-actions .confirm{background:var(--accent);color:#fff}
+  .manual-entry .error{color:#fca5a5;margin-bottom:6px}
+  @media(pointer:coarse){.picker-search,.manual-entry input,.manual-entry select{font-size:16px}.manual-actions button{min-height:40px}}
+`;
+			},
+		});
+
+	// src/features/procurement-panel.css.js
+	var panelStyles,
+		init_procurement_panel_css = __esm({
+			"src/features/procurement-panel.css.js"() {
+				panelStyles = `
+  [hidden]{display:none!important}
+  .drawer[data-open=true]{z-index:2147481900}
+  .drawer[data-expanded=true]{width:min(956px,calc(100vw - 30px));height:min(750px,calc(100dvh - 80px))}
+  .drawer[data-expanded=true] .resize{display:none}
+  .drawer[data-expanded=true]:not([data-settings=true]) .tabs{display:none}
+  .header{gap:6px;padding-inline:12px}
+  .drawer[data-expanded=false] .head-count,.drawer[data-expanded=false] .panel-footer[data-mode=cart] .footer-summary{display:none}
+  .drawer[data-expanded=false] .panel-footer[data-mode=cart] .footer-total{display:flex;flex-wrap:wrap;align-items:baseline;gap:5px;margin-left:0;text-align:left}
+  .drawer[data-expanded=false] .panel-footer .footer-total small:empty{display:none}
+  .drawer[data-expanded=false] .panel-footer .footer-total span,.drawer[data-expanded=false] .panel-footer .footer-total small{font-size:11px}
+  .drawer[data-expanded=false] .panel-footer[data-mode=cart]:has(.footer-total[hidden]):has(.clear[hidden]){display:none}
+  .title{flex:1;min-width:0;overflow-wrap:anywhere}
+  .pin,.close,.expand,.settings-toggle,.add-manual,.manual-done,.legacy-footer button{border-radius:6px;min-height:30px;padding:5px 8px;color:var(--text);font-size:12px;background:color-mix(in srgb,var(--text) 8%,transparent)}
+  .pin{color:var(--muted);padding-inline:5px}.pin svg,.settings-toggle svg{width:16px;height:16px;vertical-align:middle}
+  .pin[aria-pressed=true],.settings-toggle[aria-pressed=true]{color:var(--gold)}
+  .close{font-size:18px;margin-left:0;padding:2px;background:none}
+  .add-manual{color:#fff;background:var(--accent);font-weight:600}
+  .expand:hover,.add-manual:hover,.pin:hover,.settings-toggle:hover,.manual-done:hover{background:color-mix(in srgb,var(--accent) 75%,white)}
+  .workspace{min-height:0;flex:1 1 auto;display:flex;flex-direction:column;font-size:13px}
+  .goal-pane,.train-pane,.settings-pane{overflow:auto;overscroll-behavior:contain;min-width:0;min-height:0;padding:10px 12px 12px;flex:1 1 auto}
+  .cart-pane{display:flex;min-width:0;min-height:0;flex:1 1 auto;flex-direction:column;overflow:auto;overscroll-behavior:contain;container-type:inline-size}
+  .cart-pane .body{overscroll-behavior:contain;min-height:72px}
+  .cart-toolbar,.legacy-footer{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px 4px;font-size:13px;font-weight:600}
+  .legacy-footer{border-top:1px solid var(--line);margin-top:10px;padding-inline:2px}
+  .drawer[data-expanded=true] .workspace:not([data-settings=true]){display:grid;grid-template-columns:minmax(0,1.07fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(105px,31%)}
+  .drawer[data-expanded=true] .goal-pane{border-right:1px solid var(--line)}
+  .drawer[data-expanded=true] .train-pane{grid-column:1/-1;border-top:1px solid var(--line)}
+  .cart-row{border-bottom:1px solid color-mix(in srgb,var(--line) 43%,transparent);font-variant-numeric:tabular-nums}
+  .cart-row:last-child{border-bottom:0}
+  .cart-row[data-dragging=true]{z-index:1;border-radius:7px;background:color-mix(in srgb,var(--accent) 24%,var(--panel));box-shadow:0 5px 16px rgba(0,0,0,.28)}
+  .cart-summary{display:grid;grid-template-columns:15px 34px minmax(0,1fr) fit-content(52%);align-items:center;gap:8px;min-height:57px;padding:6px 0}
+  .cart-drag{height:40px;display:grid;place-items:center;cursor:grab;color:color-mix(in srgb,var(--muted) 58%,transparent);touch-action:none;user-select:none}
+  .cart-drag:hover{color:var(--text)}.cart-drag:active{cursor:grabbing}
+  .item-icon{position:relative;display:grid;place-items:center;width:34px;height:34px;background:var(--card);border-radius:7px}
+  .item-icon svg{width:29px;height:29px}
+  .item-icon:hover:not(:disabled){background:color-mix(in srgb,var(--card) 86%,white)}
+  .item-icon:disabled,.item-name:disabled{cursor:default}
+  .cart-row[data-starred=true] .item-icon::after{content:"★";position:absolute;bottom:-4px;right:-4px;color:var(--gold);font-size:12px;line-height:15px;width:15px;border-radius:50%;background:var(--panel)}
+  .cart-identity,.cart-toggle{display:grid;align-content:center;gap:3px;min-width:0}
+  .item-name{display:flex;align-items:baseline;gap:4px;min-width:0;text-align:left;font-weight:600;font-size:13px;line-height:18px}
+  .cart-name,.owned{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+  .cart-level{color:var(--gold);flex:none;font-size:12px}
+  .item-name:hover:not(:disabled){color:var(--gold)}
+  .cart-toggle{grid-template-columns:minmax(0,1fr) 16px;column-gap:9px;align-items:center;min-height:44px;text-align:right;padding-left:2px}
+  .cart-toggle svg{grid-column:2;grid-row:1/3;color:var(--muted)}
+  .cart-toggle[aria-expanded=true] svg{transform:rotate(180deg)}
+  .cart-toggle:hover :is(svg,.cart-total),.cart-toggle[aria-expanded=true] svg{color:var(--text)}
+  .cart-total{font-size:14px;line-height:18px;color:#80dfc1;overflow-wrap:anywhere}
+  .price,.owned{font-size:11.5px;line-height:16px;color:#a8b0c5}
+  .price{grid-column:1;overflow-wrap:anywhere;color:var(--gold)}
+  .cart-details{display:grid;gap:8px;background:color-mix(in srgb,var(--text) 4%,transparent);padding:10px;margin:0 0 8px;border-radius:8px;line-height:1.4;color:#b6bed0;font-size:12px}
+  .detail-heading,.cart-inputs,.cart-actions,.row-controls,.threshold-wrap,.star{display:flex;align-items:center;min-width:0;gap:6px}
+  .detail-heading,.cart-actions{flex-wrap:wrap;overflow-wrap:anywhere}
+  .detail-heading{justify-content:space-between}
+  .detail-heading:has(.cart-breakdown:empty):has(.unit-price[hidden]),.cart-breakdown:empty{display:none}
+  .unit-price{color:var(--gold)}
+  .projection{overflow-wrap:anywhere}
+  .cart-inputs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.55fr);gap:10px}
+  .cart-details :is(input,button){background:color-mix(in srgb,var(--text) 7%,transparent);height:30px;min-width:0;border-radius:5px;padding:0 8px}
+  .cart-details input{width:100%;padding:0 3px;color:var(--text);text-align:center;font-weight:600}
+  .row-controls{gap:0}
+  .manual-label{margin-right:6px}
+  .threshold-wrap,.manual-label{white-space:nowrap}
+  .threshold-wrap .threshold,.row-controls .qty{width:0;flex:1}
+  .cart-details :is(input,button):focus-visible{outline:2px solid #91a6ff;outline-offset:1px}
+  .row-controls .qty{border-radius:0;color:var(--gold)}
+  .row-controls .step{flex:none;width:25px;padding:0;font-size:15px;border-radius:5px 0 0 5px}
+  .row-controls .step:last-child{border-radius:0 5px 5px 0}
+  .row-controls .step:disabled{opacity:.45;cursor:default}
+  .cart-details button:not(:disabled):hover{background:color-mix(in srgb,var(--accent) 70%,transparent);color:white}
+  .cart-details .star{margin-right:auto}
+  .star .icon{width:13px;height:13px}
+  .star[data-active=true]{color:var(--gold)}
+  .cart-actions .delete{color:#f2aaaa;background:transparent}
+  .cart-actions .manual-done{color:#8be4c7}
+  .cart-toggle:focus-visible{outline:2px solid #91a6ff;outline-offset:1px}
+  .drawer[data-expanded=false] .cart-toolbar span{font-size:12px;font-weight:400;color:#a8b0c5}
+  .panel-footer{padding:8px 12px;flex-wrap:wrap;min-height:0;gap:6px}
+  .panel-footer .clear{padding:6px 10px}
+  .footer-summary{font-size:12px;color:var(--text);overflow-wrap:anywhere;max-width:45%}
+  .footer-total{margin-left:auto;text-align:right}
+  @media(max-width:760px){
+    .drawer{height:min(68%,600px);height:min(68dvh,600px);max-height:90dvh}
+    .drawer[data-tall=true]{height:90dvh}
+    .drawer[data-market=true]:not([data-tall=true]){height:40dvh}
+    .header{gap:4px}.header .head-count{display:none}
+    .tab{font-size:11px}.title{font-size:13px}
+    .tabs{margin-inline:8px}
+    .panel-footer{padding-block:6px}
+  }
+  @media(max-height:500px){.drawer{min-height:0;max-height:95dvh}.drawer[data-expanded=true]{top:10px;height:95dvh}}
+  @media(pointer:coarse){
+    .cart-details :is(input,button){min-height:36px}
+    .cart-details input{font-size:16px}
+    .row-controls .step{width:31px}
+    .add-manual,.tab{min-height:36px}
+  }
+  @container(max-width:340px){
+    .cart-summary{gap:6px;grid-template-columns:14px 34px minmax(0,1fr) fit-content(51%)}
+    .cart-toggle{column-gap:5px}
+    .cart-details{padding:8px}
+    .cart-inputs{gap:7px}
+    .cart-actions{gap:4px}
+    .cart-actions button{padding-inline:6px}
+  }
+`;
+			},
+		});
+
 	// src/features/procurement.js
 	function t9(zh, en) {
 		return runtime.config.isZH ? zh : en;
@@ -20696,10 +20450,10 @@ ${t7("機率", "Chance")}: ${chance} · ${t7("數量", "Count")}: ${countRange} 
 			.replaceAll('"', "&quot;")
 			.replaceAll("'", "&#39;");
 	}
-	function addStyles7() {
-		if (document.getElementById(STYLE_ID9)) return;
+	function addStyles6() {
+		if (document.getElementById(STYLE_ID8)) return;
 		let style = document.createElement("style");
-		((style.id = STYLE_ID9),
+		((style.id = STYLE_ID8),
 			(style.textContent = `
     .mwi-procurement-badge{position:static!important;display:inline-flex;max-width:78px;min-height:16px;align-items:center;margin-left:4px;padding:0 4px;border:1px solid rgba(255,255,255,.16);border-radius:3px;background:rgba(15,18,28,.72);font:600 calc(.6875rem * var(--mwi-ui-font-scale,1))/1.35 Roboto,Arial,sans-serif;vertical-align:middle;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:auto}
     .mwi-procurement-panel{min-width:330px!important;max-width:min(420px,calc(100vw - 24px))!important}
@@ -20761,7 +20515,7 @@ ${t7("機率", "Chance")}: ${chance} · ${t7("數量", "Count")}: ${countRange} 
     ::-webkit-scrollbar{width:7px}::-webkit-scrollbar-thumb{border-radius:4px;background:color-mix(in srgb,var(--muted) 28%,transparent)}
     .handle{position:fixed;right:0;z-index:1002;display:flex;width:32px;height:62px;align-items:center;justify-content:center;border-radius:9px 0 0 9px;background:var(--panel);color:var(--text);box-shadow:-2px 2px 10px rgba(0,0,0,.3);cursor:pointer;opacity:.86;pointer-events:auto;touch-action:none;user-select:none;transition:opacity .15s}
     .handle:hover{opacity:1}.handle .icon{width:16px;height:16px}.handle[data-has-items="true"]{box-shadow:-2px 2px 10px rgba(0,0,0,.3),inset 2px 0 0 var(--gold)}
-    .handle-badge{position:absolute;top:9px;right:7px;width:7px;height:7px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 2px var(--panel)}
+    .handle-badge{position:absolute;top:3px;right:3px;min-width:16px;padding-inline:3px;border-radius:9px;line-height:16px;font-size:10px;text-align:center;font-weight:700;background:var(--gold);color:var(--panel);box-shadow:0 0 0 2px var(--panel)}
     .handle-badge::after{content:"";position:absolute;inset:-3px;border:1.5px solid var(--gold);border-radius:50%;opacity:.6;animation:badge-pulse 1.6s ease-out infinite}@keyframes badge-pulse{0%{transform:scale(.7);opacity:.7}100%{transform:scale(1.9);opacity:0}}
     .drawer{position:fixed;top:56px;right:10px;z-index:1001;display:flex;width:var(--drawer-width,360px);max-width:calc(100vw - 26px);min-height:320px;max-height:calc(100vh - 96px);flex-direction:column;border-radius:10px;background:var(--panel);color:var(--text);box-shadow:0 10px 32px rgba(0,0,0,.45),0 0 0 1px color-mix(in srgb,var(--line) 70%,transparent);pointer-events:auto;transform:translateX(calc(100% + 18px));transition:transform .2s ease}
     .drawer[data-open="true"]{transform:translateX(0)}.resize{position:absolute;left:-3px;top:0;bottom:0;width:7px;border-radius:10px 0 0 10px;cursor:ew-resize;touch-action:none}.resize:hover{background:color-mix(in srgb,var(--accent) 25%,transparent)}
@@ -20771,14 +20525,7 @@ ${t7("機率", "Chance")}: ${chance} · ${t7("數量", "Count")}: ${countRange} 
     .tabs{display:flex;flex:0 0 auto;gap:2px;margin:8px 12px 0;padding:2px;border-radius:7px;background:color-mix(in srgb,var(--text) 5%,transparent)}
     .tab{flex:1;min-width:0;padding:7px 0;border-radius:5px;color:var(--muted);font-size:12px;font-weight:600;white-space:nowrap}.tab:hover{color:var(--text)}.tab[data-active="true"]{background:var(--accent);color:#fff}
     .body{min-height:100px;flex:1 1 auto;overflow-y:auto;padding:4px 12px 6px}.empty{margin:12px 2px;padding:26px 12px;border-radius:8px;background:color-mix(in srgb,var(--text) 4%,transparent);color:var(--muted);font-size:12.5px;line-height:1.7;text-align:center}
-    .cart-row{display:grid;min-height:56px;grid-template-columns:20px 26px 44px minmax(0,1fr) auto auto;grid-template-rows:auto auto;align-items:center;column-gap:7px;row-gap:2px;padding:7px 2px;border-bottom:1px solid color-mix(in srgb,var(--line) 40%,transparent)}.cart-row:hover,.plan-row:hover{background:color-mix(in srgb,var(--text) 4%,transparent)}.cart-row[data-dragging="true"]{z-index:1;border-radius:7px;background:color-mix(in srgb,var(--accent) 24%,var(--panel));box-shadow:0 5px 16px rgba(0,0,0,.28)}
-    .cart-drag{grid-column:1;grid-row:1/span 2;width:20px;height:38px;border-radius:5px;color:color-mix(in srgb,var(--muted) 70%,transparent);font-size:17px;line-height:1;cursor:grab;touch-action:none;user-select:none}.cart-drag:hover{background:color-mix(in srgb,var(--text) 8%,transparent);color:var(--text)}.cart-drag:active{cursor:grabbing}
-    .star{grid-column:2;grid-row:1/span 2;width:26px;height:32px;border-radius:5px;color:color-mix(in srgb,var(--muted) 32%,transparent)}.star:hover{color:color-mix(in srgb,var(--gold) 70%,transparent)}.star[data-active="true"]{color:var(--gold)}.star .icon{width:14px;height:14px;margin:auto}
-    .item-icon{grid-column:3;grid-row:1/span 2;display:flex;width:42px;height:42px;align-items:center;justify-content:center;border-radius:8px;background:var(--card);cursor:pointer}.item-icon:hover{background:color-mix(in srgb,var(--card) 88%,white)}.item-icon svg{width:32px;height:32px}.item-icon-fallback{color:var(--muted);font-size:13px;font-weight:700}
-    .item-name{grid-column:4;grid-row:1;min-width:0;overflow:hidden;color:var(--text);font-size:13.5px;font-weight:600;text-align:left;text-overflow:ellipsis;white-space:nowrap}.item-name:hover{color:var(--gold)}
-    .row-controls{grid-column:5;grid-row:1;display:flex;align-items:stretch;overflow:hidden;border-radius:6px;background:color-mix(in srgb,var(--text) 6%,transparent)}.step{width:27px;color:var(--muted);font-size:15px}.step:hover{background:color-mix(in srgb,var(--text) 9%,transparent);color:var(--text)}.qty{width:56px;height:30px;outline:0;background:transparent;color:var(--gold);font-size:13.5px;font-weight:700;text-align:center;font-variant-numeric:tabular-nums}.qty:focus{background:color-mix(in srgb,var(--accent) 16%,transparent)}
-    .delete{grid-column:6;grid-row:1;width:26px;height:32px;border-radius:5px;color:color-mix(in srgb,var(--muted) 55%,transparent);font-size:15px}.delete:hover{background:color-mix(in srgb,#e05a64 14%,transparent);color:#ff8d96}
-    .row-bottom{grid-column:4/7;grid-row:2;display:flex;min-width:0;align-items:center;gap:6px;color:var(--muted);font-size:11px;white-space:nowrap}.owned,.price{color:var(--muted)}.price{color:color-mix(in srgb,var(--gold) 78%,var(--muted))}.threshold-wrap{display:flex;min-width:0;align-items:center;gap:3px}.threshold{width:52px;padding:2px 4px;border-radius:4px;outline:0;background:color-mix(in srgb,var(--text) 7%,transparent);color:var(--text);font-size:10px;text-align:center}
+    .plan-row:hover{background:color-mix(in srgb,var(--text) 4%,transparent)}
     .panel-footer{display:flex;flex:0 0 auto;align-items:center;gap:8px;min-height:56px;padding:10px 14px;border-top:1px solid color-mix(in srgb,var(--line) 55%,transparent);color:var(--muted);font-size:11px}.panel-footer:empty{display:none}.footer-total{font-size:10px;line-height:1.35}.footer-total strong{display:block;color:var(--gold);font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}.footer-total small{display:block;color:var(--muted);font-size:9px}.clear{margin-left:auto;padding:9px 18px;border-radius:6px;background:color-mix(in srgb,var(--text) 8%,transparent);color:var(--text);font-size:12.5px;font-weight:700}.clear:hover{background:color-mix(in srgb,#e05a64 14%,transparent);color:#ff8d96}
     .plan-row{display:flex;min-height:58px;flex-direction:column;gap:6px;padding:8px 4px;border-bottom:1px solid color-mix(in srgb,var(--line) 40%,transparent)}.row-top{display:flex;align-items:center;gap:8px;min-width:0}.plan-title{min-width:0;flex:1;overflow:hidden;color:var(--text);font-size:13px;font-weight:600;text-overflow:ellipsis;white-space:nowrap}.plan-status{color:var(--gold);font-size:10.5px}.progress{height:4px;overflow:hidden;border-radius:2px;background:color-mix(in srgb,var(--text) 7%,transparent)}.progress>span{display:block;height:100%;background:var(--accent)}.plan-meta{display:flex;justify-content:space-between;color:var(--muted);font-size:10.5px}.plan-actions{display:flex;gap:5px}.plan-actions button{padding:6px 9px;border-radius:6px;background:color-mix(in srgb,var(--text) 7%,transparent);color:var(--muted);font-size:11px;font-weight:600}.plan-actions button:hover{background:color-mix(in srgb,var(--text) 11%,transparent);color:var(--text)}
     .setting-section{margin-top:5px}.setting-section-title{padding:8px 4px 4px;color:var(--muted);font-size:10.5px;font-weight:700;letter-spacing:.4px}.setting-row{display:flex;min-height:48px;align-items:center;gap:10px;padding:5px 4px;border-bottom:1px solid color-mix(in srgb,var(--line) 32%,transparent)}.setting-label{min-width:0;flex:1;color:var(--text);font-size:13px;font-weight:600}.setting-label small{display:block;margin-top:2px;color:var(--muted);font-size:10.5px;font-weight:400}.switch-state{min-width:18px;color:var(--muted);font-size:10.5px;text-align:right}.switch-state[data-on="true"]{color:#3edd8b;font-weight:700}.switch{position:relative;width:42px;height:23px;flex:0 0 auto;border-radius:99px;background:color-mix(in srgb,var(--text) 10%,transparent);transition:background-color .15s}.switch::after{content:"";position:absolute;top:3px;left:3px;width:17px;height:17px;border-radius:50%;background:#fff;opacity:.5;transition:transform .15s,opacity .15s}.switch[data-on="true"]{background:#29c274}.switch[data-on="true"]::after{transform:translateX(19px);opacity:1}
@@ -20803,9 +20550,7 @@ ${t7("機率", "Chance")}: ${chance} · ${t7("數量", "Count")}: ${countRange} 
 	function renderItemIcon2(item) {
 		let itemHrid = procurement3.normalizeItemHrid(item.itemHrid),
 			href = getGameSpriteHref("items", itemHrid);
-		return href
-			? `<svg viewBox="0 0 32 32" aria-label="${escapeHtml5(item.name)}"><use href="${escapeHtml5(href)}" xlink:href="${escapeHtml5(href)}"></use></svg>`
-			: `<span class="item-icon-fallback">${escapeHtml5((item.name || "?").trim().charAt(0) || "?")}</span>`;
+		return href ? `<svg viewBox="0 0 32 32" aria-label="${escapeHtml5(item.name)}"><use href="${escapeHtml5(href)}" xlink:href="${escapeHtml5(href)}"></use></svg>` : `<span class="item-icon-fallback">${escapeHtml5((item.name || "?").trim().charAt(0) || "?")}</span>`;
 	}
 	function captureCartScroll(body) {
 		if (!body) return null;
@@ -20841,10 +20586,21 @@ ${t7("機率", "Chance")}: ${chance} · ${t7("數量", "Count")}: ${countRange} 
 			delta = (anchor.getBoundingClientRect?.().top ?? bodyTop) - bodyTop - (state.offset || 0);
 		body.scrollTop = Math.max(0, (body.scrollTop || 0) + delta);
 	}
-	function rememberBodyScroll(body, tab = body?.dataset.tab) {
-		if (!body || !tab) return;
-		let state = tab === "cart" ? captureCartScroll(body) : { scrollTop: body.scrollTop || 0 };
-		cartScrollStates.set(tab, state);
+	function openUnifiedPanel(tab = "plans", expanded = !0) {
+		return shadow ? ((activeTab = tab), (wideRequested = expanded), (drawerOpen = !0), renderShell(), !0) : !1;
+	}
+	function pickManualItem() {
+		picker.open({
+			filter: (id2) => id2 !== "/items/coin" && runtime.state.initData_itemDetailMap?.[id2]?.isTradable === !0,
+			onSelect: (id2) => {
+				((activeTab = "cart"),
+					renderShell(),
+					editManualItem(shadow.querySelector(".manual-mount"), id2, {
+						t: t9,
+						renderItemIcon: renderItemIcon2,
+					}));
+			},
+		});
 	}
 	function renderShell() {
 		if (!shadow) return;
@@ -20859,17 +20615,56 @@ ${t7("機率", "Chance")}: ${chance} · ${t7("數量", "Count")}: ${countRange} 
 			drawer.style.setProperty("--drawer-width", `${settings2.drawerWidth}px`),
 			(drawer.dataset.open = String(drawerOpen)),
 			(handle.dataset.hasItems = String(activeCount > 0)),
-			handle.setAttribute("aria-expanded", String(drawerOpen)),
-			(handle.querySelector(".handle-badge").hidden = activeCount === 0),
-			(shadow.querySelector(".head-count").textContent = activeCount ? t9(`缺 ${activeCount} 項`, `${activeCount} missing`) : t9("無缺料", "All set")));
-		for (let button of shadow.querySelectorAll(".tab")) button.dataset.active = String(button.dataset.tab === activeTab);
-		let body = shadow.querySelector(".body"),
-			scrollState = null;
-		(body.dataset.tab !== activeTab
-			? (rememberBodyScroll(body), abandonCartDrag(), body.replaceChildren(), (body.dataset.tab = activeTab), (body.scrollTop = cartScrollStates.get(activeTab)?.scrollTop ?? 0), (scrollState = cartScrollStates.get(activeTab) ?? null))
-			: activeTab === "cart" && (scrollState = captureCartScroll(body)),
-			activeTab === "plans" ? renderPlans(body) : activeTab === "settings" ? renderProcurementSettings(body) : renderCart(body, scrollState),
-			activeTab === "cart" && cartScrollStates.set("cart", captureCartScroll(body)));
+			handle.setAttribute("aria-expanded", String(drawerOpen)));
+		let badge = handle.querySelector(".handle-badge");
+		((badge.hidden = activeCount === 0), (badge.textContent = activeCount > 99 ? "99+" : activeCount ? String(activeCount) : ""));
+		let countLabel = activeCount ? t9(`待買 ${activeCount} 種`, `${activeCount} pending`) : t9("無需採購", "All set");
+		((shadow.querySelector(".head-count").textContent = countLabel), (handle.title = `${t9("購物車（可拖動）", "Shopping cart (drag to move)")} · ${countLabel}`), handle.setAttribute("aria-label", handle.title));
+		let expanded = wideRequested && window.innerWidth > 760,
+			settingsMode = activeTab === "settings";
+		((drawer.dataset.expanded = String(expanded)), (drawer.dataset.tall = String(wideRequested)), (drawer.dataset.market = String(marketVisible || marketSessionActive)), (drawer.dataset.settings = String(settingsMode)), (drawer.inert = !drawerOpen));
+		let toggle = shadow.querySelector(".expand");
+		((toggle.textContent = wideRequested ? t9("收窄", "Compact") : t9("展開", "Expand")),
+			toggle.setAttribute("aria-pressed", String(wideRequested)),
+			shadow.querySelector(".settings-toggle").setAttribute("aria-pressed", String(settingsMode)),
+			(shadow.querySelector(".workspace").dataset.settings = String(settingsMode)));
+		for (let button of shadow.querySelectorAll(".tab")) ((button.dataset.active = String(button.dataset.tab === activeTab)), button.setAttribute("aria-pressed", button.dataset.active));
+		let cart2 = shadow.querySelector(".cart-pane");
+		cart2.querySelector(".cart-toolbar span").textContent = expanded ? t9("購物車", "Shopping cart") : countLabel;
+		let goals = shadow.querySelector(".goal-pane"),
+			train = shadow.querySelector(".train-pane"),
+			options = shadow.querySelector(".settings-pane");
+		if (
+			((cart2.hidden = settingsMode || (!expanded && activeTab !== "cart")),
+			(goals.hidden = settingsMode || (!expanded && activeTab !== "plans")),
+			(train.hidden = settingsMode || (!expanded && activeTab !== "train")),
+			(options.hidden = !settingsMode),
+			cart2.hidden && abandonCartDrag(),
+			settingsMode)
+		) {
+			renderProcurementSettings(options);
+			return;
+		}
+		if (
+			(options.childElementCount && options.replaceChildren(),
+			goals.hidden || (drawerOpen && runtime.api.renderUnifiedGoals?.(goals.querySelector(".unified-goals")), renderPlans(goals.querySelector(".legacy-plans"))),
+			!train.hidden && drawerOpen && runtime.api.renderUnifiedTrain?.(train),
+			!cart2.hidden)
+		)
+			renderCart(shadow.querySelector(".body"));
+		else {
+			let footer = prepareFooter("summary"),
+				text = footerSummary();
+			footer.textContent !== text && (footer.textContent = text);
+		}
+	}
+	function footerSummary() {
+		let steps = runtime.api.planning?.getResult?.()?.steps?.length ?? 0,
+			pending2 = pendingItems(),
+			first = pending2[0],
+			label = first ? `${first.name}${first.enhancementLevel ? ` +${first.enhancementLevel}` : ""}` : "",
+			buying = pending2.length === 1 ? `${t9("待買", "Buy")} ${label} ×${exactNumber(first.quantity)}` : pending2.length ? t9(`待買 ${pending2.length} 種`, `${pending2.length} pending`) : t9("無需採購", "All set");
+		return steps ? `${t9(`製作 ${steps} 站`, `${steps} ${steps === 1 ? "stop" : "stops"}`)} · ${buying}` : buying;
 	}
 	function prepareFooter(mode) {
 		let footer = shadow.querySelector(".panel-footer");
@@ -20881,12 +20676,7 @@ ${t7("機率", "Chance")}: ${chance} · ${t7("數量", "Count")}: ${countRange} 
 	}
 	function abandonCartDrag() {
 		let drag = activeCartDrag;
-		drag &&
-			((activeCartDrag = null),
-			(drag.row.dataset.dragging = "false"),
-			window.removeEventListener("pointermove", moveCartDrag, !0),
-			window.removeEventListener("pointerup", stopCartDrag, !0),
-			window.removeEventListener("pointercancel", cancelCartDrag, !0));
+		drag && ((activeCartDrag = null), (drag.row.dataset.dragging = "false"), window.removeEventListener("pointermove", moveCartDrag, !0), window.removeEventListener("pointerup", stopCartDrag, !0), window.removeEventListener("pointercancel", cancelCartDrag, !0));
 	}
 	function finishCartDrag(cancelled = !1) {
 		if (activeCartDrag) {
@@ -20915,16 +20705,45 @@ ${t7("機率", "Chance")}: ${chance} · ${t7("數量", "Count")}: ${countRange} 
 		((row.className = "cart-row"),
 			(row.dataset.cartKey = key),
 			(row.innerHTML = `
-    <button class="cart-drag" type="button" title="${t9("拖動排序", "Drag to reorder")}" aria-label="${t9("拖動排序", "Drag to reorder")}">⋮⋮</button>
-    <button class="star">${STAR_ICON}</button>
-    <button class="item-icon"></button>
-    <button class="item-name"></button>
-    <div class="row-controls"><button class="step" data-step="-1">−</button><input class="qty" inputmode="numeric" aria-label="${t9("待購數量", "Quantity")}"><button class="step" data-step="1">＋</button></div>
-    <button class="delete" title="${t9("刪除", "Remove")}">×</button>
-    <div class="row-bottom"><span class="owned"></span><span class="price"></span><label class="threshold-wrap">${t9("常備", "Min")}<input class="threshold" inputmode="numeric" placeholder="0"></label></div>`));
+    <div class="cart-summary">
+      <button class="cart-drag" type="button" title="${t9("拖動排序", "Drag to reorder")}" aria-label="${t9("拖動排序", "Drag to reorder")}"><svg viewBox="0 0 10 18" width="10" height="18" fill="currentColor" aria-hidden="true">${[3, 9, 15].map((y) => `<circle cx="2" cy="${y}" r="1.3"/><circle cx="8" cy="${y}" r="1.3"/>`).join("")}</svg></button>
+      <button class="item-icon"></button>
+      <div class="cart-identity">
+        <button class="item-name"><span class="cart-name"></span><span class="cart-level" hidden></span></button>
+        <span class="owned"></span>
+      </div>
+      <button class="cart-toggle" type="button" aria-expanded="false">
+        <strong class="cart-total"></strong>
+        <span class="price"></span>
+        <svg aria-hidden="true" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m4 6 4 4 4-4"/></svg>
+      </button>
+    </div>
+    <div class="cart-details" hidden>
+      <div class="detail-heading"><span class="cart-breakdown"></span><span class="unit-price"></span></div>
+      <span class="projection" hidden></span>
+      <div class="cart-inputs">
+        <label class="threshold-wrap">${t9("常備", "Min")}<input class="threshold" inputmode="numeric" placeholder="0"></label>
+        <div class="row-controls"><span class="manual-label">${t9("額外", "Extra")}</span><button class="step" data-step="-1" aria-label="${t9("減少手動數量", "Decrease extra quantity")}">−</button><input class="qty" inputmode="numeric" aria-label="${t9("手動購買量", "Extra quantity")}"><button class="step" data-step="1" aria-label="${t9("增加手動數量", "Increase extra quantity")}">＋</button></div>
+      </div>
+      <div class="cart-actions">
+        <button class="star">${STAR_ICON}<span></span></button>
+        <button class="manual-done" type="button">${t9("額外已買", "Mark bought")}</button>
+        <button class="delete" type="button"></button>
+      </div>
+    </div>`));
+		let toggle = row.querySelector(".cart-toggle"),
+			details = row.querySelector(".cart-details");
+		((details.id = "cart-details-" + ++cartDetailId),
+			toggle.setAttribute("aria-controls", details.id),
+			(toggle.onclick = () => {
+				if ((stopActiveHoldRepeat(), (details.hidden = !details.hidden), toggle.setAttribute("aria-expanded", String(!details.hidden)), !details.hidden)) {
+					let bottom = details.getBoundingClientRect().bottom - body.getBoundingClientRect().bottom;
+					bottom > 0 && (body.scrollTop += Math.min(bottom, Math.max(0, row.getBoundingClientRect().top - body.getBoundingClientRect().top)));
+				}
+			}));
 		let setQuantity = (quantity) => {
 			let item = latestCartItem(row);
-			item && procurement3.setCartItemQuantity(item.itemHrid, quantity, item.enhancementLevel);
+			item && Number.isSafeInteger(quantity) && quantity >= 0 && procurement3.setManualQuantity(item.itemHrid, quantity, item.enhancementLevel);
 		};
 		row.querySelector(".star").addEventListener("click", () => {
 			let item = latestCartItem(row);
@@ -20944,23 +20763,29 @@ ${t7("機率", "Chance")}: ${chance} · ${t7("數量", "Count")}: ${countRange} 
 			item && removeCartItemAndAdvance(item);
 		});
 		let quantityInput = row.querySelector(".qty");
-		quantityInput.addEventListener("change", () => {
-			setQuantity(runtime.api.parseCompactNumber?.(quantityInput.value));
-		});
+		(quantityInput.addEventListener("change", () => {
+			(setQuantity(parseCompactNumber(quantityInput.value)), (quantityInput.value = latestCartItem(row)?.allocations?.manual ?? 0));
+		}),
+			(row.querySelector(".manual-done").onclick = () => setQuantity(0)));
 		for (let step of row.querySelectorAll(".step")) {
 			let update = () => {
 				let item = latestCartItem(row);
 				if (!item) return stopActiveHoldRepeat();
-				setQuantity(item.quantity + Number(step.dataset.step));
+				setQuantity((item.allocations?.manual ?? 0) + Number(step.dataset.step));
 			};
 			(step.addEventListener("click", update), installHoldRepeat(step, update));
 		}
 		row.querySelector(".threshold").addEventListener("change", (event) => {
 			let item = latestCartItem(row);
-			item &&
-				procurement3.updateCartItem(item.itemHrid, item.enhancementLevel, {
-					threshold: event.target.value ? runtime.api.parseCompactNumber?.(event.target.value) : null,
-				});
+			if (!item) return;
+			let threshold = event.target.value.trim() ? parseCompactNumber(event.target.value) : 0;
+			if (!Number.isSafeInteger(threshold) || threshold < 0) {
+				event.target.value = item.threshold ?? "";
+				return;
+			}
+			procurement3.updateCartItem(item.itemHrid, item.enhancementLevel, {
+				threshold: threshold || null,
+			});
 		});
 		let dragHandle = row.querySelector(".cart-drag");
 		return (
@@ -20977,41 +20802,77 @@ ${t7("機率", "Chance")}: ${chance} · ${t7("數量", "Count")}: ${countRange} 
 			row
 		);
 	}
-	function updateCartRow(row, item, { marketEnabled, pricesEnabled, price }) {
+	function hasPlanningShare(item) {
+		return (item.allocations?.planning ?? 0) > 0;
+	}
+	function canRemoveCartItem(item) {
+		return hasPlanningShare(item) ? item.quantity > item.allocations.planning + (item.allocations.reserve ?? 0) : !0;
+	}
+	function updateCartRow(row, item, { marketEnabled, pricesEnabled, price, material }) {
 		row.dataset.cartKey = procurement3.itemKey(item.itemHrid, item.enhancementLevel);
+		let remove = row.querySelector(".delete");
+		((remove.hidden = !canRemoveCartItem(item)),
+			(remove.title = hasPlanningShare(item) ? t9("清除額外和臨時採購，保留計劃及補貨", "Clear extras, keep planned purchases and reserves") : t9("刪除", "Remove")),
+			remove.setAttribute("aria-label", remove.title),
+			(remove.textContent = hasPlanningShare(item) ? t9("清除臨時", "Clear extras") : t9("刪除", "Remove")));
 		let star = row.querySelector(".star");
-		((star.dataset.active = String(!!item.starred)), (star.title = t9("收藏：買齊後保留並監控常備數量", "Favorite: keep and restock")));
-		let icon = row.querySelector(".item-icon");
-		((icon.disabled = !marketEnabled), (icon.title = marketEnabled ? t9("在市場中開啟", "Open in marketplace") : ""));
-		let iconMarkup2 = renderItemIcon2(item);
-		icon.mwitoolsIconMarkup !== iconMarkup2 && ((icon.innerHTML = iconMarkup2), (icon.mwitoolsIconMarkup = iconMarkup2));
+		((star.dataset.active = String(!!item.starred)),
+			star.setAttribute("aria-pressed", star.dataset.active),
+			(row.dataset.starred = star.dataset.active),
+			(star.querySelector("span").textContent = item.starred ? t9("已收藏", "Saved") : t9("收藏", "Save")),
+			(star.title = t9("收藏：買齊後保留並監控常備數量", "Favorite: keep and restock")));
+		let icon2 = row.querySelector(".item-icon");
+		((icon2.disabled = !marketEnabled), (icon2.title = marketEnabled ? t9("在市場中開啟", "Open in marketplace") : ""));
+		let iconMarkup = renderItemIcon2(item);
+		icon2.mwitoolsIconMarkup !== iconMarkup && ((icon2.innerHTML = iconMarkup), (icon2.mwitoolsIconMarkup = iconMarkup));
 		let name = row.querySelector(".item-name");
-		((name.disabled = !marketEnabled), (name.title = item.name), (name.textContent = `${item.name}${item.enhancementLevel ? ` +${item.enhancementLevel}` : ""}`));
+		name.disabled = !marketEnabled;
+		let level = item.enhancementLevel ? ` +${item.enhancementLevel}` : "";
+		((name.title = item.name + level), (name.querySelector(".cart-name").textContent = item.name));
+		let levelNode = name.querySelector(".cart-level");
+		((levelNode.textContent = level), (levelNode.hidden = !level));
+		let toggle = row.querySelector(".cart-toggle");
+		((toggle.title = t9("檢視用量和編輯採購", "View details and edit quantities")), toggle.setAttribute("aria-label", `${name.title} · ${t9("待買", "Buy")} ${exactNumber(item.quantity)} · ${toggle.title}`));
 		let quantity = row.querySelector(".qty"),
-			activeElement = row.getRootNode()?.activeElement;
-		activeElement !== quantity && (quantity.value = item.quantity);
+			activeElement = row.getRootNode()?.activeElement,
+			manual = item.allocations?.manual ?? 0,
+			reserve = item.allocations?.reserve ?? 0,
+			shortfall = Math.max(0, item.quantity - manual - reserve);
+		(activeElement !== quantity && (quantity.value = manual),
+			(row.querySelector(".cart-total").textContent = `${t9("待買", "Buy")} ${exactNumber(item.quantity)}`),
+			(row.querySelector(".cart-breakdown").textContent = [shortfall ? t9("備料", "Plan") + " " + exactNumber(shortfall) : "", reserve ? t9("補貨", "Reserve") + " " + exactNumber(reserve) : ""].filter(Boolean).join(" · ")),
+			(row.querySelector(".cart-breakdown").title = hasPlanningShare(item) ? t9("取消勾選相應計劃即可移除其備料需求", "Uncheck the related goal to remove its materials") : ""));
+		let projection = row.querySelector(".projection");
+		if (((projection.hidden = !(material?.required > 0 && Number.isFinite(material.projectedStock))), !projection.hidden)) {
+			let required = Math.ceil(material.required - 1e-9),
+				remaining = Math.floor(material.projectedStock + 1e-9) + manual + reserve;
+			projection.textContent = `${t9("計劃用量", "Plan needs")} ${exactNumber(required)} · ${t9("預計剩餘", "After production")} ${exactNumber(remaining)}`;
+		}
+		((row.querySelector(".manual-done").hidden = !manual), (row.querySelector('[data-step="-1"]').disabled = !manual));
 		let owned = procurement3.getInventoryCount(item.itemHrid, item.enhancementLevel),
 			ownedNode = row.querySelector(".owned");
 		((ownedNode.title = exactNumber(owned)), (ownedNode.textContent = `${t9("庫存", "Stock")} ${formatNumber4(owned)}`));
 		let priceNode = row.querySelector(".price");
-		((priceNode.hidden = !pricesEnabled),
-			(priceNode.title = price > 0 ? exactNumber(price * item.quantity) : "—"),
-			(priceNode.textContent = price > 0 ? `${formatNumber4(price)} · ${t9("計", "total")} ${formatNumber4(price * item.quantity)}` : "—"));
+		((priceNode.hidden = !pricesEnabled || !item.quantity), (priceNode.title = price > 0 ? exactNumber(price * item.quantity) : "—"), (priceNode.textContent = price > 0 ? t9("小計 ", "Total ") + formatNumber4(price * item.quantity) : t9("暫無報價", "No quote")));
+		let unit = row.querySelector(".unit-price");
+		((unit.hidden = !pricesEnabled || !(price > 0)), (unit.textContent = t9("單價 ", "Unit ") + formatNumber4(price)), (unit.title = exactNumber(price)));
 		let thresholdWrap = row.querySelector(".threshold-wrap");
-		thresholdWrap.hidden = !item.starred;
+		thresholdWrap.title = t9("全部計劃完成後保留的最低庫存", "Minimum inventory after completing the plan");
 		let threshold = row.querySelector(".threshold");
 		activeElement !== threshold && (threshold.value = item.threshold ?? "");
 	}
 	function renderCartFooter({ marketEnabled, settings: settings2, total, unpriced }) {
 		let footer = prepareFooter("cart"),
-			totalNode = footer.querySelector(".footer-total"),
+			summary = footer.querySelector(".footer-summary");
+		(summary || ((summary = document.createElement("span")), (summary.className = "footer-summary"), footer.append(summary)), (summary.textContent = footerSummary()));
+		let totalNode = footer.querySelector(".footer-total"),
 			clear = footer.querySelector(".clear");
 		(totalNode || ((totalNode = document.createElement("span")), (totalNode.className = "footer-total"), (totalNode.innerHTML = "<span></span><strong></strong><small></small>"), footer.append(totalNode)),
 			clear ||
 				((clear = document.createElement("button")),
 				(clear.className = "clear"),
 				clear.addEventListener("click", () => {
-					(stopActiveHoldRepeat(), procurement3.clearCart());
+					(stopActiveHoldRepeat(), procurement3.clearCart({ preservePlanning: !0 }));
 				}),
 				footer.append(clear)),
 			(totalNode.hidden = !marketEnabled),
@@ -21019,34 +20880,39 @@ ${t7("機率", "Chance")}: ${chance} · ${t7("數量", "Count")}: ${countRange} 
 		let strong = totalNode.querySelector("strong");
 		((strong.title = unpriced ? t9("部分物品缺少價格", "Some items are unpriced") : exactNumber(total)), (strong.textContent = settings2.cartTotalEnabled && !unpriced ? formatNumber4(total) : "—"));
 		let small = totalNode.querySelector("small");
-		((small.textContent = unpriced ? `${unpriced} ${t9("項未估價", "unpriced")}` : ""), (clear.textContent = t9("清空未收藏", "Clear")));
+		small.textContent = unpriced ? `${unpriced} ${t9("項未估價", "unpriced")}` : "";
+		let items = procurement3.getCartItems();
+		((clear.hidden = !items.some((item) => !item.starred && canRemoveCartItem(item))),
+			(clear.textContent = items.some(hasPlanningShare) ? t9("清除臨時採購", "Clear extras") : t9("清空未收藏", "Clear")),
+			(clear.title = t9("保留已勾選計劃的備料、收藏和最低備貨", "Keep planned purchases, favorites and minimum stock")));
 	}
 	function renderCart(body, scrollState = captureCartScroll(body)) {
 		let items = procurement3.getCartItems();
 		if (!items.length) {
 			(activeCartDrag && finishCartDrag(!0), body.replaceChildren());
 			let empty = document.createElement("div");
-			((empty.className = "empty"),
-				(empty.textContent = t9("購物清單還是空的。開啟生產或房屋介面，把缺少的材料加入這裡。", "Your shopping list is empty. Add missing materials from a production or housing panel.")),
-				body.append(empty),
-				prepareFooter("empty"));
+			((empty.className = "empty"), (empty.textContent = t9("暫無待購物品。新增物品，或從計劃中彙總缺料。", "No pending items. Add an item or plan a production goal.")), body.append(empty), (prepareFooter("empty").textContent = footerSummary()));
 			return;
 		}
 		body.querySelector(".empty")?.remove();
 		let settings2 = procurement3.getSettings(),
 			marketEnabled = !marketFeaturesSuppressed(),
 			pricesEnabled = marketEnabled && settings2.pricesEnabled,
+			estimate = pricesEnabled || (marketEnabled && settings2.cartTotalEnabled),
 			currentRows = new Map([...body.querySelectorAll(".cart-row")].map((row) => [row.dataset.cartKey, row])),
 			wantedKeys = /* @__PURE__ */ new Set(),
 			desiredRows = [],
+			materials = new Map((runtime.api.planning?.getResult?.()?.materials ?? []).map((m) => [m.itemHrid, m])),
 			total = 0,
 			unpriced = 0;
 		for (let item of items) {
 			let key = procurement3.itemKey(item.itemHrid, item.enhancementLevel);
 			wantedKeys.add(key);
 			let row = currentRows.get(key) ?? createCartRow(key, body),
-				price = (pricesEnabled && (runtime.api.getAskPrice?.(item.itemHrid, item.enhancementLevel) || runtime.api.getFairValue?.(item.itemHrid, item.enhancementLevel))) || 0;
-			(pricesEnabled && item.quantity > 0 && (price > 0 ? (total += price * item.quantity) : (unpriced += 1)), updateCartRow(row, item, { marketEnabled, pricesEnabled, price }), desiredRows.push(row));
+				price = (estimate && (runtime.api.getAskPrice?.(item.itemHrid, item.enhancementLevel) || runtime.api.getFairValue?.(item.itemHrid, item.enhancementLevel))) || 0;
+			estimate && item.quantity > 0 && (price > 0 ? (total += price * item.quantity) : (unpriced += 1));
+			let material = item.enhancementLevel ? null : materials.get(item.itemHrid);
+			(updateCartRow(row, item, { marketEnabled, pricesEnabled, price, material }), desiredRows.push(row));
 		}
 		for (let [key, row] of currentRows) wantedKeys.has(key) || (activeCartDrag?.row === row && abandonCartDrag(), row.remove());
 		(activeCartDrag
@@ -21109,25 +20975,19 @@ ${t7("機率", "Chance")}: ${chance} · ${t7("數量", "Count")}: ${countRange} 
 	}
 	function renderPlans(body) {
 		let plans2 = sortProductionPlans(procurement3.getPlans()),
-			footer = prepareFooter(plans2.length ? "plans" : "empty");
-		if (!plans2.length) {
-			let empty = document.createElement("div");
-			((empty.className = "empty"), (empty.textContent = t9("還沒有生產專案。把生產缺料加入購物車時可以同時建立。", "No production projects yet. Create one when adding production materials.")), body.replaceChildren(empty));
+			footer = shadow.querySelector(".legacy-footer");
+		if (((footer.hidden = !plans2.length), !plans2.length)) {
+			(body.replaceChildren(), footer.replaceChildren());
 			return;
 		}
-		body.querySelector(".empty")?.remove();
 		let rows2 = new Map([...body.children].map((row) => [row.dataset.planId, row]));
 		for (let [index, plan] of plans2.entries()) {
 			let row = rows2.get(plan.id);
-			(row || ((row = document.createElement("article")), (row.className = "plan-row"), (row.dataset.planId = plan.id), (row.innerHTML = PLAN_ROW_HTML)),
-				rows2.delete(plan.id),
-				body.children[index] !== row && body.insertBefore(row, body.children[index] ?? null));
+			(row || ((row = document.createElement("article")), (row.className = "plan-row"), (row.dataset.planId = plan.id), (row.innerHTML = PLAN_ROW_HTML)), rows2.delete(plan.id), body.children[index] !== row && body.insertBefore(row, body.children[index] ?? null));
 			let completed = plan.status === "completed",
 				materials = Object.keys(plan.materials ?? {}).length,
 				percent = plan.targetCount ? Math.min(100, (plan.progress / plan.targetCount) * 100) : 0;
-			((row.querySelector(".plan-title").textContent = plan.name),
-				(row.querySelector(".plan-status").textContent = completed ? t9("已完成", "Completed") : t9("進行中", "Active")),
-				(row.querySelector(".progress span").style.width = `${percent}%`));
+			((row.querySelector(".plan-title").textContent = plan.name), (row.querySelector(".plan-status").textContent = completed ? t9("已完成", "Completed") : t9("進行中", "Active")), (row.querySelector(".progress span").style.width = `${percent}%`));
 			let [progress, count] = row.querySelectorAll(".plan-meta span");
 			((progress.textContent = `${formatNumber4(plan.progress)} / ${formatNumber4(plan.targetCount)}`), (count.textContent = `${materials} ${materialNoun(materials)}`));
 			let [edit, toggle, remove] = row.querySelectorAll("button");
@@ -21150,7 +21010,7 @@ ${t7("機率", "Chance")}: ${chance} · ${t7("數量", "Count")}: ${countRange} 
 			footer.querySelector(".clear").addEventListener("click", () => {
 				for (let plan of procurement3.getPlans()) procurement3.removePlan(plan.id);
 			})),
-			(footer.querySelector("span").textContent = `${t9("生產專案", "Projects")} ${plans2.length}`),
+			(footer.querySelector("span").textContent = `${t9("原有專案", "Existing projects")} ${plans2.length}`),
 			(footer.querySelector(".clear").textContent = t9("清空專案", "Clear projects")));
 	}
 	function syncProcurementSettings(body) {
@@ -21212,8 +21072,8 @@ ${t7("機率", "Chance")}: ${chance} · ${t7("數量", "Count")}: ${countRange} 
 						["99", t9("充足 99%", "Ample 99%")],
 						["99.9", t9("極高 99.9%", "Full 99.9%")],
 					]) {
-						let option = document.createElement("option");
-						((option.value = value), (option.textContent = text), (option.selected = String(settings2[id2]) === value), control.append(option));
+						let option2 = document.createElement("option");
+						((option2.value = value), (option2.textContent = text), (option2.selected = String(settings2[id2]) === value), control.append(option2));
 					}
 					control.addEventListener("change", () => procurement3.setSetting(id2, control.value));
 				} else
@@ -21277,14 +21137,29 @@ ${t7("機率", "Chance")}: ${chance} · ${t7("數量", "Count")}: ${countRange} 
 	function createShell(scope) {
 		((shell = document.createElement("div")), (shell.id = HOST_ID), (shadow = shell.attachShadow({ mode: "open" })));
 		let style = document.createElement("style");
-		((style.textContent = shellStyles()),
+		((style.textContent = shellStyles() + panelStyles + pickerStyles),
 			(shadow.innerHTML = `
     <button class="handle" aria-label="${t9("購物車（可拖動）", "Shopping cart (drag to move)")}" aria-expanded="false">${CART_ICON}<span class="handle-badge"></span></button>
-    <aside class="drawer" data-open="false" aria-label="${t9("購物車", "Shopping cart")}">
+    <aside class="drawer" data-open="false" aria-label="${t9("製作與採購", "Production and shopping")}">
       <div class="resize"></div>
-      <header class="header"><div class="title">${t9("購物車", "Shopping Cart")}</div><span class="head-count"></span><button class="pin" aria-label="${t9("固定展開購物車", "Keep shopping cart open")}" aria-pressed="false">📌</button><button class="close" aria-label="${t9("收起", "Collapse")}">»</button></header>
-      <nav class="tabs"><button class="tab" data-tab="cart">${t9("清單", "Cart")}</button><button class="tab" data-tab="plans">${t9("專案", "Projects")}</button><button class="tab" data-tab="settings">${t9("設定", "Settings")}</button></nav>
-      <main class="body"></main>
+      <header class="header">
+        <div class="title">${t9("製作與採購", "Production & Shopping")}</div><span class="head-count"></span>
+        <button class="expand"></button>
+        <button class="settings-toggle" aria-label="${t9("設定", "Settings")}" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M3 6h4m4 0h10M3 12h10m4 0h4M3 18h6m4 0h8"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="11" cy="18" r="2"/></svg></button>
+        <button class="pin" aria-label="${t9("固定展開購物車", "Keep shopping cart open")}" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M6 3h12M8 3v7l-4 5h16l-4-5V3M12 15v7"/></svg></button>
+        <button class="close" aria-label="${t9("收起", "Collapse")}">×</button>
+      </header>
+      <nav class="tabs"><button class="tab" data-tab="plans">${t9("計劃", "Plan")}</button><button class="tab" data-tab="cart">${t9("購物車", "Cart")}</button><button class="tab" data-tab="train">${t9("火車製作", "Train")}</button></nav>
+      <main class="workspace">
+        <section class="goal-pane"><div class="unified-goals"></div><div class="legacy-footer" hidden></div><div class="legacy-plans"></div></section>
+        <section class="cart-pane">
+          <div class="cart-toolbar"><span>${t9("購物車", "Shopping cart")}</span><button class="add-manual" type="button">＋ ${t9("新增物品", "Add item")}</button></div>
+          <div class="manual-mount"></div>
+          <div class="body"></div>
+        </section>
+        <section class="train-pane"></section>
+        <section class="settings-pane" hidden></section>
+      </main>
       <footer class="panel-footer"></footer>
     </aside>`),
 			shadow.prepend(style),
@@ -21292,6 +21167,20 @@ ${t7("機率", "Chance")}: ${chance} · ${t7("數量", "Count")}: ${countRange} 
 		let handle = shadow.querySelector(".handle"),
 			drawer = shadow.querySelector(".drawer");
 		((drawerOpen = !!procurement3.getSettings().pinDrawerEnabled),
+			(wideRequested = !1),
+			(activeTab = "cart"),
+			(marketVisible = !1),
+			(picker = createItemPicker(shadow, { t: t9, renderItemIcon: renderItemIcon2 })),
+			(runtime.api.pickUnifiedItem = picker.open),
+			(runtime.api.openUnifiedPanel = openUnifiedPanel),
+			(shadow.querySelector(".add-manual").onclick = pickManualItem),
+			(shadow.querySelector(".expand").onclick = () => {
+				((wideRequested = !wideRequested), renderShell());
+			}));
+		let previousTab = "cart";
+		((shadow.querySelector(".settings-toggle").onclick = () => {
+			(activeTab === "settings" ? (activeTab = previousTab) : ((previousTab = activeTab), (activeTab = "settings")), renderShell());
+		}),
 			shadow.querySelector(".pin").addEventListener("click", () => {
 				let pinned = !procurement3.getSettings().pinDrawerEnabled;
 				(pinned && (drawerOpen = !0), procurement3.setSetting("pinDrawerEnabled", pinned));
@@ -21311,7 +21200,10 @@ ${t7("機率", "Chance")}: ${chance} · ${t7("數量", "Count")}: ${countRange} 
 			handle.addEventListener("pointerup", (event) => {
 				if (!dragStart) return;
 				let moved = Math.abs(event.clientY - dragStart.y) > 5;
-				((dragStart = null), procurement3.setSetting("handleY", parseFloat(handle.style.top)), moved || (drawerOpen ? closeDrawer() : ((drawerOpen = !0), renderShell())));
+				((dragStart = null), procurement3.setSetting("handleY", parseFloat(handle.style.top)), moved || (drawerOpen ? closeDrawer() : openUnifiedPanel("cart", !1)));
+			}),
+			handle.addEventListener("click", (event) => {
+				event.detail === 0 && (drawerOpen ? closeDrawer() : openUnifiedPanel("cart", !1));
 			}),
 			shadow.querySelector(".close").addEventListener("click", closeDrawer));
 		for (let tab of shadow.querySelectorAll(".tab"))
@@ -21330,14 +21222,21 @@ ${t7("機率", "Chance")}: ${chance} · ${t7("數量", "Count")}: ${countRange} 
 				resizing && ((resizing = !1), procurement3.setSetting("drawerWidth", parseFloat(drawer.style.getPropertyValue("--drawer-width"))));
 			}),
 			scope.event(window, "resize", renderShell),
+			scope.event(document, "mwitools:game-sprite-change", () => {
+				(renderShell(), picker?.refresh?.(), updateMarketUi());
+			}),
 			scope.event(document, "keydown", (event) => {
+				if (event.key === "Escape" && shadow?.querySelector(".item-picker")?.open) {
+					(event.preventDefault(), picker.close());
+					return;
+				}
 				event.key === "Escape" && drawerOpen && closeDrawer();
 			}),
 			scope.event(document, "pointerdown", (event) => {
 				!drawerOpen || procurement3.getSettings().pinDrawerEnabled || event.composedPath().includes(shell) || (stopActiveHoldRepeat(), (drawerOpen = !1), renderShell());
 			}),
 			scope.add(() => {
-				(abandonCartDrag(), cartScrollStates.clear(), shell?.remove(), (shell = null), (shadow = null));
+				(abandonCartDrag(), picker?.close(), (picker = null), (runtime.api.openUnifiedPanel = null), (runtime.api.pickUnifiedItem = null), shell?.remove(), (shell = null), (shadow = null));
 			}),
 			renderShell());
 	}
@@ -21443,7 +21342,7 @@ ${t7("機率", "Chance")}: ${chance} · ${t7("數量", "Count")}: ${countRange} 
 				owned = procurement3.getInventoryCount(itemHrid, enhancementLevel),
 				lockedDetails = procurement3.getLockedDetails(itemHrid, enhancementLevel),
 				effectiveOwned = Math.max(0, owned - lockedDetails.total),
-				cartQuantity = procurement3.getCartItem(itemHrid, enhancementLevel)?.quantity ?? 0;
+				cartQuantity = procurement3.getRequirementCartCount(itemHrid, enhancementLevel);
 			return {
 				itemHrid,
 				enhancementLevel,
@@ -21541,8 +21440,7 @@ ${t7("機率", "Chance")}: ${chance} · ${t7("數量", "Count")}: ${countRange} 
 			let host = button.parentElement;
 			(button.remove(), host?.classList.remove("mwi-procurement-refresh-host"), host?.classList.remove("mwi-procurement-refresh-position-anchor"));
 		}
-		for (let host of document.querySelectorAll(".mwi-procurement-refresh-host"))
-			host !== keepHost && !host.querySelector(`#${PRODUCTION_REFRESH_ID}`) && (host.classList.remove("mwi-procurement-refresh-host"), host.classList.remove("mwi-procurement-refresh-position-anchor"));
+		for (let host of document.querySelectorAll(".mwi-procurement-refresh-host")) host !== keepHost && !host.querySelector(`#${PRODUCTION_REFRESH_ID}`) && (host.classList.remove("mwi-procurement-refresh-host"), host.classList.remove("mwi-procurement-refresh-position-anchor"));
 	}
 	function resolveInventoryRefreshHost(panel) {
 		if (!panel) return null;
@@ -21555,9 +21453,7 @@ ${t7("機率", "Chance")}: ${chance} · ${t7("數量", "Count")}: ${countRange} 
 		}
 		let nestedModal = panel.closest?.('[class*="Modal_modalContainer"]')?.querySelector?.(':scope > [class*="Modal_modal__"]:not([class*="Modal_modalContainer"])');
 		if (nestedModal) return { host: nestedModal, sourcePanel: panel };
-		let modalPanel = [...document.querySelectorAll('[class*="Modal_modalContainer"] div[class*="SkillActionDetail_regularComponent"],[class*="Modal_modalContainer"] div[class*="SkillActionDetail_skillActionDetail"]')].find(
-				(candidate) => !isHiddenActionElement2(candidate),
-			),
+		let modalPanel = [...document.querySelectorAll('[class*="Modal_modalContainer"] div[class*="SkillActionDetail_regularComponent"],[class*="Modal_modalContainer"] div[class*="SkillActionDetail_skillActionDetail"]')].find((candidate) => !isHiddenActionElement2(candidate)),
 			activeModal = modalPanel?.closest?.('[class*="Modal_modal__"]:not([class*="Modal_modalContainer"])');
 		return activeModal ? { host: activeModal, sourcePanel: modalPanel } : null;
 	}
@@ -21628,6 +21524,10 @@ ${t7("機率", "Chance")}: ${chance} · ${t7("數量", "Count")}: ${countRange} 
 			(removeInventoryRefreshButtons(), clearProductionUi());
 			return;
 		}
+		if (!procurement3.ready) {
+			(clearProductionUi(), ensureInventoryRefreshButton(context.panel));
+			return;
+		}
 		if (context.count === null) {
 			let signature2 = JSON.stringify(["waiting", runtime.config.isZH]);
 			if (signature2 === lastProductionSignature && context.panel.querySelector(`#${PRODUCTION_ID}`)) {
@@ -21644,20 +21544,19 @@ ${t7("機率", "Chance")}: ${chance} · ${t7("數量", "Count")}: ${countRange} 
 				(state.textContent = t9("請選擇生產數量", "Enter a production quantity")),
 				summary2.append(state),
 				root3.append(summary2),
-				runtime.api.mountProductionModule
-					? runtime.api.mountProductionModule(context.panel, root3, "shortage")
-					: (context.panel.querySelector('div[class*="SkillActionDetail_actionContainer"]') ?? context.input.parentElement).insertAdjacentElement("afterend", root3),
+				runtime.api.mountProductionModule ? runtime.api.mountProductionModule(context.panel, root3, "shortage") : (context.panel.querySelector('div[class*="SkillActionDetail_actionContainer"]') ?? context.input.parentElement).insertAdjacentElement("afterend", root3),
 				ensureInventoryRefreshButton(context.panel));
 			return;
 		}
 		let settings2 = procurement3.getSettings(),
 			isEnhancing = context.actionFunction === "/action_functions/enhancing",
-			direct = isEnhancing ? calculateEnhancingRequirements(context) : procurement3.calculateRequirements(context.actionHrid, context.count);
+			productionOptions = { productionPreview: !0 },
+			direct = isEnhancing ? calculateEnhancingRequirements(context) : procurement3.calculateRequirements(context.actionHrid, context.count, productionOptions);
 		if (!direct?.materials?.length) {
 			(clearProductionUi(), ensureInventoryRefreshButton(context.panel));
 			return;
 		}
-		let chain = !isEnhancing && settings2.upgradeChainEnabled && direct.detail?.upgradeItemHrid ? procurement3.calculateUpgradeChain(context.actionHrid, context.count) : null,
+		let chain = !isEnhancing && settings2.upgradeChainEnabled && direct.detail?.upgradeItemHrid ? procurement3.calculateUpgradeChain(context.actionHrid, context.count, productionOptions) : null,
 			materials = chain?.leaves?.length ? chain.leaves : direct.materials,
 			signature = JSON.stringify([
 				isEnhancing ? "enhancing" : "production",
@@ -21703,7 +21602,7 @@ ${locks}`
 		let root2 = document.createElement("section");
 		((root2.id = PRODUCTION_ID), (root2.dataset.mwitoolsProductionExtension = "true"));
 		let hasSelectableChain = (chain?.stages?.length ?? 0) > 1,
-			previousStepMaterials = hasSelectableChain ? procurement3.selectUpgradeChainMaterials(chain, [chain.stages[0].actionHrid]) : materials,
+			createGoal = !isEnhancing && settings2.createPlansByDefault && !!(runtime.api.planning?.addCraftGoal && runtime.api.getExpectedOutputs?.(direct.detail)?.length),
 			stageInputs = [],
 			summary = document.createElement("div");
 		summary.className = "mwi-procurement-summary-line";
@@ -21712,11 +21611,7 @@ ${locks}`
 		let chainModeInput = null;
 		if (hasSelectableChain) {
 			let chainMode = document.createElement("label");
-			((chainMode.className = "mwi-procurement-chain-mode"),
-				(chainModeInput = document.createElement("input")),
-				(chainModeInput.type = "checkbox"),
-				chainModeInput.setAttribute("role", "switch"),
-				chainModeInput.setAttribute("aria-label", t9("所選鏈條", "Selected chain")));
+			((chainMode.className = "mwi-procurement-chain-mode"), (chainModeInput = document.createElement("input")), (chainModeInput.type = "checkbox"), chainModeInput.setAttribute("role", "switch"), chainModeInput.setAttribute("aria-label", t9("所選鏈條", "Selected chain")));
 			let chainModeLabel = document.createElement("span");
 			((chainModeLabel.textContent = t9("所選鏈條", "Selected chain")), chainMode.append(chainModeInput, chainModeLabel), summary.append(summaryState, chainMode));
 		} else summary.append(summaryState);
@@ -21724,7 +21619,7 @@ ${locks}`
 		((add.className = "mwi-procurement-inline-button"), (add.type = "button"));
 		let selectedMaterials = () =>
 				!hasSelectableChain || !chainModeInput?.checked
-					? previousStepMaterials
+					? materials
 					: procurement3.selectUpgradeChainMaterials(
 							chain,
 							stageInputs.filter((input) => input.checked).map((input) => input.dataset.action),
@@ -21733,24 +21628,36 @@ ${locks}`
 				let scopedMaterials = selectedMaterials(),
 					missing = scopedMaterials.filter((material) => material.purchasable && material.shortage > 0),
 					addable = scopedMaterials.filter((material) => material.purchasable && material.addableShortage > 0);
-				summaryState.innerHTML = missing.length
-					? `${t9("缺少", "Missing")} <strong>${missing.length}</strong> ${materialNoun(missing.length)} · ${t9("建議準備已包含安全餘量", "Suggested amounts include a safety margin")}`
-					: t9("材料充足", "Materials ready");
-				let canCreateProject =
-					!isEnhancing && settings2.createPlansByDefault && scopedMaterials.some((material) => material.purchasable && material.suggested > 0) && !procurement3.hasMatchingPlan(context.actionHrid, context.count, scopedMaterials);
-				((root2.hidden = !!(!missing.length && runtime.settings.get("hideReadyProductionShortage"))),
-					(add.disabled = !canCreateProject && addable.length === 0),
-					(add.textContent = addable.length ? t9("加入購物清單", "Add to shopping list") : canCreateProject ? t9("建立製作專案", "Create production project") : t9("已在清單中", "Already listed")));
+				((summaryState.innerHTML = missing.length ? `${t9("缺少", "Missing")} <strong>${missing.length}</strong> ${materialNoun(missing.length)} · ${t9("建議準備已包含安全餘量", "Suggested amounts include a safety margin")}` : t9("材料充足", "Materials ready")),
+					(root2.hidden = !!(!missing.length && runtime.settings.get("hideReadyProductionShortage"))),
+					createGoal
+						? ((add.disabled = !!(chainModeInput?.checked && !stageInputs.some((input) => input.checked))), (add.textContent = t9("加入計劃", "Add to plan")))
+						: ((add.disabled = !addable.length), (add.textContent = addable.length ? t9("加入購物清單", "Add to shopping list") : t9("已在清單中", "Already listed"))));
 			};
 		if (
 			(chainModeInput?.addEventListener("change", updateSummary),
 			add.addEventListener("click", () => {
-				let scopedMaterials = selectedMaterials(),
-					project = !isEnhancing && settings2.createPlansByDefault ? procurement3.createPlan(context.actionHrid, context.count, scopedMaterials) : null,
-					result = project ? procurement3.addProjectRequirementsToCart(project.id) : procurement3.addRequirementsToCart(scopedMaterials, isEnhancing ? "enhancing" : "production");
-				showToast(
-					result.added ? t9(`已加入 ${result.added} 種材料`, `Added ${result.added} ${materialNoun(result.added)}`) : project && !project.reused ? t9("已建立製作專案", "Production project created") : t9("沒有新的缺料", "No new shortages"),
-				);
+				let scopedMaterials = selectedMaterials();
+				if (createGoal) {
+					let first = chainModeInput?.checked ? stageInputs.findIndex((input) => input.checked) : 0;
+					if (first < 0) return;
+					let stage = chain?.stages?.[first],
+						goal = runtime.api.planning.addCraftGoal(stage?.actionHrid ?? context.actionHrid, stage?.count ?? context.count);
+					if (!goal) {
+						showToast(t9("暫時無法建立製作目標", "Could not create a production goal"));
+						return;
+					}
+					if (chainModeInput?.checked)
+						for (let input of stageInputs.slice(first + 1)) {
+							let detail = runtime.state.initData_actionDetailMap?.[input.dataset.action],
+								id2 = runtime.api.getExpectedOutputs?.(detail)?.[0]?.itemHrid;
+							id2 && runtime.api.planning.setNodePolicy(goal.id, id2, input.checked ? "train" : "buy");
+						}
+					openUnifiedPanel("plans", !0);
+					return;
+				}
+				let result = procurement3.addRequirementsToCart(scopedMaterials, isEnhancing ? "enhancing" : "production");
+				showToast(result.added ? t9(`已加入 ${result.added} 種材料`, `Added ${result.added} ${materialNoun(result.added)}`) : t9("沒有新的缺料", "No new shortages"));
 			}),
 			summary.append(add),
 			root2.append(summary),
@@ -21765,9 +21672,7 @@ ${locks}`
 			list.className = "mwi-procurement-chain-list";
 			for (let stage of chain.stages) {
 				let row = document.createElement("label");
-				((row.className = "mwi-procurement-chain-stage"),
-					(row.innerHTML = `<input type="checkbox" checked data-action="${escapeHtml5(stage.actionHrid)}"><span>${escapeHtml5(stage.name)}</span><span>×${formatNumber4(stage.count)}</span>`),
-					list.append(row));
+				((row.className = "mwi-procurement-chain-stage"), (row.innerHTML = `<input type="checkbox" checked data-action="${escapeHtml5(stage.actionHrid)}"><span>${escapeHtml5(stage.name)}</span><span>×${formatNumber4(stage.count)}</span>`), list.append(row));
 			}
 			let presets = document.createElement("div");
 			presets.className = "mwi-procurement-chain-presets";
@@ -21810,10 +21715,7 @@ ${locks}`
 		if (characterId != null && procurement3.activeCharacterId != null && String(characterId) !== String(procurement3.activeCharacterId)) return null;
 		let source = state.characterItemMap,
 			values;
-		return (
-			Array.isArray(source) ? (values = source) : typeof source?.values == "function" ? (values = [...source.values()]) : (values = Object.values(source ?? {})),
-			values.filter((item) => item?.itemHrid && Number(item.count) > 0).map((item) => ({ ...item }))
-		);
+		return (Array.isArray(source) ? (values = source) : typeof source?.values == "function" ? (values = [...source.values()]) : (values = Object.values(source ?? {})), values.filter((item) => item?.itemHrid && Number(item.count) > 0).map((item) => ({ ...item })));
 	}
 	function resolveLiveCharacterItems(panel) {
 		let fiber = findReactFiber(panel),
@@ -21830,8 +21732,7 @@ ${locks}`
 				candidate && typeof candidate == "object" && fibers.push(candidate);
 			};
 		(pushFiber(root2?._reactRootContainer?.current), pushFiber(root2?._reactRootContainer?._internalRoot?.current));
-		for (let element of [root2, document.body])
-			for (let key of Object.getOwnPropertyNames(element ?? {})) (key.startsWith("__reactContainer") || key.startsWith("__reactFiber") || key.startsWith("__reactInternalInstance")) && pushFiber(element[key]);
+		for (let element of [root2, document.body]) for (let key of Object.getOwnPropertyNames(element ?? {})) (key.startsWith("__reactContainer") || key.startsWith("__reactFiber") || key.startsWith("__reactInternalInstance")) && pushFiber(element[key]);
 		let seen = /* @__PURE__ */ new Set();
 		for (; fibers.length && seen.size < 5e4;) {
 			let candidate = fibers.pop();
@@ -21861,8 +21762,8 @@ ${locks}`
 			compact = parseRequirementNumber(normalized);
 		if (Number.isFinite(compact) && compact >= 0) return compact;
 		let match = normalized.match(/-?\d+(?:\.\d+)?/),
-			number3 = Number(match?.[0]);
-		return Number.isFinite(number3) && number3 >= 0 ? number3 : null;
+			number2 = Number(match?.[0]);
+		return Number.isFinite(number2) && number2 >= 0 ? number2 : null;
 	}
 	function extractHouseRequirementsFromDom(modal) {
 		let requirementsRoot = modal.querySelector('[class*="HousePanel_itemRequirements"]');
@@ -21888,6 +21789,28 @@ ${locks}`
 				(fiber = fiber.return));
 		return requirements?.length && requirements.every((requirement) => procurement3.normalizeItemHrid(requirement?.itemHrid) && Number(requirement?.count) > 0) ? requirements : null;
 	}
+	function resolveHouseTarget(modal, requirements) {
+		let rooms = runtime.state.initData_houseRoomDetailMap;
+		if (!rooms) return null;
+		let owned = runtime.state.initData_characterHouseRoomMap ?? {},
+			levelFor = (id2) => Number(owned[id2]?.level ?? Object.values(owned).find((room) => room.houseRoomHrid === id2)?.level ?? 0) + 1,
+			candidates = Object.keys(rooms).filter((id2) => {
+				let costs = rooms[id2]?.upgradeCostsMap?.[levelFor(id2)];
+				if (!costs) return !1;
+				let entries = Object.values(costs);
+				return entries.length === requirements.length && requirements.every((input) => entries.some((cost) => cost.itemHrid === input.itemHrid && Number(cost.count) === Number(input.count)));
+			}),
+			targetHrid = candidates.length === 1 ? candidates[0] : null;
+		if (!targetHrid) {
+			let fiber = findReactFiber(modal);
+			for (let depth = 0; fiber && depth < 12 && !targetHrid; depth++, fiber = fiber.return) {
+				let props = fiber.memoizedProps,
+					id2 = props?.houseRoomHrid ?? props?.houseRoomDetail?.hrid ?? fiber.memoizedState?.houseRoomHrid;
+				candidates.includes(id2) && (targetHrid = id2);
+			}
+		}
+		return targetHrid ? { kind: "house", targetHrid, target: levelFor(targetHrid) } : null;
+	}
 	function renderHouseProcurement(modal = findActiveHouseModal()) {
 		if (!modal) return;
 		let requirements = extractHouseRequirementsFromDom(modal) ?? extractHouseRequirementsFromFiber(modal);
@@ -21898,7 +21821,7 @@ ${locks}`
 		let materials = requirements.map((input) => {
 				let owned = procurement3.getEffectiveInventory(input.itemHrid, input.enhancementLevel),
 					suggested = Math.ceil(Number(input.count) || 0),
-					cartQuantity = procurement3.getCartItem(input.itemHrid, input.enhancementLevel)?.quantity ?? 0;
+					cartQuantity = procurement3.getRequirementCartCount(input.itemHrid, input.enhancementLevel);
 				return {
 					itemHrid: procurement3.normalizeItemHrid(input.itemHrid),
 					enhancementLevel: Number(input.enhancementLevel) || 0,
@@ -21910,7 +21833,9 @@ ${locks}`
 					purchasable: procurement3.normalizeItemHrid(input.itemHrid) !== "/items/coin",
 				};
 			}),
-			signature = JSON.stringify(["housing", runtime.config.isZH, materials.map((material) => [material.itemHrid, material.suggested, material.owned, material.shortage, material.addableShortage])]);
+			houseGoal = resolveHouseTarget(modal, requirements),
+			existingGoal = houseGoal && runtime.api.planning?.getGoals().find((goal) => goal.kind === "house" && goal.targetHrid === houseGoal.targetHrid),
+			signature = JSON.stringify(["housing", houseGoal, existingGoal?.enabled, existingGoal?.target, runtime.config.isZH, materials.map((material) => [material.itemHrid, material.suggested, material.owned, material.shortage, material.addableShortage])]);
 		if (signature === lastProductionSignature && modal.querySelector(`#${PRODUCTION_ID}`)) return;
 		(document.getElementById(PRODUCTION_ID)?.remove(), (lastProductionSignature = signature));
 		let root2 = document.createElement("section");
@@ -21922,11 +21847,20 @@ ${locks}`
 		let addable = materials.filter((material) => material.purchasable && material.addableShortage > 0);
 		((add.textContent = addable.length ? t9("加入購物清單", "Add to shopping list") : t9("已在清單中", "Already listed")),
 			(add.disabled = addable.length === 0),
+			houseGoal && runtime.api.planning && ((add.disabled = !1), (add.textContent = existingGoal?.enabled && existingGoal.target >= houseGoal.target ? t9("檢視計劃", "View plan") : t9("加入計劃", "Add to plan"))),
 			add.addEventListener("click", () => {
+				if (houseGoal && runtime.api.planning) {
+					(existingGoal
+						? runtime.api.planning.updateGoal(existingGoal.id, {
+								target: Math.max(existingGoal.target, houseGoal.target),
+								enabled: !0,
+							})
+						: runtime.api.planning.upsertGoal({ ...houseGoal, policy: "buy" }),
+						openUnifiedPanel("plans", !0));
+					return;
+				}
 				let result = procurement3.addRequirementsToCart(materials, "housing");
-				(showToast(result.added ? t9(`已加入 ${result.added} 種材料`, `Added ${result.added} ${materialNoun(result.added)}`) : t9("沒有新的缺料", "No new shortages")),
-					(lastProductionSignature = ""),
-					globalThis.queueMicrotask(() => renderHouseProcurement(modal)));
+				(showToast(result.added ? t9(`已加入 ${result.added} 種材料`, `Added ${result.added} ${materialNoun(result.added)}`) : t9("沒有新的缺料", "No new shortages")), (lastProductionSignature = ""), globalThis.queueMicrotask(() => renderHouseProcurement(modal)));
 			}),
 			root2.append(add),
 			(modal.querySelector('[class*="HousePanel_buttonContainer"]') ?? modal.querySelector('[class*="HousePanel_upgradeButton"]') ?? modal.lastElementChild)?.insertAdjacentElement("beforebegin", root2));
@@ -21939,8 +21873,7 @@ ${locks}`
 				fiber && typeof fiber == "object" && !fibers.includes(fiber) && fibers.push(fiber);
 			};
 		(pushFiber(root2?._reactRootContainer?.current), pushFiber(root2?._reactRootContainer?._internalRoot?.current));
-		for (let element of [root2, document.body])
-			for (let key of Object.getOwnPropertyNames(element ?? {})) (key.startsWith("__reactContainer") || key.startsWith("__reactFiber") || key.startsWith("__reactInternalInstance")) && pushFiber(element[key]);
+		for (let element of [root2, document.body]) for (let key of Object.getOwnPropertyNames(element ?? {})) (key.startsWith("__reactContainer") || key.startsWith("__reactFiber") || key.startsWith("__reactInternalInstance")) && pushFiber(element[key]);
 		let seen = /* @__PURE__ */ new Set(),
 			fallback = null;
 		for (; fibers.length && seen.size < 5e4;) {
@@ -21958,7 +21891,10 @@ ${locks}`
 		let continuing = marketSessionActive && marketSessionRequiresModal === requiresModal && (!requiresModal || marketSessionHost === resolved.host);
 		return (
 			continuing ? !marketSessionRestoreNavTarget && restoreNavTarget && (marketSessionRestoreNavTarget = restoreNavTarget) : ((marketSessionDone = /* @__PURE__ */ new Map()), (marketSessionRestoreNavTarget = restoreNavTarget)),
+			(wideRequested = !1),
+			(activeTab = "cart"),
 			(marketSessionActive = !0),
+			renderShell(),
 			(marketSessionRequiresModal = requiresModal),
 			(marketSessionStartedAt = Date.now()),
 			(marketSessionModalSeen = !1),
@@ -22041,11 +21977,7 @@ ${locks}`
 			} catch (error) {
 				lastError = error;
 			}
-		return (
-			console.warn(runtime.config.isZH ? "[MWITools] 無法在市場中開啟購物清單物品。" : "[MWITools] Failed to open the shopping-list item in the marketplace.", lastError),
-			showToast(t9("市場跳轉失敗", "Marketplace navigation failed")),
-			!1
-		);
+		return (console.warn(runtime.config.isZH ? "[MWITools] 無法在市場中開啟購物清單物品。" : "[MWITools] Failed to open the shopping-list item in the marketplace.", lastError), showToast(t9("市場跳轉失敗", "Marketplace navigation failed")), !1);
 	}
 	function findMarketPanel() {
 		let visible2 = [...document.querySelectorAll('[class*="MarketplacePanel_marketplacePanel"]')].filter((candidate) => candidate.getClientRects().length);
@@ -22060,13 +21992,13 @@ ${locks}`
 		return !!(marketSessionActive && procurement3.normalizeItemHrid(item?.itemHrid) === currentMarketTarget && (Number(item?.enhancementLevel) || 0) === currentMarketLevel);
 	}
 	function removeCartItemAndAdvance(item) {
-		if (!item) return !1;
+		if (!item || !canRemoveCartItem(item)) return !1;
 		let ordered = pendingItems(),
 			key = procurement3.itemKey(item.itemHrid, item.enhancementLevel),
 			currentIndex = ordered.findIndex((candidate) => procurement3.itemKey(candidate.itemHrid, candidate.enhancementLevel) === key),
 			shouldAdvance = isCurrentMarketItem(item),
-			removed = procurement3.removeFromCart(item.itemHrid, item.enhancementLevel);
-		if (!removed.ok || !shouldAdvance) return removed.ok;
+			removed = procurement3.removeFromCart(item.itemHrid, item.enhancementLevel, { preservePlanning: !0 });
+		if (!removed.ok || !shouldAdvance || hasPlanningShare(item)) return removed.ok;
 		let remaining = pendingItems();
 		if (!remaining.length) return (clearMarketUi({ closeModal: !0 }), !0);
 		let next = remaining[Math.max(0, currentIndex) % remaining.length];
@@ -22115,21 +22047,22 @@ ${locks}`
 	function prefillPurchaseModal() {
 		if (!(marketFeaturesSuppressed() || !procurement3.getSettings().autoPrefillEnabled))
 			for (let modal of document.querySelectorAll('[class*="MarketplacePanel_modalContent"]')) {
-				if (modal.dataset.mwitoolsProcurementPrefilled) continue;
 				let header = modal.querySelector('[class*="MarketplacePanel_header"]')?.textContent ?? "";
 				if (!/立即購買|購買掛牌|購買訂單|buy|purchase/i.test(header)) continue;
-				let use = modal.querySelector("svg use"),
+				let use = modal.querySelector('[class*="Item_itemContainer"] svg use') ?? modal.querySelector("svg use"),
 					href = use?.getAttribute("href") ?? use?.getAttribute("xlink:href") ?? "",
-					itemHrid = procurement3.normalizeItemHrid(href.split("#").at(-1)),
-					item = procurement3.getCartItems().find((candidate) => candidate.itemHrid === itemHrid),
+					itemHrid = itemHridFromSpriteHref(href);
+				if (!itemHrid) continue;
+				let shownLevel = modal.querySelector('[class*="enhancementLevel"],[class*="EnhancementLevel"]')?.textContent?.match(/\d+/)?.[0] ?? header.match(/\+(\d+)\b/)?.[1],
+					level = shownLevel !== void 0 ? Number(shownLevel) : currentMarketTarget === itemHrid ? currentMarketLevel : 0,
+					item = procurement3.getCartItem(itemHrid, level),
 					input = modal.querySelector('[class*="MarketplacePanel_quantityInputs"] input');
 				if (!item?.quantity || !input) continue;
+				let key = procurement3.itemKey(itemHrid, level);
+				if (input.dataset.mwitoolsProcurementPrefilled === key) continue;
+				input.dataset.mwitoolsProcurementPrefilled = key;
 				let setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, "value")?.set;
-				(setter?.call(input, String(item.quantity)),
-					setter || (input.value = String(item.quantity)),
-					input.dispatchEvent(new Event("input", { bubbles: !0 })),
-					input.dispatchEvent(new Event("change", { bubbles: !0 })),
-					(modal.dataset.mwitoolsProcurementPrefilled = "true"));
+				(setter?.call(input, String(item.quantity)), setter || (input.value = String(item.quantity)), input.dispatchEvent(new Event("input", { bubbles: !0 })), input.dispatchEvent(new Event("change", { bubbles: !0 })));
 			}
 	}
 	function nextMarketItem(detectedCurrent) {
@@ -22153,15 +22086,13 @@ ${locks}`
 		let detectedCurrent = detectMarketItem(panel),
 			current = currentMarketTarget || detectedCurrent,
 			currentKey = procurement3.itemKey(current, currentMarketLevel),
-			rows2 = [
-				...items.map((item) => ({ ...item, done: !1 })),
-				...[...marketSessionDone.values()].filter((done) => !items.some((item) => procurement3.itemKey(item.itemHrid, item.enhancementLevel) === procurement3.itemKey(done.itemHrid, done.enhancementLevel))),
-			],
+			rows2 = [...items.map((item) => ({ ...item, done: !1 })), ...[...marketSessionDone.values()].filter((done) => !items.some((item) => procurement3.itemKey(item.itemHrid, item.enhancementLevel) === procurement3.itemKey(done.itemHrid, done.enhancementLevel)))],
 			nav = document.getElementById(MARKET_NAV_ID);
 		nav || ((nav = document.createElement("div")), (nav.id = MARKET_NAV_ID), document.body.appendChild(nav));
 		let progressText = t9(`待購 ${items.length}`, `${items.length} pending`),
 			rowModels = rows2.map((item) => {
-				let itemName4 = procurement3.resolveItemName(item.itemHrid) || item.name,
+				let baseName = procurement3.resolveItemName(item.itemHrid) || item.name,
+					itemName4 = item.enhancementLevel ? `${baseName} +${item.enhancementLevel}` : baseName,
 					quantity = item.done ? t9("已完成", "Completed") : exactNumber(item.quantity);
 				return {
 					item,
@@ -22175,20 +22106,20 @@ ${locks}`
 			next = nextMarketItem(detectedCurrent),
 			currentItem = items.find((item) => procurement3.itemKey(item.itemHrid, item.enhancementLevel) === currentKey),
 			nextText = t9("下一項 ›", "Next ›"),
-			removeText = t9("刪除當前", "Remove"),
+			removeText = !currentItem || !canRemoveCartItem(currentItem) ? "" : hasPlanningShare(currentItem) ? t9("清除額外採購", "Clear extras") : t9("刪除當前", "Remove"),
 			renderSignature = JSON.stringify({
 				progressText,
 				nextText,
 				removeText,
 				currentKey: currentItem ? currentKey : "",
 				next: next ? procurement3.itemKey(next.itemHrid, next.enhancementLevel) : "",
-				rows: rowModels.map(({ item, itemName: itemName4, quantity, current: isCurrent, iconMarkup: iconMarkup2, badge }) => ({
+				rows: rowModels.map(({ item, itemName: itemName4, quantity, current: isCurrent, iconMarkup, badge }) => ({
 					key: procurement3.itemKey(item.itemHrid, item.enhancementLevel),
 					done: !!item.done,
 					itemName: itemName4,
 					quantity,
 					current: isCurrent,
-					iconMarkup: iconMarkup2,
+					iconMarkup,
 					badge,
 				})),
 			});
@@ -22221,7 +22152,7 @@ ${locks}`
 			let removeButton = document.createElement("button");
 			((removeButton.className = "mwi-procurement-nav-remove"),
 				(removeButton.textContent = removeText),
-				(removeButton.hidden = !currentItem),
+				(removeButton.hidden = !removeText),
 				removeButton.addEventListener("click", () => {
 					currentItem && removeCartItemAndAdvance(currentItem);
 				}),
@@ -22235,7 +22166,7 @@ ${locks}`
 	}
 	function updateMarketUi(scroll = !1) {
 		let panel = findMarketPanel();
-		if (!panel) {
+		if ((!!panel !== marketVisible && ((marketVisible = !!panel), marketVisible && ((activeTab = "cart"), (wideRequested = !1)), renderShell()), !panel)) {
 			let waitingForModal = marketSessionActive && !marketSessionModalSeen && Date.now() - marketSessionStartedAt < MARKET_SESSION_OPEN_GRACE_MS;
 			clearMarketUi({ preserveSession: waitingForModal });
 			return;
@@ -22262,14 +22193,19 @@ ${locks}`
 	}
 	function subscribeProcurement(scope) {
 		let rerender = ({ reason, added, plans: plans2 } = {}) => {
-			(reason === "add" && Number(added) > 0 && procurement3.getSettings().autoExpandOnAddEnabled && ((drawerOpen = !0), (activeTab = "cart")),
-				renderShell(),
-				plans2 && (lastProductionSignature = ""),
-				renderProductionProcurement(),
-				updateMarketUi());
+			(!drawerOpen && reason === "add" && Number(added) > 0 && procurement3.getSettings().autoExpandOnAddEnabled && ((drawerOpen = !0), (activeTab = "cart")), renderShell(), plans2 && (lastProductionSignature = ""), renderProductionProcurement(), updateMarketUi());
 		};
 		(scope.add(procurement3.on("cart:change", rerender)),
 			scope.add(procurement3.on("plan:change", rerender)),
+			scope.add(procurement3.on("planning:change", rerender)),
+			scope.add(procurement3.on("planning:refresh", renderShell)),
+			scope.add(procurement3.on("train:change", renderShell)),
+			scope.add(
+				procurement3.on("train:navigate", () => {
+					if (!drawerOpen) return;
+					((wideRequested = !1), (activeTab = "train"), (window.innerWidth - 760) / 2 < procurement3.getSettings().drawerWidth + 16 && (drawerOpen = !1), renderShell());
+				}),
+			),
 			scope.add(procurement3.on("inventory:change", rerender)),
 			scope.add(
 				procurement3.on("settings:change", ({ id: id2, value }) => {
@@ -22278,7 +22214,8 @@ ${locks}`
 						id2 === "locateEnabled" && !value && document.querySelectorAll(".mwi-procurement-market-target").forEach((node) => node.classList.remove("mwi-procurement-market-target")),
 						id2 === "purchaseNavEnabled" && !value && document.getElementById(MARKET_NAV_ID)?.remove(),
 						renderShell(),
-						(lastProductionSignature = ""));
+						(lastProductionSignature = ""),
+						id2 === "createPlansByDefault" && renderProductionProcurement());
 				}),
 			),
 			scope.add(
@@ -22289,10 +22226,7 @@ ${locks}`
 					}),
 						isCurrentMarketItem(item) && (fulfilledNextKey = nextItemKey || ""));
 					let next = pendingItems().find((candidate) => procurement3.itemKey(candidate.itemHrid, candidate.enhancementLevel) === nextItemKey) ?? pendingItems().at(0);
-					(showToast(
-						next ? t9(`${procurement3.resolveItemName(item.itemHrid)} 已補齊，下一項：${next.name}`, `${procurement3.resolveItemName(item.itemHrid)} fulfilled. Next: ${next.name}`) : t9("購物清單已全部補齊", "Shopping list fulfilled"),
-					),
-						updateMarketUi());
+					(showToast(next ? t9(`${procurement3.resolveItemName(item.itemHrid)} 已補齊，下一項：${next.name}`, `${procurement3.resolveItemName(item.itemHrid)} fulfilled. Next: ${next.name}`) : t9("購物清單已全部補齊", "Shopping list fulfilled")), updateMarketUi());
 				}),
 			),
 			scope.add(
@@ -22301,7 +22235,7 @@ ${locks}`
 				}),
 			));
 	}
-	var STYLE_ID9,
+	var STYLE_ID8,
 		HOST_ID,
 		MARKET_NAV_ID,
 		PRODUCTION_ID,
@@ -22313,6 +22247,9 @@ ${locks}`
 		shadow,
 		drawerOpen,
 		activeTab,
+		wideRequested,
+		marketVisible,
+		picker,
 		currentMarketTarget,
 		fulfilledNextKey,
 		marketSessionDone,
@@ -22327,21 +22264,23 @@ ${locks}`
 		lastProductionSignature,
 		activeHoldRepeatStop,
 		activeCartDrag,
-		cartScrollStates,
 		MARKET_SESSION_OPEN_GRACE_MS,
 		CART_ICON,
 		STAR_ICON,
+		cartDetailId,
 		PLAN_ROW_HTML,
 		PLAN_FOOTER_HTML,
 		SETTING_SECTIONS,
 		SETTING_DESCRIPTIONS,
 		init_procurement2 = __esm({
 			"src/features/procurement.js"() {
+				init_procurement_picker();
+				init_procurement_panel_css();
 				init_runtime();
 				init_market();
 				init_frame_scheduler();
 				init_game_assets();
-				((STYLE_ID9 = "mwitools-procurement-style"),
+				((STYLE_ID8 = "mwitools-procurement-style"),
 					(HOST_ID = "mwitools-procurement-host"),
 					(MARKET_NAV_ID = "mwitools-procurement-market-nav"),
 					(PRODUCTION_ID = "mwitools-procurement-production"),
@@ -22353,6 +22292,9 @@ ${locks}`
 					(shadow = null),
 					(drawerOpen = !1),
 					(activeTab = "cart"),
+					(wideRequested = !1),
+					(marketVisible = !1),
+					(picker = null),
 					(currentMarketTarget = ""),
 					(fulfilledNextKey = ""),
 					(marketSessionDone = /* @__PURE__ */ new Map()),
@@ -22367,11 +22309,11 @@ ${locks}`
 					(lastProductionSignature = ""),
 					(activeHoldRepeatStop = null),
 					(activeCartDrag = null),
-					(cartScrollStates = /* @__PURE__ */ new Map()),
 					(MARKET_SESSION_OPEN_GRACE_MS = 2500),
 					(CART_ICON =
 						'<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="21" r="1.6"/><circle cx="19" cy="21" r="1.6"/><path d="M2 3h3l2.6 12.5a2 2 0 0 0 2 1.5h8.7a2 2 0 0 0 2-1.6L22 7H6"/></svg>'),
 					(STAR_ICON = '<svg class="icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9z"/></svg>'));
+				cartDetailId = 0;
 				((PLAN_ROW_HTML = `
         <div class="row-top"><div class="plan-title"></div><span class="plan-status"></span></div>
         <div class="progress"><span></span></div>
@@ -22384,7 +22326,7 @@ ${locks}`
 						rows: [
 							["badgesEnabled", "材料缺口徽標", "Material shortage badges", "bool"],
 							["upgradeChainEnabled", "升級鏈材料", "Upgrade-chain materials", "bool"],
-							["createPlansByDefault", "預設建立生產專案", "Create projects by default", "bool"],
+							["createPlansByDefault", "製作頁預設加入計劃", "Add craft goals by default", "bool"],
 							["inventorySyncEnabled", "精確庫存同步", "Exact inventory sync", "bool"],
 							["autoRestockEnabled", "收藏物資自動補貨", "Favorite item restocking", "bool"],
 						],
@@ -22421,9 +22363,9 @@ ${locks}`
 					(SETTING_DESCRIPTIONS = {
 						badgesEnabled: ["直接在材料旁顯示缺少或餘量", "Show shortages beside materials"],
 						upgradeChainEnabled: ["展開檢視升級鏈各階段材料", "Show materials through upgrade chains"],
-						createPlansByDefault: ["加購缺料時同時鎖定製作材料", "Create and lock a plan when adding materials"],
-						inventorySyncEnabled: ["按伺服器庫存變化自動扣減清單", "Update the list from live inventory changes"],
-						autoRestockEnabled: ["收藏物品低於常備數量時自動補單", "Restock favorites below their minimum"],
+						createPlansByDefault: ["關閉後僅加購當前材料缺口", "When disabled, add only this recipe’s missing materials"],
+						inventorySyncEnabled: ["同步材料缺口，確認購買後才扣減手動加購", "Sync shortages. Only confirmed purchases reduce extras."],
+						autoRestockEnabled: ["製作後仍需保留的庫存，提前加入購物車", "Keep at least this much stock after production."],
 						locateEnabled: ["從清單開啟市場並定位對應物品", "Open and locate items in the marketplace"],
 						autoPrefillEnabled: ["只填寫待買數量，不會自動下單", "Fill quantity without placing an order"],
 						purchaseNavEnabled: ["買完後快速切換到下一項", "Move through remaining shopping items"],
@@ -22445,7 +22387,7 @@ ${locks}`
 					scope: "character",
 					initialize({ scope, characterId }) {
 						((runtime.api.openProcurementMarketplace = openMarketplace),
-							addStyles7(),
+							addStyles6(),
 							procurement3.activeCharacterId !== characterId && procurement3.loadCharacterData(characterId),
 							createShell(scope),
 							subscribeProcurement(scope),
@@ -22474,9 +22416,7 @@ ${locks}`
 											changed = [...record.addedNodes, ...record.removedNodes].filter((node) => node?.nodeType === 1);
 										return [...record.removedNodes].some(
 											(node) =>
-												node?.nodeType === 1 &&
-												(node.matches?.(`#${PRODUCTION_ID},.mwi-production-quick-inputs,#mwi-production-summary,#mwi-level-progress`) ||
-													node.querySelector?.(`#${PRODUCTION_ID},.mwi-production-quick-inputs,#mwi-production-summary,#mwi-level-progress`)),
+												node?.nodeType === 1 && (node.matches?.(`#${PRODUCTION_ID},.mwi-production-quick-inputs,#mwi-production-summary,#mwi-level-progress`) || node.querySelector?.(`#${PRODUCTION_ID},.mwi-production-quick-inputs,#mwi-production-summary,#mwi-level-progress`)),
 										) ||
 											changed.some(
 												(node) =>
@@ -22527,7 +22467,7 @@ ${locks}`
 							scope.add(runtime.onMessage(messageType, scheduleRender));
 						(scope.event(document, "keydown", handleShortcut, !0),
 							scope.add(() => {
-								(renderScheduler.cancel(), stopActiveHoldRepeat(), removeInventoryRefreshButtons(), clearProductionUi(), clearMarketUi(), document.getElementById(STYLE_ID9)?.remove(), (runtime.api.openProcurementMarketplace = null));
+								(renderScheduler.cancel(), stopActiveHoldRepeat(), removeInventoryRefreshButtons(), clearProductionUi(), clearMarketUi(), document.getElementById(STYLE_ID8)?.remove(), (runtime.api.openProcurementMarketplace = null));
 							}));
 					},
 				});
@@ -22564,10 +22504,10 @@ ${locks}`
 		let toast = document.createElement("div");
 		((toast.className = "mwi-train-toast"), (toast.textContent = message), document.body.appendChild(toast), setTimeout(() => toast.remove(), 2600));
 	}
-	function addStyles8() {
-		if (document.getElementById(STYLE_ID10)) return;
+	function addStyles7() {
+		if (document.getElementById(STYLE_ID9)) return;
 		let style = document.createElement("style");
-		((style.id = STYLE_ID10),
+		((style.id = STYLE_ID9),
 			(style.textContent = `
     .${CONTROL_CLASS}{display:flex;min-width:0;max-width:100%;align-items:center;flex-wrap:wrap;justify-content:flex-end;gap:4px;margin-left:auto}
     .mwi-train-button{height:24px;padding:0 8px;border:1px solid rgba(144,166,235,.55);border-radius:4px;background:#282844;color:#e8e8ef;font:600 11px/1 Roboto,Arial,sans-serif;cursor:pointer;white-space:nowrap}
@@ -22616,11 +22556,7 @@ ${locks}`
 	}
 	function localizeStep(step, index) {
 		let output = localizedItem(step.outputHrid);
-		return step.kind === "shop"
-			? `${index + 1}. ${t10("商店購買", "Buy from shop")}「${output}」`
-			: step.kind === "craft"
-				? `${index + 1}. ${t10("製造", "Craft")}「${output}」`
-				: `${index + 1}. ${t10("升級", "Upgrade")}「${localizedItem(step.inputHrid)}」→「${output}」`;
+		return step.kind === "shop" ? `${index + 1}. ${t10("商店購買", "Buy from shop")}「${output}」` : step.kind === "craft" ? `${index + 1}. ${t10("製造", "Craft")}「${output}」` : `${index + 1}. ${t10("升級", "Upgrade")}「${localizedItem(step.inputHrid)}」→「${output}」`;
 	}
 	function createButton(text, kind, handler) {
 		let button = document.createElement("button");
@@ -22639,9 +22575,7 @@ ${locks}`
 		document.querySelector(`.${DETAIL_CLASS}`)?.remove();
 	}
 	function trainWindow(panel) {
-		return (
-			panel?.closest?.('[class*="Modal_modalContainer"]')?.querySelector(':scope > [class*="Modal_modal"]:not([class*="Modal_modalContainer"])') ?? panel?.closest?.('[class*="Modal_modal"]:not([class*="Modal_modalContainer"])') ?? null
-		);
+		return panel?.closest?.('[class*="Modal_modalContainer"]')?.querySelector(':scope > [class*="Modal_modal"]:not([class*="Modal_modalContainer"])') ?? panel?.closest?.('[class*="Modal_modal"]:not([class*="Modal_modalContainer"])') ?? null;
 	}
 	function setTrainWindowWide(panel, wide) {
 		trainWindow(panel)?.classList.toggle(WIDE_WINDOW_CLASS, !!wide);
@@ -22657,7 +22591,7 @@ ${locks}`
 			(indicator.id = ACTIVE_INDICATOR_ID),
 			(indicator.type = "button"),
 			indicator.addEventListener("click", () => {
-				activeTrain && (goToCurrentStep(), showTrainDetail(activeTrain, activeTrain.index));
+				activeTrain && (activeTrain.unified ? returnToUnifiedTrain() : goToCurrentStep(), activeTrain && showTrainDetail(activeTrain, activeTrain.index));
 			}),
 			document.body.appendChild(indicator));
 		let copy = runtime.config.isZH ? `🚂 正在進行火車 (${activeTrain.index + 1}/${activeTrain.steps.length}) · 返回當前站` : `🚂 Train in progress (${activeTrain.index + 1}/${activeTrain.steps.length}) · Return to current stop`;
@@ -22680,10 +22614,7 @@ ${locks}`
 				label.textContent = `${index === currentIndex ? "▶ " : "　"}${localizeStep(step, index)}`;
 				let count = document.createElement("span");
 				if (
-					((count.className = "mwi-train-detail-count"),
-					(count.textContent = Number.isFinite(step.count) ? `× ${runtime.api.formatExactNumber?.(step.count) ?? step.count}` : t10("保持當前次數", "Keep current count")),
-					row.append(label, count),
-					index === plan.steps.length - 1)
+					((count.className = "mwi-train-detail-count"), (count.textContent = Number.isFinite(step.count) ? `× ${runtime.api.formatExactNumber?.(step.count) ?? step.count}` : t10("保持當前次數", "Keep current count")), row.append(label, count), index === plan.steps.length - 1)
 				) {
 					let terminal = document.createElement("span");
 					((terminal.className = "mwi-train-detail-terminal"), (terminal.textContent = t10("終點", "Final")), row.appendChild(terminal));
@@ -22697,7 +22628,7 @@ ${locks}`
 			activeTrain &&
 				currentIndex !== null &&
 				box.appendChild(
-					createButton(t10("取消火車", "Cancel train"), "cancel", () => {
+					createButton(activeTrain.unified ? t10("停止火車", "Stop train") : t10("取消火車", "Cancel train"), "cancel", () => {
 						(cancelTrain(t10("使用者取消", "Cancelled by user")), closeDetail());
 					}),
 				),
@@ -22775,13 +22706,7 @@ ${locks}`
 			skill = String(actionHrid).match(/^\/actions\/([^/]+)\//)?.[1];
 		if (clickActionCard(actionHrid)) return !0;
 		let navigation = [...document.querySelectorAll('[class*="NavigationBar_navigationLink"],button,a,[data-target]')].find((candidate) => {
-			let identity2 = [
-				candidate.getAttribute("data-target"),
-				candidate.getAttribute("href"),
-				candidate.getAttribute("aria-label"),
-				candidate.id,
-				...[...(candidate.querySelectorAll?.("use") ?? [])].map((use) => use.getAttribute("href") ?? use.getAttribute("xlink:href") ?? ""),
-			]
+			let identity2 = [candidate.getAttribute("data-target"), candidate.getAttribute("href"), candidate.getAttribute("aria-label"), candidate.id, ...[...(candidate.querySelectorAll?.("use") ?? [])].map((use) => use.getAttribute("href") ?? use.getAttribute("xlink:href") ?? "")]
 				.filter(Boolean)
 				.join(" ")
 				.toLowerCase();
@@ -22886,7 +22811,7 @@ ${locks}`
 		activeTrain && (clearTrainShopHighlight(), activeTrain.inventoryUnsubscribe?.(), (activeTrain.inventoryUnsubscribe = null));
 	}
 	function clearTrainListeners() {
-		(clearTrainStepListeners(), document.removeEventListener("click", watchQueueSubmission, !0));
+		(clearTrainStepListeners(), activeTrain?.unsubscribeRoute?.(), document.removeEventListener("click", watchQueueSubmission, !0));
 	}
 	function resetTrainTimeout() {
 		if (activeTrain) {
@@ -22929,6 +22854,7 @@ ${locks}`
 		let currentIndex = activeTrain.index,
 			current = activeTrain.steps[currentIndex];
 		if (current.kind === "shop") return (showToast2(t10("商店站點無需加入市場購物車", "Shop stops do not use the market cart")), { ok: !1, added: 0, skipped: 0 });
+		if (activeTrain.unified) return (runtime.api.planning.recalculate(), activeTrain.cartStepIndexes.add(currentIndex), runtime.api.openUnifiedPanel?.("cart", !1), { ok: !0, added: 0, skipped: 0 });
 		let count = usePlannedCount ? (plannedStepCount() ?? activeStepCount(context)) : activeStepCount(context);
 		if (!count) return (showToast2(t10("請先填寫本步次數", "Enter the action count first")), { ok: !1, added: 0, skipped: 0 });
 		((current.count = count), activeTrain.cartStepIndexes.add(currentIndex));
@@ -22959,6 +22885,7 @@ ${locks}`
 	}
 	function advanceTrain() {
 		if (activeTrain) {
+			if (activeTrain.unified) return refreshUnifiedTrain();
 			if ((clearQueueConfirmation(), clearTrainStepListeners(), activeTrain.index >= activeTrain.steps.length - 1)) {
 				finishTrain();
 				return;
@@ -22980,20 +22907,24 @@ ${locks}`
 		let train = activeTrain,
 			step = train?.steps[train.index];
 		if (!step?.actionHrid || (context?.actionHrid && step.actionHrid !== context.actionHrid)) return !1;
-		(activeStepCount(context), clearQueueConfirmation());
+		(train.unified || activeStepCount(context), clearQueueConfirmation());
 		let before = matchingQueuedActions(step.actionHrid),
 			unsubscribe = runtime.onMessage("actions_updated", (payload) => {
 				if (!Array.isArray(payload.endCharacterActions)) return;
-				let after = matchingQueuedActions(step.actionHrid);
-				payload.endCharacterActions.some((action) => {
-					if (action?.id == null || action.isDone === !0) return !1;
-					let id2 = String(action.id);
-					return after.has(id2) && (!before.has(id2) || after.get(id2) > before.get(id2));
-				}) &&
+				let after = matchingQueuedActions(step.actionHrid),
+					accepted = 0,
+					updates = new Set(payload.endCharacterActions.filter((action) => action?.id != null && action.isDone !== !0).map((action) => String(action.id)));
+				for (let id2 of updates) {
+					let limit = after.get(id2),
+						previous = before.get(id2) ?? 0;
+					limit > previous ? (accepted += limit - previous) : after.has(id2) && !before.has(id2) && !limit && (accepted += step.count);
+				}
+				accepted &&
 					(clearQueueConfirmation(),
-					setTimeout(() => {
-						activeTrain === train && train.steps[train.index] === step && advanceTrain();
-					}, 0));
+					!train.unified &&
+						setTimeout(() => {
+							activeTrain !== train || train.steps[train.index] !== step || advanceTrain();
+						}, 0));
 			}),
 			timeout = setTimeout(() => {
 				(clearQueueConfirmation(), showToast2(t10("遊戲尚未確認入隊，火車仍停在當前站", "The game did not confirm the queue action; the train is still at this stop")));
@@ -23005,14 +22936,15 @@ ${locks}`
 		let step = activeTrain.steps[activeTrain.index];
 		step.kind === "shop" ||
 			context.actionHrid !== step.actionHrid ||
-			(activeTrain.readyActionHrid !== step.actionHrid &&
+			((activeTrain.readyActionHrid !== step.actionHrid || activeTrain.readyInput !== context.input) &&
 				((activeTrain.readyActionHrid = step.actionHrid),
+				(activeTrain.readyInput = context.input),
 				Number.isFinite(step.count) &&
 					step.count > 0 &&
 					setTimeout(() => {
 						if (activeTrain?.steps?.[activeTrain.index] !== step) return;
 						let latest = panelContext();
-						latest?.actionHrid === step.actionHrid && setInput(latest.input, step.count);
+						latest?.actionHrid === step.actionHrid && latest.input === context.input && runtime.api.trainPlanning.parseTrainCount(latest.input.value) !== step.count && setInput(latest.input, step.count);
 					}, 100),
 				activeTrain.index === activeTrain.steps.length - 1 && !activeTrain.arrivalShown && ((activeTrain.arrivalShown = !0), showToast2(t10("火車已到終點，請手動加入佇列", "Final stop reached; add it to the queue manually")))),
 			maybeAutoAddCurrentStep(context),
@@ -23021,7 +22953,7 @@ ${locks}`
 	function watchShopStep(step) {
 		if (!activeTrain || activeTrain.inventoryUnsubscribe) return;
 		let owned = runtime.api.procurement.getInventoryCount(step.outputHrid, 0),
-			target = owned + Math.max(0, Number(step.count) || 0);
+			target = owned + Math.max(0, Number(step.count) || 0) * (step.outputCount ?? 1);
 		if (target <= owned) {
 			advanceTrain();
 			return;
@@ -23034,12 +22966,107 @@ ${locks}`
 	}
 	function goToCurrentStep() {
 		if (!activeTrain) return;
+		activeTrain.readyActionHrid = "";
 		let step = activeTrain.steps[activeTrain.index];
 		if (!(step.kind === "shop" ? (activeTrain.navigateShop ?? navigateToTrainShop)(step) : (activeTrain.navigateAction ?? navigateToTrainAction)(step.actionHrid))) {
 			cancelTrain(t10("無法開啟下一站", "Could not open the next stop"));
 			return;
 		}
-		(step.kind === "shop" && watchShopStep(step), resetTrainTimeout(), scheduleScan());
+		(activeTrain?.unified && runtime.api.procurement.emit("train:navigate"), step.kind === "shop" && watchShopStep(step), resetTrainTimeout(), scheduleScan());
+	}
+	function emitTrainChange() {
+		runtime.api.procurement.emit("train:change", getUnifiedTrainState());
+	}
+	function getUnifiedTrainState() {
+		return activeTrain?.unified ? getTrainState() : null;
+	}
+	function stopUnifiedTrain() {
+		return activeTrain?.unified ? cancelTrain() : !1;
+	}
+	function returnToUnifiedTrain() {
+		return refreshUnifiedTrain({ returning: !0 });
+	}
+	function startUnifiedTrain(steps = runtime.api.planning.calculate().steps, options = {}) {
+		if (runtime.settings.settingsMap.semiAutoTrain?.isTrue === !1) return (showToast2(t10("請先啟用半自動火車", "Enable the semi-automatic train first")), !1);
+		let plan = runtime.api.planning?.getResult?.();
+		if (steps === plan?.steps && plan.warnings?.length) {
+			let warnings = plan.warnings;
+			return startTrain({
+				cycle: warnings.some((w) => w.type === "cycle"),
+				truncated: warnings.some((w) => w.type === "truncated"),
+				unavailableOutputs: warnings.filter((w) => w.type === "unavailable").map((w) => w.itemHrid),
+			});
+		}
+		let stops = runtime.api.trainPlanning.unifiedTrainStops(steps);
+		return stops.length ? startTrain({ unified: !0, steps: stops }, options) : (stopUnifiedTrain(), showToast2(steps.length ? t10("所需製作已在遊戲佇列中", "All planned actions are already queued") : t10("暫無需要製作的步驟", "There are no production steps to queue")), !1);
+	}
+	function sameStop(a, b) {
+		return a.actionHrid === b.actionHrid && a.shopHrid === b.shopHrid;
+	}
+	function refreshUnifiedTrain({ returning = !1, edited = !1 } = {}) {
+		let train = activeTrain;
+		if (!train?.unified) return !1;
+		let updated = runtime.api.planning.calculate(),
+			pending2 = runtime.api.trainPlanning.unifiedTrainStops(updated.steps);
+		if (!pending2.length || updated.warnings?.length) return (edited || updated.warnings?.length ? stopUnifiedTrain() : finishTrain(), !1);
+		let current = train.steps[train.index],
+			next = pending2[0],
+			changed = !sameStop(current, next),
+			refill = changed || current.count !== next.count,
+			resized = train.steps.length - train.index !== pending2.length,
+			visited = edited ? [] : train.steps.slice(0, train.index + 1).filter((step) => !pending2.some((stop) => sameStop(step, stop)));
+		return (
+			changed && clearQueueConfirmation(),
+			refill ? ((train.readyActionHrid = ""), (train.autoCartPendingIndex = null)) : (Object.assign(current, next), (pending2[0] = current)),
+			(train.index = visited.length),
+			(train.steps = [...visited, ...pending2]),
+			(changed || pending2.length > 1) && (train.arrivalShown = !1),
+			renderActiveIndicator(),
+			returning || changed || (refill && next.kind === "shop") ? (clearTrainStepListeners(), goToCurrentStep()) : (refill || edited || resized) && (resetTrainTimeout(), scheduleScan()),
+			activeTrain === train && emitTrainChange(),
+			activeTrain === train
+		);
+	}
+	function watchUnifiedRoute() {
+		let edited = !1,
+			scheduler = createFrameScheduler(() => {
+				(refreshUnifiedTrain({ edited }), (edited = !1));
+			}),
+			subscriptions = [
+				runtime.onMessage("actions_updated", scheduler.schedule),
+				runtime.onMessage("action_completed", scheduler.schedule),
+				runtime.api.procurement.on("inventory:change", scheduler.schedule),
+				runtime.api.procurement.on("plan:change", scheduler.schedule),
+				runtime.api.procurement.on("planning:change", ({ reason }) => {
+					if (reason === "load") {
+						stopUnifiedTrain();
+						return;
+					}
+					(["goal", "node-policy", "legacy-policy", "order"].includes(reason) && (edited = !0), scheduler.schedule());
+				}),
+			];
+		return () => {
+			scheduler.cancel();
+			for (let unsubscribe of subscriptions) unsubscribe();
+		};
+	}
+	function currentCraftGoal(actionHrid) {
+		return runtime.api.planning?.getGoals?.().find((goal) => goal.kind === "craft" && goal.actionHrid === actionHrid && goal.progress < goal.target);
+	}
+	function includedInRoute(actionHrid) {
+		return runtime.api.planning?.getResult?.()?.steps?.some((step) => step.kind === "production" && step.id === actionHrid);
+	}
+	function startFromProduction(context) {
+		let planning2 = runtime.api.planning;
+		if (!planning2?.addCraftGoal) return startTrain(idlePlan(context));
+		let goal = currentCraftGoal(context.actionHrid);
+		if (goal) goal.enabled || planning2.updateGoal(goal.id, { enabled: !0 });
+		else if (!includedInRoute(context.actionHrid)) {
+			let count = runtime.api.trainPlanning.parseTrainCount(context.input.value);
+			if (!count || !planning2.addCraftGoal(context.actionHrid, count)) return !1;
+		}
+		let result = planning2.calculate();
+		return (runtime.api.openUnifiedPanel?.("train", !1), startUnifiedTrain(result.steps));
 	}
 	function startTrain(plan, options = {}) {
 		if ((cancelTrain(""), plan?.unavailableOutputs?.length)) return (showToast2(t10("當前茶飲使火車所需產物無法產出，請調整茶飲後重新規劃", "Current drinks prevent a required train output; change drinks and replan")), !1);
@@ -23066,39 +23093,47 @@ ${locks}`
 					navigateAction: options.navigateAction,
 					navigateShop: options.navigateShop,
 				}),
+				activeTrain.unified && (activeTrain.unsubscribeRoute = watchUnifiedRoute()),
 				document.addEventListener("click", watchQueueSubmission, !0),
 				renderActiveIndicator(),
 				goToCurrentStep(),
-				!0)
+				activeTrain?.unified && emitTrainChange(),
+				!!activeTrain)
 			: (showToast2(t10("庫存已經足夠，無需開火車", "Inventory already covers this train")), !1);
 	}
 	function cancelTrain(reason = "") {
-		return activeTrain
-			? ((navigationRequestId += 1),
-				clearQueueConfirmation(),
-				clearTrainListeners(),
-				clearTimeout(activeTrain.timeout),
-				(activeTrain = null),
-				closeDetail(),
-				renderActiveIndicator(),
-				scheduleScan(),
-				reason && showToast2(`${t10("火車已停止：", "Train stopped: ")}${reason}`),
-				!0)
-			: !1;
+		if (!activeTrain) return !1;
+		let unified = activeTrain.unified;
+		return (
+			(navigationRequestId += 1),
+			clearQueueConfirmation(),
+			clearTrainListeners(),
+			clearTimeout(activeTrain.timeout),
+			(activeTrain = null),
+			closeDetail(),
+			renderActiveIndicator(),
+			scheduleScan(),
+			unified && emitTrainChange(),
+			reason && showToast2(`${t10("火車已停止：", "Train stopped: ")}${reason}`),
+			!0
+		);
 	}
 	function finishTrain() {
-		return activeTrain
-			? ((navigationRequestId += 1),
-				clearQueueConfirmation(),
-				clearTrainListeners(),
-				clearTimeout(activeTrain.timeout),
-				(activeTrain = null),
-				closeDetail(),
-				renderActiveIndicator(),
-				scheduleScan(),
-				showToast2(t10("火車已完成", "Train completed")),
-				!0)
-			: !1;
+		if (!activeTrain) return !1;
+		let unified = activeTrain.unified;
+		return (
+			(navigationRequestId += 1),
+			clearQueueConfirmation(),
+			clearTrainListeners(),
+			clearTimeout(activeTrain.timeout),
+			(activeTrain = null),
+			closeDetail(),
+			renderActiveIndicator(),
+			scheduleScan(),
+			unified && emitTrainChange(),
+			showToast2(unified ? t10("火車引導結束，已入隊行動將繼續執行", "Train guidance finished. Queued actions will keep running.") : t10("火車已完成", "Train completed")),
+			!0
+		);
 	}
 	function getTrainState() {
 		return activeTrain
@@ -23137,21 +23172,31 @@ ${locks}`
 		let runningStep = activeTrain?.steps?.[activeTrain.index],
 			relevantRunningPanel = activeTrain && (runningStep?.kind === "shop" || context.actionHrid === runningStep?.actionHrid),
 			plan = activeTrain ?? idlePlan(context),
+			resume = !activeTrain && !!(currentCraftGoal(context.actionHrid) || includedInRoute(context.actionHrid)),
 			shouldShow = relevantRunningPanel || (!activeTrain && plan?.steps?.length >= 1),
 			controls = host.querySelector(`:scope > .${CONTROL_CLASS}`);
 		if ((setTrainWindowWide(context.panel, shouldShow), !shouldShow)) {
 			controls?.remove();
 			return;
 		}
-		let signature = JSON.stringify([!!activeTrain, activeTrain?.index ?? -1, plan.steps.length, runningStep?.kind ?? "", activeTrain?.autoCartEnabled ?? !1, plan?.hasExplicitCount !== !1, context.actionHrid, runtime.config.isZH]);
+		let signature = JSON.stringify([!!activeTrain, activeTrain?.index ?? -1, plan.steps.length, runningStep?.kind ?? "", activeTrain?.autoCartEnabled ?? !1, activeTrain?.unified ?? !1, resume, plan?.hasExplicitCount !== !1, context.actionHrid, runtime.config.isZH]);
 		if (controls?.dataset.signature !== signature) {
 			if (
 				(controls?.remove(),
 				(controls = document.createElement("span")),
 				(controls.className = CONTROL_CLASS),
 				(controls.dataset.signature = signature),
-				controls.appendChild(createButton(t10("📋 詳情", "📋 Details"), "detail", () => showTrainDetail(plan, activeTrain?.index ?? null))),
-				activeTrain)
+				controls.appendChild(
+					createButton(t10("📋 詳情", "📋 Details"), "detail", () => {
+						if (resume && runtime.api.openUnifiedPanel) {
+							runtime.api.openUnifiedPanel("train", !0);
+							return;
+						}
+						let detail = activeTrain ?? idlePlan(context);
+						detail && showTrainDetail(detail, activeTrain?.index ?? null);
+					}),
+				),
+				activeTrain && !activeTrain.unified)
 			) {
 				let mode = document.createElement("button");
 				((mode.type = "button"),
@@ -23163,13 +23208,15 @@ ${locks}`
 						(event.preventDefault(), event.stopPropagation(), setTrainAutoCart(!activeTrain?.autoCartEnabled, context));
 					}),
 					controls.appendChild(mode));
+			}
+			if (activeTrain) {
 				let cart2 = createButton(runningStep.kind === "shop" ? t10("本步無需加購", "No cart items") : t10("🛒 本步加購", "🛒 Add step shortages"), "cart", () => addCurrentTrainStepToCart(context));
 				((cart2.disabled = runningStep.kind === "shop"),
 					controls.appendChild(cart2),
-					controls.appendChild(createButton(`🛑 ${t10("取消火車", "Cancel train")} (${activeTrain.index + 1}/${activeTrain.steps.length})`, "cancel", () => cancelTrain(t10("使用者取消", "Cancelled by user")))));
+					controls.appendChild(createButton(`🛑 ${activeTrain.unified ? t10("停止火車", "Stop train") : t10("取消火車", "Cancel train")} (${activeTrain.index + 1}/${activeTrain.steps.length})`, "cancel", () => cancelTrain(t10("使用者取消", "Cancelled by user")))));
 			} else {
-				let start3 = createButton(`🚂 ${t10("開始火車", "Start train")} (${plan.steps.length === 1 ? t10("單站計劃", "Single stop") : `${plan.steps.length}${t10("步", " stops")}`})`, "start", () => startTrain(idlePlan(context)));
-				((start3.disabled = plan.hasExplicitCount === !1), start3.disabled && (start3.title = t10("請先填寫生產數量", "Enter a production count first")), controls.appendChild(start3));
+				let start3 = createButton(resume ? t10("🚂 繼續火車", "🚂 Resume train") : `🚂 ${t10("開始火車", "Start train")} (${plan.steps.length === 1 ? t10("單站計劃", "Single stop") : `${plan.steps.length}${t10("步", " stops")}`})`, "start", () => startFromProduction(context));
+				((start3.disabled = !resume && plan.hasExplicitCount === !1), start3.disabled && (start3.title = t10("請先填寫生產數量", "Enter a production count first")), controls.appendChild(start3));
 			}
 			host.appendChild(controls);
 		}
@@ -23195,10 +23242,10 @@ ${locks}`
 			document.getElementById(ACTIVE_INDICATOR_ID)?.remove(),
 			document.querySelectorAll(`.${WIDE_WINDOW_CLASS}`).forEach((node) => node.classList.remove(WIDE_WINDOW_CLASS)),
 			clearTrainShopHighlight(),
-			document.getElementById(STYLE_ID10)?.remove(),
+			document.getElementById(STYLE_ID9)?.remove(),
 			closeDetail());
 	}
-	var STYLE_ID10,
+	var STYLE_ID9,
 		CONTROL_CLASS,
 		DETAIL_CLASS,
 		ACTIVE_INDICATOR_ID,
@@ -23218,7 +23265,7 @@ ${locks}`
 				init_runtime();
 				init_game_localization();
 				init_frame_scheduler();
-				((STYLE_ID10 = "mwitools-semi-auto-train-style"),
+				((STYLE_ID9 = "mwitools-semi-auto-train-style"),
 					(CONTROL_CLASS = "mwi-train-controls"),
 					(DETAIL_CLASS = "mwi-train-detail-modal"),
 					(ACTIVE_INDICATOR_ID = "mwi-train-active-indicator"),
@@ -23229,16 +23276,7 @@ ${locks}`
 					(BUTTONS_SELECTOR = '[class*="SkillActionDetail_buttonsContainer"]'),
 					(TRAIN_TIMEOUT_MS = 6e4),
 					(QUEUE_CONFIRMATION_TIMEOUT_MS = 15e3),
-					(ACTION_NAVIGATION_HANDLERS = [
-						"handleGoToActionTypeDetail",
-						"handleClickActionTypeDetail",
-						"handleGoToActionType",
-						"handleSelectActionType",
-						"handleGoToActionDetail",
-						"handleSelectAction",
-						"handleClickAction",
-						"handleGoToAction",
-					]),
+					(ACTION_NAVIGATION_HANDLERS = ["handleGoToActionTypeDetail", "handleClickActionTypeDetail", "handleGoToActionType", "handleSelectActionType", "handleGoToActionDetail", "handleSelectAction", "handleClickAction", "handleGoToAction"]),
 					(activeTrain = null),
 					(scanScheduler = createFrameScheduler(scan)),
 					(navigationRequestId = 0));
@@ -23248,7 +23286,7 @@ ${locks}`
 					scope: "character",
 					dependsOn: ["procurementAssistant"],
 					initialize({ scope }) {
-						(addStyles8(), scanScheduler?.cancel());
+						(addStyles7(), scanScheduler?.cancel());
 						let scheduler = createFrameScheduler(scan);
 						((scanScheduler = scheduler), scan());
 						let observerTimer = null,
@@ -23265,12 +23303,22 @@ ${locks}`
 						};
 						(scope.event(document, "input", scheduleForProductionInput, !0),
 							scope.event(document, "change", scheduleForProductionInput, !0),
+							scope.add(runtime.api.procurement.on("planning:change", scheduleScan)),
+							scope.add(
+								runtime.onMessage("actions_updated", () => {
+									!activeTrain?.unified && runtime.api.planning?.getResult?.()?.steps?.length && emitTrainChange();
+								}),
+							),
 							scope.add(() => {
 								(clearTimeout(observerTimer), (observerTimer = null), scanScheduler === scheduler && (scanScheduler = null), scheduler.cancel(), cleanup2());
 							}));
 					},
 				});
 				Object.assign(runtime.api, {
+					startUnifiedTrain,
+					stopUnifiedTrain,
+					getUnifiedTrainState,
+					returnToUnifiedTrain,
 					semiAutoTrain: {
 						start: startTrain,
 						cancel: cancelTrain,
@@ -23461,11 +23509,7 @@ ${locks}`
 			let target = targetElement(record);
 			if (ignored && target?.closest?.(ignored)) return !1;
 			let changedNodes = [...(record.addedNodes ?? []), ...(record.removedNodes ?? [])].filter((node) => node?.nodeType === 1);
-			return ignored && changedNodes.length && changedNodes.every((node) => node.matches?.(ignored) || node.closest?.(ignored))
-				? !1
-				: target?.closest?.(selector)
-					? !0
-					: changedNodes.some((node) => node.matches?.(selector) || node.querySelector?.(selector));
+			return ignored && changedNodes.length && changedNodes.every((node) => node.matches?.(ignored) || node.closest?.(ignored)) ? !1 : target?.closest?.(selector) ? !0 : changedNodes.some((node) => node.matches?.(selector) || node.querySelector?.(selector));
 		});
 	}
 	function lostTaskDecoration(records, selector) {
@@ -23576,10 +23620,10 @@ ${locks}`
 	function hasActiveTaskFilters() {
 		return activeProfessionFilters.size > 0 || combatFilterEnabled || activeDungeonFilters.size > 0;
 	}
-	function addStyles9() {
-		if (document.getElementById(STYLE_ID11)) return;
+	function addStyles8() {
+		if (document.getElementById(STYLE_ID10)) return;
 		let style = document.createElement("style");
-		((style.id = STYLE_ID11),
+		((style.id = STYLE_ID10),
 			(style.textContent = `@property --mwi-task-lock-angle{syntax:"<angle>"; inherits:false; initial-value:0deg;}[class*=TasksPanel_taskList]{grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr))!important;gap:8px!important}[class*=TasksPanel_taskList]>*{min-width:0!important;max-width:100%!important;box-sizing:border-box!important}[class*=RandomTask_randomTask]{min-width:0!important}[class*=RandomTask_randomTask]>[class*=RandomTask_content]{gap:2px!important;padding:8px!important;font-size:.8125rem}[class*=RandomTask_randomTask] [class*=RandomTask_taskInfo]{gap:2px!important}[class*=RandomTask_randomTask] [class*=RandomTask_buttonsContainer]{margin-top:2px!important}.mwi-task-toolbar{display:flex;flex-direction:column;align-items:stretch;gap:4px;margin:4px 0 8px;padding:5px;border:1px solid rgba(255,255,255,.12);border-radius:7px;background:rgba(0,0,0,.18)}.mwi-task-toolbar-controls{display:flex;width:100%;align-items:center;gap:4px}.mwi-task-filter-groups{display:flex;width:100%;min-width:0;align-items:center;flex-wrap:nowrap;gap:4px}.mwi-task-filter-group{display:flex;align-items:center;flex-wrap:wrap;gap:3px}.mwi-task-filter-group--life,.mwi-task-filter-group--combat{flex-wrap:nowrap}.mwi-task-filter-group--combat{flex:0 0 auto}.mwi-task-dungeon-filters{display:inline-flex;align-items:center;gap:3px;padding-left:4px;border-left:1px solid rgba(255,255,255,.12)}.mwi-task-filter,.mwi-task-sort-button{position:relative;display:inline-flex;min-height:28px;align-items:center;justify-content:center;gap:4px;box-sizing:border-box;padding:3px 7px;border:1px solid rgba(255,255,255,.14);border-radius:5px;background:rgba(255,255,255,.08);color:var(--color-text-primary,#eee);font:inherit;font-size:.7rem;cursor:pointer}.mwi-task-filter{touch-action:manipulation;user-select:none;-webkit-user-select:none}.mwi-task-filter:hover,.mwi-task-sort-button:hover{background:rgba(255,255,255,.14)}.mwi-task-filter:disabled{opacity:.38;cursor:default;filter:saturate(.35)}.mwi-task-filter:focus-visible,.mwi-task-sort-button:focus-visible{outline:2px solid ${runtime.config.SCRIPT_COLOR_MAIN};outline-offset:1px}.mwi-task-filter[aria-pressed=true]{border-color:rgba(226,181,79,.62);background:rgba(226,181,79,.18);color:#f3d58b}.mwi-task-filter[aria-pressed=false]{opacity:.38;filter:saturate(.35)}.mwi-task-filter-lock{position:absolute;z-index:3;top:-5px;right:-5px;display:none;width:13px;height:13px;align-items:center;justify-content:center;border:1px solid rgba(151,211,255,.85);border-radius:50%;background:#15304a;color:#dff3ff;font:700 8px/1 system-ui,sans-serif;box-shadow:0 1px 3px rgba(0,0,0,.55);pointer-events:none}.mwi-task-filter[data-mwitools-task-locked=true]>.mwi-task-filter-lock{display:inline-flex}.mwi-task-filter::after{content:"";position:absolute;z-index:4;inset:-4px;border-radius:9px;padding:2px;opacity:0;background:conic-gradient(from -90deg,${runtime.config.SCRIPT_COLOR_MAIN} var(--mwi-task-lock-angle),transparent var(--mwi-task-lock-angle));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}.mwi-task-filter[data-mwitools-lock-pressing=true]::after{opacity:1;animation:mwi-task-lock-progress var(--mwi-task-lock-progress-duration,${TASK_FILTER_LOCK_HOLD_MS - TASK_FILTER_LOCK_FEEDBACK_DELAY_MS}ms) linear forwards}.mwi-task-filter-icon{display:inline-flex;width:18px;height:18px;flex:0 0 18px;align-items:center;justify-content:center;font-size:13px;line-height:1}.mwi-task-filter-icon svg{width:100%;height:100%}.mwi-task-filter-label{white-space:nowrap}.mwi-task-filter-count{min-width:1.1em;color:inherit;font-weight:750;font-variant-numeric:tabular-nums;text-align:center}.mwi-task-sort-button{margin-left:auto;border-color:rgba(120,174,255,.45);color:#b8d5ff}${REROLL_OPTIONS_SELECTOR} button[data-mwitools-task-lock-disabled=true]{position:relative!important;opacity:.38!important;filter:grayscale(.72) saturate(.25)!important;cursor:not-allowed!important}.mwi-task-reroll-lock{position:absolute;z-index:4;top:3px;right:3px;display:inline-flex;width:16px;height:16px;align-items:center;justify-content:center;border-radius:50%;background:rgba(20,34,48,.94);color:#dff3ff;font:700 10px/1 system-ui,sans-serif;box-shadow:0 1px 4px rgba(0,0,0,.55);pointer-events:none}${TASK_SELECTOR}[data-mwitools-filtered=true]{display:none!important}.mwi-task-bg{position:absolute;z-index:0;inset:6% 8% 6% 0;display:flex;align-items:center;justify-content:flex-end;opacity:.3;pointer-events:none}.mwi-task-bg svg{width:32%;height:100%;flex:0 0 32%}.mwi-task-dungeon-badges{position:absolute;z-index:2;top:5px;right:6px;display:flex;max-width:calc(100% - 12px);gap:3px;pointer-events:none}.mwi-task-dungeon-badge{display:grid;width:22px;height:22px;flex:0 0 22px;place-items:center;border:1px solid rgba(255,255,255,.18);border-radius:5px;background:rgba(15,20,30,.78);box-shadow:0 1px 4px rgba(0,0,0,.38)}.mwi-task-dungeon-badge svg{width:19px;height:19px}${TASK_SELECTOR}>:not(.mwi-task-bg):not(.mwi-task-dungeon-badges){position:relative;z-index:1}.mwi-task-merge-toast{position:fixed;top:56px;right:14px;z-index:2147483200;max-width:min(360px,calc(100vw - 28px));box-sizing:border-box;padding:8px 11px;border:1px solid rgba(102,205,135,.5);border-radius:6px;background:rgba(15,24,20,.97);box-shadow:0 8px 22px rgba(0,0,0,.4);color:#a8e5b7;font-size:.75rem;line-height:1.35;animation:mwi-task-toast-in .16s ease-out}@keyframes mwi-task-lock-progress{from{--mwi-task-lock-angle:0deg}to{--mwi-task-lock-angle:360deg}}@keyframes mwi-task-toast-in{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}@media(max-width:640px){.mwi-task-toolbar{gap:3px;padding:4px}.mwi-task-filter-groups{flex-wrap:wrap}.mwi-task-filter-group--life{min-width:0;flex:1 1 auto;flex-wrap:wrap}.mwi-task-filter,.mwi-task-sort-button{min-width:28px;min-height:28px;gap:2px;padding:3px 5px}}`),
 			(document.head ?? document.documentElement).appendChild(style));
 	}
@@ -23624,8 +23668,7 @@ ${locks}`
 					(monsters = hasDungeonSpawns ? fightMonsterHrids([dungeonInfo.randomSpawnInfoMap, dungeonInfo.fixedSpawnsMap]) : /* @__PURE__ */ new Set()));
 			} else monsters = fightMonsterHrids(detail?.combatZoneInfo?.fightInfo);
 			for (let monsterHrid of monsters)
-				(combatByMonster.has(monsterHrid) || combatByMonster.set(monsterHrid, detail),
-					detail?.combatZoneInfo?.isDungeon && (dungeonsByMonster.has(monsterHrid) || dungeonsByMonster.set(monsterHrid, []), dungeonsByMonster.get(monsterHrid).push(detail)));
+				(combatByMonster.has(monsterHrid) || combatByMonster.set(monsterHrid, detail), detail?.combatZoneInfo?.isDungeon && (dungeonsByMonster.has(monsterHrid) || dungeonsByMonster.set(monsterHrid, []), dungeonsByMonster.get(monsterHrid).push(detail)));
 		}
 		return (
 			(cachedTaskActionIndexMap = actionMap),
@@ -24086,8 +24129,7 @@ ${locks}`
 			let id2 = taskId(tasks[index]),
 				existingSlot = Number(card.dataset.mwitoolsOriginalIndex),
 				slot = Number.isInteger(existingSlot) ? existingSlot : void 0;
-			if ((slot === void 0 && id2 && (slot = knownSlotByTaskId.get(id2)), slot === void 0 && replacementSlots.length && (slot = replacementSlots.shift()), slot === void 0 || usedSlots.has(slot)))
-				for (slot = 0; usedSlots.has(slot);) slot += 1;
+			if ((slot === void 0 && id2 && (slot = knownSlotByTaskId.get(id2)), slot === void 0 && replacementSlots.length && (slot = replacementSlots.shift()), slot === void 0 || usedSlots.has(slot))) for (slot = 0; usedSlots.has(slot);) slot += 1;
 			usedSlots.add(slot);
 			let slotValue = String(slot);
 			card.dataset.mwitoolsOriginalIndex !== slotValue && (card.dataset.mwitoolsOriginalIndex = slotValue);
@@ -24116,11 +24158,7 @@ ${locks}`
 			let slot = Number(card.dataset.mwitoolsOriginalIndex ?? index);
 			activeIds.add(id2);
 			let previousId = pageTaskIds.get(slot);
-			(enteredNewTaskPage || !previousId
-				? freshIds.has(id2) && pageNewTaskIds.add(id2)
-				: previousId && previousId !== id2
-					? (freshIds.has(id2) && pageNewTaskIds.add(id2), pendingResetSlots.delete(slot))
-					: freshIds.has(id2) && pageNewTaskIds.add(id2),
+			(enteredNewTaskPage || !previousId ? freshIds.has(id2) && pageNewTaskIds.add(id2) : previousId && previousId !== id2 ? (freshIds.has(id2) && pageNewTaskIds.add(id2), pendingResetSlots.delete(slot)) : freshIds.has(id2) && pageNewTaskIds.add(id2),
 				pageTaskIds.set(slot, id2),
 				card.dataset.mwitoolsTaskId !== id2 && (card.dataset.mwitoolsTaskId = id2));
 		});
@@ -24296,11 +24334,7 @@ ${locks}`
 	function syncTaskFilterPressedIndicators(root2 = document) {
 		for (let button of root2.querySelectorAll?.(".mwi-task-filter") ?? []) {
 			let { filterKind: kind, filterValue: value } = button.dataset;
-			kind === "profession"
-				? updatePressedState(button, activeProfessionFilters.has(value))
-				: kind === "combat"
-					? updatePressedState(button, combatFilterEnabled)
-					: kind === "dungeon" && updatePressedState(button, activeDungeonFilters.has(value));
+			kind === "profession" ? updatePressedState(button, activeProfessionFilters.has(value)) : kind === "combat" ? updatePressedState(button, combatFilterEnabled) : kind === "dungeon" && updatePressedState(button, activeDungeonFilters.has(value));
 		}
 	}
 	function wireTaskFilterLongPress(button, onLongPress, { holdMs = TASK_FILTER_LOCK_HOLD_MS, feedbackDelayMs = TASK_FILTER_LOCK_FEEDBACK_DELAY_MS, moveTolerance = TASK_FILTER_LOCK_MOVE_TOLERANCE } = {}) {
@@ -24371,29 +24405,29 @@ ${locks}`
 			(button.dataset.iconFallback = fallback),
 			(button.title = label),
 			button.setAttribute("aria-label", label));
-		let icon = document.createElement("span");
-		icon.className = "mwi-task-filter-icon";
+		let icon2 = document.createElement("span");
+		icon2.className = "mwi-task-filter-icon";
 		let count = document.createElement("span");
-		if (((count.className = "mwi-task-filter-count"), button.append(icon), showLabel)) {
+		if (((count.className = "mwi-task-filter-count"), button.append(icon2), showLabel)) {
 			let text = document.createElement("span");
 			((text.className = "mwi-task-filter-label"), (text.textContent = label), button.append(text));
 		}
 		return (showCount && button.append(count), onLongPress && wireTaskFilterLongPress(button, onLongPress), button.addEventListener("click", onClick), button);
 	}
 	function updateTaskFilterIcon(button) {
-		let icon = button.querySelector(".mwi-task-filter-icon");
-		if (!icon) return;
+		let icon2 = button.querySelector(".mwi-task-filter-icon");
+		if (!icon2) return;
 		let href = button.dataset.iconKind ? getGameSpriteHref(button.dataset.iconKind, button.dataset.iconHrid) : "",
 			signature = href || `fallback:${button.dataset.iconFallback}`;
-		if (icon.dataset.signature === signature) return;
-		if (((icon.dataset.signature = signature), icon.replaceChildren(), !href)) {
-			icon.textContent = button.dataset.iconFallback || "•";
+		if (icon2.dataset.signature === signature) return;
+		if (((icon2.dataset.signature = signature), icon2.replaceChildren(), !href)) {
+			icon2.textContent = button.dataset.iconFallback || "•";
 			return;
 		}
 		let svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
 		svg.setAttribute("aria-hidden", "true");
 		let use = document.createElementNS("http://www.w3.org/2000/svg", "use");
-		(use.setAttribute("href", href), svg.append(use), icon.append(svg));
+		(use.setAttribute("href", href), svg.append(use), icon2.append(svg));
 	}
 	function updateTaskFilterLockIndicator(button, locked) {
 		let lock = button.querySelector(":scope > .mwi-task-filter-lock");
@@ -24514,10 +24548,7 @@ ${locks}`
 							fallback: "◆",
 							onLongPress: () => toggleTaskFilterLock("dungeon", dungeon.actionHrid),
 							onClick: () => {
-								(activeDungeonFilters.has(dungeon.actionHrid) ? activeDungeonFilters.delete(dungeon.actionHrid) : activeDungeonFilters.add(dungeon.actionHrid),
-									syncTaskFilterPressedIndicators(),
-									(lastTaskRenderSignature = ""),
-									renderTasks());
+								(activeDungeonFilters.has(dungeon.actionHrid) ? activeDungeonFilters.delete(dungeon.actionHrid) : activeDungeonFilters.add(dungeon.actionHrid), syncTaskFilterPressedIndicators(), (lastTaskRenderSignature = ""), renderTasks());
 							},
 						}),
 					);
@@ -24766,10 +24797,7 @@ ${locks}`
 		let toast = document.createElement("div");
 		((toast.className = "mwi-task-merge-toast"),
 			toast.setAttribute("role", "status"),
-			(toast.textContent = t11(
-				`已合併 ${pending2.taskCount} 個同動作任務，共 ${runtime.api.formatExactNumber(pending2.count)} 次。`,
-				`Merged ${pending2.taskCount} matching tasks for ${runtime.api.formatExactNumber(pending2.count)} actions.`,
-			)),
+			(toast.textContent = t11(`已合併 ${pending2.taskCount} 個同動作任務，共 ${runtime.api.formatExactNumber(pending2.count)} 次。`, `Merged ${pending2.taskCount} matching tasks for ${runtime.api.formatExactNumber(pending2.count)} actions.`)),
 			document.body.append(toast),
 			setTimeout(() => toast.remove(), 3200)?.unref?.());
 	}
@@ -24823,8 +24851,8 @@ ${locks}`
 		((button.dataset.mwitoolsTaskLockDisabled = "true"), (button.disabled = !0), button.setAttribute("aria-disabled", "true"));
 		let baseLabel = rerollButtonSnapshots.get(button).ariaLabel || String(button.textContent ?? "").trim();
 		button.setAttribute("aria-label", `${baseLabel}${baseLabel ? " · " : ""}${t11("已鎖定", "Locked")}`);
-		let icon = button.querySelector(":scope > .mwi-task-reroll-lock");
-		icon || ((icon = document.createElement("span")), (icon.className = "mwi-task-reroll-lock"), (icon.textContent = "🔒"), icon.setAttribute("aria-hidden", "true"), button.append(icon));
+		let icon2 = button.querySelector(":scope > .mwi-task-reroll-lock");
+		icon2 || ((icon2 = document.createElement("span")), (icon2.className = "mwi-task-reroll-lock"), (icon2.textContent = "🔒"), icon2.setAttribute("aria-hidden", "true"), button.append(icon2));
 	}
 	function restoreRerollButton(button) {
 		if (button.dataset.mwitoolsTaskLockDisabled !== "true") return;
@@ -24866,8 +24894,7 @@ ${locks}`
 	}
 	function cleanupClosedRerollContexts(containers) {
 		let liveContainers = new Set(containers);
-		for (let context of [...rerollContextsBySlot.values()])
-			!context.optionsSeen || !context.container || (context.container.isConnected && liveContainers.has(context.container)) || clearRerollContext(context, { cancelled: !context.confirmed });
+		for (let context of [...rerollContextsBySlot.values()]) !context.optionsSeen || !context.container || (context.container.isConnected && liveContainers.has(context.container)) || clearRerollContext(context, { cancelled: !context.confirmed });
 	}
 	function hasUnconfirmedRerollContext() {
 		return [...rerollContextsBySlot.values()].some((context) => context.optionsSeen && !context.confirmed);
@@ -24931,14 +24958,7 @@ ${locks}`
 		return [...settings2, ...rows2].join("");
 	}
 	function renderTasks({ forceSort = !1, allowReusedPositional = !0 } = {}) {
-		if (
-			(ensureTaskFilterLockState(),
-			runtime.settings.get("taskStatistics") || clearTaskFilterLocks(),
-			syncTaskRerollLocks(),
-			repairRangedWayIdleRerollButtons(),
-			document.querySelector(REROLL_OPTIONS_SELECTOR) && hasUnconfirmedRerollContext())
-		)
-			return !0;
+		if ((ensureTaskFilterLockState(), runtime.settings.get("taskStatistics") || clearTaskFilterLocks(), syncTaskRerollLocks(), repairRangedWayIdleRerollButtons(), document.querySelector(REROLL_OPTIONS_SELECTOR) && hasUnconfirmedRerollContext())) return !0;
 		let cards = [...document.querySelectorAll(TASK_SELECTOR)];
 		if (!cards.length)
 			return (
@@ -24998,8 +25018,7 @@ ${locks}`
 			sameCards = cards.length === lastRenderedCards.length && cards.every((card, index) => card === lastRenderedCards[index]),
 			actionDetails = runtime.state.initData_actionDetailMap,
 			actionCategories = runtime.state.initData_actionCategoryDetailMap;
-		if (!enteredNewTaskPage && !forceSort && sameCards && actionDetails === lastActionDetails && actionCategories === lastActionCategories && signature === lastTaskRenderSignature && cardEntries.every(({ card }) => taskIconMatches(card)))
-			return (applyPendingMerge(), !0);
+		if (!enteredNewTaskPage && !forceSort && sameCards && actionDetails === lastActionDetails && actionCategories === lastActionCategories && signature === lastTaskRenderSignature && cardEntries.every(({ card }) => taskIconMatches(card))) return (applyPendingMerge(), !0);
 		((originalCards = [...cards]),
 			originalCards.forEach((card, index) => {
 				"mwitoolsOriginalOrder" in card.dataset || (card.dataset.mwitoolsOriginalOrder = card.style.order);
@@ -25037,7 +25056,7 @@ ${locks}`
 			document.querySelectorAll("[data-mwitools-reset-wired]").forEach((node) => {
 				delete node.dataset.mwitoolsResetWired;
 			}),
-			document.getElementById(STYLE_ID11)?.remove(),
+			document.getElementById(STYLE_ID10)?.remove(),
 			(originalCards = []),
 			(taskListParent = null),
 			(pageClassifications = /* @__PURE__ */ new Map()),
@@ -25060,7 +25079,7 @@ ${locks}`
 			(warnedUnexpectedRerollButtons = !1),
 			resetTaskFilters());
 	}
-	var STYLE_ID11,
+	var STYLE_ID10,
 		ACTION_COUNT_INPUT_SELECTOR,
 		REROLL_OPTIONS_SELECTOR,
 		RANGED_REROLL_BUTTON_SELECTOR,
@@ -25118,7 +25137,7 @@ ${locks}`
 				init_mutation_channel();
 				init_task_mutations();
 				init_game_assets();
-				((STYLE_ID11 = "mwitools-task-style"),
+				((STYLE_ID10 = "mwitools-task-style"),
 					(ACTION_COUNT_INPUT_SELECTOR = 'div[class*="SkillActionDetail_maxActionCountInput"] input'),
 					(REROLL_OPTIONS_SELECTOR = '[class*="RandomTask_rerollOptionsContainer"]'),
 					(RANGED_REROLL_BUTTON_SELECTOR = ".RangedWayIdleTaskButton[data-more-expensive]"),
@@ -25179,7 +25198,7 @@ ${locks}`
 					setting: "taskInsights",
 					scope: "character",
 					initialize({ scope, characterId }) {
-						(ensureTaskFilterLockState(characterId), addStyles9());
+						(ensureTaskFilterLockState(characterId), addStyles8());
 						let settleDeadline = Date.now() + 2e3,
 							settleTimer = null,
 							renderScheduler = null,
@@ -25235,7 +25254,7 @@ ${locks}`
 						},
 					});
 				Object.assign(runtime.api, {
-					addTaskStyles: addStyles9,
+					addTaskStyles: addStyles8,
 					armTemporaryTaskReturn,
 					cancelTemporaryTaskReturn,
 					resumeTemporaryTaskReturn,
@@ -25253,10 +25272,10 @@ ${locks}`
 	function t12(zh, en) {
 		return runtime.config.isZH ? zh : en;
 	}
-	function addStyles10() {
-		if (document.getElementById(STYLE_ID12)) return;
+	function addStyles9() {
+		if (document.getElementById(STYLE_ID11)) return;
 		let style = document.createElement("style");
-		((style.id = STYLE_ID12),
+		((style.id = STYLE_ID11),
 			(style.textContent = `
     .${CONTROL_CLASS2}{flex:0 1 auto;min-width:0;max-width:100%;box-sizing:border-box;margin-right:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
     button.${CONTROL_CLASS2}{height:28px;padding:0 8px;border:1px solid rgba(144,166,235,.55);border-radius:4px;background:#282844;color:#e8e8ef;font:600 11px/1 Roboto,Arial,sans-serif;cursor:pointer}
@@ -25389,12 +25408,12 @@ ${locks}`
 		return settled;
 	}
 	function cleanup3() {
-		(document.querySelectorAll(`.${CONTROL_CLASS2}`).forEach((node) => node.remove()), document.getElementById(STYLE_ID12)?.remove());
+		(document.querySelectorAll(`.${CONTROL_CLASS2}`).forEach((node) => node.remove()), document.getElementById(STYLE_ID11)?.remove());
 	}
 	function shouldRenderTaskTrainMutations(records) {
 		return lostTaskDecoration(records, `.${CONTROL_CLASS2}`) || hasTaskMutation(records);
 	}
-	var STYLE_ID12,
+	var STYLE_ID11,
 		CONTROL_CLASS2,
 		init_task_train_planner = __esm({
 			"src/features/task-train-planner.js"() {
@@ -25404,14 +25423,14 @@ ${locks}`
 				init_frame_scheduler();
 				init_mutation_channel();
 				init_task_mutations();
-				((STYLE_ID12 = "mwitools-task-train-planner-style"), (CONTROL_CLASS2 = "mwi-task-train-planner"));
+				((STYLE_ID11 = "mwitools-task-train-planner-style"), (CONTROL_CLASS2 = "mwi-task-train-planner"));
 				runtime.features.register({
 					id: "taskTrainPlanner",
 					setting: "taskTrainPlanner",
 					scope: "character",
 					dependsOn: ["semiAutoTrain"],
 					initialize({ scope }) {
-						addStyles10();
+						addStyles9();
 						let settleRetries = 0,
 							renderScheduler = null,
 							render = () => {
@@ -25483,10 +25502,10 @@ ${locks}`
 		for (let id2 of [...state.fresh]) current.has(id2) || state.fresh.delete(id2);
 		return ((state.initialized = !0), current);
 	}
-	function addStyles11() {
-		if (document.getElementById(STYLE_ID13)) return;
+	function addStyles10() {
+		if (document.getElementById(STYLE_ID12)) return;
 		let style = document.createElement("style");
-		((style.id = STYLE_ID13),
+		((style.id = STYLE_ID12),
 			(style.textContent = `
     ${TASK_SELECTOR}.mwi-task-is-new{position:relative}
     .mwi-task-new-badge{position:absolute;z-index:5;right:5px;top:5px;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;width:auto!important;min-width:18px!important;max-width:max-content!important;height:18px!important;min-height:18px!important;margin:0!important;padding:0 4px!important;flex:0 0 auto!important;border:1px solid rgba(255,220,128,.72);border-radius:4px;background:#f0aa2e;color:#221704;font-size:9px;font-weight:800;line-height:16px;letter-spacing:0;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.32);pointer-events:none}
@@ -25498,12 +25517,12 @@ ${locks}`
 			document.querySelectorAll(".mwi-task-is-new").forEach((node) => {
 				(node.classList.remove("mwi-task-is-new"), delete node.dataset.mwitoolsTaskNewWired);
 			}),
-			document.getElementById(STYLE_ID13)?.remove());
+			document.getElementById(STYLE_ID12)?.remove());
 	}
 	function shouldRenderTaskNewMutations(records) {
 		return hasTaskMutation(records);
 	}
-	var STYLE_ID13,
+	var STYLE_ID12,
 		liveTaskNewStates,
 		init_task_new_badge = __esm({
 			"src/features/task-new-badge.js"() {
@@ -25513,14 +25532,14 @@ ${locks}`
 				init_frame_scheduler();
 				init_mutation_channel();
 				init_task_mutations();
-				((STYLE_ID13 = "mwitools-task-new-style"), (liveTaskNewStates = /* @__PURE__ */ new Map()));
+				((STYLE_ID12 = "mwitools-task-new-style"), (liveTaskNewStates = /* @__PURE__ */ new Map()));
 				runtime.features.register({
 					id: "taskNewBadge",
 					setting: "taskNewBadge",
 					scope: "character",
 					dependsOn: ["taskInsights"],
 					initialize({ scope, characterId }) {
-						addStyles11();
+						addStyles10();
 						let storageKey = taskNewStorageKey(characterId),
 							state = readTaskNewState(storageKey);
 						liveTaskNewStates.set(storageKey, state);
@@ -25646,8 +25665,7 @@ ${locks}`
 			},
 			rootElement = document.getElementById("root");
 		(push(rootElement?._reactRootContainer?.current), push(rootElement?._reactRootContainer?._internalRoot?.current));
-		for (let element of [rootElement, document.body])
-			for (let key of Object.getOwnPropertyNames(element ?? {})) (key.startsWith("__reactContainer") || key.startsWith("__reactFiber") || key.startsWith("__reactInternalInstance")) && push(element[key]);
+		for (let element of [rootElement, document.body]) for (let key of Object.getOwnPropertyNames(element ?? {})) (key.startsWith("__reactContainer") || key.startsWith("__reactFiber") || key.startsWith("__reactInternalInstance")) && push(element[key]);
 		let seen = /* @__PURE__ */ new Set();
 		for (; roots.length && seen.size < 5e4;) {
 			let fiber = roots.pop();
@@ -25824,8 +25842,8 @@ ${locks}`
 	}
 	function finite(value) {
 		if (value == null || value === "") return null;
-		let number3 = Number(value);
-		return Number.isFinite(number3) ? number3 : null;
+		let number2 = Number(value);
+		return Number.isFinite(number2) ? number2 : null;
 	}
 	function maxAbilityLevel(levelExperienceTable) {
 		if (!Array.isArray(levelExperienceTable)) return 0;
@@ -25920,10 +25938,10 @@ ${locks}`
 				}
 			: { ready: !1 };
 	}
-	function addStyles12() {
-		if (document.getElementById(STYLE_ID14)) return;
+	function addStyles11() {
+		if (document.getElementById(STYLE_ID13)) return;
 		let style = document.createElement("style");
-		((style.id = STYLE_ID14),
+		((style.id = STYLE_ID13),
 			(style.textContent = `
     .${PANEL_CLASS}{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 10px;margin:8px 0;padding:8px 10px;border:1px solid rgba(255,255,255,.13);border-radius:6px;background:rgba(0,0,0,.16);color:var(--color-text-primary,#eee);font-size:.72rem;line-height:1.35}
     .${PANEL_CLASS} .mwi-book-title{grid-column:1/-1;font-size:.78rem;font-weight:700;color:var(--color-primary,#e0bc42)}
@@ -26004,11 +26022,7 @@ ${locks}`
 			target = Number(targetValues.get(itemHrid) ?? defaultTarget);
 		(Number.isInteger(target) || (target = defaultTarget), String(input.value) !== String(target) && (input.value = String(target)), targetValues.set(itemHrid, target));
 		let exact = runtime.api.formatExactNumber ?? ((value) => String(value));
-		(setPanelText(
-			panel,
-			".mwi-book-state",
-			data.isLearned ? t13(`當前 Lv.${data.level} · 總經驗 ${exact(data.experience, 0)}`, `Current Lv.${data.level} · total XP ${exact(data.experience, 0)}`) : t13("當前：未學習", "Current: not learned"),
-		),
+		(setPanelText(panel, ".mwi-book-state", data.isLearned ? t13(`當前 Lv.${data.level} · 總經驗 ${exact(data.experience, 0)}`, `Current Lv.${data.level} · total XP ${exact(data.experience, 0)}`) : t13("當前：未學習", "Current: not learned")),
 			setPanelText(panel, ".mwi-book-per-book", t13(`每本增加 ${exact(data.experienceGain, 0)} 經驗`, `${exact(data.experienceGain, 0)} XP per book`)));
 		let requirement = calculateAbilityBookRequirement({
 			isLearned: data.isLearned,
@@ -26036,10 +26050,7 @@ ${locks}`
 				books === 0
 					? t13("參考購買成本：0", "Reference purchase cost: 0")
 					: ask > 0
-						? t13(
-								`參考購買成本：${runtime.api.numberFormatter(books * ask)}（最低出售價 ${runtime.api.numberFormatter(ask)}/本）`,
-								`Reference purchase cost: ${runtime.api.numberFormatter(books * ask)} (best ask ${runtime.api.numberFormatter(ask)}/book)`,
-							)
+						? t13(`參考購買成本：${runtime.api.numberFormatter(books * ask)}（最低出售價 ${runtime.api.numberFormatter(ask)}/本）`, `Reference purchase cost: ${runtime.api.numberFormatter(books * ask)} (best ask ${runtime.api.numberFormatter(ask)}/book)`)
 						: t13("參考購買成本：暫無出售價", "Reference purchase cost: no ask price")),
 			setPanelText(panel, ".mwi-book-cost", costText),
 			updateCartButton(panel, itemHrid, requirement));
@@ -26049,20 +26060,20 @@ ${locks}`
 			visible2 = panels.filter((panel) => panel.getClientRects().length);
 		return visible2.length ? visible2 : panels;
 	}
-	var STYLE_ID14,
+	var STYLE_ID13,
 		PANEL_CLASS,
 		DICTIONARY_SELECTOR,
 		init_ability_book_calculator = __esm({
 			"src/features/ability-book-calculator.js"() {
 				init_runtime();
 				init_game_localization();
-				((STYLE_ID14 = "mwitools-ability-book-calculator-style"), (PANEL_CLASS = "mwi-ability-book-calculator"), (DICTIONARY_SELECTOR = '[class*="ItemDictionary_modalContent"]'));
+				((STYLE_ID13 = "mwitools-ability-book-calculator-style"), (PANEL_CLASS = "mwi-ability-book-calculator"), (DICTIONARY_SELECTOR = '[class*="ItemDictionary_modalContent"]'));
 				runtime.features.register({
 					id: "skillbook",
 					setting: "skillbook",
 					scope: "character",
 					initialize({ scope }) {
-						addStyles12();
+						addStyles11();
 						let targetValues = /* @__PURE__ */ new Map(),
 							refreshTimer2 = null,
 							updateSurface = (container, itemHrid) => {
@@ -26106,14 +26117,13 @@ ${locks}`
 							},
 							observer = new MutationObserver(schedule2);
 						scope.observer(observer, document.body, { childList: !0, subtree: !0 });
-						for (let type of ["init_client_data", "init_character_data", "abilities_updated", "character_abilities_updated", "action_completed", "market_item_values_updated", "market_item_order_books_updated"])
-							scope.add(runtime.onMessage(type, schedule2));
+						for (let type of ["init_client_data", "init_character_data", "abilities_updated", "character_abilities_updated", "action_completed", "market_item_values_updated", "market_item_order_books_updated"]) scope.add(runtime.onMessage(type, schedule2));
 						for (let type of ["cart:change", "inventory:change"]) {
 							let unsubscribe = runtime.api.procurement?.on?.(type, schedule2);
 							typeof unsubscribe == "function" && scope.add(unsubscribe);
 						}
 						(scope.add(() => {
-							(refreshTimer2 !== null && clearTimeout(refreshTimer2), document.querySelectorAll(`.${PANEL_CLASS}`).forEach((panel) => panel.remove()), document.getElementById(STYLE_ID14)?.remove());
+							(refreshTimer2 !== null && clearTimeout(refreshTimer2), document.querySelectorAll(`.${PANEL_CLASS}`).forEach((panel) => panel.remove()), document.getElementById(STYLE_ID13)?.remove());
 						}),
 							refresh());
 					},
@@ -26164,8 +26174,7 @@ ${locks}`
 								.reduce((sum, entry) => sum + Number(entry.count || 0), 0),
 						submit = () => {
 							if (!pending2 || !runtime.settings.get("inventoryLootDoubleClick") || String(runtime.state.currentCharacterId) !== String(characterId)) return stop();
-							pending2.element.isConnected ||
-								(pending2.element = [...document.querySelectorAll('[class*="Inventory_items"] [class*="Item_itemContainer"]')].find((element) => nativeLootItem(element, pending2.itemHrid)?.props.hash === pending2.hash));
+							pending2.element.isConnected || (pending2.element = [...document.querySelectorAll('[class*="Inventory_items"] [class*="Item_itemContainer"]')].find((element) => nativeLootItem(element, pending2.itemHrid)?.props.hash === pending2.hash));
 							let native2 = nativeLootItem(pending2.element, pending2.itemHrid);
 							if (!native2 || native2.instance?.canOpen?.() === !1) return stop();
 							let count = Math.min(pending2.remaining, lootOpenCount(native2.props, pending2.detail, runtime.state.initData_characterItems ?? []));
@@ -26204,13 +26213,7 @@ ${locks}`
 								let native2 = nativeLootItem(item),
 									itemHrid = native2?.props.itemHrid || resolveEntityFromElement("item", item),
 									detail = runtime.state.initData_itemDetailMap?.[itemHrid];
-								if (
-									detail?.categoryHrid !== "/item_categories/loot" ||
-									(event.preventDefault(), event.stopImmediatePropagation(), pending2) ||
-									!native2 ||
-									native2.instance?.canOpen?.() === !1 ||
-									!lootOpenCount(native2.props, detail, runtime.state.initData_characterItems ?? [])
-								)
+								if (detail?.categoryHrid !== "/item_categories/loot" || (event.preventDefault(), event.stopImmediatePropagation(), pending2) || !native2 || native2.instance?.canOpen?.() === !1 || !lootOpenCount(native2.props, detail, runtime.state.initData_characterItems ?? []))
 									return;
 								let availableProps = {
 										...native2.props,
@@ -26288,16 +26291,46 @@ ${locks}`
 				announcement_data_default = {
 					items: [
 						{
+							id: "26.4.29",
+							version: "26.4.29",
+							publishedAt: "2026-12-29",
+							title: { zh: "26.4.29 重要更新", en: "Version 26.4.29 important update" },
+							body: {
+								zh: [
+									"升級｜每個角色首次開啟新版時，舊購物車的待買數量會清空，材料缺口按庫存重算。計劃、收藏和備貨設定保留。請重新新增額外採購。",
+									"計劃｜製作、房屋升級和購物車共用一個面板。連續新增多種成品會合並材料缺口，取消勾選可暫停單專案標的備料。",
+									"火車｜共用的自制步驟會合並，先做前置材料。停止引導會保留目標、進度和已排隊的行動。",
+									"購物車｜可搜尋並單獨加購物品，設定製作後要保留的庫存。跳轉市場會預填合計數量，購買仍需自己確認。",
+									"購物車佈局｜每件物品用兩行顯示名稱、庫存、待買數量和小計。點待買數量可編輯常備和額外購買量。",
+									"行動佇列｜長名稱和次數不再撐寬選單。每項耗時和總時間最多顯示兩級單位，滿一小時省略秒，滿一天省略分和秒。懸停可檢視完整內容。",
+									"裝備提醒｜新增探索家帽、手環、靴和手套及其精煉版。鍊金也會檢查手套，已穿同部位的適用生活裝備就不再提醒。",
+									"更新提醒｜右下角顯示當前版本和新版本。可從原安裝渠道更新、稍後再看或只忽略本版。重要更新會附帶說明。",
+									"製作｜修改次數時，同配方舊專案預留的材料仍算作可用庫存。修復部分材料在庫存更新時漏算的問題。",
+									"圖示｜跟隨當前遊戲使用的圖示檔案，修復星座精華等新物品圖示空白的問題。",
+									"資產｜背包裡的新品在收到首個有效報價後即可計價。缺少報價和其他估值時，部分可交易成品按完整配方成本估算。星座代幣遵循地下城代幣設定。",
+								],
+								en: [
+									"Upgrade · On each character’s first use, old cart quantities are cleared and recalculated from inventory. Plans, favorites and stock settings stay. Add any previous extra purchases again.",
+									"Planning · Crafting, house upgrades and shopping now share one panel. Add several goals to combine material shortages, or uncheck a goal to pause its supplies.",
+									"Train · Shared crafting steps run once, before the items that need them. Stopping guidance keeps your goals, progress and queued actions.",
+									"Cart · Search for items to buy separately and set the stock to keep after crafting. The market fills in the total quantity and waits for your confirmation.",
+									"Cart layout · Each row shows the item, stock, quantity to buy and subtotal. Select the quantity to edit extra purchases or minimum stock.",
+									"Action queue · Long names and counts no longer widen the menu. Each duration and the total show at most two units, dropping seconds after an hour and minutes after a day. Hover for full details.",
+									"Equipment alerts · Added Explorer’s Hat, Watch, Boots and Gloves, including refined versions. Alchemy now checks gloves too. Any matching skilling gear in the slot clears the alert.",
+									"Update alerts · Compare versions in the bottom right. Update from the same channel, decide later or skip this release. Important updates include release notes.",
+									"Crafting · When editing a quantity, materials reserved for the same recipe remain available in the preview. Fixed missing stacks after inventory updates.",
+									"Icons · The panel now uses the active game’s icon file so Constellation Essence and other new items appear correctly.",
+									"Assets · Inventory picks up a new item’s first valid quote. Tradable products with no other valuation can use a complete recipe cost. Constellation Tokens follow the dungeon token setting.",
+								],
+							},
+						},
+						{
 							id: "26.4.28",
 							version: "26.4.28",
 							publishedAt: "2026-12-24",
 							title: { zh: "26.4.28 重要更新", en: "Version 26.4.28 important update" },
 							body: {
-								zh: [
-									"戰鬥分的五項「頭部參考」現在按每個職業的一套實戰技能計算，光環和普通技能均為 100 級。",
-									"火法改用元素增幅、熔岩爆裂、火焰風暴和火球。錘和火法的這套配置都沒有為隊友提供治療，治療參考值為 0。",
-									"本次只調整頭部參考。個人評分公式和各職業的滿分參照保持不變。",
-								],
+								zh: ["戰鬥分的五項「頭部參考」現在按每個職業的一套實戰技能計算，光環和普通技能均為 100 級。", "火法改用元素增幅、熔岩爆裂、火焰風暴和火球。錘和火法的這套配置都沒有為隊友提供治療，治療參考值為 0。", "本次只調整頭部參考。個人評分公式和各職業的滿分參照保持不變。"],
 								en: [
 									"All five combat scores now use one combat loadout per class for the top reference. The aura and all four regular skills are level 100.",
 									"Fire mage now uses Elemental Affinity, Flame Blast, Firestorm and Fireball. The mace and fire mage loadouts heal no teammates, so their healing reference is 0.",
@@ -26305,24 +26338,7 @@ ${locks}`
 								],
 							},
 						},
-						{
-							id: "26.4.27",
-							version: "26.4.27",
-							publishedAt: "2026-12-24",
-							title: { zh: "26.4.27 更新公告", en: "Version 26.4.27 update" },
-							body: {
-								zh: [
-									"庫存和資料頁的戰鬥分改用三角圖和兩條輔助條。懸停或點按任意分數，可同時檢視同職業五項「頭部參考」。戰鬥著裝評分繼續保留。",
-									"組隊 DPS 預設開啟增傷歸因。兩小時預模擬只分配詛咒、血刃斬和碎裂衝擊給隊友帶來的增傷。紫色表示轉入，斜紋表示轉出，懸停可檢視每位隊友和技能的明細。可在 DPS 設定中關閉。",
-									"修復窄處的排行榜徽章換行問題。M 導航中的戰鬥模擬器入口已更新為 Layu。",
-								],
-								en: [
-									"Inventory and profiles now show a combat triangle and two support bars. Hover or tap any score to compare all five with the top reference for your class. Combat Gear Score is still available.",
-									"Party DPS attribution is on by default. A two-hour simulation estimates extra damage from Curse, Maim and Fracturing Impact. Purple shows incoming credit and stripes show outgoing credit. Hover for a breakdown by teammate and effect, or turn attribution off in DPS settings.",
-									"Leaderboard badges stay together in narrow name rows. The M menu now links to the Layu combat simulator.",
-								],
-							},
-						},
+						{ id: "26.4.27", version: "26.4.27", publishedAt: "2026-12-24", title: { zh: "26.4.27 更新公告", en: "Version 26.4.27 update" } },
 						{ id: "26.4.26", version: "26.4.26", publishedAt: "2026-12-24", title: { zh: "26.4.26 更新公告", en: "Version 26.4.26 update" } },
 						{ id: "26.4.25", version: "26.4.25", publishedAt: "2026-12-24", title: { zh: "26.4.25 更新公告", en: "Version 26.4.25 update" } },
 						{ id: "26.4.24", version: "26.4.24", publishedAt: "2026-12-06", title: { zh: "26.4.24 更新公告", en: "Version 26.4.24 update" } },
@@ -26345,8 +26361,8 @@ ${locks}`
 						{ id: "26.4.6", version: "26.4.6", publishedAt: "2026-08-12", title: { zh: "26.4.6 更新公告", en: "Version 26.4.6 update" }, emphasizedBodyIndexes: [6] },
 					],
 					archive: {
-						zh: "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",
-						en: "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",
+						zh: "N4IgTAbAdALFYHYQC4DaJDJeoDW1AxKoEVjBM00FcMwELdAMI0HTTQMCVBOU0ApXQSDlAlyMD+1HQEjlBDc0FD4wSqVPAQAyAag0A6CoDQjQJ0OgSGNA33KB4QyqAHU0Aw/4HvlQDAqgN9NAp+aBod3WAZAMBYcoBS5QJ4ZgGAZALJqALhMBDyoGAAwLAMAyoAF3QKMRgEeiqgc79At36Au/KAmq4CIAA0IIAjfoD4aQAEACIACgDKcYAbeYAl0YAA+oD0KoB5GoAk8oBK+oAHagLsgPA6moAhGYCEVoD7RoBXylSAsomAo9GASSqAgAyAAhGAwEqAlaY4gHEegEMRgE2KgN+KgJt+MYDTyoBkeoCm5iRFAoDUvoBOQYAWEYBcnoA28YCmisqAOaaAnX77B4BfisqiqnqA89aAsvILOIABRoC/ASSAcGaAY34CVSACnVEqk4oA+6MAdv6AWjlAM6KgFvUsKRQB38oBYTUAIV6AEE0SIAk40AMhGAHMtAL36gAOvQBGxnjAHepgAyMgQAWTigB/tQBUQdDyBRGoALNSOgGPlQBPuoAXs0ADaaALjk4gAZACGAE8AK5hAC6kUgsHgEBQ6GwOEAlc6ANu1CEL8iZAC9+lEA72mAPvjlCFAPnKgEhzdzeKgCQDb8YBuUz4OEATGmAQv0+IA+Mz2gHx3QB52oA2U0AU27KQBomoAIdSogGolMUAZgADABSOI4OJgDMCCSUwDvyg9dIAbRUA8PpI6LxZJpQBG6YB/czo20A4BbXCxFGxUFyATgtAHbGVU0lEaykADPKAdO8FoAF40A2fIkQAvboBS4yKOEAyGaFZSAKKNAJvxXcKgGbtQCF0TNZ4BQAPzU1UgHAlQB7ajbANOaB6rTC2REAQAmtIUkFuAP29AMB6gACOsoV5kkQdaAHAqgCzcqogD+8nQgATboA8XI4IAI5GAEhKirKtAcBgAArBqIB4oAFUoxIA6EqAFj/gDoAZogBwclIgB1KeoeLKOigDyOoA+nKfIAa0ZETggAESoAJmkCDUh6AMt+gD65pogAvqYAxkYCYAyvqALJKgB28XydDScoxGADHagAIRuBgBXgURgCzieOVYyIAhUo0YA44mALSx5GAPiugDlckQOAWYA1g6AGbxgBY8oeRyADTmZiAHduNTBCQgAK5gQyhGaigAFSjZTSAKYRgBc/jyAgJYACvngYAsHKALGKgD30YApUZJQQVY2YAlk4eeRgAAcoAhNa6YAWJqAG9ymhSCGgCiaTVijCkFyiAP4JgCyilpgCnuuB0UJYADnICNggDsSkKmiQZ8cXdIJOCAKB2gBeXkFAiADgEgDQclVZiALgEDE4IA1/qAO7GgB0qYAvwmfFegAMSoAAObgVVgCznhFmHgNh8AwARtbkYAxtbloAsOY0YA0raAKvRwOAI6KgDVcnEuGpqmcQANIAEJxJQWCABUKgBQcoACmnKIAWdqAPjmq2AGAugBueoAGPKABKKIRhoA86ECIA/dGUoA56aAJteEiaIAg/GAN+egAN0YAqvrKIA0kZEVZgBjaXaBPKIAl6Yk0ZgB78YA4k6AK3WXmABAqlOUyEgD0voeih9lWlCADKudbkTEgAaKiQoJpGIcQABJgoAY5EsIAF7GAEc2IQCIAkoqAPXOAqrYAWpaAChyqiAAlpjPKIAVAZlVOey5YG0uAJRKgBltmZ5nkYAdmaAFgJsc4IAaZmAGEZJCAAzqLCAGj+xaADdOgDTXnBAjuR5hl5IAAkaAADpgD5Sp8AiAHNyFlEIAykbZMR4Hi0RgDJ8UcJCdV5vsRCAtk0eh5FBVIgBeGYA8Xohdgyg2ZlIRbYAy3IYBLs0HxVqiAF9qROj8onmqIAK/E3kpnMCFerQeFBgCS3oAHHaAHgjQAdh6ZCODEHKZIP6AH4jQA0jqBRbAKVcgkoqAA2/TQOtZoCHWooQA84kkGKonQIgBAYxtM8KsTkaJkXIoADRNACBkXBIBJBpY4BikNGKOkBDUUAN/RgA15SAZoQA/qnKEAPSmxDACGIYAW+jKiKEAOgJhYcASEAIuJEVf6AHK/AQCJ6HQSkJ1PQ1EBBkUAKrKpFqLKEUtvQAB6b4zEIAKnNACn7vNQM4F/DEX0oAariSAGKXtgGigAgPUAFzq5FADzioARB1ABj0QmHAo5AA8CtkQAAKkCEAA6ZgBBlRwIAPp9AA9Dh4QA4JqBnaoAfy9AAsRuogQgTAChioAGeUpjYFyaoImzwyopMAFPKgAufUAGjKpSl54EcjRJC5EWyADHFDpVk6BxAAIwwAABxxDUdmAA1OMmZgB8M0AA3xHTOQCCyYAXO1ACN3k0GSgBSlMAJjKAhSxeUAMdygBAPVUIeHpyhAAbykRLKh4M4CENIABuclEPPad0bAgBF+LiAgOIgBT0xBYAcXVmkMEAAT6PhADw/z0wAhsrZFhAIQA3m7CwMkRDKgApuRBYAO1siJVihDRRk1xyKAAtFXBYgqCAG8fIykIoQL2CCLVCGFchES8kZCGfCoTKEAKNyQJQG2N0poUegBUfUZMobhN4+SBCwIANqdACABuBQAskZGSFIAX3ijhnK8oARUUySAHkFQAvpqACCzTQWVVDcPmqobVUIBBksAM+BcQADOAALaUABrSUABLOIXJACgyoAahVVB0BIIAPU9ADZ+V0pUX1VRgGTH9VI5FKCADDlQAT8o0BFLLfGJBTqAHNHZQAtACEFoAGKzwJUEAJ5GFN2aAHVtdW/EBItkFqI4hQp2Y5MAL9yjIjiAGx/9mgAJJyAb+QA79GzXAgEEWAhjDdEAGbWnJADI/lgR69UQg5lwhAOIgAuuWULlQAs8qokAJmKcMoS9oltLfIMVOCKBooAbgNADkmpUfGgA2JWUAie2cRwKACnEwAfKYCEAIkZgBBPxViQQAwfHyw1oZHW1pgiG0APt+h4qzgUAA/KlByKAAjbQA9gaYnJrlQAufKADVYlDXkHmACNDEgRNNCcj6v1QAQMaAC5zSgmhACh+jhrDxD/CADANQA9569pCFhneNEtKABdTQA5AZVnKVgciW6yqEEbLY64HyxB8gRJoZQngfCkuuAxaGdA7SAFDYzQJBf7MeUCIQARtbWMAEgJxQcCCJJspQAR9G9tA1+QgI7ABCNrwi57NPMCDkIAQcjoSAGH9VEdAiBWF5DRiLRlABfeuBEI7MwK9tyoARBVADlxs+5DU9rgicALhK952nGyzuRMM90RMWVIjsTQ/MBJ8nQ4ARk0SDswsnEAAkgkGjfJ7EWSllrez+tuMwaUkKCyzaqyBZC+RBEvcxAgRfOBCzLinPKEAFpm90SCAFmVQAKXq5WFOzRsYhABuioANbkXwkF5J9FUOEwAEUAIvKf5yK1cAMAxENADIcnQQAWIF+W6IAEPNYu8m6BywAU9GAFrTRsOBABn0X8QAv/GACo45QQMB0hEMjW85gB5v1LTjEgvcqw4xohy8iHLNBVsEnyWrJAMelt7sEXaJA/Llwzd0OGItuiAGjlQAlP7GyIN0QARgaokAPZKP2BbNpouzTHxsMC7r4WIQAx5Fs4zeUwAndoCFO1CboPSme1jiBm5pkEgRwUp15XuIRe0Uwa4AUlivJAl2jVDl3LlDs1/EQQABsp0El5oLyicERVi7TRfn5EhRdtysG8nAkjeY4zcoHtHbO2aEAM+xgBx+N3EoPsNGKbgRIBmjVimrvfTAOMgi5ynsCQZ1TqygB2C26Jj29gAJyO6Dpa2NFzkEkx4AfATADhzt0QAT6mQkb4GZpgAPt1hPa85gBD+ToBIA13RYuAEVvROHxPj4gJPkVpARF6RFE58GiONyIWapxmkghluGHpwBilDwnybKHQwJQAp9F1EAOrqB7OcZsAAQJOkSCAG45QA/X6AGgvQA3GmAB6GgIHyHaJHumiEDOHBlVH7vzk3CALGtdvAKmARPjoTmiOATRIJM2hxjxt0Jet9oAIXe5MnIWG+m+MgAcxmACWaSQDSAIBmlmpzlQEQPKsoGWuBDWjjL2oniTNgYLLlNYvkMIk7j+EQFlJ8PznyDwSQBXn5AIALFWoAOZGzEIQ6udogAEqZM4eyczqCACm1jgLHj2p8IANlKvuna/uqI5E96uCLOwsVaJ+NGwmGAtUgABPJTy9oZryqW6aAhC4xVSdrGyO4Dp+RSD1ryokCY4izsReSGSX556qjjIACcBE2A5EaIdKv4NES6gAv/qACmrj0r5FCLQdSMoIANpOgAwyndAWTXI4DnJwrly7SABz6tctAYAK4JgAEdooq9oUo2DdB0rdCPSACMTjgIADgmgARL6iSAA55lIOoFVDyIACH6sSwEZIv4AQYWBaVYgSaRqIgSVWtWUEiWQCFsJAkmbuygVWcWWK/OtGRigA73KAA8FoANYagAoooCA6xaB3b2QkCBLGyebKCLg8iW5iD4yACCtpoKaiINypTIAP02dAS6vas0YE7EHRgA7YqAAuyhpANNFH5kvFviEqEtFN9oAAMWYMJAFKRAgA1kaADzxsoNTO0nDBmmMeKs3l5IAE9m3+h444ygv6jeOABIRiWUhu7JS6uqGaleWalQlaOGygys/gwoOsyhygYSUs0InJgAn9pgSACzJoADryJAQBVYhOQCtMfCD4gAiv6AA7flhsoDlFWjhoAEvGjUVpDpBUgAmKm5TQig5AJ8K9q2JwTnYZoCyABvehWpWsofEXAEsgRHiWiHDPjgfumuKoAO6xJAgApHJGSIqAD+GcoFII3vKpjt0JWrgifpTGFrYj8iQMbL2kXDVAoVKVfpIoAABRS6OAIugsJCfknMDcVYqRH4PRAxgxfRtKv4oxExkxyx4E/OtxMSTALYNEOI28fGwQQxkIgAbhnKCACAqUTE0pBL5D0psQEpybnHnIAHBeHez2wmYoMA6YZR5RgA0RHGjEITJTLpi9ofj5w0QdJNIPG6EujKBohZTqCNkkAyISA4CADCylQM8LLoAAnmJWaIlClAgA6V48gkAWSvzdAIhQToUIixHkzgQ7w/LKCACncs0rNCwC2FlMKL2oKqGiQNtIpIAAH6h0gAg6aBjoSeSlQVQ0SADa3oAJAJ5E+0ZgUg5UHkO8gAVfoBzKCABcylQB0uosoIAD6KSugk3QRkOIZ0beEgUwvagSfFDcgAzsqaD2TqFvrwgTmoiBgUKORryADiNrevVIAFRyh4aEJAcMEUncHmyg2ABytUUUsURwWUl65UeCMGEsgA37YxS4K9piKAA03oADFyuhgkcCCC3Q+c4agAIDqAAlRoAKqBz62pgAfyk4BGKczOVVi5I0SY7kSZWABk3r/LkoGEGADCQB5eor2miERNqchWFpoLCeLqWmIGYiRQzkVrWu/hEaWhOC6XlKbKnCkpSjYKPFmoAM/Kl02AbISkZAs1ygcENo9k2QuyUWUgWoJyL6eCvaJmN4ihE6/gygluFmyg/+5mu1K10U2QVUDlAgDcKKWQCIygsJcqWAJAvFgAl0ZVjj6T7kSXpnyqAGqKRxAABycQgAsCrKA0QUoRQEi6Z4KnoGrIWqBSBKSVqdSABgOhFClDFEcCJVWNoTRF2oDOWJzNmAAMYAB2cQnMcMxCgAonJFZp6QzAwNy9pSAizQYhATCACBXkLo2lOtAV2sGuruVM5TgFHkpezD0l2lWIGDRCauRMRGRPpG+NtoAL3agAZXq9qABSAYAJSatahYcQUyGYgAyATjIQAZhxB6HnlYbdAyZI21rdDSSADMRt0P+oAMoJOAM8gAYhYCqACO+ptlbVJYAPvqAgjwIKSEJAgAwHK0qAB/SrxWYNASKD0iFhQfcSQIAOS+gAi4rpaNTKAfiACPtoAKK2n+1IOAbEvagsgA8vKACDKaUSDcoJTIGIAO6KgAyvImY2jlBLzBHN6ABSKuREgUsnECKEZHQsKMoMKFOIAEmJgAF6mADblnoVOIAOLKva0IgAj0GADhpqWJPVIL3HSqRNcIRYAP3ygAcXKAAICWYHoOGVAOMkgGgCAJQHEGjLKAAGYAMAD0CQAApgAEaAMANxBZrkXlKKC1qABICoeGpo8IAEueZCVFWleof90DcQnA1ueDQDcQ5F3Qt+L4H6OAFDWwzsYIDAr0yuUkZCElu6XkNADyYgo8n+CGjYAggAvirQgd56jDmf5I1GKzTMqABbdkRM8JCLujlHoDFXEDAN0LhMjZoDeIAJz6WciKFcgARk4tjhJ8j9zxyAAzAYAPZmgAY0b3RLW4xMANyVDkW92GhZB5AkD9yAB6OqehZJI0CMDOZIAPderWHW3QLY1INELoJtgAzF5EzgQ5SAD/ZmSM41pRUWIEolcqAuBPpTBCIoABtyOdkEgAqjrZDRH1z6Wy4CSJ6ACEdoEJlTRjFbVJBIGOzCwN2VgD0gEFIC+DRAHIAMEagA3YqiQFq9r5xYZAjqDBH0J8i0aaoWo5Q4gxCcndDUl0piBxaJAADydIygu12AcWTQtGN4Ipt6PS20gA1Q6AAAAYdOTvdNtLNFOSxYAJ3xVle9airQgAnabW67XbRvP6SHQJ1Lha0RR4hVSAAvgXRUlMA4AJryh0pICjm4bzgAqXphRj6YZGK1w/pAiNhIs2ACAiVQhNB6EfJ2iV0KOlAoZYZxbCYOXJaACR2hStC7grtIAJNGgAO8FGLsRTiAAbWYAGFyJ9taapgAK9Ym1g1eSN47BNAhCqDzl2xgAwBxDVBxAAAaSQwDbqcQNEg+apnenAvdAQgAjK7bSN7t4d6HRQgNyZa9oSujJvhsjl2m3KC1aN7dAGDmTdCADctkRDRMqoANJyUkJA96D+60gAvm7KBaADSAAyFnWIE4poAFRWqWPEygOwVg3QqrcQiDOAurJCwm6Uap6Uva5ydegA0bGAD9SjgMvllIAOvKMdVYaIP6gAwPoWQuhHBxU1SgLdC8LoagJiCNWCQkxSQWSIqqw7zx5ETFG9o5NALmq1bhPdBRM4DlKAAqATvMoHSAAOptYAAqAA9juwADYupxDRFSAA0kCIqAC/liQkpDiKRFWHScvkjTVKSLNN0IBDRHdn7Hieco3qSFmiXYAPuxgAy5pI1LWADl8go4AGfKLuVUeIvapI0BYWQCeAgACXaAAXNoADGKOwCjIojwDlpI1J5JcQKQAAagAOK9qfvqGTH0BZSABnkQ9gBCQFrDpM8PzJTFIKSC6YAA86gAtSY/q9pgSABDkYAPvanITQO2L4SNGuBAUlFbhIOw9xhFeRREgA3K7zsm00QeKkiHonBhKkigb1RGaACyaW3jgJmVWKc70oACAqVAZgdFVzh0J9gAEhZ8g9Fkg6Q5ipjysO25iQBxDcuAC3DhaYAOkWh9p9uMgAFbbdC7SAAzsTgMQoAM56iYcEAFIXjdygVnNEdn7EoyAFNAVcSpoSAMgA+LGADf/nWDgNFIAKfK5Y4bPhwQwrgAFiokzdBKKAC5Gd0EK4ANHyNESkU5dbqIWlv9/9QDoDkD+DyqnAmggA0XKNQBAuH3QviIrdB5SjxAI/OAAlcmQGi4dFo4hRO7g6NzA5wB8kCFIMQzA4AEmEH6N3LsaQN3x3cQQIfkgA8BasNaQUpZRLtEQ8OHiNjKDD69yqZaXsRZReSjwviQ6ACjBgI0I42CQIIzRIAFepvU6iWaK6gY7AzwMiVYs9wKfIzaC9S9Qo/awReoXkZWK5Ngq9a9xFgA7cG8JuaORXMufdCUBTdaVog4BILcKI9CPFYIFYQJHqjf1ogWTVnjrkWQQiDBBAgtbuuVw1xfWwhZTGUTueToRndeSAAcFmqaGG8/lcoH7IAJHxgAsRGgyAATDoAAyOFvv8iXeIVAIiuUeUOsVY2ugjHeWa8qFKMQNE8cjYBa4EnJ5MgAXdGe+9omBboxAvB6jXR2gNyAAK2r+MoI8E0PHIGII+ot0Kj+ojRFMY7iGGQJ1OD4AEmKzxYfgvkQgSn+AJ3hMRREIE90cQAAjggFACzb6p3z6lAGA7KFADuwAE4ADmcQOSdAAJ1pUgPBS6NE5SkIXaxnGirjmQCIdF1RVyu5jkh0KKaglrz6PS3QGaOAU585VYjwNUjVo8TkeVRA10XkgAmunpCzS1RnzKDVm8KKCW4N8O4XxCiQQhBE4uqMfIAEiog1FoEDBNI8E3QCfBIEUA4BHgEgHSHISXiGgu6y+MRL2i7oEhteWtIZASEHzqAK85YEgE+1JA4A1S22THMA2qCDdHKFkLQLLyBCzQQamgTcsqkABJcoPkABMcku2KKp8HKFkEgBURwAZMQaZ3JoAB0ADxaR4jpSuAKAl3cblAxIbKpXuWafTIngYAOVyK4EIxHiAkoyMw4ycPYIAAyjQAAfKXRANIABujQAI1BgASJ8gQ5SMkjYA4yABo9USATcSG9/VqG1BrabYjEzwQMAoymq0YgQgAXtMf0p4KwLjCrAJQKUQMYGN0H5o4BAAv2rAx46SNEgN9mViLhAAwuaEwBow+TzIAGqIogiQUABnRoACojKsAgmz5ORqIOAH4jEm15aAlK8iGiCBQ4FkhmkgAd9stYYFZ4PcTq5ohT6FsTcNtESKphwgyYFVkkEOh5RuEIoCYamBmGqtDo3QRkGCzebSQ0yhqQALfuxRKsBLCriABE+JICa500uUYoYZALTHYTsYEZrMbEABhkYADW3XtLp2/4/BgEicSmDeCkZeUsAVnZiiQEAAUZgSiIjREgQGaH5OBHKaxMsES8bXENH7rQEBQSNMUBuzawfot2g/SUEzU9RgNB+ygDNEuhfRihxkcQOkGjGUDkFNA/cR6PLBFjZB7wFMGjPZjggcY3cgAeVta8nIHGINz5DKFE8JAaxBZGKH8x7oZEcCB800BTVAwYoZGOgwnYiVAk3LQAHVyWadJMAkACcyq0GUCAA0lUACGqt0EABswb/CaQu9m0iwRSIAAB/EgKdgeSD0qwqdXJH8iwDdBAARdFGJugcCboF8G6CWpNuq4GolGjs5ndroqgIilpSua9ovIUgUMMK0tqKBug/XGJN0Ei6xd2uOAHrsoCkH0Z7IOkKLjF1i5iAkuJAaECfTIAFQ8e30Z2nEEJ6CxieVFQdH5Ap5U8aeQodegz0ADp+ugMJBVFLIlANEN0ECTj8ASGuRyDgCci/wRMNAF0O/XGT4QxeqILsHqFQrmRH8pQOGMJxE6tBIQWUcFoABgAyxIAFWbDlBOxbjoRugo2cyM2gHGGRX4NECyHxTO4aBNAAMQABx6uQOgAuN+jf1KANEeyB6w0xUBteiYXyEpHOQ9FKAUaKcR6yjQkBDYbzKcr2j0AnYt0hAT3HBDVIfNSw2QCNNGjUTKAkooSc5MbE0CBg423+IwTHSOzQsfAVYcuPoz2Q0QdkuyEgNgFiQ4B9qJMQANjm4YryFoDkh7I8gJyGiJQKYkb1AAFp4nJe0+1RsF5ETBFM9g7AMwMgOUD5xLE0kvZNW1rZLw0QHSQANVGFBGiKdjMY2BckmgWxEK1AyAASWNPC+tAAOqkfNnOE7awVkjiCLIFWjgkgB0mQHa8QgdTJydqRFD5w6mEUeriJhsn2SnJLHFyZTBBq3pkBAoQAHLyJAQAPex3+KsCJjIheJaIoqKSPhgIyBIhA+KB4r2jIhxZug1iDqjgBImABUoyjqe5DI3KMQIGC+Gj0BA+cSgBZDjEIJ440GCyNtCFCHRm0kgqQY1UNDrjnRiEehIaBBJEQekNEQAHrpC0npEhABFWdrcdoMESLAol7A8USEQtl5EACEsYADpnHYF5E3AIZSI0BHEECAhiZJAAQjqKBf4u1UiL6wngJsZGOAXvFukUCAASJVBzsQ+QaIKsM+lfyNggQo8b+Ky26AgRv4YgQMoAH34y4l5H5wQz8q3QZyt0GKjdAnI9CM6OdBni/xH8k7GCEAiaC1Yjs0IKqNCmHbRFDICUG8AIChDQhDQ+kImIAEk5C6NUBoidRe6aIeRDImaQAUBhVAQAClpQwsatRAWGcVVoRiUDIIjUzIgaA0AwSFw2yCAAxVRSQLxiESkGRnI17Q6z9uo8cCKoCXAgRTs5UMwMoHYiqB+45UBWWIB1kshBISkMwJTEMiMVBKVYaEGkNaFK47QliOIAAHdw5cQEgGzHLiAABdWUCBIAS0BOCCHPDmhy4ggTCQL2nfSYjd2B7I9hZF7jzNE4cQLdpKBdSeo6QkoTvsP0JFxAJads/Gt9kAAcNlzSf6UwgQbM/nOvSrCAAz3TA4ZxTSvIbXmhx+DBoOkI4SmLVmigkAHSUIXkL2gsgsBVY1ueqDVFmg+FiEsTO2WiF5Y0Q4gAAJSrk1yAAJnEHXYyh2sx8/dmAzdqaA4ImgO+oABztFgWYFUCfApqiKQAN7WhwpeM+N4oMRXxdAQAAT5LYMQHR1YiCILuFI9BomE3K9pBGm5WlK4PXFeRAAldHsBXoL8h5IAAcHPunsHXLkUBAfFaELNGuDntVYOTDhkguiIhB7oGqFtkPF7SgJx0OTfJoUyYHDtcYygRearDKb6VpBN45erlE7h0ItKr8ZQJTOFDhMBWgAIKCJAJAaHoAFbFTiADGAR6FNE8ICyAhj4qvcvIq0OrHaE3ICBNyTQQMJUHXJsMOGfFdUdaRqiQLZc65cCOYq8jlNGsAgSBVE2txSA26cQVMFAHUboM1UzIoIYAEO7CZHEHQaqoQIcC/OHsKkAuL9KIESmOqL4rKBZooCJ6aPDYHkUcA1itUdEUMrqKl4s9BVh8gbFNjSeLYtsfdGp6r09gPYv+ZAs3LdBZow7EIK5HMhLzCluhX+HOIXGJplxeVC2HoDebUQ1MtQtRECEMiPFD0TkTqJTAY4Wxx0N4e6EpHUSeSKRE7broACDNfuBMjTCzIRlzfcZMmHUZqI1M46LyOvmCD7KzlzSSgROAXG3ZlxGTWxL5GwBTkJ2GTM7nfCgXIAKR7y90YAHJYq5HShwBWcFGVbQJHiGh4FpAA9GaAAyFWDQZNa2RFQABDm4aX1oADdw3+MskADALn/U2YpA0g8cEUAgnXGDxzIRARimphPaAAM7Q+aEriVcQWaMbEMhkhxwlAAWTssACWStCxUZxAmgYcR4BMmRgBJFMVUJoJ7hmUqNkYNUUZgXDKg0QmJFkEhDaDwSDdAAPO54rY43QQAK4OgAIWzAAcM5ixf4WgRTECEcpMT2QFkUxXsCLgOVrVNIXtPHAsja8RMgYBldNFjjGw2QPRXUUxOUBfCiKTEslS2HXGQQ7VHiJiabAoAyZEU2vEKLBzviXc4gCdZQE93yDBJcopQCkKguHZjte0jwemaoAbglMRQ7AZiAKHqiprrc4dcpDI2UAlNlUXkD2ABNmgb4QAdjJgBdChDa926uMGqDyI2yGz5GmFDVKPDECIk6wEY/uDaExABA36+k1ECJTtA6y6R20KEIdFvDbQFZh0NBQrMACLsfdChDK5doHzCdkQB/AgRteqi2rH4SIDK56uIQBWeUg7FGZYmllZdXvMPks0T5Z8i+W1ivk3zf4HGUToEmOLfYtA985QKPECTgQRKOAWyCyHIoHpkegAQYdqpJ4rShOzLLtISATSciqSmZAAKgQesm0HIoUbFDowNgJZUKAPRJMrKMPbtYaAljbRhQZ8Y6PRGUBeQlwfCIBEpDf4cdHoQofZuOCcjQskoNEESmyCCi2QUoZ6IaMFVwQkIsoDyZQB+JySAAINLTFBQ3cOAPkJyXQjREys2AZegNAij1ZKIUEFpkywEAMQ74QIJyPtyeb1q2Gu0QABXGYEMQBw3272gSApUhpL2iAT7dAAhTZ2h9IiwBpIAC/1QZJoGiKqKghHGIyOgmZS34YtgyBRjRDAjdrlgN4ECBhvs30RBUlCDpDD2hBBDKAAfBsOD3yhfqUQqIfSIAA0jQgsKBPqNQ+Q6OXGC4Upg6Ru4nmOIAAGEEgiNJdOOmUAPYLIkEUoJYlyHaBHMs0KJoeMKiW4J2D2EEr/iuX+Ay0jkMqJTE8xjahQygQAGLyRU9rtGBICzRlUfCfIQuMLzf06S2AasqPBwAgQ8SHSXJF5DCyECSAgAIMsO8Lk5QHlW6BZIaIWswAOl6ywFDlmikAIImk2gQAH5GvdMJHZQrbbxK6JAIuKxGIGcle0VnQclOTR2QRBJuhD1XsEG5ix6MgTPINtHQiHRwIL4IgD8H9CZlug6EC2G/ORnIzTxMUTVBO3QinDOQEgoENWQkDZBNA/2ZQDtnLCAQQI4PA9IAGwlWLNHAtjKAnICCdiDDt21MlEdlMYEC+GNi86B2n4yJFWENAbd7IlQDYKUSLokAt8BWdpJKmUBCgPANEN5ubNpgg0gJ7PCgGIES6ABDCLoCAAUBOtJwQQSgAUVc6YYTQZN0BEyzYqAUQTmVzMADGFs8DPT0YaI4C8EDkiyAebAACsER66YygaNrnrz1DIBAkqLyLVFExQh7Y3QJ7ig00ADiaIh/c5Kvm6AeAkkanboNrjLZsAJkwDMABEtmgyLAA8prKAM4v8VEIACFzUqZyUghJy6AUgS6GIEgUMde0Pc+xrek8VTLuZG2irXsCUi6EVA22OgHuKxTTrAQQIPOHQChDU89ASkPcZTCkGaANUzI5QF23B6vDQCINAQNWQ5ReR6YwQLDDRGNg69gsygUBOftVQcpVAvFXuDRm2G0wqUDu9/BZyXgkl7oXdMQOzC7ovg1M2vNuLkC7p1BywH4ZQNHHvzlhLUYaQJA8W6BBiM4/iAJLZB1K9pbw+cfA9uEADZcr3GJ2fj6tmALAPOWYr857mQoR5gxDUBAgRFmgT/ERALFCgekBaZ9cEBvbbwaI9CZtUql7ROyjEhoEBTgHAU8R5yHHF8N0ACachWCCsvEDRF3XrRbETMLjZCK1APFhQG8refulRBxZCtS8DpMRBIB8rpIWaLBkdspjfN7IHSPBAKz2GmokoDWHqnQFmLERnotUDQiFVyjI8dI1iMQG4r8g1QnIt6aiLc2gHWIaIj0e9JlnA7EVLErmuitRCc61pAwuhrigTLoQkBRhdYTXXQGDiAAHMxICABvnzgy1onRS8PWqRGFBncpAxEdrAkDiA6xuggAbuUjIHHUMNvELDzllAuMXaGpXAjW4+Qo8EgGRHKTlNZoBiQAOIJ90axMRAa6AATa0UiqALQJAO0PjFvRCI8F20F40Ik8lxBAAeESHRlA1iTPMRFyickxAgAaOtgg7MaSBVNIiYUElFmYfKJxogoyy0VYaKA6XXqGhKRm7EuWXIrlVzJQNcwfnEEiQCogQFkecqLiOwfYLI3QYiD7rEBC5m0UQLWIpk0CJwaMRiByjfrAjNp38hUKsDfqhCGhtopU5CjbQBPAghk3QUDPehwAVGGAye/1oZRAhOQM43QPZLEg/LtJkByFEgAK0fS9omgwoUqU9OIG7oY6FuhfGBEAiDcC6wWIEHJW5b/oekwoAdgejixKQwI0eMFgxFPFaVugLAHYKVMTiNYJ2o8AdmdxIQnRVOf4ORVvKaChHqePSRBve3aSU7AmDpkgMGfsj8MWu5EaOCQCQhiEcoyW2LMGdg3ZAHTnuWmL+iRZPS4zygQAN2e1Z5yOBD4UWZgzQ0bUjRiAQcZ0DDWj9MYDfn2ZeqhkJdBOz8gBIvhJAedDRH+RkBuggAFWyTxlATxqJm16AACvwBjswC+EsQAODGRMAAcQkejcs6YREpoMHJPH8pAAt4pug28qgQAAbpMlEgIAGR9QAJT61y0AlqNySm7ERYIRsIaDgjbRYm6VKYIdHIokAQwmgT3viDUBPBnga458/OEKCCMb01wMWIoF7SiA9QeIEsGqWs7xx+eHeAQAhgXhYB7oQoNNOml7o4gBIfAboBxgPDdA90hQGiKeOKCeMSA6gQAOR6okLkgNEDB5RGQaZ5dR+nCavcgQQCFgFLEABYOrYl52aAW58R+9F2CgvOqWL/OboIAH8jQoN0E95H900NEIogyvIrW5UOgARh1AAV35YpmZvdJSkAnPKZ5ZL6U+YoNxfAO71mQoHIUZUciEI9gb840rwnZjYAJ2Z3JcHBHyMvgsMbIETNgFiz1wVDFmggM8UADNsWiWKGFQSJVYfnA9m+z+arUkuymIwQ5zz9x+MKwIjBG+wkIQQZHQfmAzLnSg4gAAMSH6eo4gj6AmERXKS9oKr0PQVBaRhVZEsA4KGg5oHly+VAqMUGjUNpG1xBCMVYIBE0npNERug8cP0Z8G6BC495T3CK4uDghKQgEwREgAysABF2oAHYjQJsbBwBKRGyqHZQK8J6KABdOVehAJGyvaMPPP3ZgViQwg9HYN0DvhC5xG3QQAED2/MEgF8CEQ4BFg/2QABMqgAGD0czLYWOQIGNhAhic/cIBAziXR8JaoHHYIvKnusodd0TmSwwGJqCapTsjZO2eD3N2AJjYFpHEg1q7A8jOQQIZQ/mlmhzYyQjOusJoEADZRtcDiBM0d2LNAAC5d8j2+QqahsLBY9Jgzs0Vbc6uDMSDrccZyCDkLAiaBUEr6cIwyxwxHE6wcWQbpD1fDbQkI9O6OMqkACLboABoVGiMGbiyD4OBDHOW0Yh15DakgAAVTiCciQlE7Es9ryBAWxYmi2czD2c0hrXzkA47oIzpojU9eQ0ROGNPJ3HKBjOKUrIIAAX4vEAklyuogh4TEvigxFOsfNyK5M703WAUu87iIslu2V5CxuAJUOCsuIbJdjleyiISTQAI/BgAI30XczwaqgIE8YP1rVrq8yAmqBCQj44LAVinsHbh2gA1+jHi4AC4dQAB/ahCpePzkAD7GUqsAB2mSkhIA3hUQomW4kK1DP1L8adBmJHoCPuirkYvQMQIAF2QruBk17Rsy6K6GSiCkhPtCtDobjXIAoxaYDoSAjwKgIAHyUo+zgDD7J06AuCdM0PFHht4Ta5EBlUjUAAPnjeEAAACTgDbsxypjR1hm32DCyO5K46x3jYuFhIWQ6UBfAaMWqHbRRqSwmQAOqaf1m6+SQ3uRAPeQjUqf8GDvxx0HikQMJQNLvT2WwygRygggFBK5Vwp0NvDJTN35BmtrWoUCh3W2/5KOf4RSF5DLTfZuggAYUVjY3QYIjzyFCxze6IIYbaNqwCzRdI8TUBH1poyAB9Y0ADy6iQDa2NQcD32YoQ9nfrJFlxjO2nWhFGk/gsrmQHSBbu2jfxgnvprSrCP0pxZKYCIXtBbcQiHQcAgTw6Nr1ibQwsAygWJyQlHhVgMnJjWyIAF6jQAJI6EogJ5beYq916AiwC3U0hohwIvgUF2JuMRBrUZjY68rw3FhnhSUxAqCg4/hJBoctGsvaIKMI9shmAei40LSGIH0UTwgojMoiIJAUcNwMnnJajPjSaSPRAAE37EI7QuCZp/AhbDqIbMdlPKroUAAlWTgGi2AABDwii9oyn5Tm0NtGcqHQ0RSwoKACZEqKSEwIsMWENG6BBRV4aEKHeI6CjQE2g+8IKLpDEDoQPKGdzQL+jwReQDgIoIF1DsPHg8n+azpeOhCzTbQQaCCOIDdxBp5UPm5YMl3EAecRQ91DAXQhtvIiNMaonJJoCU3xpwIodiYc8mSXyqcBgdRiXQnlTEBLgbI40QAGreuRZQPFTZfjhVUBYhWb2jhhNISAfQ6V7lEACGNoAGXzEprbLgToOxEFY5QAgjxA4BT60rlFOxAFAxRy6sTAQJYnLJAJjYuUDaMoyH26FlAr8BBEQGZR8gCxJASl+WF7QRVOQKKIEB+LoCm0SE6gHEJTDJ3KBT6Er6V+kkAAB3mKH/rShlA+zhWXgnoCpZcYvCYTCQAgrPBhMigAQIzuRPRxGwwoEGWGHRBFcfpV4IgIOZADL5SQhoW9Nn0ADv8YAGrtGuibW6CAAvM2MLdBAACAHGEOl3GKgL3UYSAJdq5d0kE+2MFxAAAxHEFtHKAHKW6T/H66BAgdz1ImZST0XhanY5GUrYIE+0ehPnFIJALQcoGNTzAqsgATCVarIHcDr2kUgmAkagAS30tgpILIN+KqjoM42FJENn7G6Cgfu1gAHxVAAHCrI8/YOABgOgxEAZlWG9sjuTCB9zLqm+XwIgDlFfjYAJ4AEoCSBO6BWc35xQyEyQGttKpAAdglt1e0hM+cq9zO73g9n0gi3dgEbD+hI4ygHJmFnZhyKxA62G8M9hyg1RdO9HmhcQlUABZ2mbIR0D4HxnASnQ4KnpMHfyNgQvIgAXejqynJBLMQjU29p/RronpGIB+J9gfkTQdGaiHtBBCgEQIECF8F0G1xas9CeLQ33suzRTSRANVFyiFCclBuTkRsFVKwBAhAAMrpMOlcnIMQAKDJCUA3Pprs53MjmWKALoM8LKM0YdLa9Ik7UfbjsCMTmOvgxsGiI2FpjgR3DsTfnMJiiBORAAlkZFMKEHrXJOvTO6HXFITCQAEV+WwQABXKgACD1AAvHpGNe0fXob8N+6CAAY41xg23gXTMXUIABd0nAIABE05c2LCYfFJwI9/XyOR6dBZwXxQILID0VsS8U8F89iyMoBBqOU3sRgRk0LhaiUwpYQQoXPbIbh8Ve0hoKqJdAZSpLo2gTHosXfoixvYOTrIiIEykDrQpIFISzuonPUkBJswWPuYaF7WQhAA/vnKRpDL+w4/ikQrQhxilMc8iJhxPbs92h7CEJCDfuQgiANEC6Hj7hiEDlUlMcpsZSrDU8lIHVTgDgHGNshHgZgDqmd2gKBhAA9X5BHBENEKwYWCcE5gFW1QZ9BJA0jGC+VnUMQPVGhYCtfwvaRX1JA9ggpPcdAeKlECl/NoNlcQS2t0HmRD7Lav8dqIPgllJjlAZEN41JGiKBh9nivwANxKg3IBPQAbj73XuWGCePkbaPhbmkmgPhGwhNHhWXPZIKP3sfKY+C2EHeKxlQBtAEAaIbCFJI5FuCUw9CwoHP3ghwAZxlAp2JyMZq8hwQRNAfmsaqESL1iiei9KivrjggtiSA1S2pZ2PqVEU764f+nt2PyNXi/53QNH37SkgD4nIYM5dT+6RqduSQJAJD1CCBCkhOtziN+VlFONhGJZzZ4fDeGKClpAAg9E0ZQMpGfppuE/EkAUZgAJjsdXeUAGSKEtwU6qdTfaXS+EbDgQMnv4SCHL2jjRsEezqrXjI0tRaQQU8SASnSvVXufVn8BAwIEBScWKVmRhB2IFfncYNndCC2cd+WECy1ENWyF7hdMFFAEAPXboBmFdCTkgkEZGdCEbA31BFiAQwIDzW5ZKYQACZ064FxZQ2AgJzA4gXQkAAN+K8hNyLSk5IjMXxD006AFQxcQXXPsGFBatVBSmJkeD5HAhGsWVziBiAsHnYYejIUEzxsAY0ztANUTkg9cOA1VC8gyQOgFE0sAHaC7hDoPBDO5AwOSALQSPaCzag8qFKAUY8od3wOc7QBBFvQoqOlwIA6KPkFeFgGTgM7hDodiCaAfBbACBkEWESjwR5IHSE61DnAQCaRKIQAF4dNTCnZAEEgEAA3tLwRhQQAEB3XIl5YbQTjDMFZjZQFshsAJdAS1gEWrHZhOAQKARZOtOgC0gSAEYFVg7hJpHHBtSSCEAA2RziCheONDgApkAiDC8GwegFiZZmKSnIgEZDwDEAgEOLHf9lATqCy8jgboBD9HIehFxkCABfAmUG+fnCMEcoaKB9IZlPBBogIodK3i0SEWJn7tlAIwS8gcoVBX24OMB5G5ZpDNmWjh+UE4LSsSAIASXgVg+hCyBzBXulUAs0TjxKYxAJJ0NAlTUn1zkKfG2gFRzyB0lV0aAQABDVJyG6BbIN0SnJugElAzhytYClrRAAUDTuESzh6QsgXyHORrkGiEABxTUABvPW6BAAFjTAAO4tugQAA3PE8W6BAAd1tAAdbcGiZoiuRe6aAmKAAqVQCDFrkan2hBVAX6iUhD+bADBUXEDNALRK/OgEIEFiKsHzgmkcU0NB1CDvBohAAKljgsdgGT1CjZAUAAIf6DQIoGiBNFd7QAEh/5QC9FAAfh8koW4jvk6AK+0AAdRSRZe6ROCT1l9GiH5gIfSBT0ARMGHjKockOlH5wr7boGuBAAOlVbiHADDAbIW4k2MOOOSjUQaIYTE4w8EQMCnIZyXtE1CTRAIH41AEVNUCI9/Q/wedqOMUEWQMwZQEQYEYOIH5QLkHYA4xaw8ByrAM7TM3Whu8fGUcgRxAJBwBKABDBIAUMJzBohooTkj/JUQA9FHhxjTPFOI6AIQiK5lZKSAYwjMO7EC5ugSiEABWV3M4MyLOAfEbwCQX5xKsHYDfUSAUdV7ovIEzCqxAIWJi+8GBTQBbYyIeZk3AaWMCCkZ7oUNgToBADn0UgOqaSE10RQbj0Xd7IGEPblQ0aHyyg0rTQGjgRIAqSIoSEcuiOEqdSBWv5HISME1NdkWJDEA/JPyAnhAAP3MxYZpF2omkMMwSMYeLbWaMtKGHjfVVAGRjEAdSZQCvMtKZCmjB9A3D0iAIZHACPNOoDpBIB6oCKEk1E4LNDvhAAbbVSIJ+jxB82BRgTZAARJMjaXtC/J7iLyF2h+YXqGyBkw1Q3tABWYgSrAvgQADM5LZ1FMKaESgBMG+OSCUgtQESlAIQqJoApoLQe6AmUu4EgEAABxRSgxWCfANR89LIEDBFAuIAcpAdPXWw9oQPOETxWWDln0gDWEGm8jxkB2hmQHKNqhoBwIYZxIB89BJWFAqwX0MCYkfTnF5ZivWoknoSAUNmUAI6OMWVwaIViEABVPW5YTaA2m2xe0cJhogtBK9RIQFPZQHPocAYryzR9uAGBPpykBuBkZDvXilqxweRTBIBMkJRB1MkFXtAB8vIRINwRiaICS+A+wigD4p7pZI2UBwIyCJMAHKSgAYgvIerwpB6uYKKXQLIGChohKAJkgztrCCyCMx23Of3oALdL4BogkaXiWcZcoPZRzlyfI9mXxLDXnXIp2tMVkbwaIZ9yqxcQQkD/YRQIEB9pz1culvYFGQABJjNnDEBKhUHCk5e0H2kAAcjK2B37F8BqBa8N3z2BKBUkEG4GUCyHAhh2YoRtBy4bqmUB6KJikggpABXk5IdYM6m15+wJSGHYFTG8WNgNUOyljUuQDVHpF/kKqACRKAPhAWB2oQAC4TRYBIAd7HACNFe0BS14RuxSgUoByJZQFiAe0MHhygPSQbmPoT6XaG/DfwqSCBB0QZCmhAaIDqnQcxARZgYgjIMwV7QwIwqUgiG+dN0EM0QWaAsgxAbW0XkWwbgWeBugYoSSY5AhrGIpmkTyEThwbSmGkjrgb6SIhOABVQshjBbaEsRO4TyEOhBuPIAshKAUh0LAJ4LRUPBugPihwBLGcinq8cvPYAXlzIdxE7RdRbXjyIHSDxDooWAeGlGkW0SmE+BYdFsHjhIkHqXMgrKboApQBXGiE8ghfKqD4QlIC0O6BAAPk8pKX+GIh8gCMBwBAAFrNd7X1kAAptV7QyQE0T2NDKEyGUABXHwUchcEdCBKCpYJgzIhqIXKEAB4e3HAZ4pB3fov6dADRBfQtm2RFXuGETAhcWQADcFQABQdRTBDZOASmGExB6XGH5he0FIFlAWaFmmasOkQAFgFRQFI1VAKT03BKBPiU6hnI4qCMiKoKsAdMWAbriBAYLHpHHR18YhGjg2pPYGVRBuV6wZVGyXaGwBNMfHSUhiIRvQHEdYLTiIh0KSgEeBqgBDHLi7EdXmdVckOlC1jSgRsgAo7AGiGwAz+JeCyRzJXJCwSFZeZmDRAxVcBIAHwcySaRe0JyCEQLoUjVEgtYJSEAAfvy1hNQwtw5UaMMiHlgH6duF4ohECSEG4h4aKEUxHKdig8gJxELBBQSYTp2KEYLWaF+oSKDpCYS44wI2hZOoGiBgidIaSF/jy4ibACxAAQu1yYZDEsC9gPdEAAIzNPBDcSEM+i4gYIl7QjIe9GFAFZMRDiAyOH1HFsnYWUAgY4gS3HAh+4NJMsM+EXui+F3fIUGCJhVBymCIV0delqh0oiHzaN/2MukqRSIZQGp5iITgCvcVfeAWkhn9ZXDDAOcKaJjYAgQMAiTpIfzCCxgsXkGgJ03EUD0EskvOXd5ALYYNw50GF/hqhlAFi0ABum0AB01xwApgQAAFzemMoAsMGC0Nhe0RcObNv8MQFoxEyPYyXBToF0GkhAANwsFGJ+gcoJKDKF0YSASRC5ldRYeI8hDeegCZJuFcyFW9PGSuikBO4S+Epgu2YHjMoFLZQhIBeLCT3TsUpQAEc5beAsglogdkHDkMPOyXgmkbPl0peKHACV5CwGHU24OBUAz7AsMWaF7RtcDlE5BmkNCI6Q8fDnEqBROQAGBgwABe1XulqxuWEpJ9s4gN3BIBLGOoEAApnyrBsIs7kAlUIxeK1NxwXTFmIHKJPQuhLoBZMh826BjnB9AmNfTuwqwYInPp+cKQGCIG4VgiQJN0LPHTRlcXKB6F/IAdHPorKPQzO4sgDKD8InpHSBSQ+uRSBucIpe2WCjtoGxIFcMAqQGzpAANjT1YDKF7QXjdBNvQc/dcM0Bi/dOCuFzIrAGRjATfGE6gw4SxGwBPcZpL2AFRLOCIAgQSu1IUbxNTASViaeexvFVyKfju8loulHnIFVKJlmgSE4djkYHXZdQAoOcH9B64xAU2J5BdoIeEAAeTzKhugWxG4QF8fOCHZTaA8TBZugUiCeYzYF0meBmkBNkAAiu2uBBuK2nDoxAPBAjpIIO0EAAyRx5hsyHxUG1xbQfn3Y4gX+GRAkkS6HLj1TdOHQiJwHAGwjGwXtCT1a0QAFnrS6GJ0gQGeE0ABoPKDo536UXnQBAsNJLeYRQJH2d18gB1Mno+QqqDggevCQHXo0kyByFAA03+SpUs0RLkAAvlMAhW0G8W6A+QXSDpMgJO7x90cAYSIcohcXEA0NyKVJUphZwCWA1RpEyIAdMxEKEXTQRYeI08T/WBKGFg06MwB6Re0WYmUgekWJDvg4IfwhhVkrfqBgsHiH5HfwEMBYl3SxWTHAQws0QFE3RqgboHlZFWAtMbw/IJrkS5wUTvF7Q06EFDLY4IOIFszNAGRjczBZAGDeZMccJMPBthKSBC9UBfIBIMyDVoF35DISJC7oDCPAy2A5JXIHAho4Gg2+IAkegyYNAkVg17MtAEIB6QcALUxiRBuZRD6JZcboAOB2kHAFlwskEgAKlyIbXn0SbEppELJugQABqFdpEAAhJTa4rkWPR0hOoW60UgWuMcJIlWBYwUsRAAdy970KygzhysjCPHBSpLIBEUtAbxSG0P0/dmeCYQGgB0h5AIxDNSMo8FE7g7aJGDiBAAa+t0GSBV7oxEQAEW7IiC7YaICQGjA2IkAAHcvWAdghJ57ICXa86eVswHcriVEE4p4UtRHypRTfuD8JdCZkSlNxXcaDDSI0qNJjTIoXKACArGWXDDTckHBN6RAAYBVdIzHGMF8UCQEAA+HWws9kZoP0hn0E5B8gjgIaEAACZWCRKIboEABlWw5xYEjvBwBAAQ5td7dST10QaPInnsKiAbiXgRKFfjX5toOKCxQSmAEzyBwIeQF5A+tOKHv4lwUeD0MqwRy0AQXrRhkhAPrbAG6BxTWOwZNAkbMG1xf4XuG15IrOgAE1FIICgZVAAWejsOHNUAxB6CsTuFGydBwApDxBrHUJ0ogSG1I9MXNE/sUkI+yQdugAISPtkBKB1D4YHXBDdiV1CqDwQYoYJAYhIFc2U+BTxe6jO58I7oA2hloASG6AwwRMh5sr1e/nKYJIWUlTyqwRBhgocAQMDO5AI8pBpshZQsBCkQKboGq4JAMQHWh7iEKTLc1MJyAigfRWBGgFm2E2h58iIaSE5IpqXuliYqcXVlNpdYk+iIoLtd6wbJdoTyC0oKaKUSyh/ATmFDiXwYgjEJAwJCF/Af5BrQpRgYR6PORl8aj1NZ5yMQCUgXwVcg4Yd4XtFNYAgEKSaBuENFkENszOzmDMs0QMGs5PEuwJ6RDnGJGUA8E1QC0oyE/nHZI7gfFEUAYkXzJRhgGOkGAY0YYBi3Y4gAIUG4skICWMlf4ORJyRE4cLSFBioCdg6RMEmyH5hHUcDjRZhkoxHTSaIeqHTTDecFFUBVFLBI8gqwBEBz9JErAHoRsoPYKFBFMH4LoQ1MzQDCRHE1EF4jGyXURwAG49xEvgkQzo3QMFQAAF8gAA",
+						en: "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",
 					},
 				};
 			},
@@ -26702,11 +26718,7 @@ ${locks}`
 		let totalLevel = findHeaderTotalLevel(documentRef);
 		if (!totalLevel?.parentElement) return null;
 		let host = documentRef.getElementById(HEADER_TOOLS_ID);
-		return (
-			host || ((host = documentRef.createElement("div")), (host.id = HEADER_TOOLS_ID)),
-			(host.parentElement !== totalLevel.parentElement || host.previousElementSibling !== totalLevel) && totalLevel.insertAdjacentElement("afterend", host),
-			host
-		);
+		return (host || ((host = documentRef.createElement("div")), (host.id = HEADER_TOOLS_ID)), (host.parentElement !== totalLevel.parentElement || host.previousElementSibling !== totalLevel) && totalLevel.insertAdjacentElement("afterend", host), host);
 	}
 	function removeHeaderToolsHostIfEmpty(documentRef = document) {
 		let host = documentRef.getElementById(HEADER_TOOLS_ID);
@@ -26731,10 +26743,10 @@ ${locks}`
 		};
 		return labels2[status] ? t15(...labels2[status]) : status;
 	}
-	function addStyles13() {
-		if (document.getElementById(STYLE_ID15)) return;
+	function addStyles12() {
+		if (document.getElementById(STYLE_ID14)) return;
 		let style = document.createElement("style");
-		((style.id = STYLE_ID15),
+		((style.id = STYLE_ID14),
 			(style.textContent = `
     #${HEADER_TOOLS_ID}{display:flex;align-items:center;justify-content:center;gap:4px;width:max-content;max-width:100%;margin:2px auto 0}
     #${BUTTON_ID}{position:relative;display:flex;align-items:center;justify-content:center;gap:4px;width:auto;min-width:0;margin:0;padding:1px 6px;border:1px solid rgba(245,158,11,.55);border-radius:4px;background:rgba(245,158,11,.1);color:#ffc45b;font-size:10px;line-height:1.2;white-space:nowrap;cursor:pointer}.mwi-opinion-label{white-space:nowrap}
@@ -26766,7 +26778,7 @@ ${locks}`
 	}
 	var ROOT_ID2,
 		BUTTON_ID,
-		STYLE_ID15,
+		STYLE_ID14,
 		OpinionCenterPanel,
 		init_panel2 = __esm({
 			"src/features/opinion-center/panel.js"() {
@@ -26774,7 +26786,7 @@ ${locks}`
 				init_announcements();
 				init_runtime();
 				init_header_tools();
-				((ROOT_ID2 = "mwitools-feedback-root"), (BUTTON_ID = "mwitools-feedback-button"), (STYLE_ID15 = "mwitools-feedback-style"));
+				((ROOT_ID2 = "mwitools-feedback-root"), (BUTTON_ID = "mwitools-feedback-button"), (STYLE_ID14 = "mwitools-feedback-style"));
 				OpinionCenterPanel = class {
 					constructor({ client, scope, announcements = new AnnouncementStore() }) {
 						((this.client = client),
@@ -26791,7 +26803,7 @@ ${locks}`
 							this.build());
 					}
 					build() {
-						(addStyles13(),
+						(addStyles12(),
 							(this.root = document.createElement("div")),
 							(this.root.id = ROOT_ID2),
 							(this.root.hidden = !0),
@@ -26836,18 +26848,12 @@ ${locks}`
 						let button = document.getElementById(BUTTON_ID) ?? this.launcher;
 						if (!button) {
 							((button = document.createElement("button")), (button.type = "button"), (button.id = BUTTON_ID));
-							let icon = makeElement("span", "", "✉"),
+							let icon2 = makeElement("span", "", "✉"),
 								label = makeElement("span", "mwi-opinion-label"),
 								dot = makeElement("span", "mwi-opinion-dot");
-							((dot.hidden = !0), button.append(icon, label, dot), this.scope.event(button, "click", () => this.open()));
+							((dot.hidden = !0), button.append(icon2, label, dot), this.scope.event(button, "click", () => this.open()));
 						}
-						return (
-							(this.launcher = button),
-							(button.querySelector(".mwi-opinion-label").textContent = "MWITools"),
-							(button.parentElement !== host || button !== host.lastElementChild) && host.append(button),
-							this.updateUnreadIndicator(),
-							button
-						);
+						return ((this.launcher = button), (button.querySelector(".mwi-opinion-label").textContent = "MWITools"), (button.parentElement !== host || button !== host.lastElementChild) && host.append(button), this.updateUnreadIndicator(), button);
 					}
 					findTotalLevel() {
 						return findHeaderTotalLevel();
@@ -27083,8 +27089,7 @@ ${locks}`
 							let messageList = makeElement("div", "mwi-feedback-messages");
 							for (let message of item.messages ?? []) {
 								let box = makeElement("div", `mwi-feedback-message ${message.actor}`);
-								(box.append(makeElement("strong", "", message.actor === "admin" ? t15("管理員", "Admin") : t15("我", "Me")), makeElement("div", "mwi-feedback-copy", message.body), makeElement("time", "", formatTime(message.createdAt))),
-									messageList.append(box));
+								(box.append(makeElement("strong", "", message.actor === "admin" ? t15("管理員", "Admin") : t15("我", "Me")), makeElement("div", "mwi-feedback-copy", message.body), makeElement("time", "", formatTime(message.createdAt))), messageList.append(box));
 							}
 							if ((messageList.childElementCount || messageList.append(makeElement("div", "mwi-feedback-card-meta", t15("暫無留言", "No messages"))), messages2.append(messageList), detail.append(messages2), item.status !== "closed")) {
 								let actions = makeElement("div", "mwi-feedback-actions"),
@@ -27142,7 +27147,7 @@ ${locks}`
 							(this.launcher = null),
 							removeHeaderToolsHostIfEmpty(),
 							this.root?.remove(),
-							document.getElementById(STYLE_ID15)?.remove());
+							document.getElementById(STYLE_ID14)?.remove());
 					}
 				};
 			},
@@ -27202,10 +27207,7 @@ ${locks}`
 							(records) => {
 								records.some((record) =>
 									[...record.addedNodes, ...record.removedNodes].some(
-										(node) =>
-											node?.nodeType === 1 &&
-											!node.matches?.("#mwitools-feedback-root,#mwitools-feedback-button") &&
-											(node.matches?.('[class*="Header_totalLevel"],[class*="totalLevel"]') || node.querySelector?.('[class*="Header_totalLevel"],[class*="totalLevel"]')),
+										(node) => node?.nodeType === 1 && !node.matches?.("#mwitools-feedback-root,#mwitools-feedback-button") && (node.matches?.('[class*="Header_totalLevel"],[class*="totalLevel"]') || node.querySelector?.('[class*="Header_totalLevel"],[class*="totalLevel"]')),
 									),
 								) && ensureScheduler.schedule();
 							},
@@ -27296,9 +27298,7 @@ ${locks}`
 			tryTimes++;
 			let elem = document.querySelector(".BattlePanel_gainedExp__3SaCa")?.parentElement;
 			if (elem) {
-				elem
-					.querySelectorAll('[data-mwitools-battle-summary="true"],#script_battleNumbers,#script_totalIncome,#script_averageIncome,#script_totalIncomeDay,#script_avgRawCoinHour,#script_totalSkillsExp,#script_averageSkillsExp')
-					.forEach((node) => node.remove());
+				elem.querySelectorAll('[data-mwitools-battle-summary="true"],#script_battleNumbers,#script_totalIncome,#script_averageIncome,#script_totalIncomeDay,#script_avgRawCoinHour,#script_totalSkillsExp,#script_averageSkillsExp').forEach((node) => node.remove());
 				let appendSummary = (id2, html) => {
 						let row = document.createElement("div");
 						return ((row.id = id2), (row.dataset.mwitoolsBattleSummary = "true"), (row.style.color = runtime.config.SCRIPT_COLOR_MAIN), (row.innerHTML = html), elem.append(row), row);
@@ -27314,11 +27314,7 @@ ${locks}`
 						appendSummary("script_battleNumbers", `${runtime.config.isZH ? "每小時戰鬥: " : "Encounters/hour: "}${efficiencyPerHour}${runtime.config.isZH ? " 次" : ""}`);
 					}
 				}
-				if (
-					!suppressMarket &&
-					marketJson &&
-					(appendSummary("script_totalIncome", `${runtime.config.isZH ? "總收穫: " : "Total revenue: "}${runtime.api.numberFormatter(totalPriceAsk)} / ${runtime.api.numberFormatter(totalPriceAskBid)}`), battleDurationSec)
-				) {
+				if (!suppressMarket && marketJson && (appendSummary("script_totalIncome", `${runtime.config.isZH ? "總收穫: " : "Total revenue: "}${runtime.api.numberFormatter(totalPriceAsk)} / ${runtime.api.numberFormatter(totalPriceAskBid)}`), battleDurationSec)) {
 					let hours = battleDurationSec / 3600;
 					(appendSummary("script_averageIncome", `${runtime.config.isZH ? "每小時收穫: " : "Revenue/hour: "}${runtime.api.numberFormatter(totalPriceAsk / hours)} / ${runtime.api.numberFormatter(totalPriceAskBid / hours)}`),
 						appendSummary("script_totalIncomeDay", `${runtime.config.isZH ? "每天收穫: " : "Revenue/day: "}${runtime.api.numberFormatter((totalPriceAsk / hours) * 24)} / ${runtime.api.numberFormatter((totalPriceAskBid / hours) * 24)}`),
@@ -27342,10 +27338,7 @@ ${locks}`
 						].forEach((skill) => {
 							let expGained = message.unit.totalSkillExperienceMap?.[skill.skillHrid];
 							expGained &&
-								appendSummary(
-									`script_${skill.skillHrid.split("/").at(-1)}ExpHour`,
-									`${runtime.config.isZH ? "每小時" : ""}${runtime.config.isZH ? skill.zhName : skill.enName}${runtime.config.isZH ? "經驗: " : " exp/hour: "}${runtime.api.numberFormatter(expGained / hours)}`,
-								);
+								appendSummary(`script_${skill.skillHrid.split("/").at(-1)}ExpHour`, `${runtime.config.isZH ? "每小時" : ""}${runtime.config.isZH ? skill.zhName : skill.enName}${runtime.config.isZH ? "經驗: " : " exp/hour: "}${runtime.api.numberFormatter(expGained / hours)}`);
 						}));
 				} else console.error(runtime.config.isZH ? "[MWITools] 戰鬥時長無效，無法顯示平均經驗。" : "[MWITools] Battle duration is invalid; average XP cannot be displayed.");
 			} else tryTimes <= 10 ? setTimeout(findElem, 200) : console.error(runtime.config.isZH ? "[MWITools] 重試 10 次後仍未找到戰鬥總結。" : "[MWITools] Battle summary was not found after 10 attempts.");
@@ -27549,9 +27542,7 @@ ${locks}`
 				for (let requirement of levelRequirements) if (requirement.skillHrid.includes(type2)) return !0;
 			})),
 			onlyShowItemsSkillReq === "all" && (isRequired = !0),
-			itemLevel >= onlyShowItemsAboveLevel && itemLevel < onlyShowItemsBelowLevel && isType && isRequired
-				? restoreMarketCard(div)
-				: (Object.hasOwn(div.dataset, "mwitoolsFilterDisplay") || (div.dataset.mwitoolsFilterDisplay = div.style.display), (div.style.display = "none")));
+			itemLevel >= onlyShowItemsAboveLevel && itemLevel < onlyShowItemsBelowLevel && isType && isRequired ? restoreMarketCard(div) : (Object.hasOwn(div.dataset, "mwitoolsFilterDisplay") || (div.dataset.mwitoolsFilterDisplay = div.style.display), (div.style.display = "none")));
 	}
 	function handleTaskCard() {
 		let taskNameDivs = document.querySelectorAll('div[class*="RandomTask_randomTask"] div[class*="RandomTask_name"]');
@@ -27579,10 +27570,7 @@ ${locks}`
 						break;
 					}
 					let fightInfo = action.combatZoneInfo?.fightInfo;
-					if (
-						fightInfo?.battlesPerBoss === 10 &&
-						fightInfo.bossSpawns?.some(({ combatMonsterHrid }) => combatMonsterHrid === actionHrid.replaceAll("/actions/combat/", "/monsters/") || combatMonsterHrid === "/monsters/" + monsterName.toLowerCase().replaceAll(" ", "_"))
-					) {
+					if (fightInfo?.battlesPerBoss === 10 && fightInfo.bossSpawns?.some(({ combatMonsterHrid }) => combatMonsterHrid === actionHrid.replaceAll("/actions/combat/", "/monsters/") || combatMonsterHrid === "/monsters/" + monsterName.toLowerCase().replaceAll(" ", "_"))) {
 						actionObj = action;
 						break;
 					}
@@ -27731,14 +27719,7 @@ ${locks}`
 	// src/features/navigation-action-queue.js
 	function createMinorNavigationLink(label, onClick) {
 		let div = document.createElement("div");
-		return (
-			div.setAttribute("class", "NavigationBar_minorNavigationLink__31K7Y"),
-			(div.dataset.mwitoolsExternalLink = "true"),
-			(div.style.color = runtime.config.SCRIPT_COLOR_MAIN),
-			(div.textContent = label),
-			div.addEventListener("click", onClick),
-			div
-		);
+		return (div.setAttribute("class", "NavigationBar_minorNavigationLink__31K7Y"), (div.dataset.mwitoolsExternalLink = "true"), (div.style.color = runtime.config.SCRIPT_COLOR_MAIN), (div.textContent = label), div.addEventListener("click", onClick), div);
 	}
 	function add3rdPartyLinks() {
 		if (!runtime.settings.get("ThirdPartyLinks")) return;
@@ -27760,6 +27741,9 @@ ${locks}`
 			: (activeQueue.frameId !== null && (globalThis.cancelAnimationFrame ?? clearTimeout)(activeQueue.frameId),
 				clearTimeout(activeQueue.retryId),
 				activeQueue.observer.disconnect(),
+				activeQueue.menu.querySelectorAll("[data-mwi-queue-title]").forEach((node) => {
+					(node.title === node.dataset.mwiQueueTitle && node.removeAttribute("title"), delete node.dataset.mwiQueueTitle);
+				}),
 				activeQueue.menu.classList.remove("mwi-adaptive-queue"),
 				(activeQueue = null),
 				!0);
@@ -27800,22 +27784,63 @@ ${locks}`
 			observer.observe(listDiv, { childList: !0 }),
 			handleActionQueueMenueCalculateTime(added) || scheduleActionQueueRefresh());
 	}
-	function handleActionQueueMenueCalculateTime(added) {
-		if ((added.classList.add("mwi-adaptive-queue"), !document.getElementById("mwi-adaptive-queue-style"))) {
+	function applyQueueLayout(menu) {
+		if ((menu.classList.add("mwi-adaptive-queue"), !document.getElementById("mwi-adaptive-queue-style"))) {
 			let style = document.createElement("style");
 			((style.id = "mwi-adaptive-queue-style"),
 				(style.textContent = `
-      .mwi-adaptive-queue{width:max-content!important;min-width:min(280px,100%)!important;max-width:min(100%,calc(100vw - 24px))!important;box-sizing:border-box}
-      .mwi-adaptive-queue .QueuedActions_action__r3HlD{min-width:0;flex-wrap:nowrap}
+      div.mwi-adaptive-queue,.mwi-adaptive-queue + #script_queueTotalTime{
+        box-sizing:border-box;width:min(21.5rem,calc(100vw - 3rem));min-width:0;max-width:100%
+      }
+      .mwi-adaptive-queue .QueuedActions_actions__2Lur6{min-width:0;container-type:inline-size}
+      .mwi-adaptive-queue .QueuedActions_actions__2Lur6 .QueuedActions_action__r3HlD{
+        min-width:0;flex-wrap:nowrap;gap:.4rem;padding:.25rem 0
+      }
+      .mwi-adaptive-queue .QueuedActions_action__r3HlD>button,
+      .mwi-adaptive-queue [class*=QueuedActions_dragHandle],
+      .mwi-adaptive-queue [class*=QueuedActions_text]>:not(span:last-child){flex:none}
       .mwi-adaptive-queue .QueuedActions_action__r3HlD>button:last-of-type{order:1}
-      .mwi-adaptive-queue .script_actionTime{max-width:50%;font-size:.875em}
-      .mwi-adaptive-queue .script_actionTime,.mwi-adaptive-queue [class*=QueuedActions_text]>span:last-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+      .mwi-adaptive-queue [class*=QueuedActions_actionText]{flex:1 1 0;min-width:0}
+      .mwi-adaptive-queue .script_actionTime{
+        flex:0 1 auto;max-width:38%;font-size:.875em;text-align:right;font-variant-numeric:tabular-nums
+      }
+      .mwi-adaptive-queue .QueuedActions_action__r3HlD>button:nth-of-type(3)~.script_actionTime{max-width:32%}
+      .mwi-adaptive-queue .script_actionTime>span{display:block}
+      .mwi-adaptive-queue [class*=QueuedActions_actionText]>div,
+      .mwi-adaptive-queue [class*=QueuedActions_text]>span:last-child,
+      .mwi-adaptive-queue .script_actionTime,.mwi-adaptive-queue .script_actionTime>span,
+      .mwi-adaptive-queue + #script_queueTotalTime{
+        min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis
+      }
+      .mwi-adaptive-queue + #script_queueTotalTime{text-align:center;margin-top:.35rem}
+      @container (max-width:19.5rem){
+        .mwi-adaptive-queue .QueuedActions_actions__2Lur6 .QueuedActions_action__r3HlD{
+          flex-wrap:wrap;column-gap:.3rem;row-gap:0
+        }
+        .mwi-adaptive-queue .QueuedActions_actions__2Lur6 .QueuedActions_action__r3HlD>.script_actionTime:not(.mwi-queue-infinite){
+          order:2;flex:0 0 100%;max-width:100%;text-align:center
+        }
+        .mwi-adaptive-queue .script_actionTime>span{display:inline;padding-left:.4em}
+      }
     `),
 				document.head.append(style));
 		}
-		added.querySelectorAll("[class*=QueuedActions_text]>span:last-child").forEach((node) => {
-			node.title = node.textContent;
+		menu.querySelectorAll("[class*=QueuedActions_text]>span:last-child, [class*=QueuedActions_actionText]>div:not([class*=QueuedActions_text])").forEach((node) => {
+			(node.hasAttribute("title") && node.title !== node.dataset.mwiQueueTitle) || (node.title !== node.textContent && (node.title = node.dataset.mwiQueueTitle = node.textContent));
 		});
+	}
+	function queueTiming(seconds, finishAt, isZH3, now) {
+		let duration = formatQueueDuration(seconds, isZH3),
+			finish = formatRemainingFinish(finishAt, {
+				isZH: isZH3,
+				now,
+				showSeconds: seconds < 3600,
+			}),
+			title = seconds < 3600 ? duration + finish : formatRemainingTiming(seconds, finishAt, { isZH: isZH3, now });
+		return { duration, finish, title };
+	}
+	function handleActionQueueMenueCalculateTime(added) {
+		applyQueueLayout(added);
 		let rows2 = added.querySelectorAll("div.QueuedActions_action__r3HlD"),
 			actions = orderCharacterActions(runtime.state.currentActionsHridList),
 			{ isZH: isZH3 } = runtime.config;
@@ -27829,39 +27854,42 @@ ${locks}`
 				actionHrid = String(actionObj.actionHrid ?? ""),
 				count = runtime.api.getActionRemainingCount(actionObj),
 				isInfinite = !Number.isFinite(count) || actionHrid.includes("/combat/"),
-				totalTimeSec = runtime.api.projectActionTiming?.(
-					actionObj,
-					isInfinite ? 1 / 0 : count,
-					index === 0 && !isInfinite ? runtime.api.getLiveActionTiming?.(document.querySelector('div[class*="Header_actionName"]'), actionObj) : void 0,
-				)?.totalSeconds,
+				totalTimeSec = runtime.api.projectActionTiming?.(actionObj, isInfinite ? 1 / 0 : count, index === 0 && !isInfinite ? runtime.api.getLiveActionTiming?.(document.querySelector('div[class*="Header_actionName"]'), actionObj) : void 0)?.totalSeconds,
 				unavailable = !Number.isFinite(totalTimeSec);
 			if ((priorBlock || (isInfinite || unavailable ? (blockedBy = isInfinite ? "infinite" : "unavailable") : (prefixSeconds += totalTimeSec)), queuedRow)) {
 				let output = queuedRow.querySelector("div.script_actionTime") ?? document.createElement("div");
-				((output.className = "script_actionTime"), (output.style.color = runtime.config.SCRIPT_COLOR_MAIN));
-				let estimate;
-				if (isInfinite) estimate = "∞";
-				else if (unavailable) estimate = isZH3 ? "無法預計" : "Unavailable";
+				((output.className = isInfinite ? "script_actionTime mwi-queue-infinite" : "script_actionTime"), (output.style.color = runtime.config.SCRIPT_COLOR_MAIN));
+				let duration,
+					finish = "",
+					title;
+				if (isInfinite) duration = "∞";
+				else if (unavailable) duration = isZH3 ? "無法預計" : "Unavailable";
 				else if (priorBlock) {
-					let duration = formatRemainingDuration(totalTimeSec, isZH3),
-						reason = priorBlock === "infinite" ? (isZH3 ? "前序動作無限" : "an earlier action is infinite") : isZH3 ? "前序動作無法預計" : "an earlier estimate is unavailable";
-					estimate = isZH3 ? `${duration}（完成時間未知：${reason}）` : `${duration} (finish time unknown: ${reason})`;
-				} else estimate = formatRemainingTiming(totalTimeSec, now + prefixSeconds * 1e3, { isZH: isZH3, now });
-				(output.textContent !== estimate && (output.textContent = output.title = estimate), output.parentElement !== queuedRow && queuedRow.append(output));
+					duration = formatQueueDuration(totalTimeSec, isZH3);
+					let reason = priorBlock === "infinite" ? (isZH3 ? "前序動作無限" : "an earlier action is infinite") : isZH3 ? "前序動作無法預計" : "an earlier estimate is unavailable";
+					((finish = isZH3 ? "完成時間未知" : "Finish unknown"), (title = formatRemainingDuration(totalTimeSec, isZH3) + (isZH3 ? `（${finish}：${reason}）` : ` (finish time unknown: ${reason})`)));
+				} else ({ duration, finish, title } = queueTiming(totalTimeSec, now + prefixSeconds * 1e3, isZH3, now));
+				let estimate = title ?? duration;
+				if ((output.title !== estimate || output.textContent !== duration + finish) && ((output.title = estimate), output.setAttribute("aria-label", estimate), (output.textContent = duration), finish)) {
+					let line = document.createElement("span");
+					((line.textContent = finish), output.append(line));
+				}
+				output.parentElement !== queuedRow && queuedRow.append(output);
 			}
 		}
 		let currentTotal = added.parentElement?.querySelector(":scope > div#script_queueTotalTime"),
 			total = currentTotal ?? document.createElement("div");
 		((total.id = "script_queueTotalTime"), (total.style.color = runtime.config.SCRIPT_COLOR_MAIN));
 		let blockedText = blockedBy === "infinite" ? "∞" : isZH3 ? "無法預計" : "Unavailable",
-			totalText = blockedBy
-				? prefixSeconds > 0
-					? `${formatRemainingDuration(prefixSeconds, isZH3)} + ${blockedText}`
-					: blockedText
-				: formatRemainingTiming(prefixSeconds, now + prefixSeconds * 1e3, {
-						isZH: isZH3,
-						now,
-					});
-		return ((total.textContent = `${isZH3 ? "總時間：" : "Total time: "}${totalText}`), currentTotal || added.insertAdjacentElement("afterend", total), !0);
+			label = isZH3 ? "總時間：" : "Total time: ";
+		if (blockedBy) {
+			let suffix = prefixSeconds > 0 ? " + " + blockedText : blockedText;
+			((total.textContent = label + (prefixSeconds > 0 ? formatQueueDuration(prefixSeconds, isZH3) : "") + suffix), (total.title = label + (prefixSeconds > 0 ? formatRemainingDuration(prefixSeconds, isZH3) : "") + suffix));
+		} else {
+			let { duration, finish, title } = queueTiming(prefixSeconds, now + prefixSeconds * 1e3, isZH3, now);
+			((total.textContent = label + duration + finish), (total.title = label + title));
+		}
+		return (currentTotal || added.insertAdjacentElement("afterend", total), !0);
 	}
 	function actionQueueMenuFromNode(node) {
 		return node?.nodeType !== 1 ? null : node.matches?.(ACTION_QUEUE_MENU_SELECTOR) ? node : (node.querySelector?.(ACTION_QUEUE_MENU_SELECTOR) ?? null);
@@ -27945,8 +27973,8 @@ ${locks}`
 
 	// src/features/enhancement-planner.js
 	function finitePositive(value) {
-		let number3 = Number(value);
-		return Number.isFinite(number3) && number3 > 0 ? number3 : 0;
+		let number2 = Number(value);
+		return Number.isFinite(number2) && number2 > 0 ? number2 : 0;
 	}
 	function normalizedTable(source, fallback) {
 		if (!source) return fallback;
@@ -28283,9 +28311,7 @@ ${locks}`
 	}
 	function refinementRecipe(itemHrid, baseItemHrid, actionDetailMap) {
 		if (itemHrid === baseItemHrid) return { actionHrid: "", inputItems: [] };
-		let match = (actionDetailMap instanceof Map ? [...actionDetailMap.entries()] : Object.entries(actionDetailMap ?? {})).find(
-			([, detail]) => detail?.upgradeItemHrid === baseItemHrid && detail?.outputItems?.some((output) => output.itemHrid === itemHrid),
-		);
+		let match = (actionDetailMap instanceof Map ? [...actionDetailMap.entries()] : Object.entries(actionDetailMap ?? {})).find(([, detail]) => detail?.upgradeItemHrid === baseItemHrid && detail?.outputItems?.some((output) => output.itemHrid === itemHrid));
 		if (!match) return null;
 		let [fallbackHrid, action] = match;
 		return {
@@ -28424,11 +28450,7 @@ ${locks}`
 					let flow = flowTable.philosopher[philosopherStartLevel][protectLevel];
 					if (!flow || flow.baseItemCount < -EPSILON2 || (flow.protectionCount > EPSILON2 && !protectionPrice)) continue;
 					let totalCost =
-						flow.baseItemCount * basePrice +
-						flow.totalActions * (materialCostPerAction + ultraTeaCostPerAction) +
-						(flow.totalActions - flow.mirrorCount) * blessedTeaCostPerNormalAction +
-						flow.protectionCount * protectionPrice +
-						flow.mirrorCount * philosopherMirrorPrice;
+						flow.baseItemCount * basePrice + flow.totalActions * (materialCostPerAction + ultraTeaCostPerAction) + (flow.totalActions - flow.mirrorCount) * blessedTeaCostPerNormalAction + flow.protectionCount * protectionPrice + flow.mirrorCount * philosopherMirrorPrice;
 					(!best || totalCost < best.totalCost) &&
 						(best = {
 							mode: "philosopher",
@@ -28510,10 +28532,10 @@ ${locks}`
 	function t17(zh, en) {
 		return runtime.config.isZH ? zh : en;
 	}
-	function addStyles14() {
-		if (document.getElementById(STYLE_ID16)) return;
+	function addStyles13() {
+		if (document.getElementById(STYLE_ID15)) return;
 		let style = document.createElement("style");
-		((style.id = STYLE_ID16),
+		((style.id = STYLE_ID15),
 			(style.textContent = `
     #${PANEL_ID4} { position:fixed; z-index:2147483000; width:min(252px,calc(100vw - 24px)); box-sizing:border-box; overflow:hidden; pointer-events:none; color:var(--color-text-primary,#eef1f6); border:1px solid rgba(255,255,255,.16); border-radius:8px; background:linear-gradient(145deg,rgba(34,38,47,.985),rgba(18,21,27,.985)); box-shadow:0 12px 34px rgba(0,0,0,.44),0 2px 7px rgba(0,0,0,.28); font-family:inherit; font-size:calc(11px * var(--mwi-hover-font-scale,1)); line-height:1.25; }
     #${PANEL_ID4}.mwi-enhancement-sticky { pointer-events:auto; }
@@ -28543,11 +28565,11 @@ ${locks}`
 			: "—";
 	}
 	function countWithUnit(value) {
-		let number3 = Number(value);
-		if (!Number.isFinite(number3)) return "—";
-		let rounded = Math.round(number3),
-			digits = Math.abs(number3 - rounded) < 1e-8 ? 0 : 1;
-		return `${compactNumber(number3, digits)} ${t17("個", "pcs")}`;
+		let number2 = Number(value);
+		if (!Number.isFinite(number2)) return "—";
+		let rounded = Math.round(number2),
+			digits = Math.abs(number2 - rounded) < 1e-8 ? 0 : 1;
+		return `${compactNumber(number2, digits)} ${t17("個", "pcs")}`;
 	}
 	function metric2(label, value, exactValue = null, titleText = "") {
 		let row = document.createElement("div");
@@ -28621,9 +28643,7 @@ ${locks}`
 			? ((placement = "left"), (left = anchorRect.left - panelRect.width - PANEL_GAP3))
 			: roomRight < panelRect.width + PANEL_GAP3 &&
 				roomLeft < panelRect.width + PANEL_GAP3 &&
-				(roomBelow >= panelRect.height + PANEL_GAP3 || roomBelow >= roomAbove
-					? ((placement = "bottom"), (left = anchorRect.left), (top = anchorRect.bottom + PANEL_GAP3))
-					: ((placement = "top"), (left = anchorRect.left), (top = anchorRect.top - panelRect.height - PANEL_GAP3))),
+				(roomBelow >= panelRect.height + PANEL_GAP3 || roomBelow >= roomAbove ? ((placement = "bottom"), (left = anchorRect.left), (top = anchorRect.bottom + PANEL_GAP3)) : ((placement = "top"), (left = anchorRect.left), (top = anchorRect.top - panelRect.height - PANEL_GAP3))),
 			(left = Math.min(Math.max(VIEWPORT_MARGIN3, left), viewportWidth - panelRect.width - VIEWPORT_MARGIN3)),
 			(top = Math.min(Math.max(VIEWPORT_MARGIN3, top), viewportHeight - panelRect.height - VIEWPORT_MARGIN3)),
 			(state.panel.dataset.placement = placement),
@@ -28662,14 +28682,9 @@ ${locks}`
 		if (!anchor?.isConnected) return (hideEnhancementCostPanel(), null);
 		let sticky = !!(options.sticky || (activePanel2?.anchor === anchor && activePanel2?.sticky));
 		if (activePanel2?.anchor === anchor && activePanel2.panel?.isConnected && activePanel2.sticky === sticky) return (renderPanel2(activePanel2.panel, plan), activePanel2.position(), activePanel2.panel);
-		(hideEnhancementCostPanel(), addStyles14());
+		(hideEnhancementCostPanel(), addStyles13());
 		let panel = document.createElement("aside");
-		((panel.id = PANEL_ID4),
-			panel.classList.toggle("mwi-enhancement-sticky", sticky),
-			panel.setAttribute("role", "status"),
-			panel.setAttribute("aria-live", "polite"),
-			renderPanel2(panel, plan),
-			anchor.insertAdjacentElement("afterend", panel));
+		((panel.id = PANEL_ID4), panel.classList.toggle("mwi-enhancement-sticky", sticky), panel.setAttribute("role", "status"), panel.setAttribute("aria-live", "polite"), renderPanel2(panel, plan), anchor.insertAdjacentElement("afterend", panel));
 		let position = () => globalThis.requestAnimationFrame?.(positionPanel2) ?? positionPanel2(),
 			mutationObserver = sticky
 				? null
@@ -28701,7 +28716,7 @@ ${locks}`
 		);
 	}
 	var PANEL_ID4,
-		STYLE_ID16,
+		STYLE_ID15,
 		VIEWPORT_MARGIN3,
 		PANEL_GAP3,
 		activePanel2,
@@ -28709,7 +28724,7 @@ ${locks}`
 		init_enhancement_cost_panel = __esm({
 			"src/features/enhancement-cost-panel.js"() {
 				init_runtime();
-				((PANEL_ID4 = "mwitools-enhancement-cost-panel"), (STYLE_ID16 = "mwitools-enhancement-cost-panel-style"), (VIEWPORT_MARGIN3 = 12), (PANEL_GAP3 = 8), (activePanel2 = null));
+				((PANEL_ID4 = "mwitools-enhancement-cost-panel"), (STYLE_ID15 = "mwitools-enhancement-cost-panel-style"), (VIEWPORT_MARGIN3 = 12), (PANEL_GAP3 = 8), (activePanel2 = null));
 				positionEnhancementCostPanel = positionPanel2;
 				runtime.settings.onChange?.("enhanceSim", (enabled) => {
 					enabled || hideEnhancementCostPanel();
@@ -28777,8 +28792,7 @@ ${locks}`
 			(clearEnhancementContext(tooltip), hideEnhancementCostPanel());
 			return;
 		}
-		if ((runtime.settings.settingsMap.enhanceSim.isTrue ? setEnhancementContext(tooltip, null) : (clearEnhancementContext(tooltip), hideEnhancementCostPanel()), runtime.api.shouldSuppressMarketFeatures?.()))
-			appendMarketRows(tooltipContent, itemHrid, enhancementLevel);
+		if ((runtime.settings.settingsMap.enhanceSim.isTrue ? setEnhancementContext(tooltip, null) : (clearEnhancementContext(tooltip), hideEnhancementCostPanel()), runtime.api.shouldSuppressMarketFeatures?.())) appendMarketRows(tooltipContent, itemHrid, enhancementLevel);
 		else {
 			if ((await runtime.api.fetchMarketJSON(), !tooltip.isConnected)) return;
 			appendMarketRows(tooltipContent, itemHrid, enhancementLevel);
@@ -28919,7 +28933,7 @@ ${locks}`
 	function readSettings() {
 		let loadedV2 = !1,
 			storedPreferences = null,
-			storageReadFailed = !1,
+			storageReadFailed2 = !1,
 			readStartupValue = (key) => {
 				try {
 					return sharedStorage.getItem(key);
@@ -28927,7 +28941,7 @@ ${locks}`
 					try {
 						return sharedStorage.getItem(key, { fresh: !0 });
 					} catch (error) {
-						throw ((storageReadFailed = !0), error);
+						throw ((storageReadFailed2 = !0), error);
 					}
 				}
 			};
@@ -28943,7 +28957,7 @@ ${locks}`
 		if (!loadedV2)
 			try {
 				let legacy = JSON.parse(readStartupValue("script_settingsMap") || "null");
-				for (let option of Object.values(legacy ?? {})) option?.id && applyStoredSetting(option.id, option.isTrue);
+				for (let option2 of Object.values(legacy ?? {})) option2?.id && applyStoredSetting(option2.id, option2.isTrue);
 			} catch (error) {
 				console.warn(runtime.config.isZH ? "[MWITools] 無法遷移舊版設定。" : "[MWITools] Could not migrate legacy settings.", error);
 			}
@@ -28954,13 +28968,13 @@ ${locks}`
 		}
 		runtime.settings.settingsMap.productionSummary.isTrue = runtime.settings.getPreference("productionSummaryMode") !== "off";
 		let correctBackMirror = !1;
-		if (!storageReadFailed)
+		if (!storageReadFailed2)
 			try {
 				correctBackMirror = !readStartupValue(BACK_MIRROR_DEFAULT_CORRECTION_KEY);
 			} catch (error) {
 				console.warn(runtime.config.isZH ? "[MWITools] 啟動時未能讀取設定遷移狀態。" : "[MWITools] Could not read the settings migration state on startup.", error);
 			}
-		if ((correctBackMirror && (runtime.settings.settingsMap.valueBackEquipmentWithProtectionMirror.isTrue = !1), applyVisualSettings(), !storageReadFailed))
+		if ((correctBackMirror && (runtime.settings.settingsMap.valueBackEquipmentWithProtectionMirror.isTrue = !1), applyVisualSettings(), !storageReadFailed2))
 			try {
 				(persistSettings(), correctBackMirror && sharedStorage.setItem(BACK_MIRROR_DEFAULT_CORRECTION_KEY, "1"));
 			} catch (error) {
@@ -29038,9 +29052,7 @@ ${locks}`
 	}
 	function createSelectSettingCard(definition, options = {}) {
 		let card = document.createElement("article");
-		((card.className = "mwi-setting-card"),
-			options.child && card.classList.add("mwi-setting-child"),
-			(card.dataset.search = [definition.title?.zh, definition.title?.en, definition.summary?.zh, definition.summary?.en].filter(Boolean).join(" ").toLowerCase()));
+		((card.className = "mwi-setting-card"), options.child && card.classList.add("mwi-setting-child"), (card.dataset.search = [definition.title?.zh, definition.title?.en, definition.summary?.zh, definition.summary?.en].filter(Boolean).join(" ").toLowerCase()));
 		let row = document.createElement("div");
 		row.className = "mwi-setting-row";
 		let copy = document.createElement("div");
@@ -29061,8 +29073,8 @@ ${locks}`
 		let select = document.createElement("select");
 		((select.className = "mwi-setting-select mwi-setting-primary-select"), select.setAttribute("aria-label", localizedText2(definition.title)));
 		for (let [value, label] of definition.control.options) {
-			let option = document.createElement("option");
-			((option.value = value), (option.textContent = localizedText2(label)), select.append(option));
+			let option2 = document.createElement("option");
+			((option2.value = value), (option2.textContent = localizedText2(label)), select.append(option2));
 		}
 		let preferenceId = definition.control.preference;
 		((select.value = runtime.settings.getPreference(preferenceId)),
@@ -29111,18 +29123,9 @@ ${locks}`
 		status.className = "mwi-setting-status";
 		let setStatus = () => {
 			let current = featureStatusForSetting(definition.id);
-			if (
-				((status.dataset.status = current.status),
-				(status.textContent = current.status === "waiting" && current.error ? current.error : statusLabel2(current.status)),
-				current.error && (status.title = current.error),
-				["failed", "waiting"].includes(current.status))
-			) {
+			if (((status.dataset.status = current.status), (status.textContent = current.status === "waiting" && current.error ? current.error : statusLabel2(current.status)), current.error && (status.title = current.error), ["failed", "waiting"].includes(current.status))) {
 				let retry = document.createElement("button");
-				((retry.className = "mwi-setting-retry"),
-					(retry.type = "button"),
-					(retry.textContent = runtime.config.isZH ? "重試" : "Retry"),
-					retry.addEventListener("click", () => runtime.features.restart(definition.id)),
-					status.appendChild(retry));
+				((retry.className = "mwi-setting-retry"), (retry.type = "button"), (retry.textContent = runtime.config.isZH ? "重試" : "Retry"), retry.addEventListener("click", () => runtime.features.restart(definition.id)), status.appendChild(retry));
 			}
 			for (let control of auxiliaryControls) control.disabled = !checkbox.checked;
 		};
@@ -29132,11 +29135,7 @@ ${locks}`
 		let toggle = document.createElement("label");
 		toggle.className = "mwi-setting-toggle";
 		let checkbox = document.createElement("input");
-		((checkbox.type = "checkbox"),
-			(checkbox.dataset.settingId = definition.id),
-			(checkbox.checked = !!setting.isTrue),
-			definition.parent && (checkbox.disabled = !areSettingParentsEnabled(definition)),
-			checkbox.setAttribute("aria-label", localizedText2(definition.title)));
+		((checkbox.type = "checkbox"), (checkbox.dataset.settingId = definition.id), (checkbox.checked = !!setting.isTrue), definition.parent && (checkbox.disabled = !areSettingParentsEnabled(definition)), checkbox.setAttribute("aria-label", localizedText2(definition.title)));
 		let track = document.createElement("span");
 		if ((toggle.append(checkbox, track), definition.details)) {
 			let details = document.createElement("details");
@@ -29186,8 +29185,8 @@ ${locks}`
 			let countSelect = document.createElement("select");
 			((countSelect.className = "mwi-setting-select"), (countSelect.dataset.mwitoolsGuildCreditCount = ""), countSelect.setAttribute("aria-label", runtime.config.isZH ? "公會信用推薦數量" : "Guild credit recommendations"));
 			for (let count = 1; count <= 8; count += 1) {
-				let option = document.createElement("option");
-				((option.value = String(count)), (option.textContent = String(count)), countSelect.appendChild(option));
+				let option2 = document.createElement("option");
+				((option2.value = String(count)), (option2.textContent = String(count)), countSelect.appendChild(option2));
 			}
 			((countSelect.value = String(getGuildCreditRecommendationCount())),
 				(countSelect.disabled = !checkbox.checked),
@@ -29320,12 +29319,7 @@ ${locks}`
 				runtime.api.openPerformanceOnboarding?.({ firstRun: !1 });
 			}));
 		let onProfileChange = () => update();
-		return (
-			document.addEventListener("mwitools:performance-profile-change", onProfileChange),
-			(card._mwitoolsCleanup = () => document.removeEventListener("mwitools:performance-profile-change", onProfileChange)),
-			card.append(copy, button),
-			card
-		);
+		return (document.addEventListener("mwitools:performance-profile-change", onProfileChange), (card._mwitoolsCleanup = () => document.removeEventListener("mwitools:performance-profile-change", onProfileChange)), card.append(copy, button), card);
 	}
 	async function resetSettingsFromPage(groupId) {
 		(await runtime.settings.reset(groupId),
@@ -29370,21 +29364,14 @@ ${locks}`
 		((heading.className = "mwi-settings-title"), (heading.textContent = "MWITools"));
 		let subtitle = document.createElement("div");
 		((subtitle.className = "mwi-settings-subtitle"),
-			(subtitle.textContent = runtime.config.isZH
-				? "所有設定會立即生效。持久化外掛資料在同一指令碼管理器內共享，測試服獨立。"
-				: "Settings apply immediately. Persistent plugin data is shared within the same userscript manager; the test server stays separate."),
+			(subtitle.textContent = runtime.config.isZH ? "所有設定會立即生效。持久化外掛資料在同一指令碼管理器內共享，測試服獨立。" : "Settings apply immediately. Persistent plugin data is shared within the same userscript manager; the test server stays separate."),
 			heroCopy.append(heading, subtitle));
 		let search = document.createElement("input");
 		((search.className = "mwi-settings-search"), (search.type = "search"), (search.placeholder = runtime.config.isZH ? "搜尋功能或說明" : "Search settings"));
 		let heroActions = document.createElement("div");
 		if (((heroActions.className = "mwi-settings-hero-actions"), heroActions.append(search, createSettingsResetButton(root2)), root2.hasAttribute(SETTINGS_ROOT_ATTRIBUTE))) {
 			let close = document.createElement("button");
-			((close.type = "button"),
-				(close.className = "mwi-settings-close"),
-				(close.dataset.mwitoolsSettingsClose = ""),
-				close.setAttribute("aria-label", runtime.config.isZH ? "關閉" : "Close"),
-				(close.textContent = "×"),
-				heroActions.append(close));
+			((close.type = "button"), (close.className = "mwi-settings-close"), (close.dataset.mwitoolsSettingsClose = ""), close.setAttribute("aria-label", runtime.config.isZH ? "關閉" : "Close"), (close.textContent = "×"), heroActions.append(close));
 		}
 		(hero.append(heroCopy, heroActions), root2.append(hero));
 		for (let [groupId, group] of Object.entries(runtime.settings.groups)) {
@@ -29453,11 +29440,7 @@ ${locks}`
 	function ensureSettingsPopover() {
 		let popover = document.getElementById(SETTINGS_POPOVER_ID);
 		if (popover) return (popover.setAttribute("aria-label", runtime.config.isZH ? "MWITools 快捷設定" : "MWITools quick settings"), popover);
-		((popover = document.createElement("section")),
-			(popover.id = SETTINGS_POPOVER_ID),
-			(popover.hidden = !0),
-			popover.setAttribute("role", "dialog"),
-			popover.setAttribute("aria-label", runtime.config.isZH ? "MWITools 快捷設定" : "MWITools quick settings"));
+		((popover = document.createElement("section")), (popover.id = SETTINGS_POPOVER_ID), (popover.hidden = !0), popover.setAttribute("role", "dialog"), popover.setAttribute("aria-label", runtime.config.isZH ? "MWITools 快捷設定" : "MWITools quick settings"));
 		let root2 = document.createElement("div");
 		return (
 			root2.setAttribute(SETTINGS_ROOT_ATTRIBUTE, ""),
@@ -29542,12 +29525,7 @@ ${locks}`
 			tabList.append(customTab));
 		let customPanel = panelsContainer.querySelector(`[${SETTINGS_PANEL_ATTRIBUTE}]`);
 		customPanel ||
-			((customPanel = document.createElement("div")),
-			(customPanel.className = nativePanels[0].className),
-			customPanel.setAttribute(SETTINGS_PANEL_ATTRIBUTE, ""),
-			customPanel.setAttribute("role", "tabpanel"),
-			(customPanel.hidden = !0),
-			panelsContainer.append(customPanel));
+			((customPanel = document.createElement("div")), (customPanel.className = nativePanels[0].className), customPanel.setAttribute(SETTINGS_PANEL_ATTRIBUTE, ""), customPanel.setAttribute("role", "tabpanel"), (customPanel.hidden = !0), panelsContainer.append(customPanel));
 		let root2 = document.querySelector("#script_settings");
 		if (
 			(root2 || ((root2 = document.createElement("div")), (root2.id = "script_settings")),
@@ -29560,10 +29538,7 @@ ${locks}`
 				for (let panel of nativePanels) panel.hidden = !0;
 				(customTab.setAttribute("aria-selected", "true"), (customTab.tabIndex = 0), customTab.classList.add("Mui-selected"), (customPanel.hidden = !1));
 				let indicator = tabList.querySelector('[class*="MuiTabs-indicator"]');
-				indicator &&
-					(indicator.dataset.mwitoolsOriginalStyle == null && (indicator.dataset.mwitoolsOriginalStyle = indicator.getAttribute("style") ?? ""),
-					(indicator.style.left = `${customTab.offsetLeft}px`),
-					(indicator.style.width = `${customTab.offsetWidth}px`));
+				indicator && (indicator.dataset.mwitoolsOriginalStyle == null && (indicator.dataset.mwitoolsOriginalStyle = indicator.getAttribute("style") ?? ""), (indicator.style.left = `${customTab.offsetLeft}px`), (indicator.style.width = `${customTab.offsetWidth}px`));
 			};
 			(customTab.addEventListener("click", activate), (customTab._mwitoolsActivateSettings = activate));
 		}
@@ -29576,48 +29551,35 @@ ${locks}`
 			(tabList.addEventListener("click", restore), (tabList._mwitoolsRestoreSettings = restore));
 		}
 	}
+	function isSkillingGearEquipped({ slot, items }) {
+		let worn = runtime.state.currentEquipmentMap?.[slot];
+		return items.includes(worn?.itemHrid) && (worn.count ?? 1) > 0;
+	}
 	function getEquipmentWarning() {
 		if (runtime.state.labyrinthActive) return null;
-		let currentActionHrid = runtime.state.currentActionsHridList?.[0]?.actionHrid;
-		if (!currentActionHrid) return null;
-		let hasHat = runtime.state.currentEquipmentMap["/item_locations/head"]?.itemHrid === "/items/red_culinary_hat",
-			hasOffHand = runtime.state.currentEquipmentMap["/item_locations/off_hand"]?.itemHrid === "/items/eye_watch",
-			hasBoot = runtime.state.currentEquipmentMap["/item_locations/feet"]?.itemHrid === "/items/collectors_boots",
-			hasGlove = runtime.state.currentEquipmentMap["/item_locations/hands"]?.itemHrid === "/items/enchanted_gloves";
-		if (currentActionHrid.includes("/actions/combat/")) {
-			if (hasHat || hasOffHand || hasBoot || hasGlove)
-				return {
-					code: "skilling-gear-in-combat",
-					text: runtime.config.isZH ? "正在穿著生活裝備" : "Skilling gear equipped in combat",
-				};
-		} else if (currentActionHrid.includes("/actions/cooking/") || currentActionHrid.includes("/actions/brewing/")) {
-			if (!hasHat && hasItemHridInInv("/items/red_culinary_hat"))
-				return {
-					code: "missing-production-hat",
-					itemHrid: "/items/red_culinary_hat",
-					text: runtime.config.isZH ? "未裝備生活帽" : "Skilling hat not equipped",
-				};
-		} else if (currentActionHrid.includes("/actions/cheesesmithing/") || currentActionHrid.includes("/actions/crafting/") || currentActionHrid.includes("/actions/tailoring/")) {
-			if (!hasOffHand && hasItemHridInInv("/items/eye_watch"))
-				return {
-					code: "missing-production-off-hand",
-					itemHrid: "/items/eye_watch",
-					text: runtime.config.isZH ? "未裝備生活副手" : "Skilling off-hand not equipped",
-				};
-		} else if (currentActionHrid.includes("/actions/milking/") || currentActionHrid.includes("/actions/foraging/") || currentActionHrid.includes("/actions/woodcutting/")) {
-			if (!hasBoot && hasItemHridInInv("/items/collectors_boots"))
-				return {
-					code: "missing-production-boots",
-					itemHrid: "/items/collectors_boots",
-					text: runtime.config.isZH ? "未裝備生活鞋" : "Skilling boots not equipped",
-				};
-		} else if (currentActionHrid.includes("/actions/enhancing") && !hasGlove && hasItemHridInInv("/items/enchanted_gloves"))
-			return {
-				code: "missing-enhancing-gloves",
-				itemHrid: "/items/enchanted_gloves",
-				text: runtime.config.isZH ? "未裝備強化手套" : "Enhancing gloves not equipped",
-			};
-		return null;
+		let action = runtime.state.currentActionsHridList?.[0]?.actionHrid;
+		if (!action?.startsWith("/actions/")) return null;
+		let skill = action.split("/")[2],
+			{ isZH: isZH3 } = runtime.config;
+		if (skill === "combat")
+			return SKILLING_GEAR.some(isSkillingGearEquipped)
+				? {
+						code: "skilling-gear-in-combat",
+						text: isZH3 ? "正在穿著生活裝備" : "Skilling gear equipped in combat",
+					}
+				: null;
+		let gear = SKILLING_GEAR.find(({ skills }) => skills.includes(skill));
+		if (!gear || isSkillingGearEquipped(gear)) return null;
+		let itemHrid = gear.items.find(hasItemHridInInv);
+		return itemHrid
+			? skill === "alchemy"
+				? {
+						code: "missing-alchemy-gloves",
+						itemHrid,
+						text: isZH3 ? "未裝備鍊金手套" : "Alchemy gloves not equipped",
+					}
+				: { code: gear.code, itemHrid, text: isZH3 ? gear.zh : gear.en }
+			: null;
 	}
 	function addEquipmentWarningStyles() {
 		if (document.getElementById(EQUIPMENT_WARNING_STYLE_ID)) return;
@@ -29659,24 +29621,17 @@ ${locks}`
 		let warning = document.querySelector("#script_item_warning");
 		if (!warning) {
 			((warning = document.createElement("div")), (warning.id = "script_item_warning"), warning.setAttribute("role", "status"));
-			let icon = document.createElement("span");
-			((icon.className = "mwi-equipment-warning-icon"), (icon.textContent = "⚠"));
+			let icon2 = document.createElement("span");
+			((icon2.className = "mwi-equipment-warning-icon"), (icon2.textContent = "⚠"));
 			let text = document.createElement("span");
-			((text.className = "mwi-equipment-warning-text"), warning.append(icon, text));
+			((text.className = "mwi-equipment-warning-text"), warning.append(icon2, text));
 		}
-		return (
-			warning.parentElement !== host && host.appendChild(warning),
-			(warning.dataset.code = warningState.code),
-			(warning.querySelector(".mwi-equipment-warning-text").textContent = warningState.text),
-			(warning.title = warningState.text),
-			positionEquipmentWarning(warning, host, communityBuffs),
-			warningState
-		);
+		(warning.parentElement !== host && host.appendChild(warning), (warning.dataset.code = warningState.code));
+		let label = warning.querySelector(".mwi-equipment-warning-text");
+		return (label.textContent !== warningState.text && (label.textContent = warningState.text), (warning.title = warningState.text), positionEquipmentWarning(warning, host, communityBuffs), warningState);
 	}
 	function hasItemHridInInv(hrid) {
-		let result = null;
-		for (let item of runtime.state.initData_characterItems) item.itemHrid === hrid && item.itemLocationHrid === "/item_locations/inventory" && (result = item);
-		return !!result;
+		return (runtime.state.initData_characterItems ?? []).some((item) => item.itemHrid === hrid && item.itemLocationHrid === "/item_locations/inventory" && (item.count ?? 1) > 0);
 	}
 	function notificate() {
 		if (typeof GM_notification > "u" || !GM_notification) {
@@ -29732,6 +29687,7 @@ ${locks}`
 		guildCreditRecommendationCount,
 		tooltipProfitShortcut,
 		settingsResetPending,
+		SKILLING_GEAR,
 		init_settings_and_notifications = __esm({
 			"src/features/settings-and-notifications.js"() {
 				init_shared_storage();
@@ -29757,6 +29713,40 @@ ${locks}`
 				runtime.settings.onPreferenceChange?.("uiFontScale", applyVisualSettings);
 				runtime.settings.onPreferenceChange?.("hoverFontScale", applyVisualSettings);
 				settingsResetPending = !1;
+				SKILLING_GEAR = [
+					{
+						slot: "/item_locations/head",
+						skills: ["cooking", "brewing"],
+						items: ["/items/red_culinary_hat", "/items/explorers_hat", "/items/explorers_hat_refined"],
+						code: "missing-production-hat",
+						zh: "未裝備生活帽",
+						en: "Skilling hat not equipped",
+					},
+					{
+						slot: "/item_locations/off_hand",
+						skills: ["cheesesmithing", "crafting", "tailoring"],
+						items: ["/items/eye_watch", "/items/explorers_watch", "/items/explorers_watch_refined"],
+						code: "missing-production-off-hand",
+						zh: "未裝備生活副手",
+						en: "Skilling off-hand not equipped",
+					},
+					{
+						slot: "/item_locations/feet",
+						skills: ["milking", "foraging", "woodcutting"],
+						items: ["/items/collectors_boots", "/items/explorers_boots", "/items/explorers_boots_refined"],
+						code: "missing-production-boots",
+						zh: "未裝備生活鞋",
+						en: "Skilling boots not equipped",
+					},
+					{
+						slot: "/item_locations/hands",
+						skills: ["enhancing", "alchemy"],
+						items: ["/items/enchanted_gloves", "/items/explorers_gloves", "/items/explorers_gloves_refined"],
+						code: "missing-enhancing-gloves",
+						zh: "未裝備強化手套",
+						en: "Enhancing gloves not equipped",
+					},
+				];
 				Object.assign(runtime.api, {
 					persistSettings,
 					readSettings,
@@ -29795,9 +29785,7 @@ ${locks}`
 											? !0
 											: [...record.addedNodes, ...record.removedNodes].some(
 													(node) =>
-														node?.nodeType === 1 &&
-														(node.matches?.('[class*="SettingsPanel_settingsPanel"],[class*="Header_totalLevel"],[class*="totalLevel"]') ||
-															node.querySelector?.('[class*="SettingsPanel_settingsPanel"],[class*="Header_totalLevel"],[class*="totalLevel"]')),
+														node?.nodeType === 1 && (node.matches?.('[class*="SettingsPanel_settingsPanel"],[class*="Header_totalLevel"],[class*="totalLevel"]') || node.querySelector?.('[class*="SettingsPanel_settingsPanel"],[class*="Header_totalLevel"],[class*="totalLevel"]')),
 												);
 								}) && scheduler.schedule();
 							},
@@ -30127,7 +30115,7 @@ ${locks}`
 	function t18(value) {
 		return typeof value == "string" ? value : (value?.[isZH2() ? "zh" : "en"] ?? "");
 	}
-	function addStyles15() {
+	function addStyles14() {
 		if (document.getElementById(PERFORMANCE_STYLE_ID)) return;
 		let style = document.createElement("style");
 		((style.id = PERFORMANCE_STYLE_ID),
@@ -30280,9 +30268,7 @@ ${locks}`
 							: "Off";
 	}
 	async function openPerformanceOnboarding(options = {}) {
-		return activeOnboarding
-			? activeOnboarding.promise
-			: (document.body || (await new Promise((resolve) => document.addEventListener("DOMContentLoaded", resolve, { once: !0 }))), (activeOnboarding = new PerformanceOnboarding(options)), activeOnboarding.open());
+		return activeOnboarding ? activeOnboarding.promise : (document.body || (await new Promise((resolve) => document.addEventListener("DOMContentLoaded", resolve, { once: !0 }))), (activeOnboarding = new PerformanceOnboarding(options)), activeOnboarding.open());
 	}
 	async function runPerformanceOnboardingIfNeeded() {
 		return (initializePerformancePolicy(), shouldRunPerformanceOnboarding() ? (await openPerformanceOnboarding({ firstRun: !0 })).profile : getProfileState());
@@ -30446,7 +30432,7 @@ ${locks}`
 							(this.handleKeydown = this.handleKeydown.bind(this)));
 					}
 					open() {
-						(addStyles15(),
+						(addStyles14(),
 							document.getElementById(PERFORMANCE_ONBOARDING_ID)?.remove(),
 							(this.root = document.createElement("div")),
 							(this.root.id = PERFORMANCE_ONBOARDING_ID),
@@ -30570,15 +30556,7 @@ ${locks}`
 							this.head.append(title, progress),
 							this.body.replaceChildren(),
 							this.footer.replaceChildren(),
-							this.stage === "welcome"
-								? this.renderWelcome()
-								: this.stage === "usage"
-									? this.renderOptions("usage")
-									: this.stage === "tier"
-										? this.renderOptions("tier")
-										: this.stage.startsWith("custom:")
-											? this.renderCustom()
-											: this.renderReview(),
+							this.stage === "welcome" ? this.renderWelcome() : this.stage === "usage" ? this.renderOptions("usage") : this.stage === "tier" ? this.renderOptions("tier") : this.stage.startsWith("custom:") ? this.renderCustom() : this.renderReview(),
 							this.renderFooter());
 					}
 					renderWelcome() {
@@ -30631,8 +30609,8 @@ ${locks}`
 								let select = document.createElement("select");
 								((select.className = "mwi-performance-select"), select.setAttribute("aria-label", heading.textContent));
 								for (let value of [1e3, 2e3]) {
-									let option = document.createElement("option");
-									((option.value = String(value)), (option.textContent = `${value / 1e3} ${isZH2() ? "秒" : "sec"}`), select.append(option));
+									let option2 = document.createElement("option");
+									((option2.value = String(value)), (option2.textContent = `${value / 1e3} ${isZH2() ? "秒" : "sec"}`), select.append(option2));
 								}
 								((select.value = String(this.choices[field])),
 									select.addEventListener("change", () => {
@@ -30673,11 +30651,7 @@ ${locks}`
 					renderFooter() {
 						if (this.stage !== "welcome") {
 							let back = document.createElement("button");
-							((back.type = "button"),
-								(back.className = "mwi-performance-button mwi-performance-button-secondary"),
-								(back.textContent = isZH2() ? "返回" : "Back"),
-								back.addEventListener("click", () => this.goBack()),
-								this.footer.append(back));
+							((back.type = "button"), (back.className = "mwi-performance-button mwi-performance-button-secondary"), (back.textContent = isZH2() ? "返回" : "Back"), back.addEventListener("click", () => this.goBack()), this.footer.append(back));
 						}
 						let next = document.createElement("button");
 						((next.type = "button"),
@@ -30773,11 +30747,11 @@ ${locks}`
 		return typeof value == "string" ? value : (value?.[runtime.config.isZH ? "zh" : "en"] ?? value?.en ?? "");
 	}
 	function currentVersion() {
-		return String(globalThis.GM_info?.script?.version ?? "26.4.28");
+		return String(globalThis.GM_info?.script?.version ?? "26.4.29");
 	}
 	function isTestBuild() {
 		let info = globalThis.GM_info?.script;
-		return /測試|test/i.test(String(info?.name ?? "")) || /mwitools-test/i.test(String(info?.updateURL ?? info?.downloadURL ?? ""));
+		return /測試|test|\(dev\)/i.test(String(info?.name ?? "")) || /mwitools-test/i.test(String(info?.updateURL ?? info?.downloadURL ?? ""));
 	}
 	function versionParts(value) {
 		return String(value ?? "")
@@ -30794,87 +30768,46 @@ ${locks}`
 		}
 		return 0;
 	}
-	function shouldShowImportantUpdate(manifest, installedVersion = currentVersion()) {
-		return !!(manifest?.latestVersion && manifest?.importantVersion && compareVersions(installedVersion, manifest.importantVersion) < 0 && sharedStorage.getItem(`MWITools_update_banner_seen_${manifest.latestVersion}`) !== "true");
+	function skipKey(version) {
+		return `MWITools_update_banner_seen_${version}`;
 	}
-	function requestManifest(url) {
+	function isVersion(value) {
+		return typeof value == "string" && /^\d+(?:[.-]\d+)+$/.test(value);
+	}
+	function shouldShowUpdate(version, installed = currentVersion()) {
+		return !!(isVersion(version) && compareVersions(installed, version) < 0 && sharedStorage.getItem(skipKey(version)) !== "true");
+	}
+	function shouldShowImportantUpdate(manifest, installed = currentVersion()) {
+		return !!(manifest?.importantVersion && compareVersions(installed, manifest.importantVersion) < 0 && shouldShowUpdate(manifest.latestVersion, installed));
+	}
+	async function fetchText(url, headers) {
+		let response = await globalThis.fetch(url, {
+			cache: "no-store",
+			credentials: "omit",
+			headers,
+			signal: globalThis.AbortSignal?.timeout?.(5e3),
+		});
+		if (!response.ok) throw new Error("HTTP " + response.status);
+		return response.text();
+	}
+	async function requestManifest(url) {
 		let request2 = typeof GM < "u" && typeof GM.xmlHttpRequest == "function" ? GM.xmlHttpRequest : typeof GM_xmlhttpRequest == "function" ? GM_xmlhttpRequest : null;
-		return request2
-			? new Promise((resolve, reject) => {
-					let finish = (response) => {
-						try {
-							if (Number(response?.status) < 200 || Number(response?.status) >= 300) {
-								reject(
-									new Error(
-										t19({
-											zh: `更新清單請求失敗（HTTP ${response?.status}）`,
-											en: `Update manifest request failed (HTTP ${response?.status})`,
-										}),
-									),
-								);
-								return;
-							}
-							resolve(JSON.parse(response.responseText));
-						} catch (error) {
-							reject(error);
-						}
-					};
-					try {
-						request2({
-							method: "GET",
-							url,
-							timeout: 5e3,
-							onload: finish,
-							onerror: () =>
-								reject(
-									new Error(
-										t19({
-											zh: "更新清單請求失敗。",
-											en: "Update manifest request failed.",
-										}),
-									),
-								),
-							ontimeout: () =>
-								reject(
-									new Error(
-										t19({
-											zh: "更新清單請求超時。",
-											en: "Update manifest request timed out.",
-										}),
-									),
-								),
-						})
-							?.then?.(finish)
-							.catch(reject);
-					} catch (error) {
-						reject(error);
-					}
-				})
-			: globalThis.fetch(url, { cache: "no-store" }).then((response) => {
-					if (!response.ok)
-						throw new Error(
-							t19({
-								zh: `更新清單請求失敗（HTTP ${response.status}）`,
-								en: `Update manifest request failed (HTTP ${response.status})`,
-							}),
-						);
-					return response.json();
-				});
+		if (!request2) return JSON.parse(await fetchText(url));
+		let response = await new Promise((resolve, reject) => {
+			request2({
+				method: "GET",
+				url,
+				timeout: 5e3,
+				onload: resolve,
+				onerror: reject,
+				ontimeout: reject,
+			})?.then?.(resolve, reject);
+		});
+		if (!(response?.status >= 200 && response.status < 300)) throw new Error("HTTP " + response?.status);
+		return JSON.parse(response.responseText);
 	}
 	function validateManifest(manifest) {
-		if (
-			!manifest ||
-			typeof manifest != "object" ||
-			manifest.version !== 1 ||
-			typeof manifest.latestVersion != "string" ||
-			!manifest.latestVersion.trim() ||
-			typeof manifest.importantVersion != "string" ||
-			!manifest.importantVersion.trim() ||
-			!manifest.title ||
-			typeof manifest.title != "object" ||
-			!manifest.message ||
-			typeof manifest.message != "object"
-		)
+		if (!manifest || typeof manifest != "object" || manifest.version !== 1 || !isVersion(manifest.latestVersion) || !isVersion(manifest.importantVersion) || !manifest.title || typeof manifest.title != "object" || !manifest.message || typeof manifest.message != "object")
 			throw new Error(t19({ zh: "更新清單格式無效。", en: "Invalid update manifest." }));
 		return manifest;
 	}
@@ -30889,60 +30822,82 @@ ${locks}`
 		throw lastError ?? new Error(t19({ zh: "更新清單不可用。", en: "Update manifest unavailable." }));
 	}
 	function getImportantUpdateManifest() {
-		return ((manifestCheck ??= fetchImportantUpdateManifest()), manifestCheck);
+		return (
+			(manifestCheck ??= fetchImportantUpdateManifest().catch((error) => {
+				throw ((manifestCheck = null), error);
+			})),
+			manifestCheck
+		);
+	}
+	async function checkForUpdate(readManifest = getImportantUpdateManifest) {
+		let version = (
+				await fetchText(UPDATE_URL, {
+					Range: "bytes=0-2048",
+				}).catch(() => "")
+			).match(/^\/\/[ \t]*@version[ \t]+(\S+)/m)?.[1],
+			latestVersion = isVersion(version) ? version : null;
+		if (latestVersion && !shouldShowUpdate(latestVersion)) return null;
+		let manifest = await readManifest().catch(() => null);
+		return latestVersion && manifest?.latestVersion !== latestVersion ? { latestVersion } : shouldShowUpdate(manifest?.latestVersion) ? manifest : null;
 	}
 	function updateDownloadUrl() {
-		return String(globalThis.GM_info?.script?.downloadURL ?? "").trim() || GREASY_FORK_DOWNLOAD_URL;
+		return DOWNLOAD_URL;
 	}
-	function addStyles16() {
-		if (document.getElementById(STYLE_ID17)) return;
+	function addStyles15() {
+		if (document.getElementById(STYLE_ID16)) return;
 		let style = document.createElement("style");
-		((style.id = STYLE_ID17),
+		((style.id = STYLE_ID16),
 			(style.textContent = `
-    #${BANNER_ID}{position:fixed;left:50%;top:8px;z-index:2147482500;display:flex;box-sizing:border-box;width:min(720px,calc(100vw - 24px));align-items:center;gap:10px;padding:8px 10px;border:1px solid rgba(245,158,11,.62);border-radius:6px;background:rgba(25,28,42,.97);color:var(--color-neutral-100,#eee);box-shadow:0 9px 24px rgba(0,0,0,.42);font:inherit;transform:translateX(-50%)}
-    .mwi-update-banner-icon{display:flex;width:28px;height:28px;flex:0 0 auto;align-items:center;justify-content:center;border-radius:5px;background:rgba(245,158,11,.14);color:#f5a623;font-weight:800}
-    .mwi-update-banner-copy{min-width:0;flex:1}
-    .mwi-update-banner-title{font-size:.78rem;font-weight:700;line-height:1.25}
-    .mwi-update-banner-message{margin-top:2px;color:var(--color-text-secondary,#aaa);font-size:.68rem;line-height:1.3}
-    .mwi-update-banner-action{flex:0 0 auto;min-height:29px;padding:3px 11px;border:0;border-radius:4px;background:#d98b2b;color:#171717;font-size:.7rem;font-weight:700;cursor:pointer;text-decoration:none}
-    .mwi-update-banner-action:hover{background:#f0a13e}
-    .mwi-update-banner-close{flex:0 0 auto;width:27px;height:27px;padding:0;border:0;border-radius:4px;background:transparent;color:#9299aa;cursor:pointer}
-    .mwi-update-banner-close:hover{background:rgba(255,255,255,.08);color:#fff}
-    @media(max-width:600px){#${BANNER_ID}{align-items:flex-start;gap:7px;padding:7px}.mwi-update-banner-icon{display:none}.mwi-update-banner-action{align-self:center;padding:3px 8px}.mwi-update-banner-message{display:none}}
+    #${BANNER_ID}{position:fixed;right:12px;bottom:max(16px,env(safe-area-inset-bottom));z-index:2147482500;box-sizing:border-box;width:min(332px,calc(100vw - 24px));padding:15px;border:1px solid #49587a;border-radius:10px;background:#171e30;color:#eef3ff;box-shadow:0 8px 28px #0007;font:500 13px/1.5 system-ui,sans-serif;overflow-wrap:anywhere}
+    #${BANNER_ID} strong{display:block;color:#a9c7ff;font-size:15px}
+    #${BANNER_ID} p{margin:6px 0;color:#b3bfd7;font-size:clamp(12px,3.5vw,13px)}
+    #${BANNER_ID} p span{white-space:nowrap}
+    #${BANNER_ID} div{max-height:32vh;overflow:auto}
+    #${BANNER_ID} b{color:#69e3be}
+    #${BANNER_ID} footer{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:13px}
+    #${BANNER_ID} :is(button,a){box-sizing:border-box;border:0;border-radius:5px;background:#2b3650;color:inherit;cursor:pointer;font:inherit;text-decoration:none;padding:6px 10px}
+    #${BANNER_ID} button:first-child{background:none;color:#b3bfd7;margin-right:auto;padding-inline:0}
+    #${BANNER_ID} a{background:#405fc1;font-weight:650}
+    #${BANNER_ID} :is(button,a):hover{filter:brightness(1.25)}
   `),
-			(document.head ?? document.documentElement).appendChild(style));
+			document.head.append(style));
 	}
-	function renderImportantUpdateBanner(manifest) {
-		if ((document.getElementById(BANNER_ID)?.remove(), !shouldShowImportantUpdate(manifest))) return !1;
-		addStyles16();
-		let banner = document.createElement("aside");
-		((banner.id = BANNER_ID),
-			banner.setAttribute("role", "status"),
-			(banner.innerHTML = `
-    <span class="mwi-update-banner-icon">↑</span>
-    <div class="mwi-update-banner-copy">
-      <div class="mwi-update-banner-title"></div>
-      <div class="mwi-update-banner-message"></div>
-    </div>
-    <a class="mwi-update-banner-action" target="_blank" rel="noopener noreferrer"></a>
-    <button class="mwi-update-banner-close" aria-label="${runtime.config.isZH ? "關閉" : "Dismiss"}">×</button>`),
-			(banner.querySelector(".mwi-update-banner-title").textContent = t19(manifest.title) || (runtime.config.isZH ? "MWITools 有重要更新" : "Important MWITools update")));
-		let message = t19(manifest.message) || (runtime.config.isZH ? `建議更新到 ${manifest.latestVersion}` : `Update to ${manifest.latestVersion} is recommended.`);
-		banner.querySelector(".mwi-update-banner-message").textContent = runtime.config.isZH ? `最新版本 ${manifest.latestVersion} · ${message}` : `Latest version ${manifest.latestVersion} · ${message}`;
-		let action = banner.querySelector(".mwi-update-banner-action");
-		return (
-			(action.textContent = runtime.config.isZH ? "前往更新" : "Update"),
-			(action.href = updateDownloadUrl()),
-			sharedStorage.setItem(`MWITools_update_banner_seen_${manifest.latestVersion}`, "true"),
-			banner.querySelector(".mwi-update-banner-close").addEventListener("click", () => banner.remove()),
-			document.body.appendChild(banner),
-			!0
-		);
+	function renderUpdatePrompt(manifest) {
+		let installed = currentVersion();
+		if (!shouldShowUpdate(manifest?.latestVersion, installed)) return !1;
+		let { latestVersion } = manifest,
+			important = shouldShowImportantUpdate(manifest, installed),
+			{ isZH: isZH3 } = runtime.config;
+		(document.getElementById(BANNER_ID)?.remove(), addStyles15());
+		let card = document.createElement("aside");
+		((card.id = BANNER_ID),
+			card.setAttribute("role", "status"),
+			(card.innerHTML = `
+    <strong></strong>
+    <p><span>${isZH3 ? "當前版本" : "Installed"} <span data-current></span></span> → <span>${isZH3 ? "最新版本" : "Latest version"} <b></b></span></p>
+    <div></div>
+    <footer>
+      <button type="button">${isZH3 ? "忽略本版本" : "Skip version"}</button>
+      <button type="button">${isZH3 ? "稍後" : "Later"}</button>
+      <a target="_blank" rel="noopener noreferrer">${isZH3 ? "開啟更新頁" : "Update"} ↗</a>
+    </footer>`),
+			(card.querySelector("strong").textContent = (important && t19(manifest.title)) || (isZH3 ? "MWITools 有新版本" : "MWITools update available")),
+			(card.querySelector("[data-current]").textContent = installed),
+			(card.querySelector("b").textContent = latestVersion),
+			important && (card.querySelector("div").textContent = t19(manifest.message)));
+		let [skip, later] = card.querySelectorAll("button");
+		((skip.onclick = () => {
+			(sharedStorage.setItem(skipKey(latestVersion), "true"), card.remove());
+		}),
+			(later.onclick = () => card.remove()));
+		let link = card.querySelector("a");
+		return ((link.href = updateDownloadUrl()), (link.onclick = () => card.remove()), document.body.append(card), !0);
 	}
 	var MANIFEST_URL,
 		FALLBACK_MANIFEST_URL,
-		GREASY_FORK_DOWNLOAD_URL,
-		STYLE_ID17,
+		UPDATE_URL,
+		DOWNLOAD_URL,
+		STYLE_ID16,
 		BANNER_ID,
 		manifestCheck,
 		init_update_banner = __esm({
@@ -30951,8 +30906,9 @@ ${locks}`
 				init_runtime();
 				((MANIFEST_URL = "https://raw.githubusercontent.com/YangLeda/Userscripts-For-MilkyWayIdle/main/release-manifest.json"),
 					(FALLBACK_MANIFEST_URL = "https://feedback.43.167.210.211.sslip.io/api/v1/release-manifest"),
-					(GREASY_FORK_DOWNLOAD_URL = "https://update.greasyfork.org/scripts/494467/MWITools.user.js"),
-					(STYLE_ID17 = "mwitools-important-update-style"),
+					(UPDATE_URL = "https://update.greasyfork.org/scripts/494467/MWITools.meta.js"),
+					(DOWNLOAD_URL = "https://update.greasyfork.org/scripts/494467/MWITools.user.js"),
+					(STYLE_ID16 = "mwitools-important-update-style"),
 					(BANNER_ID = "mwitools-important-update-banner"));
 				manifestCheck = null;
 				runtime.features.register({
@@ -30960,24 +30916,23 @@ ${locks}`
 					initialize({ scope }) {
 						if (isTestBuild()) return;
 						let disposed = !1;
-						(getImportantUpdateManifest()
-							.then((manifest) => {
-								disposed || renderImportantUpdateBanner(manifest);
-							})
-							.catch((error) => {
-								console.info(runtime.config.isZH ? "[MWITools] 暫時無法檢查重要更新" : "[MWITools] Important update check unavailable", error.message);
-							}),
+						(scope.timeout(async () => {
+							let release = await checkForUpdate();
+							release && !disposed && scope.timeout(() => renderUpdatePrompt(release), 3e3);
+						}, 5e3),
 							scope.add(() => {
-								((disposed = !0), document.getElementById(BANNER_ID)?.remove(), document.getElementById(STYLE_ID17)?.remove());
+								((disposed = !0), document.getElementById(BANNER_ID)?.remove(), document.getElementById(STYLE_ID16)?.remove());
 							}));
 					},
 				});
 				Object.assign(runtime.api, {
 					compareVersions,
 					shouldShowImportantUpdate,
-					renderImportantUpdateBanner,
+					renderImportantUpdateBanner: renderUpdatePrompt,
 					fetchImportantUpdateManifest,
 					getImportantUpdateManifest,
+					checkForUpdate,
+					renderUpdatePrompt,
 					updateDownloadUrl,
 				});
 			},
@@ -31136,18 +31091,7 @@ ${locks}`
 				.some((value) => label.startsWith(value))
 		)
 			return !1;
-		let contextLabels = [
-				getGameTranslation("guildPanel.trials"),
-				getGameTranslation("guildPanel.combatTrial"),
-				getGameTranslation("guildPanel.skillingTrial"),
-				getGameTranslation("navigationBar.guild"),
-				"試煉",
-				"試煉",
-				"trial",
-				"公會",
-				"公會",
-				"guild",
-			]
+		let contextLabels = [getGameTranslation("guildPanel.trials"), getGameTranslation("guildPanel.combatTrial"), getGameTranslation("guildPanel.skillingTrial"), getGameTranslation("navigationBar.guild"), "試煉", "試煉", "trial", "公會", "公會", "guild"]
 				.map((value) => String(value).replace(/\s+/g, "").toLowerCase())
 				.filter(Boolean),
 			node = container;
@@ -31357,7 +31301,7 @@ ${locks}`
 					function dayStamp(value = /* @__PURE__ */ new Date()) {
 						let date = value instanceof Date ? value : new Date(value);
 						if (Number.isNaN(date.getTime())) return "";
-						let pad = (number3) => String(number3).padStart(2, "0");
+						let pad = (number2) => String(number2).padStart(2, "0");
 						return date.getFullYear() + "-" + pad(date.getMonth() + 1) + "-" + pad(date.getDate());
 					}
 					function resolve(detail, type, characterId, now = /* @__PURE__ */ new Date()) {
@@ -31523,19 +31467,7 @@ ${locks}`
 							if (damageType === "nature") return "nature";
 							if (damageType === "water") return "water";
 						}
-						return style === "slash"
-							? "sword"
-							: style === "stab"
-								? "spear"
-								: style === "smash"
-									? primary === "defense"
-										? "shield"
-										: "mace"
-									: style === "ranged" && interval > 0
-										? Math.abs(interval - 32e8) <= Math.abs(interval - 36e8)
-											? "bow"
-											: "crossbow"
-										: UNKNOWN;
+						return style === "slash" ? "sword" : style === "stab" ? "spear" : style === "smash" ? (primary === "defense" ? "shield" : "mace") : style === "ranged" && interval > 0 ? (Math.abs(interval - 32e8) <= Math.abs(interval - 36e8) ? "bow" : "crossbow") : UNKNOWN;
 					}
 					function itemDetailFor(weaponHrid) {
 						let exact = String(weaponHrid || ""),
@@ -31875,16 +31807,7 @@ ${locks}`
 									(lines.push("#" + (eventIndex + 1) + " " + event.type + "｜" + event.time + "｜戰鬥標識 " + (event.battleKey || "無") + "｜玩家 " + event.playerCount),
 										event.players.forEach((p) => {
 											(lines.push("  [" + p.index + "] " + p.name + " → " + p.detectedClass + "（" + p.detectedLabel + "）｜讀取路徑 " + p.selectedPath),
-												lines.push(
-													"      規範化：style=" +
-														(p.normalized.style || "空") +
-														"，damageType=" +
-														(p.normalized.damageType || "空") +
-														"，primaryTraining=" +
-														(p.normalized.primaryTraining || "空") +
-														"，attackInterval=" +
-														(p.normalized.attackInterval || 0),
-												),
+												lines.push("      規範化：style=" + (p.normalized.style || "空") + "，damageType=" + (p.normalized.damageType || "空") + "，primaryTraining=" + (p.normalized.primaryTraining || "空") + "，attackInterval=" + (p.normalized.attackInterval || 0)),
 												p.candidates.length ? p.candidates.forEach((c) => lines.push("      候選 " + c.path + "：" + JSON.stringify(c))) : lines.push("      未找到 combatStats；頂層欄位：" + p.topLevelKeys.join(", ")));
 										}),
 										lines.push(""));
@@ -32099,12 +32022,7 @@ ${locks}`
 									})));
 						}
 						function detachInteractionObservers() {
-							(clickHandler && document.removeEventListener && document.removeEventListener("click", clickHandler, !0),
-								(clickHandler = null),
-								domObserver && domObserver.disconnect(),
-								(domObserver = null),
-								domTimer !== null && clearTimeout(domTimer),
-								(domTimer = null));
+							(clickHandler && document.removeEventListener && document.removeEventListener("click", clickHandler, !0), (clickHandler = null), domObserver && domObserver.disconnect(), (domObserver = null), domTimer !== null && clearTimeout(domTimer), (domTimer = null));
 						}
 						function scanRelevant(value, path = "", depth = 0, out = { paths: [], values: {}, hrids: [] }) {
 							return depth > 5 || value === null || value === void 0
@@ -32118,9 +32036,7 @@ ${locks}`
 													/ability|combat|style|damage|type|training|attack|interval|weapon|equipment|item|hrid|auto/i.test(key) &&
 														(child === null || typeof child != "object"
 															? (out.values[childPath] || (out.values[childPath] = []), addUnique(out.values[childPath], safeValue(child)))
-															: Array.isArray(child) &&
-																child.every((item) => item === null || typeof item != "object") &&
-																(out.values[childPath] || (out.values[childPath] = []), child.slice(0, 12).forEach((item) => addUnique(out.values[childPath], safeValue(item))))),
+															: Array.isArray(child) && child.every((item) => item === null || typeof item != "object") && (out.values[childPath] || (out.values[childPath] = []), child.slice(0, 12).forEach((item) => addUnique(out.values[childPath], safeValue(item))))),
 													typeof child == "string" && child.startsWith("/") && addUnique(out.hrids, child, 40),
 													child && typeof child == "object" && scanRelevant(child, childPath, depth + 1, out));
 											}),
@@ -32243,10 +32159,7 @@ ${locks}`
 							if (
 								(type === "init_client_data" && cacheClientData(payload),
 								!!active3 &&
-									((state.messageCounts[type] = (state.messageCounts[type] || 0) + 1),
-									state.messageShapes[type] || (state.messageShapes[type] = []),
-									Object.keys(payload || {}).forEach((key) => addUnique(state.messageShapes[type], key, 80)),
-									!!recordFullMessage(type, payload)))
+									((state.messageCounts[type] = (state.messageCounts[type] || 0) + 1), state.messageShapes[type] || (state.messageShapes[type] = []), Object.keys(payload || {}).forEach((key) => addUnique(state.messageShapes[type], key, 80)), !!recordFullMessage(type, payload)))
 							) {
 								if (
 									(type === "new_guild_battle" && recordRoster(payload, "trial"),
@@ -32363,9 +32276,7 @@ ${locks}`
 									.sort((a, b) => a.channel.localeCompare(b.channel) || a.generation - b.generation || Number(a.slot) - Number(b.slot))
 									.forEach((player) => {
 										let formation = player.generation >= 0 ? "第" + (player.generation + 1) + "陣容" : "未知陣容";
-										(lines.push(
-											"[" + channelLabel(player.channel) + " " + formation + " slot " + player.slot + "] " + player.name + "｜更新 " + player.updateCount + "｜MP下降 " + player.mpDropCount + "｜自動攻擊 " + player.autoAttackCount,
-										),
+										(lines.push("[" + channelLabel(player.channel) + " " + formation + " slot " + player.slot + "] " + player.name + "｜更新 " + player.updateCount + "｜MP下降 " + player.mpDropCount + "｜自動攻擊 " + player.autoAttackCount),
 											lines.push("  pMap欄位：" + (player.fieldKeys.join(", ") || "無")),
 											lines.push("  技能：" + (player.abilities.join(", ") || "未出現")),
 											lines.push("  MP消耗：" + (player.mpDropValues.join(", ") || "未出現")),
@@ -32610,7 +32521,7 @@ ${locks}`
 								.replace(/\b\w/g, (char) => char.toUpperCase()) || labels2.unknown[english ? 1 : 0]
 						);
 					}
-					function icon(source, playerName = "") {
+					function icon2(source, playerName = "") {
 						let value = normalize2(source);
 						if (value.startsWith("dot:")) {
 							let ability = value.slice(4);
@@ -32628,7 +32539,7 @@ ${locks}`
 						}
 						return (value.startsWith("weapon:") && ClassSystem.get(playerName).icon) || combatIcon();
 					}
-					return { normalize: normalize2, canonical: canonical2, isCombined, isSupport, label, icon };
+					return { normalize: normalize2, canonical: canonical2, isCombined, isSupport, label, icon: icon2 };
 				})()),
 					(TakenSources = /* @__PURE__ */ (() => {
 						function encode(monsterName, monsterHrid, ability) {
@@ -32669,10 +32580,10 @@ ${locks}`
 							let detail = decode(source);
 							return monsterLabel(detail) + " · " + DamageSources.label(detail.ability);
 						}
-						function icon(source) {
+						function icon2(source) {
 							return DamageSources.icon(decode(source).ability);
 						}
-						return { encode, decode, label, icon };
+						return { encode, decode, label, icon: icon2 };
 					})()));
 			},
 		});
@@ -32749,8 +32660,7 @@ ${locks}`
 			valid = (x) => Number.isFinite(x) && x >= 0,
 			square = (a) => Array.isArray(a) && a.length === n && a.every((row) => Array.isArray(row) && row.length === n && row.every(valid)),
 			entries = Object.entries(bySource ?? {});
-		if (seconds !== 7200 || !Array.isArray(damage) || damage.length !== n || !damage.every(valid) || !square(transfers) || !entries.length || entries.some(([k, v]) => (k !== "curse" && !directSkills.includes(k)) || !square(v)))
-			throw Error("invalid report");
+		if (seconds !== 7200 || !Array.isArray(damage) || damage.length !== n || !damage.every(valid) || !square(transfers) || !entries.length || entries.some(([k, v]) => (k !== "curse" && !directSkills.includes(k)) || !square(v))) throw Error("invalid report");
 		return transfers.map((row, i) => {
 			let d = damage[i],
 				rates = [];
@@ -33618,8 +33528,8 @@ ${locks}`
 
 	// src/features/dps/40-socket-parser.js
 	function rating(value) {
-		let number3 = Number(value);
-		return Number.isFinite(number3) && number3 >= 0 ? number3 : null;
+		let number2 = Number(value);
+		return Number.isFinite(number2) && number2 >= 0 ? number2 : null;
 	}
 	function theoreticalHitChance(accuracyRating, evasionRating) {
 		let accuracy = rating(accuracyRating),
@@ -33879,9 +33789,7 @@ ${locks}`
 								for (; cur && depth < 6;) {
 									let cls = (cur.className || "") + "" || "(無類名)",
 										siblingsTexts = cur.parentElement ? [...cur.parentElement.children].slice(0, 8).map((s) => s.textContent.trim().slice(0, 16)) : [];
-									(console.log(`  層級 ${depth} | <${cur.tagName}> 類名="${cls}" | 子元素=${cur.children.length} | 同級元素=${cur.parentElement ? cur.parentElement.children.length : 0} | 同級示例: [${siblingsTexts.join(" ¦ ")}]`),
-										(cur = cur.parentElement),
-										depth++);
+									(console.log(`  層級 ${depth} | <${cur.tagName}> 類名="${cls}" | 子元素=${cur.children.length} | 同級元素=${cur.parentElement ? cur.parentElement.children.length : 0} | 同級示例: [${siblingsTexts.join(" ¦ ")}]`), (cur = cur.parentElement), depth++);
 								}
 								console.log("  ---");
 							}),
@@ -33990,8 +33898,8 @@ ${locks}`
 						};
 					}
 					function finiteCounter(value) {
-						let number3 = Number(value);
-						return value != null && Number.isFinite(number3) ? number3 : void 0;
+						let number2 = Number(value);
+						return value != null && Number.isFinite(number2) ? number2 : void 0;
 					}
 					function playerAttackCounter(unit = {}) {
 						return finiteCounter(unit.attackAttemptCounter !== void 0 ? unit.attackAttemptCounter : unit.atkCounter);
@@ -34029,8 +33937,8 @@ ${locks}`
 									: Object.entries(value).some(([key, child]) => !!normalizedReflectType(key) || containsReflection(child, depth + 1));
 					}
 					function durationToMs(value) {
-						let number3 = Number(value);
-						return !Number.isFinite(number3) || number3 <= 0 ? 0 : number3 > 864e5 ? number3 / 1e6 : number3 < 1e3 ? number3 * 1e3 : number3;
+						let number2 = Number(value);
+						return !Number.isFinite(number2) || number2 <= 0 ? 0 : number2 > 864e5 ? number2 / 1e6 : number2 < 1e3 ? number2 * 1e3 : number2;
 					}
 					function reflectionDuration(detail) {
 						let candidates = [],
@@ -34386,18 +34294,12 @@ ${locks}`
 								byType = [...(reflectionTypeSources.get(type) || [])],
 								known = [...(playerKnownReflectionAbilities[slot] || [])],
 								evidence = unique.toLowerCase(),
-								exact =
-									byUnique ||
-									(byType.length === 1 ? byType[0] : "") ||
-									(known.length === 1 ? known[0] : "") ||
-									(evidence.includes("spike_shell") ? "/abilities/spike_shell" : evidence.includes("retribution") ? "/abilities/retribution" : "");
+								exact = byUnique || (byType.length === 1 ? byType[0] : "") || (known.length === 1 ? known[0] : "") || (evidence.includes("spike_shell") ? "/abilities/spike_shell" : evidence.includes("retribution") ? "/abilities/retribution" : "");
 							exact && (playerReflectSource[slot] = exact);
 						});
 						let stats = (unit.combatDetails && unit.combatDetails.combatStats) || {};
 						if (
-							(!foundBuff && (Number(stats.physicalThorns) || Number(stats.elementalThorns) || Number(stats.retaliation))
-								? (playerReflectUntil[slot] = 1 / 0)
-								: remaining > 0 && (playerReflectUntil[slot] = Math.max(playerReflectUntil[slot] || 0, nowPerf + remaining)),
+							(!foundBuff && (Number(stats.physicalThorns) || Number(stats.elementalThorns) || Number(stats.retaliation)) ? (playerReflectUntil[slot] = 1 / 0) : remaining > 0 && (playerReflectUntil[slot] = Math.max(playerReflectUntil[slot] || 0, nowPerf + remaining)),
 							!playerReflectSource[slot])
 						) {
 							let known = [...(playerKnownReflectionAbilities[slot] || [])];
@@ -34432,11 +34334,7 @@ ${locks}`
 								evidence = unique.toLowerCase();
 							slots.forEach((slot) => {
 								let known = [...(guildKnownReflectionAbilities[slot] || [])],
-									exact =
-										byUnique ||
-										(byType.length === 1 ? byType[0] : "") ||
-										(known.length === 1 ? known[0] : "") ||
-										(evidence.includes("spike_shell") ? "/abilities/spike_shell" : evidence.includes("retribution") ? "/abilities/retribution" : "");
+									exact = byUnique || (byType.length === 1 ? byType[0] : "") || (known.length === 1 ? known[0] : "") || (evidence.includes("spike_shell") ? "/abilities/spike_shell" : evidence.includes("retribution") ? "/abilities/retribution" : "");
 								exact && (guildReflectSource[slot] = exact);
 							});
 						});
@@ -34541,8 +34439,7 @@ ${locks}`
 							}),
 							(p.monsters || []).forEach((monster, index) => {
 								let key = String(index);
-								((guildMonstersHP[key] = Number(monster.currentHitpoints !== void 0 ? monster.currentHitpoints : monster.cHP) || 0),
-									(guildMonstersMHP[key] = Number(monster.maxHitpoints !== void 0 ? monster.maxHitpoints : monster.mHP) || 0));
+								((guildMonstersHP[key] = Number(monster.currentHitpoints !== void 0 ? monster.currentHitpoints : monster.cHP) || 0), (guildMonstersMHP[key] = Number(monster.maxHitpoints !== void 0 ? monster.maxHitpoints : monster.mHP) || 0));
 								let counter = monsterDamageCounter(monster);
 								(counter !== void 0 && (guildMonstersDmgCounter[key] = counter),
 									(guildMonstersAtkCounter[key] = playerAttackCounter(monster) ?? 0),
@@ -34681,12 +34578,7 @@ ${locks}`
 							let unit = pMap[k],
 								counter = playerAttackCounter(unit),
 								previous = guildPlayersAtkCounter[k];
-							if (
-								(rememberAbilityKnowledge(guildKnownDotAbilities, guildKnownReflectionAbilities, k, unit),
-								unit.abilityHrid && ClassSystem.learnAbility(guildSlotLabel(k), unit.abilityHrid),
-								(guildPlayersMP[k] = Number(unit.cMP) || 0),
-								counter !== void 0)
-							) {
+							if ((rememberAbilityKnowledge(guildKnownDotAbilities, guildKnownReflectionAbilities, k, unit), unit.abilityHrid && ClassSystem.learnAbility(guildSlotLabel(k), unit.abilityHrid), (guildPlayersMP[k] = Number(unit.cMP) || 0), counter !== void 0)) {
 								if (previous !== void 0 && counter > previous) {
 									let completed = guildCurrentAction[k] || (unit.isAutoAtk || unit.isAutoAttack ? "auto" : "unknown");
 									(counterActors.push(k), (counterDeltas[k] = counter - previous), (completedActions[k] = completed), activateGuildReflection(k, completed, ts), activateDot(guildDotUntil, guildKnownDotAbilities, k, completed, ts));
@@ -34695,8 +34587,7 @@ ${locks}`
 							}
 							let damageCounter = monsterDamageCounter(unit),
 								previousDamage = guildPlayersDmgCounter[k];
-							(damageCounter !== void 0 && (previousDamage !== void 0 && damageCounter > previousDamage && hitPlayers.add(k), (guildPlayersDmgCounter[k] = damageCounter)),
-								(guildCurrentAction[k] = actionFromUpdate(unit, guildCurrentAction[k])));
+							(damageCounter !== void 0 && (previousDamage !== void 0 && damageCounter > previousDamage && hitPlayers.add(k), (guildPlayersDmgCounter[k] = damageCounter)), (guildCurrentAction[k] = actionFromUpdate(unit, guildCurrentAction[k])));
 						}
 						let monsterActors = [],
 							monsterCompletedActions = {};
@@ -34713,10 +34604,7 @@ ${locks}`
 							}
 							guildMonsterCurrentAction[mk] = actionFromUpdate(unit, guildMonsterCurrentAction[mk]);
 						}
-						let soleAccuracyActor =
-								counterActors.length === 1 && counterDeltas[counterActors[0]] === 1 && monsterActors.length === 0 && Object.keys(mMap).length > 0 && actionDamageKind(completedActions[counterActors[0]]) === "direct"
-									? counterActors[0]
-									: null,
+						let soleAccuracyActor = counterActors.length === 1 && counterDeltas[counterActors[0]] === 1 && monsterActors.length === 0 && Object.keys(mMap).length > 0 && actionDamageKind(completedActions[counterActors[0]]) === "direct" ? counterActors[0] : null,
 							accuracyAction = soleAccuracyActor === null ? "" : completedActions[soleAccuracyActor] || "",
 							accuracyAliveMonsterKeys = Object.keys(guildMonstersHP).filter((key) => mMap[key] && Number(guildMonstersHP[key]) > 0),
 							incomingTakenSource = TakenSources.encode("未知怪物", "", "unknown");
@@ -34809,9 +34697,7 @@ ${locks}`
 							}
 							if (attributedKey === null && monsterActors.length === 0) {
 								let dotKey = uniqueDotCandidate(idx, guildKnownDotAbilities, guildDotUntil, ts);
-								dotKey !== null
-									? ((attributedKey = dotKey), (source = dotSourceFor(guildKnownDotAbilities, guildDotUntil, dotKey, ts)))
-									: idx.length === 1 && ((attributedKey = idx[0]), (source = dotSourceFor(guildKnownDotAbilities, guildDotUntil, idx[0], ts)));
+								dotKey !== null ? ((attributedKey = dotKey), (source = dotSourceFor(guildKnownDotAbilities, guildDotUntil, dotKey, ts))) : idx.length === 1 && ((attributedKey = idx[0]), (source = dotSourceFor(guildKnownDotAbilities, guildDotUntil, idx[0], ts)));
 							}
 							if (attributedKey !== null) {
 								let name = guildSlotLabel(attributedKey),
@@ -34987,8 +34873,8 @@ ${locks}`
 							(playersMP = (p.players || []).map((pl) => (pl.currentManapoints !== void 0 ? pl.currentManapoints : pl.cMP || 0))),
 							(playersAtkCounter = (p.players || []).map((pl) => {
 								let value = pl.attackAttemptCounter !== void 0 ? pl.attackAttemptCounter : pl.atkCounter,
-									number3 = Number(value);
-								return value !== void 0 && Number.isFinite(number3) ? number3 : void 0;
+									number2 = Number(value);
+								return value !== void 0 && Number.isFinite(number2) ? number2 : void 0;
 							})),
 							(playersDmgCounter = (p.players || []).map((pl) => monsterDamageCounter(pl))),
 							(playersHP = (p.players || []).map((pl) => (pl.currentHitpoints !== void 0 ? pl.currentHitpoints : pl.cHP || 0))),
@@ -35081,10 +34967,7 @@ ${locks}`
 								monstersAtkCounter[i] = counter;
 							}
 						}
-						let soleAccuracyActor =
-								counterActors.length === 1 && counterDeltas[counterActors[0]] === 1 && monsterActors.length === 0 && Object.keys(mMap).length > 0 && actionDamageKind(completedActions[counterActors[0]]) === "direct"
-									? counterActors[0]
-									: null,
+						let soleAccuracyActor = counterActors.length === 1 && counterDeltas[counterActors[0]] === 1 && monsterActors.length === 0 && Object.keys(mMap).length > 0 && actionDamageKind(completedActions[counterActors[0]]) === "direct" ? counterActors[0] : null,
 							accuracyAction = soleAccuracyActor === null ? "" : completedActions[soleAccuracyActor] || "",
 							accuracyAliveMonsterKeys = monstersAlive.map((alive, index) => (alive ? String(index) : null)).filter((key) => key !== null && mMap[key]),
 							incomingTakenSource = TakenSources.encode("未知怪物", "", "unknown");
@@ -35161,8 +35044,7 @@ ${locks}`
 							if (attributedKey === null && reflectors.length === 0 && monsterActors.length === 0) {
 								let playerKeys = [...keyToName.keys()],
 									activeKeys = activeDotCandidates(playerKeys, playerDotUntil, ts);
-								if (((scheduledDot = scheduledDotDamage(playerDotCasts, monsterHits, ts)), scheduledDot.groups.length))
-									scheduledDot.groups.length === 1 && scheduledDot.unmatchedAmount === 0 && (killAttributionKey = scheduledDot.groups[0].key);
+								if (((scheduledDot = scheduledDotDamage(playerDotCasts, monsterHits, ts)), scheduledDot.groups.length)) scheduledDot.groups.length === 1 && scheduledDot.unmatchedAmount === 0 && (killAttributionKey = scheduledDot.groups[0].key);
 								else if (!scheduledDot.ambiguous && !scheduledDot.hasPendingTargetSchedule && activeKeys.length === 1) {
 									let activeKey = uniqueActiveDotCandidate(playerKeys, playerDotUntil, ts);
 									((attributedKey = activeKey), (attributedSource = activeDotSourceFor(playerDotUntil, activeKey, ts)), (killAttributionKey = activeKey));
@@ -35517,13 +35399,13 @@ ${locks}`
 				]
 			: players;
 	}
-	function closeSegmentPicker(picker) {
-		(picker && picker._menu && (picker._menu.remove(), (picker._menu = null)),
-			picker && Array.isArray(picker._sideMenus) && (picker._sideMenus.forEach((side) => side.remove()), (picker._sideMenus = [])),
-			picker && picker._button && (picker._button.style.borderColor = "rgba(212,175,55,.45)"));
+	function closeSegmentPicker(picker2) {
+		(picker2 && picker2._menu && (picker2._menu.remove(), (picker2._menu = null)),
+			picker2 && Array.isArray(picker2._sideMenus) && (picker2._sideMenus.forEach((side) => side.remove()), (picker2._sideMenus = [])),
+			picker2 && picker2._button && (picker2._button.style.borderColor = "rgba(212,175,55,.45)"));
 	}
-	function buildSegmentMenu(picker) {
-		(closeSegmentPicker(picker), picker._collapsedGroups instanceof Set || (picker._collapsedGroups = /* @__PURE__ */ new Set()), picker._expandedEntries instanceof Set || (picker._expandedEntries = /* @__PURE__ */ new Set()));
+	function buildSegmentMenu(picker2) {
+		(closeSegmentPicker(picker2), picker2._collapsedGroups instanceof Set || (picker2._collapsedGroups = /* @__PURE__ */ new Set()), picker2._expandedEntries instanceof Set || (picker2._expandedEntries = /* @__PURE__ */ new Set()));
 		let menu = el("div", {
 			position: "fixed",
 			zIndex: "10003",
@@ -35539,9 +35421,9 @@ ${locks}`
 			color: "#f2f2f2",
 			fontSize: "11px",
 		});
-		((menu.id = "kikimeter-segment-menu"), (menu.dataset.kikimeter = "true"), (picker._menu = menu));
+		((menu.id = "kikimeter-segment-menu"), (menu.dataset.kikimeter = "true"), (picker2._menu = menu));
 		let notify = () => {
-				(refreshSegmentSelect(picker), picker._onChanged && picker._onChanged());
+				(refreshSegmentSelect(picker2), picker2._onChanged && picker2._onChanged());
 			},
 			options = SegmentSelection.options(),
 			addRecord = (item, fragment = !1) => {
@@ -35558,7 +35440,7 @@ ${locks}`
 				row.dataset.segmentKey = item.key;
 				let id2 = item.entry ? HistoryStore.entryKey(item.entry) : "";
 				if ((!fragment && item.entry ? options.filter((candidate) => candidate.fragment && candidate.entry === item.entry) : []).length) {
-					let expanded = picker._expandedEntries.has(id2),
+					let expanded = picker2._expandedEntries.has(id2),
 						disclosure = el("button", {
 							width: "18px",
 							height: "20px",
@@ -35575,7 +35457,7 @@ ${locks}`
 						(disclosure.textContent = expanded ? "▾" : "▸"),
 						(disclosure.title = expanded ? langText("收起重連片段", "Collapse reconnect fragments") : langText("展開重連片段", "Expand reconnect fragments")),
 						disclosure.addEventListener("click", (event) => {
-							(event.stopPropagation(), expanded ? picker._expandedEntries.delete(id2) : picker._expandedEntries.add(id2), buildSegmentMenu(picker));
+							(event.stopPropagation(), expanded ? picker2._expandedEntries.delete(id2) : picker2._expandedEntries.add(id2), buildSegmentMenu(picker2));
 						}),
 						row.appendChild(disclosure));
 				}
@@ -35594,7 +35476,7 @@ ${locks}`
 						row.style.background = "transparent";
 					}),
 					row.addEventListener("click", () => {
-						(SegmentSelection.select(item.key), closeSegmentPicker(picker), notify());
+						(SegmentSelection.select(item.key), closeSegmentPicker(picker2), notify());
 					}),
 					item.entry && !fragment)
 				) {
@@ -35621,14 +35503,12 @@ ${locks}`
 								button.addEventListener("mouseenter", () => (button.style.background = "rgba(255,255,255,.12)")),
 								button.addEventListener("mouseleave", () => (button.style.background = "transparent")),
 								button.addEventListener("click", (event) => {
-									(event.stopPropagation(), handler(event) !== !1 && (notify(), buildSegmentMenu(picker)));
+									(event.stopPropagation(), handler(event) !== !1 && (notify(), buildSegmentMenu(picker2)));
 								}),
 								button
 							);
 						},
-						star = miniButton(item.entry.favorite === !0 ? "★" : "☆", item.entry.favorite === !0 ? langText("取消收藏", "Remove favorite") : langText("收藏", "Favorite"), "#facc15", () =>
-							HistoryStore.setFavorite(id2, item.entry.favorite !== !0),
-						),
+						star = miniButton(item.entry.favorite === !0 ? "★" : "☆", item.entry.favorite === !0 ? langText("取消收藏", "Remove favorite") : langText("收藏", "Favorite"), "#facc15", () => HistoryStore.setFavorite(id2, item.entry.favorite !== !0)),
 						rename =
 							item.entry.favorite === !0
 								? miniButton("✎", langText("修改收藏名稱", "Rename favorite"), "#93c5fd", () => {
@@ -35652,7 +35532,7 @@ ${locks}`
 											}));
 										let finished = !1,
 											finish = (save) => {
-												finished || ((finished = !0), save && HistoryStore.rename(id2, input.value), notify(), buildSegmentMenu(picker));
+												finished || ((finished = !0), save && HistoryStore.rename(id2, input.value), notify(), buildSegmentMenu(picker2));
 											};
 										return (
 											input.addEventListener("mousedown", (event) => event.stopPropagation()),
@@ -35689,7 +35569,7 @@ ${locks}`
 				let records = options.filter((item) => !item.current && item.group === group);
 				if (!records.length) return;
 				let count = records.filter((item) => !item.fragment).length,
-					collapsed = picker._collapsedGroups.has(group),
+					collapsed = picker2._collapsedGroups.has(group),
 					heading = el("div", {
 						display: "flex",
 						alignItems: "center",
@@ -35705,30 +35585,30 @@ ${locks}`
 				((heading.textContent = (collapsed ? "▸ " : "▾ ") + title + "（" + count + "）"),
 					(heading.title = collapsed ? langText(`展開${title}`, `Expand ${title}`) : langText(`摺疊${title}`, `Collapse ${title}`)),
 					heading.addEventListener("click", (event) => {
-						(event.stopPropagation(), collapsed ? picker._collapsedGroups.delete(group) : picker._collapsedGroups.add(group), buildSegmentMenu(picker));
+						(event.stopPropagation(), collapsed ? picker2._collapsedGroups.delete(group) : picker2._collapsedGroups.add(group), buildSegmentMenu(picker2));
 					}),
 					menu.appendChild(heading),
 					collapsed ||
 						records
 							.filter((item) => !item.fragment)
 							.forEach((item) => {
-								(addRecord(item), picker._expandedEntries.has(HistoryStore.entryKey(item.entry)) && records.filter((fragment) => fragment.fragment && fragment.entry === item.entry).forEach((fragment) => addRecord(fragment, !0)));
+								(addRecord(item), picker2._expandedEntries.has(HistoryStore.entryKey(item.entry)) && records.filter((fragment) => fragment.fragment && fragment.entry === item.entry).forEach((fragment) => addRecord(fragment, !0)));
 							}));
 			}),
 			document.body.appendChild(menu));
-		let rect = picker.getBoundingClientRect(),
+		let rect = picker2.getBoundingClientRect(),
 			menuHeight = menu.offsetHeight || 300,
 			top = rect.bottom + 3 + menuHeight <= window.innerHeight ? rect.bottom + 3 : Math.max(4, rect.top - menuHeight - 3),
 			left = Math.max(4, Math.min(rect.right - 300, window.innerWidth - 304));
-		(Object.assign(menu.style, { left: left + "px", top: top + "px" }), (picker._button.style.borderColor = ACCENT));
+		(Object.assign(menu.style, { left: left + "px", top: top + "px" }), (picker2._button.style.borderColor = ACCENT));
 	}
 	function buildSegmentPicker(onChanged, compact = !1) {
-		let picker = el("div", {
+		let picker2 = el("div", {
 			position: "relative",
 			minWidth: "0",
 			flex: compact ? "none" : "1",
 		});
-		((picker.dataset.kikimeter = "true"), (picker.dataset.segmentPicker = "true"), (picker._compact = compact));
+		((picker2.dataset.kikimeter = "true"), (picker2.dataset.segmentPicker = "true"), (picker2._compact = compact));
 		let button = document.createElement("button");
 		((button.type = "button"),
 			Object.assign(button.style, {
@@ -35763,7 +35643,7 @@ ${locks}`
 						background: "transparent",
 						borderColor: "transparent",
 					}),
-					(picker._refreshIcon = () => {
+					(picker2._refreshIcon = () => {
 						let source = TOOLBAR_ICONS.history;
 						if (!source) return !1;
 						let historyIcon = iconElement(source, "");
@@ -35778,30 +35658,30 @@ ${locks}`
 							!0
 						);
 					}),
-					picker._refreshIcon(),
+					picker2._refreshIcon(),
 					button.appendChild(textEl))
 				: button.append(textEl, arrow),
-			picker.appendChild(button),
-			(picker._button = button),
-			(picker._text = textEl),
-			(picker._onChanged = onChanged),
+			picker2.appendChild(button),
+			(picker2._button = button),
+			(picker2._text = textEl),
+			(picker2._onChanged = onChanged),
 			button.addEventListener("mousedown", (event) => event.stopPropagation()),
 			button.addEventListener("click", (event) => {
-				(event.stopPropagation(), picker._menu ? closeSegmentPicker(picker) : buildSegmentMenu(picker));
+				(event.stopPropagation(), picker2._menu ? closeSegmentPicker(picker2) : buildSegmentMenu(picker2));
 			}),
 			document.addEventListener("pointerdown", (event) => {
-				picker._menu && !picker.contains(event.target) && !picker._menu.contains(event.target) && closeSegmentPicker(picker);
+				picker2._menu && !picker2.contains(event.target) && !picker2._menu.contains(event.target) && closeSegmentPicker(picker2);
 			}),
-			refreshSegmentSelect(picker),
-			picker
+			refreshSegmentSelect(picker2),
+			picker2
 		);
 	}
-	function refreshSegmentSelect(picker) {
-		if (!picker || !picker._text) return;
+	function refreshSegmentSelect(picker2) {
+		if (!picker2 || !picker2._text) return;
 		let selected = SegmentSelection.resolve();
-		((picker.value = selected.key), picker._compact || (picker._text.textContent = selected.label));
+		((picker2.value = selected.key), picker2._compact || (picker2._text.textContent = selected.label));
 		let english = Settings.getLanguage() === "en";
-		picker.title = (selected.current ? (english ? "Select combat record" : "選擇戰鬥記錄") : (english ? "Viewing: " : "正在檢視：") + selected.label) + (picker._compact ? (english ? " | Open combat history" : "｜點選展開歷史") : "");
+		picker2.title = (selected.current ? (english ? "Select combat record" : "選擇戰鬥記錄") : (english ? "Viewing: " : "正在檢視：") + selected.label) + (picker2._compact ? (english ? " | Open combat history" : "｜點選展開歷史") : "");
 	}
 	var langText,
 		UNATTRIBUTED_EPSILON,
@@ -35946,9 +35826,7 @@ ${locks}`
 								type = entry.type || "combat",
 								typeLabel = Settings.getLanguage() === "en" ? { combat: "Combat", labyrinth: "Labyrinth", trial: "Trial" }[type] || "Combat" : { combat: "普通", labyrinth: "迷宮", trial: "試煉" }[type] || "普通",
 								count = (entry.players || []).length;
-							return Settings.getLanguage() === "en"
-								? `${typeLabel} ${count} players ${d.getMonth() + 1}/${d.getDate()} ${pad(d.getHours())}:${pad(d.getMinutes())}`
-								: `${typeLabel} ${count}人 ${d.getMonth() + 1}月${d.getDate()}日${pad(d.getHours())}:${pad(d.getMinutes())}`;
+							return Settings.getLanguage() === "en" ? `${typeLabel} ${count} players ${d.getMonth() + 1}/${d.getDate()} ${pad(d.getHours())}:${pad(d.getMinutes())}` : `${typeLabel} ${count}人 ${d.getMonth() + 1}月${d.getDate()}日${pad(d.getHours())}:${pad(d.getMinutes())}`;
 						}
 						function options() {
 							let revision = HistoryStore.getRevision(),
@@ -36270,14 +36148,7 @@ ${locks}`
 			let padding = { top: 27, right: 10, bottom: 19, left: 39 },
 				drawWidth = width - padding.left - padding.right,
 				drawHeight = height - padding.top - padding.bottom;
-			if (
-				((ctx.font = "600 9px 'Microsoft YaHei','Noto Sans SC',sans-serif"),
-				(ctx.textBaseline = "middle"),
-				(ctx.fillStyle = "rgba(255,255,255,.72)"),
-				(ctx.textAlign = "left"),
-				ctx.fillText(english ? "TEAM DPS TREND" : "團隊 DPS 趨勢", 10, 13),
-				!points2.length)
-			) {
+			if (((ctx.font = "600 9px 'Microsoft YaHei','Noto Sans SC',sans-serif"), (ctx.textBaseline = "middle"), (ctx.fillStyle = "rgba(255,255,255,.72)"), (ctx.textAlign = "left"), ctx.fillText(english ? "TEAM DPS TREND" : "團隊 DPS 趨勢", 10, 13), !points2.length)) {
 				((ctx.fillStyle = "rgba(255,255,255,.34)"), (ctx.textAlign = "center"), (ctx.font = "10px 'Microsoft YaHei','Noto Sans SC',sans-serif"), ctx.fillText(english ? "Waiting for combat data" : "等待戰鬥資料", width / 2, 62));
 				return;
 			}
@@ -36362,8 +36233,7 @@ ${locks}`
 				ctx.stroke(),
 				ctx.restore());
 			for (let index = 1; index < count; index++)
-				coords[index].isBoss &&
-					(ctx.beginPath(), ctx.moveTo(coords[index - 1].x, coords[index - 1].y), ctx.lineTo(coords[index].x, coords[index].y), (ctx.strokeStyle = BOSS_COLOR), (ctx.lineWidth = 2.2), (ctx.lineCap = "round"), ctx.stroke());
+				coords[index].isBoss && (ctx.beginPath(), ctx.moveTo(coords[index - 1].x, coords[index - 1].y), ctx.lineTo(coords[index].x, coords[index].y), (ctx.strokeStyle = BOSS_COLOR), (ctx.lineWidth = 2.2), (ctx.lineCap = "round"), ctx.stroke());
 			let peakIndex = smoothed.findIndex((point2) => point2.dps === peakValue),
 				peakPoint = coords[Math.max(0, peakIndex)],
 				latest = coords[count - 1];
@@ -36436,11 +36306,7 @@ ${locks}`
 			let name = el("span", { minWidth: "0", color }),
 				amount = el("span", { textAlign: "right", color }),
 				dps = el("span", { textAlign: "right", color });
-			((name.textContent = label),
-				(amount.textContent = " " + sign + damage.toLocaleString()),
-				(rate ??= elapsed >= 1 ? damage / elapsed : 0),
-				(dps.textContent = " " + sign + (rate > 0 && rate < 0.01 ? "<0.01" : formatRating(rate)) + " DPS"),
-				summary.append(name, amount, dps));
+			((name.textContent = label), (amount.textContent = " " + sign + damage.toLocaleString()), (rate ??= elapsed >= 1 ? damage / elapsed : 0), (dps.textContent = " " + sign + (rate > 0 && rate < 0.01 ? "<0.01" : formatRating(rate)) + " DPS"), summary.append(name, amount, dps));
 		}
 		if (
 			(entry(langText2("原始傷害", "Raw damage"), rawDamage, "", base, rawDps),
@@ -36517,8 +36383,7 @@ ${locks}`
 				(button.type = "button"),
 				(button.dataset.kikimeterAccuracyPlayerTab = row.name),
 				button.addEventListener("click", () => {
-					((container.dataset.kikimeterAccuracyPlayer = button.dataset.kikimeterAccuracyPlayerTab),
-						renderAccuracyRows(container, container._kikimeterAccuracyRows ?? [], container._kikimeterAccuracyRerender, container._kikimeterAccuracyEmptyText));
+					((container.dataset.kikimeterAccuracyPlayer = button.dataset.kikimeterAccuracyPlayerTab), renderAccuracyRows(container, container._kikimeterAccuracyRows ?? [], container._kikimeterAccuracyRerender, container._kikimeterAccuracyEmptyText));
 				})),
 				(button.textContent = row.name),
 				(button.title = row.name),
@@ -36578,13 +36443,13 @@ ${langText2("理論命中率", "Theoretical hit chance")}: ${pct.toFixed(2)}%`;
 				}),
 				iconSource = monster.monsterHrid ? GameAssets.monster(monster.monsterHrid) : "";
 			if (iconSource) {
-				let icon = iconElement(iconSource, monster.monsterName);
-				(Object.assign(icon.style, {
+				let icon2 = iconElement(iconSource, monster.monsterName);
+				(Object.assign(icon2.style, {
 					width: "20px",
 					height: "20px",
 					flexShrink: "0",
 				}),
-					content.appendChild(icon));
+					content.appendChild(icon2));
 			}
 			let label = el("span", {
 				flex: "1",
@@ -36686,9 +36551,9 @@ ${langText2("理論命中率", "Theoretical hit chance")}: ${pct.toFixed(2)}%`;
 						fontSize: "11px",
 					});
 				rank.textContent = String(i + 1) + ".";
-				let icon = iconElement(cls.icon, cls.label);
-				((icon.title = synthetic ? r.name : `${cls.label}${langText2("｜點選選擇職業", " | Click to choose class")}`),
-					Object.assign(icon.style, {
+				let icon2 = iconElement(cls.icon, cls.label);
+				((icon2.title = synthetic ? r.name : `${cls.label}${langText2("｜點選選擇職業", " | Click to choose class")}`),
+					Object.assign(icon2.style, {
 						width: "19px",
 						height: "19px",
 						objectFit: "contain",
@@ -36697,8 +36562,8 @@ ${langText2("理論命中率", "Theoretical hit chance")}: ${pct.toFixed(2)}%`;
 						filter: "drop-shadow(0 1px 1px #000)",
 					}),
 					synthetic ||
-						icon.addEventListener("click", (e) => {
-							(e.stopPropagation(), openClassPicker(r.name, icon, rerender));
+						icon2.addEventListener("click", (e) => {
+							(e.stopPropagation(), openClassPicker(r.name, icon2, rerender));
 						}));
 				let name = el("span", {
 					fontWeight: "600",
@@ -36718,7 +36583,7 @@ ${langText2("理論命中率", "Theoretical hit chance")}: ${pct.toFixed(2)}%`;
 						((line.title = r.breakdownHover || (Settings.getLanguage() === "en" ? "Hover to view damage breakdown" : "懸停檢視傷害構成")),
 						line.addEventListener("mouseenter", () => DamageBreakdownTooltip.show(line, r, container)),
 						line.addEventListener("mouseleave", DamageBreakdownTooltip.scheduleClose)),
-					content.append(rank, icon, name, stats),
+					content.append(rank, icon2, name, stats),
 					line.appendChild(content),
 					container.appendChild(line));
 			}),
@@ -36746,8 +36611,8 @@ ${langText2("理論命中率", "Theoretical hit chance")}: ${pct.toFixed(2)}%`;
 				((BOSS_COLOR = "#FF3F34"),
 					(langText2 = (zh, en) => (Settings.getLanguage() === "en" ? en : zh)),
 					(formatRating = (value) => {
-						let number3 = Number(value);
-						return Number.isFinite(number3) ? String(Number(number3.toFixed(2))) : "—";
+						let number2 = Number(value);
+						return Number.isFinite(number2) ? String(Number(number2.toFixed(2))) : "—";
 					}));
 				((DamageBreakdownTooltip = /* @__PURE__ */ (() => {
 					let popup = null,
@@ -36803,10 +36668,7 @@ ${langText2("理論命中率", "Theoretical hit chance")}: ${pct.toFixed(2)}%`;
 							textOverflow: "ellipsis",
 							whiteSpace: "nowrap",
 						});
-						((headerText.textContent = row.name + " · " + (row.breakdownTitle || langText4("傷害構成", "Damage Breakdown"))),
-							header.append(classIcon, headerText),
-							popup.appendChild(header),
-							row.credit && popup.appendChild(creditSummary(row)));
+						((headerText.textContent = row.name + " · " + (row.breakdownTitle || langText4("傷害構成", "Damage Breakdown"))), header.append(classIcon, headerText), popup.appendChild(header), row.credit && popup.appendChild(creditSummary(row)));
 						let items = Array.isArray(row.breakdown) ? row.breakdown : [],
 							max = items.length ? Math.max(...items.map((item) => Number(item.value) || 0), 1) : 1;
 						if (
@@ -36843,7 +36705,7 @@ ${langText2("理論命中率", "Theoretical hit chance")}: ${pct.toFixed(2)}%`;
 									});
 								rank.textContent = String(index + 1) + ".";
 								let itemLabel = item.label || DamageSources.label(item.source),
-									icon =
+									icon2 =
 										item.source === "damage-credit"
 											? el("span", {
 													fontSize: "16px",
@@ -36852,8 +36714,8 @@ ${langText2("理論命中率", "Theoretical hit chance")}: ${pct.toFixed(2)}%`;
 													color: "#ebceff",
 												})
 											: iconElement(item.icon || DamageSources.icon(item.source, row.name), itemLabel);
-								(item.source === "damage-credit" && (icon.textContent = "+"),
-									Object.assign(icon.style, {
+								(item.source === "damage-credit" && (icon2.textContent = "+"),
+									Object.assign(icon2.style, {
 										width: "20px",
 										height: "20px",
 										objectFit: "contain",
@@ -36875,7 +36737,7 @@ ${langText2("理論命中率", "Theoretical hit chance")}: ${pct.toFixed(2)}%`;
 									whiteSpace: "nowrap",
 								});
 								((stats.textContent = formatDamage(item.value) + "（" + formatRate(item.ps) + " " + (row.breakdownRateLabel || "DPS") + "，" + (Number(item.pct) || 0).toFixed(1) + "%）"),
-									content.append(rank, icon, label, stats),
+									content.append(rank, icon2, label, stats),
 									line.append(bar, content),
 									popup.appendChild(line));
 							}),
@@ -37049,10 +36911,7 @@ ${langText2("理論命中率", "Theoretical hit chance")}: ${pct.toFixed(2)}%`;
 								fontSize: "9px",
 								lineHeight: "1.4",
 							});
-							((note.textContent = langText2("僅包含可判定目標；多怪物時無法確定目標的未命中不會硬性分配。", "Resolved targets only; ambiguous misses with multiple monsters are not assigned.")),
-								popup.appendChild(note),
-								position(lastAnchor),
-								(popup.scrollTop = scrollTop));
+							((note.textContent = langText2("僅包含可判定目標；多怪物時無法確定目標的未命中不會硬性分配。", "Resolved targets only; ambiguous misses with multiple monsters are not assigned.")), popup.appendChild(note), position(lastAnchor), (popup.scrollTop = scrollTop));
 						}
 						function show(anchor, row, owner) {
 							(cancelClose(),
@@ -37280,13 +37139,7 @@ ${langText2("理論命中率", "Theoretical hit chance")}: ${pct.toFixed(2)}%`;
 							refreshLauncherMode());
 					}
 					function toggleLanguage() {
-						(DamageBreakdownTooltip.close(),
-							AccuracyBreakdownTooltip.close(),
-							closeSettingsMenu(),
-							Settings.setLanguage(Settings.getLanguage() === "zh" ? "en" : "zh"),
-							refreshLanguageSwitch(),
-							refreshToolbarLanguage(),
-							renderView(ViewData.get()));
+						(DamageBreakdownTooltip.close(), AccuracyBreakdownTooltip.close(), closeSettingsMenu(), Settings.setLanguage(Settings.getLanguage() === "zh" ? "en" : "zh"), refreshLanguageSwitch(), refreshToolbarLanguage(), renderView(ViewData.get()));
 					}
 					function applyPanelOpacity() {
 						if (!panel) return;
@@ -37531,16 +37384,16 @@ ${langText2("理論命中率", "Theoretical hit chance")}: ${pct.toFixed(2)}%`;
 										let source = String(nextContent || "");
 										if (!source) return !1;
 										if (!(source.startsWith("data:image/") || /\.svg(?:\?[^#]*)?#[^#]+$/i.test(source))) return ((button.textContent = source), (button._icon = null), !0);
-										let icon = iconElement(source, "");
+										let icon2 = iconElement(source, "");
 										return (
-											Object.assign(icon.style, {
+											Object.assign(icon2.style, {
 												width: "17px",
 												height: "17px",
 												objectFit: "contain",
 												pointerEvents: "none",
 											}),
-											(button._icon = icon),
-											button.replaceChildren(icon),
+											(button._icon = icon2),
+											button.replaceChildren(icon2),
 											!0
 										);
 									}),
@@ -38017,12 +37870,7 @@ ${langText2("理論命中率", "Theoretical hit chance")}: ${pct.toFixed(2)}%`;
 					function creditRanking(view) {
 						let credit = Settings.getDamageCredit() && mainMode === "dps" && view.current && view.type === "combat" ? getCreditView(view, Settings.getLanguage() !== "en") : null,
 							ready2 = credit?.status === "ready";
-						if (
-							(displayingDamageCredit !== ready2 && DamageBreakdownTooltip.close(),
-							(displayingDamageCredit = ready2),
-							!!credit != !!creditStatus?.isConnected && (playersListEl.style.marginBottom = playersListEl.style.paddingBottom = credit ? "0" : "8px"),
-							!credit)
-						)
+						if ((displayingDamageCredit !== ready2 && DamageBreakdownTooltip.close(), (displayingDamageCredit = ready2), !!credit != !!creditStatus?.isConnected && (playersListEl.style.marginBottom = playersListEl.style.paddingBottom = credit ? "0" : "8px"), !credit))
 							return (creditStatus?.remove(), null);
 						(creditStatus ||
 							((creditStatus = el("div", {
@@ -38132,10 +37980,7 @@ ${langText2("理論命中率", "Theoretical hit chance")}: ${pct.toFixed(2)}%`;
 									(event.preventDefault(), stopProbe.disabled || ClassProbe.stop());
 								}),
 								downloadProbe.addEventListener("mousedown", (event) => {
-									(event.preventDefault(),
-										!downloadProbe.disabled &&
-											ClassProbe.download() &&
-											((downloadProbe.textContent = langText4("✓ 已下載", "✓ Downloaded")), setTimeout(() => (downloadProbe.textContent = langText4("⬇ 下載全量 MSG", "⬇ Download full messages")), 1500)));
+									(event.preventDefault(), !downloadProbe.disabled && ClassProbe.download() && ((downloadProbe.textContent = langText4("✓ 已下載", "✓ Downloaded")), setTimeout(() => (downloadProbe.textContent = langText4("⬇ 下載全量 MSG", "⬇ Download full messages")), 1500)));
 								}),
 								probeButtons.append(startProbe, stopProbe, downloadProbe));
 							let report = el("pre", {
@@ -38303,8 +38148,7 @@ ${langText2("理論命中率", "Theoretical hit chance")}: ${pct.toFixed(2)}%`;
 							});
 						if (
 							(storage.persistent
-								? (!storage.legacyCleanupAvailable || storage.uncheckedOrigins.length) &&
-									(notice.textContent = langText4("當前戰鬥儲存上限為 500 KB。尚有站點的舊副本待清理。", "Current battle storage is capped at 500 KB. Some sites still need a legacy storage check."))
+								? (!storage.legacyCleanupAvailable || storage.uncheckedOrigins.length) && (notice.textContent = langText4("當前戰鬥儲存上限為 500 KB。尚有站點的舊副本待清理。", "Current battle storage is capped at 500 KB. Some sites still need a legacy storage check."))
 								: (notice.textContent = langText4("指令碼管理器儲存不可用。新戰鬥記錄僅保留在當前頁面。", "Userscript storage is unavailable. New battles are kept for this page only.")),
 							storage.lastRemoval)
 						) {
@@ -38404,8 +38248,8 @@ ${langText2("理論命中率", "Theoretical hit chance")}: ${pct.toFixed(2)}%`;
 										alignItems: "center",
 										gap: "4px",
 									}),
-									icon = iconElement(ClassSystem.get(p.name).icon, ClassSystem.get(p.name).label);
-								Object.assign(icon.style, {
+									icon2 = iconElement(ClassSystem.get(p.name).icon, ClassSystem.get(p.name).label);
+								Object.assign(icon2.style, {
 									width: "15px",
 									height: "15px",
 									objectFit: "contain",
@@ -38413,7 +38257,7 @@ ${langText2("理論命中率", "Theoretical hit chance")}: ${pct.toFixed(2)}%`;
 								let nameEl = el("span", { color: "#e8eaf6" });
 								nameEl.textContent = p.name;
 								let statsEl = el("span", { opacity: ".7", marginLeft: "auto" });
-								((statsEl.textContent = formatRate(p.dps || 0) + langText4("/秒 · ", "/s · ") + formatDamage(p.damage || 0) + " (" + pct + "%)"), pLine.append(icon, nameEl, statsEl), block.appendChild(pLine));
+								((statsEl.textContent = formatRate(p.dps || 0) + langText4("/秒 · ", "/s · ") + formatDamage(p.damage || 0) + " (" + pct + "%)"), pLine.append(icon2, nameEl, statsEl), block.appendChild(pLine));
 							}),
 								container.appendChild(block));
 						});
@@ -38669,8 +38513,7 @@ ${langText2("理論命中率", "Theoretical hit chance")}: ${pct.toFixed(2)}%`;
 				Session.renamePlayer(ev.detail.oldName, ev.detail.newName);
 			}),
 			scope.event(SocketHook.bus, "newBattle", (ev) => {
-				(ev.detail && ev.detail.parallelGuildBattle) ||
-					(beginEncounter(ev.detail, SocketHook.isInLabyrinth() ? "labyrinth" : "combat"), (currentPlayerNames = ev.detail.names), (currentIsBoss = ev.detail.isBoss), Session.setBoss(ev.detail.isBoss));
+				(ev.detail && ev.detail.parallelGuildBattle) || (beginEncounter(ev.detail, SocketHook.isInLabyrinth() ? "labyrinth" : "combat"), (currentPlayerNames = ev.detail.names), (currentIsBoss = ev.detail.isBoss), Session.setBoss(ev.detail.isBoss));
 			}));
 		function acceptsCombatEvent(detail = {}) {
 			return combatEventMatchesSession(detail, Session.getMeta());
@@ -38953,8 +38796,7 @@ ${langText2("理論命中率", "Theoretical hit chance")}: ${pct.toFixed(2)}%`;
 			let i = 1;
 			for (let member2 of Object.values(characterObj.partyInfo.partySlotMap)) {
 				if (member2.characterID)
-					if (member2.characterID === characterObj.character.id)
-						((exportObj[i] = JSON.stringify(constructSelfPlayerExportObjFromInitCharacterData(characterObj, clientObj))), (playerIDs[i - 1] = characterObj.character.name), (importedPlayerPositions[i - 1] = !0));
+					if (member2.characterID === characterObj.character.id) ((exportObj[i] = JSON.stringify(constructSelfPlayerExportObjFromInitCharacterData(characterObj, clientObj))), (playerIDs[i - 1] = characterObj.character.name), (importedPlayerPositions[i - 1] = !0));
 					else {
 						let profileList = storedProfileList.filter((item) => item.characterID === member2.characterID);
 						if (profileList.length !== 1) {
@@ -39237,12 +39079,7 @@ ${langText2("理論命中率", "Theoretical hit chance")}: ${pct.toFixed(2)}%`;
 		let deathDiv = document.querySelector("div#simulationResultPlayerDeaths"),
 			expDiv = document.querySelector("div#simulationResultExperienceGain"),
 			consumeDiv = document.querySelector("div#simulationResultConsumablesUsed");
-		((deathDiv.style.backgroundColor = "#FFEAE9"),
-			(deathDiv.style.color = "black"),
-			(expDiv.style.backgroundColor = "#CDFFDD"),
-			(expDiv.style.color = "black"),
-			(consumeDiv.style.backgroundColor = "#F0F8FF"),
-			(consumeDiv.style.color = "black"));
+		((deathDiv.style.backgroundColor = "#FFEAE9"), (deathDiv.style.color = "black"), (expDiv.style.backgroundColor = "#CDFFDD"), (expDiv.style.color = "black"), (consumeDiv.style.backgroundColor = "#F0F8FF"), (consumeDiv.style.color = "black"));
 		let div = document.createElement("div");
 		((div.id = "tillLevel"),
 			(div.style.backgroundColor = "#FFFFE0"),
@@ -39292,11 +39129,7 @@ ${langText2("理論命中率", "Theoretical hit chance")}: ${pct.toFixed(2)}%`;
 			skill.skillHrid.includes("stamina")
 				? ((skillLevels.stamina = {}), (skillLevels.stamina.skillName = "Stamina"), (skillLevels.stamina.skillZhName = "耐力"), (skillLevels.stamina.currentLevel = skill.level), (skillLevels.stamina.currentExp = skill.experience))
 				: skill.skillHrid.includes("intelligence")
-					? ((skillLevels.intelligence = {}),
-						(skillLevels.intelligence.skillName = "Intelligence"),
-						(skillLevels.intelligence.skillZhName = "智力"),
-						(skillLevels.intelligence.currentLevel = skill.level),
-						(skillLevels.intelligence.currentExp = skill.experience))
+					? ((skillLevels.intelligence = {}), (skillLevels.intelligence.skillName = "Intelligence"), (skillLevels.intelligence.skillZhName = "智力"), (skillLevels.intelligence.currentLevel = skill.level), (skillLevels.intelligence.currentExp = skill.experience))
 					: skill.skillHrid.includes("attack")
 						? ((skillLevels.attack = {}), (skillLevels.attack.skillName = "Attack"), (skillLevels.attack.skillZhName = "攻擊"), (skillLevels.attack.currentLevel = skill.level), (skillLevels.attack.currentExp = skill.experience))
 						: skill.skillHrid.includes("melee")
@@ -39305,8 +39138,7 @@ ${langText2("理論命中率", "Theoretical hit chance")}: ${pct.toFixed(2)}%`;
 								? ((skillLevels.defense = {}), (skillLevels.defense.skillName = "Defense"), (skillLevels.defense.skillZhName = "防禦"), (skillLevels.defense.currentLevel = skill.level), (skillLevels.defense.currentExp = skill.experience))
 								: skill.skillHrid.includes("ranged")
 									? ((skillLevels.ranged = {}), (skillLevels.ranged.skillName = "Ranged"), (skillLevels.ranged.skillZhName = "遠端"), (skillLevels.ranged.currentLevel = skill.level), (skillLevels.ranged.currentExp = skill.experience))
-									: skill.skillHrid.includes("magic") &&
-										((skillLevels.magic = {}), (skillLevels.magic.skillName = "Magic"), (skillLevels.magic.skillZhName = "魔法"), (skillLevels.magic.currentLevel = skill.level), (skillLevels.magic.currentExp = skill.experience));
+									: skill.skillHrid.includes("magic") && ((skillLevels.magic = {}), (skillLevels.magic.skillName = "Magic"), (skillLevels.magic.skillZhName = "魔法"), (skillLevels.magic.currentLevel = skill.level), (skillLevels.magic.currentExp = skill.experience));
 		let skillNamesInOrder = ["stamina", "intelligence", "attack", "melee", "defense", "ranged", "magic"],
 			hTMLStr = "";
 		for (let skill of skillNamesInOrder)
@@ -39368,8 +39200,7 @@ ${langText2("理論命中率", "Theoretical hit chance")}: ${pct.toFixed(2)}%`;
 					let minExpAtLevel = initData_levelExperienceTable2[level],
 						expSpanInLevel = initData_levelExperienceTable2[level + 1] - 1 - minExpAtLevel,
 						levelPercentage = Number(((exp - minExpAtLevel) / expSpanInLevel) * 100).toFixed(1);
-					((resultLevels[skillName.toLowerCase()] = level),
-						(html += `<div>${isZHIn3rdPartyWebsites ? skill.skillZhName : skill.skillName} ${isZHIn3rdPartyWebsites ? "" : "level"} ${level} ${isZHIn3rdPartyWebsites ? "級" : ""} ${levelPercentage}%</div>`));
+					((resultLevels[skillName.toLowerCase()] = level), (html += `<div>${isZHIn3rdPartyWebsites ? skill.skillZhName : skill.skillName} ${isZHIn3rdPartyWebsites ? "" : "level"} ${level} ${isZHIn3rdPartyWebsites ? "級" : ""} ${levelPercentage}%</div>`));
 					break;
 				}
 		let combatLevel =
@@ -39380,8 +39211,7 @@ ${langText2("理論命中率", "Theoretical hit chance")}: ${pct.toFixed(2)}%`;
 	function calculateTill(skillName, skillInputElem, skillLevels, parentDiv, perHourGainExp, isZHIn3rdPartyWebsites) {
 		let initData_levelExperienceTable2 = JSON.parse(GM_getValue("init_client_data", null)).levelExperienceTable,
 			targetLevel = Number(skillInputElem.value);
-		parentDiv.querySelector("div#needDiv").textContent =
-			`${isZHIn3rdPartyWebsites ? skillLevels[skillName].skillZhName : skillLevels[skillName].skillName} ${isZHIn3rdPartyWebsites ? "到" : "to level"} ${targetLevel} ${isZHIn3rdPartyWebsites ? "級 還需：" : " takes: "}`;
+		parentDiv.querySelector("div#needDiv").textContent = `${isZHIn3rdPartyWebsites ? skillLevels[skillName].skillZhName : skillLevels[skillName].skillName} ${isZHIn3rdPartyWebsites ? "到" : "to level"} ${targetLevel} ${isZHIn3rdPartyWebsites ? "級 還需：" : " takes: "}`;
 		let listDiv = parentDiv.querySelector("div#needListDiv"),
 			currentLevel = Number(skillLevels[skillName].currentLevel),
 			currentExp = Number(skillLevels[skillName].currentExp);
@@ -39437,8 +39267,7 @@ ${langText2("理論命中率", "Theoretical hit chance")}: ${pct.toFixed(2)}%`;
 		((lsObj.state.settings.equipment = {}), (lsObj.state.settings.equipmentLevels = {}));
 		for (let item of characterData.characterItems)
 			item.itemLocationHrid !== "/item_locations/inventory" &&
-				((lsObj.state.settings.equipment[item.itemLocationHrid.replace("item_locations", "equipment_types")] = item.itemHrid),
-				(lsObj.state.settings.equipmentLevels[item.itemLocationHrid.replace("item_locations", "equipment_types")] = item.enhancementLevel));
+				((lsObj.state.settings.equipment[item.itemLocationHrid.replace("item_locations", "equipment_types")] = item.itemHrid), (lsObj.state.settings.equipmentLevels[item.itemLocationHrid.replace("item_locations", "equipment_types")] = item.enhancementLevel));
 		lsObj.state.settings.houseRooms = {};
 		for (let house of Object.values(characterData.characterHouseRoomMap)) lsObj.state.settings.houseRooms[house.houseRoomHrid] = house.level;
 		return JSON.stringify(lsObj);
@@ -39530,9 +39359,7 @@ ${langText2("理論命中率", "Theoretical hit chance")}: ${pct.toFixed(2)}%`;
 				},
 				(records) => {
 					records.some((record) =>
-						(record.target?.nodeType === 1 ? record.target : record.target?.parentElement)?.closest?.(selector)
-							? !0
-							: [...record.addedNodes, ...record.removedNodes].some((node) => node?.nodeType === 1 && (node.matches?.(selector) || node.querySelector?.(selector))),
+						(record.target?.nodeType === 1 ? record.target : record.target?.parentElement)?.closest?.(selector) ? !0 : [...record.addedNodes, ...record.removedNodes].some((node) => node?.nodeType === 1 && (node.matches?.(selector) || node.querySelector?.(selector))),
 					) && scheduler.schedule();
 				},
 			),
@@ -39685,6 +39512,9 @@ ${langText2("理論命中率", "Theoretical hit chance")}: ${pct.toFixed(2)}%`;
 					let settings2 = runtime.settings.settingsMap;
 					(settings2.checkEquipment.isTrue && runtime.api.checkEquipment(), settings2.notifiEmptyAction.isTrue && setTimeout(runtime.api.notificate, 1e3));
 				});
+				runtime.onMessage("labyrinth_updated", () => {
+					runtime.settings.settingsMap.checkEquipment.isTrue && runtime.api.checkEquipment();
+				});
 				runtime.onMessage("battle_unit_fetched", (payload) => {
 					runtime.settings.settingsMap.battlePanel.isTrue && runtime.api.handleBattleSummary(payload);
 				});
@@ -39701,8 +39531,7 @@ ${langText2("理論命中率", "Theoretical hit chance")}: ${pct.toFixed(2)}%`;
 				runtime.onMessage("profile_shared", (payload) => {
 					let stored = GM_getValue("profile_export_list", null);
 					(stored
-						? JSON.parse(stored)?.filter ||
-							(console.error(runtime.config.isZH ? "[MWITools] 已儲存的資料匯出列表無效，現已清空。" : "[MWITools] The saved profile export list was invalid and has been cleared."), GM_setValue("profile_export_list", JSON.stringify([])))
+						? JSON.parse(stored)?.filter || (console.error(runtime.config.isZH ? "[MWITools] 已儲存的資料匯出列表無效，現已清空。" : "[MWITools] The saved profile export list was invalid and has been cleared."), GM_setValue("profile_export_list", JSON.stringify([])))
 						: GM_setValue("profile_export_list", JSON.stringify([])),
 						(payload.characterID = payload.profile.characterSkills[0].characterID),
 						(payload.characterName = payload.profile.sharableCharacter.name),

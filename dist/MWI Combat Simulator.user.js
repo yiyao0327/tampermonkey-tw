@@ -3,7 +3,7 @@
 // @name:zh      MWI Combat Simulator 主站一鍵匯入
 // @name:zh-CN   MWI Combat Simulator 主站一鍵匯入
 // @namespace    https://azhu949.github.io/MWICombatSimulator
-// @version      0.1.58
+// @version      0.1.60
 // @license      ISC
 // @description  Import the current Milky Way Idle character or cached team into the combat simulator, enhancement simulator, or skilling planner.
 // @description:zh      將 Milky Way Idle 主站當前角色或快取隊伍匯入戰鬥模擬器、強化模擬器或生活技能規劃器。
@@ -233,6 +233,7 @@
     'characterInfo',
     'characterSkills',
     'characterItems',
+    'characterTalismans',
     'combatUnit',
     'characterHouseRoomMap',
     'characterAchievements',
@@ -1245,10 +1246,11 @@
       return;
     }
 
+    // 更新只替換或移除整條記錄，避免每次行動完成都深複製整個背包。
     const existingEntries = Array.isArray(snapshot[field])
-      ? snapshot[field].map((entry) => clonePlainObject(entry))
+      ? snapshot[field].slice()
       : snapshot[field] && typeof snapshot[field] === 'object'
-        ? Object.values(snapshot[field]).map((entry) => clonePlainObject(entry))
+        ? Object.values(snapshot[field])
         : [];
 
     for (const rawUpdate of updates) {
@@ -1297,14 +1299,27 @@
       return;
     }
 
-    if (type === 'items_updated') {
+    if (type === 'talismans_updated') {
+      mergeCurrentCharacterSnapshotEntries('characterTalismans', message.endCharacterTalismans, ['id']);
+      const snapshot = mainSiteState.currentCharacterSnapshot;
+      if (Array.isArray(message.deletedTalismanIds) && message.deletedTalismanIds.length) {
+        const deleted = new Set(message.deletedTalismanIds.map(String));
+        snapshot.characterTalismans = Object.values(snapshot.characterTalismans || {}).filter(
+          (stone) => !deleted.has(String(stone.id)),
+        );
+      }
+      return;
+    }
+
+    // 強化完成也會直接在 action_completed 裡下發物品變化。
+    if (type === 'items_updated' || type === 'action_completed') {
       mergeCurrentCharacterSnapshotEntries(
         'characterItems',
         message.endCharacterItems,
         ['hash', 'id'],
         (entry) => Number(entry.count) === 0,
       );
-      return;
+      if (type === 'items_updated') return;
     }
 
     if (type === 'house_rooms_updated') {
