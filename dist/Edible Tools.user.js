@@ -2,7 +2,7 @@
 // @name         [銀河奶牛]食用工具
 // @name:en      Edible Tools
 // @namespace    http://tampermonkey.net/
-// @version      0.516
+// @version      0.518
 // @description  開箱記錄、箱子期望、離線統計、公會釘釘、食物警察、掉落追蹤、強化統計、地牢計算
 // @description:en  Chest log, chest value, offline stats, guild XP, food monitor, drop tracking, enhancement stats
 // @author       Truth_Light
@@ -3682,7 +3682,7 @@
                             ${svgIcon}
                             <span style="color: ${isMinItem ? 'red' : 'white'};">${isCN && e2c[itemName] ? e2c[itemName] : itemName}</span>
                         </div>`;
-            });
+                });
 
                 // 時間顯示
                 const timeDisplay = minTime < 1
@@ -3707,7 +3707,7 @@
                     dataHtml += `
                     <div style="margin-top: 0.625rem; text-align: center;">
                     <p style="color: #98a7e9; margin: 0; font-weight: bold;">${isCN ? "光環" : "Aura"}: ${transferAuraName}</p></div>`;
-            }
+                }
 
                 dataHtml += `</div>`;
             });
@@ -3954,7 +3954,7 @@
                             const rateMultiplier = isRare ? rareDropRateMultiplier : commonDropRateMultiplier;
                             const actualRate = Math.min((drop.掉落機率+drop.難度掉率*diffTier) * rateMultiplier * difficultyTierMultiplier, 1);
                             if (actualRate<0) continue;
-                            const actualQuantity = drop.掉落數量 * dropQuantityMultiplier / playerCount;
+                            const actualQuantity = isRare ? drop.掉落數量 / playerCount : drop.掉落數量 * dropQuantityMultiplier / playerCount;
 
                             const expected = killInfo.擊殺數量 * actualRate * actualQuantity;
 
@@ -4102,7 +4102,7 @@
 						${svgIcon.outerHTML}
 						<span style="color: white; white-space: nowrap; font-size: ${isMobile ? '0.625rem' : '1rem'}; line-height: 1.2;">${isCN && e2c[item] ? e2c[item] : item}</span>
 					</div>`;
-            }
+                }
                 dataHtml += '</div>';
             }
             dataHtml += '</div>';
@@ -4599,10 +4599,10 @@
             <div style="color: #98a7e9; font-size: 0.9em;">${isCN ? "數量" : "Count"}: ${formatPrice(item['數量'])}</div>
         `;
 
-        itemBox.appendChild(svgIcon);
-        itemBox.appendChild(itemText);
-        contentDiv.appendChild(itemBox);
-    });
+            itemBox.appendChild(svgIcon);
+            itemBox.appendChild(itemText);
+            contentDiv.appendChild(itemBox);
+        });
 
         detailsWindow.appendChild(contentDiv);
 
@@ -4713,11 +4713,11 @@
             background: rgba(0,0,0,0.5);
             z-index: 9999;
         `;
-            document.body.appendChild(overlay);
+        document.body.appendChild(overlay);
 
-            const modal = document.createElement('div');
-            modal.id = 'ls-stats-modal';
-            modal.style.cssText = `
+        const modal = document.createElement('div');
+        modal.id = 'ls-stats-modal';
+        modal.style.cssText = `
             position: fixed;
             top: 50%;
             left: 50%;
@@ -4732,52 +4732,52 @@
             font-family: Arial, sans-serif;
             color: #c8d0f0;
         `;
-            function getStringSize(str) {
-                if (!str) return 0;
-                return new Blob([str]).size;
+        function getStringSize(str) {
+            if (!str) return 0;
+            return new Blob([str]).size;
+        }
+
+        function getLocalStorageStats() {
+            const stats = [];
+            let totalSize = 0;
+
+            for (let i = 0; i < localStorage.length; i++) {
+                const key = localStorage.key(i);
+                const value = localStorage.getItem(key);
+                const size = getStringSize(key) + getStringSize(value);
+
+                stats.push({
+                    key: key,
+                    size: size,
+                    value: value
+                });
+
+                totalSize += size;
             }
 
-            function getLocalStorageStats() {
-                const stats = [];
-                let totalSize = 0;
+            stats.sort((a, b) => b.size - a.size);
 
-                for (let i = 0; i < localStorage.length; i++) {
-                    const key = localStorage.key(i);
-                    const value = localStorage.getItem(key);
-                    const size = getStringSize(key) + getStringSize(value);
+            return {
+                items: stats,
+                totalSize: totalSize
+            };
+        }
 
-                    stats.push({
-                        key: key,
-                        size: size,
-                        value: value
-                    });
+        // 格式化位元組大小
+        function formatBytes(bytes, decimals = 2) {
+            if (bytes === 0) return '0 Bytes';
 
-                    totalSize += size;
-                }
+            const k = 1024;
+            const dm = decimals < 0 ? 0 : decimals;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
 
-                stats.sort((a, b) => b.size - a.size);
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
 
-                return {
-                    items: stats,
-                    totalSize: totalSize
-                };
-            }
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(dm)) + ' ' + sizes[i];
+        }
+        const stats = getLocalStorageStats();
 
-            // 格式化位元組大小
-            function formatBytes(bytes, decimals = 2) {
-                if (bytes === 0) return '0 Bytes';
-
-                const k = 1024;
-                const dm = decimals < 0 ? 0 : decimals;
-                const sizes = ['Bytes', 'KB', 'MB', 'GB'];
-
-                const i = Math.floor(Math.log(bytes) / Math.log(k));
-
-                return parseFloat((bytes / Math.pow(k, i)).toFixed(dm)) + ' ' + sizes[i];
-            }
-            const stats = getLocalStorageStats();
-
-            modal.innerHTML = `
+        modal.innerHTML = `
             <div id="ls-stats-header" style="background: #1e1e2f; color: #98a7e9; padding: 0.9375rem; border-radius: 0.5rem 0.5rem 0 0; display: flex; justify-content: space-between; align-items: center; border-bottom: 0.0625rem solid #2c2e45;">
                 <h3 style="margin: 0;">LocalStorage 佔用情況 - ${window.location.hostname}</h3>
                 <button id="ls-stats-close" style="background: none; border: none; color: white; font-size: 1.25rem; cursor: pointer;">&times;</button>
@@ -4800,8 +4800,8 @@
                             </td>
                         </tr>
                         ${stats.items.map(item => {
-            const percentage = ((item.size / stats.totalSize) * 100).toFixed(2);
-            return `
+                const percentage = ((item.size / stats.totalSize) * 100).toFixed(2);
+                return `
                                 <tr>
                                     <td style="padding: 0.625rem; border-bottom: 0.0625rem solid #2c2e45;" title="${item.key}">${item.key.length > 30 ? item.key.substring(0, 30) + '...' : item.key}</td>
                                     <td class="size-info" style="padding: 0.625rem; border-bottom: 0.0625rem solid #2c2e45; font-family: monospace;">${formatBytes(item.size)} (${percentage}%)</td>
@@ -4810,48 +4810,48 @@
                                     </td>
                                 </tr>
                             `;
-        }).join('')}
+            }).join('')}
                     </tbody>
                 </table>
             </div>
         `;
 
-            document.body.appendChild(modal);
+        document.body.appendChild(modal);
 
-            document.getElementById('ls-stats-close').addEventListener('click', closeStats);
-            overlay.addEventListener('click', closeStats);
+        document.getElementById('ls-stats-close').addEventListener('click', closeStats);
+        overlay.addEventListener('click', closeStats);
 
-            document.querySelectorAll('.delete-btn[data-key]').forEach(btn => {
-                btn.addEventListener('click', function() {
-                    const key = this.getAttribute('data-key');
-                    if (confirm(`確定要刪除鍵 "${key}" 嗎？`)) {
-                        localStorage.removeItem(key);
-                        closeStats();
-                        showLocalStorageStats();
-                    }
-                });
-            });
-
-            document.getElementById('clear-all-btn').addEventListener('click', function() {
-                if (confirm('確定要清空全部 LocalStorage 資料嗎？此操作不可撤銷！')) {
-                    localStorage.clear();
+        document.querySelectorAll('.delete-btn[data-key]').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const key = this.getAttribute('data-key');
+                if (confirm(`確定要刪除鍵 "${key}" 嗎？`)) {
+                    localStorage.removeItem(key);
                     closeStats();
                     showLocalStorageStats();
                 }
             });
+        });
 
-            function closeStats() {
-                if (document.getElementById('ls-stats-modal')) {
-                    document.body.removeChild(document.getElementById('ls-stats-modal'));
-                }
-                if (document.getElementById('ls-stats-overlay')) {
-                    document.body.removeChild(document.getElementById('ls-stats-overlay'));
-                }
+        document.getElementById('clear-all-btn').addEventListener('click', function() {
+            if (confirm('確定要清空全部 LocalStorage 資料嗎？此操作不可撤銷！')) {
+                localStorage.clear();
+                closeStats();
+                showLocalStorageStats();
+            }
+        });
+
+        function closeStats() {
+            if (document.getElementById('ls-stats-modal')) {
+                document.body.removeChild(document.getElementById('ls-stats-modal'));
+            }
+            if (document.getElementById('ls-stats-overlay')) {
+                document.body.removeChild(document.getElementById('ls-stats-overlay'));
             }
         }
+    }
 
-        showLocalStorageStats()
-    });
+    showLocalStorageStats()
+});
 
     function formatToChinesetime(timestamp) {
         const date = new Date(timestamp);
@@ -5035,56 +5035,56 @@
             </div>
             <button id="closeSettingsBtn" style="position: absolute; top: 0.625rem; right: 0.625rem; padding: 0.625rem 1.25rem; background-color: #3d2c2c; color: #ff9999; border: 0.0625rem solid #c0392b; border-radius: 0.25rem; cursor: pointer;">關閉</button>
             `;
-        settingsContainer.innerHTML = Edible_Tools_HTML;
-        document.body.appendChild(settingsContainer);
+    settingsContainer.innerHTML = Edible_Tools_HTML;
+    document.body.appendChild(settingsContainer);
 
-        const marketDataPage = document.getElementById('showMarketDataPage');
-        const OpenChestDataPage = document.getElementById('OpenChestDataPage');
-        const EnhancementDataPage = document.getElementById('EnhancementDataPage');
-        const DungeonToolsPage = document.getElementById('DungeonToolsPage');
-        const EdibleToolsSettingPage = document.getElementById('EdibleToolsSettingPage');
-        let currentPage = 1; // 當前頁碼
-        let rowsPerPage = 20; // 每頁顯示的行數
+    const marketDataPage = document.getElementById('showMarketDataPage');
+    const OpenChestDataPage = document.getElementById('OpenChestDataPage');
+    const EnhancementDataPage = document.getElementById('EnhancementDataPage');
+    const DungeonToolsPage = document.getElementById('DungeonToolsPage');
+    const EdibleToolsSettingPage = document.getElementById('EdibleToolsSettingPage');
+    let currentPage = 1; // 當前頁碼
+    let rowsPerPage = 20; // 每頁顯示的行數
 
-        function showMarketData() {
-            marketDataPage.style.display = 'block';
-            OpenChestDataPage.style.display = 'none';
-            EnhancementDataPage.style.display = 'none';
-            DungeonToolsPage.style.display = 'none';
-            EdibleToolsSettingPage.style.display = 'none';
+    function showMarketData() {
+        marketDataPage.style.display = 'block';
+        OpenChestDataPage.style.display = 'none';
+        EnhancementDataPage.style.display = 'none';
+        DungeonToolsPage.style.display = 'none';
+        EdibleToolsSettingPage.style.display = 'none';
 
-            const tableBody = document.getElementById('marketDataTableBody');
-            const startIndex = (currentPage - 1) * rowsPerPage;
-            const endIndex = startIndex + rowsPerPage;
-            const paginatedData = market_List_Data.slice(startIndex, endIndex);
+        const tableBody = document.getElementById('marketDataTableBody');
+        const startIndex = (currentPage - 1) * rowsPerPage;
+        const endIndex = startIndex + rowsPerPage;
+        const paginatedData = market_List_Data.slice(startIndex, endIndex);
 
-            tableBody.innerHTML = paginatedData.map((row, index) => {
+        tableBody.innerHTML = paginatedData.map((row, index) => {
 
-                // 建立圖示
-                let svgIcon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-                svgIcon.setAttribute('width', '1.25rem');
-                svgIcon.setAttribute('height', '1.25rem');
-                svgIcon.style.marginRight = '0.625rem';
-                svgIcon.style.verticalAlign = 'middle';
+            // 建立圖示
+            let svgIcon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+            svgIcon.setAttribute('width', '1.25rem');
+            svgIcon.setAttribute('height', '1.25rem');
+            svgIcon.style.marginRight = '0.625rem';
+            svgIcon.style.verticalAlign = 'middle';
 
-                let useElement = document.createElementNS('http://www.w3.org/2000/svg', 'use');
-                try {
-                    let iconId = row.itemHrid.split('/').pop();
-                    useElement.setAttribute('href', `${item_icon_url}#${iconId}`);
-                } catch (error) {
-                    console.error(`無法找到物品的圖示ID:`, error);
-                    useElement.setAttribute('href', `${item_icon_url}#coin`);
-                }
-                svgIcon.appendChild(useElement);
+            let useElement = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+            try {
+                let iconId = row.itemHrid.split('/').pop();
+                useElement.setAttribute('href', `${item_icon_url}#${iconId}`);
+            } catch (error) {
+                console.error(`無法找到物品的圖示ID:`, error);
+                useElement.setAttribute('href', `${item_icon_url}#coin`);
+            }
+            svgIcon.appendChild(useElement);
 
-                let translatedName = isCN && e2c[row.itemName] ? e2c[row.itemName] : row.itemName;
-                if (row.enhancementLevel > 0) {
-                    translatedName = `${translatedName} +${row.enhancementLevel}`;
-                }
-                let itemNameWithIcon = `${svgIcon.outerHTML}${translatedName}`;
+            let translatedName = isCN && e2c[row.itemName] ? e2c[row.itemName] : row.itemName;
+            if (row.enhancementLevel > 0) {
+                translatedName = `${translatedName} +${row.enhancementLevel}`;
+            }
+            let itemNameWithIcon = `${svgIcon.outerHTML}${translatedName}`;
 
-                const globalIndex = startIndex + index; // 計算全域性索引
-                return `
+            const globalIndex = startIndex + index; // 計算全域性索引
+            return `
                 <tr data-index="${globalIndex}">
                     <td>${row.id}</td>
                     <td>${row.characterID}</td>
@@ -5099,16 +5099,16 @@
                     <td><button class="delete-btn">${isCN ? '刪除' : 'Delete'}</button></td>
                 </tr>
                 `;
-        }).join('');
+            }).join('');
 
-        updatePaginationControls();
-        attachDeleteListeners();
-    }
-        // 新增分頁控制元件
-        const paginationControls = document.createElement('div');
-        paginationControls.style.textAlign = 'center';
-        paginationControls.style.marginTop = '1.25rem';
-        paginationControls.innerHTML = `
+            updatePaginationControls();
+            attachDeleteListeners();
+        }
+    // 新增分頁控制元件
+    const paginationControls = document.createElement('div');
+    paginationControls.style.textAlign = 'center';
+    paginationControls.style.marginTop = '1.25rem';
+    paginationControls.innerHTML = `
             <button id="prevPageBtn" style="padding: 0.3125rem 0.625rem; margin: 0 0.3125rem;">上一頁</button>
             <span id="currentPageDisplay">第 ${currentPage} 頁</span>
             <button id="nextPageBtn" style="padding: 0.3125rem 0.625rem; margin: 0 0.3125rem;">下一頁</button>
@@ -5125,133 +5125,133 @@
             </label>
         `;
 
-        marketDataPage.appendChild(paginationControls);
+    marketDataPage.appendChild(paginationControls);
 
-        // 更新分頁控制元件狀態
-        function updatePaginationControls() {
-            const totalPages = Math.ceil(market_List_Data.length / rowsPerPage);
-            document.getElementById('currentPageDisplay').textContent = `第 ${currentPage} 頁 / 共 ${totalPages} 頁`;
+    // 更新分頁控制元件狀態
+    function updatePaginationControls() {
+        const totalPages = Math.ceil(market_List_Data.length / rowsPerPage);
+        document.getElementById('currentPageDisplay').textContent = `第 ${currentPage} 頁 / 共 ${totalPages} 頁`;
 
-            document.getElementById('prevPageBtn').disabled = currentPage === 1;
-            document.getElementById('nextPageBtn').disabled = currentPage === totalPages;
-        }
+        document.getElementById('prevPageBtn').disabled = currentPage === 1;
+        document.getElementById('nextPageBtn').disabled = currentPage === totalPages;
+    }
 
-        // 繫結分頁控制元件事件
-        document.getElementById('prevPageBtn').addEventListener('click', () => {
-            if (currentPage > 1) {
-                currentPage--;
-                showMarketData();
-            }
-        });
-
-        document.getElementById('nextPageBtn').addEventListener('click', () => {
-            const totalPages = Math.ceil(market_List_Data.length / rowsPerPage);
-            if (currentPage < totalPages) {
-                currentPage++;
-                showMarketData();
-            }
-        });
-
-        document.getElementById('rowsPerPageInput').addEventListener('change', (event) => {
-            const newRowsPerPage = parseInt(event.target.value, 10);
-            if (newRowsPerPage > 0) {
-                rowsPerPage = newRowsPerPage;
-                currentPage = 1; // 重置到第一頁
-                showMarketData();
-            }
-        });
-        document.getElementById('gotoPageBtn').addEventListener('click', () => {
-            const gotoPageInput = document.getElementById('gotoPageInput');
-            const totalPages = Math.ceil(market_List_Data.length / rowsPerPage);
-            let page = parseInt(gotoPageInput.value, 10);
-            if (isNaN(page) || page < 1) page = 1;
-            if (page > totalPages) page = totalPages;
-            currentPage = page;
+    // 繫結分頁控制元件事件
+    document.getElementById('prevPageBtn').addEventListener('click', () => {
+        if (currentPage > 1) {
+            currentPage--;
             showMarketData();
+        }
+    });
+
+    document.getElementById('nextPageBtn').addEventListener('click', () => {
+        const totalPages = Math.ceil(market_List_Data.length / rowsPerPage);
+        if (currentPage < totalPages) {
+            currentPage++;
+            showMarketData();
+        }
+    });
+
+    document.getElementById('rowsPerPageInput').addEventListener('change', (event) => {
+        const newRowsPerPage = parseInt(event.target.value, 10);
+        if (newRowsPerPage > 0) {
+            rowsPerPage = newRowsPerPage;
+            currentPage = 1; // 重置到第一頁
+            showMarketData();
+        }
+    });
+    document.getElementById('gotoPageBtn').addEventListener('click', () => {
+        const gotoPageInput = document.getElementById('gotoPageInput');
+        const totalPages = Math.ceil(market_List_Data.length / rowsPerPage);
+        let page = parseInt(gotoPageInput.value, 10);
+        if (isNaN(page) || page < 1) page = 1;
+        if (page > totalPages) page = totalPages;
+        currentPage = page;
+        showMarketData();
+    });
+    function ShowOpenChestData() {
+        marketDataPage.style.display = 'none';
+        OpenChestDataPage.style.display = 'block';
+        EnhancementDataPage.style.display = 'none';
+        DungeonToolsPage.style.display = 'none';
+        EdibleToolsSettingPage.style.display = 'none';
+    }
+
+    function ShowEnhancementData() {
+        marketDataPage.style.display = 'none';
+        OpenChestDataPage.style.display = 'none';
+        EnhancementDataPage.style.display = 'block';
+        DungeonToolsPage.style.display = 'none';
+        EdibleToolsSettingPage.style.display = 'none';
+    }
+
+    function showDungeonTools() {
+        marketDataPage.style.display = 'none';
+        OpenChestDataPage.style.display = 'none';
+        EnhancementDataPage.style.display = 'none';
+        DungeonToolsPage.style.display = 'block';
+        EdibleToolsSettingPage.style.display = 'none';
+    }
+
+    function ShowEdibleToolsSetting() {
+        marketDataPage.style.display = 'none';
+        OpenChestDataPage.style.display = 'none';
+        EnhancementDataPage.style.display = 'none';
+        DungeonToolsPage.style.display = 'none';
+        EdibleToolsSettingPage.style.display = 'block';
+    }
+
+    showMarketData();
+
+    // 刪除單行
+    function attachDeleteListeners() {
+        document.querySelectorAll('.delete-btn').forEach(button => {
+            button.addEventListener('click', (event) => {
+                const row = event.target.closest('tr');
+                const index = parseInt(row.getAttribute('data-index'), 10);
+                market_List_Data.splice(index, 1);
+
+                GM_setValue('market_list', JSON.stringify(market_List_Data));
+                showMarketData();
+            });
         });
-        function ShowOpenChestData() {
-            marketDataPage.style.display = 'none';
-            OpenChestDataPage.style.display = 'block';
-            EnhancementDataPage.style.display = 'none';
-            DungeonToolsPage.style.display = 'none';
-            EdibleToolsSettingPage.style.display = 'none';
-        }
+    }
 
-        function ShowEnhancementData() {
-            marketDataPage.style.display = 'none';
-            OpenChestDataPage.style.display = 'none';
-            EnhancementDataPage.style.display = 'block';
-            DungeonToolsPage.style.display = 'none';
-            EdibleToolsSettingPage.style.display = 'none';
-        }
+    attachDeleteListeners();// 初始繫結刪除按鈕事件
 
-        function showDungeonTools() {
-            marketDataPage.style.display = 'none';
-            OpenChestDataPage.style.display = 'none';
-            EnhancementDataPage.style.display = 'none';
-            DungeonToolsPage.style.display = 'block';
-            EdibleToolsSettingPage.style.display = 'none';
-        }
+    // 排序功能
+    let sortOrder = { field: null, direction: 1 };// 1 是升序，-1 是降序
 
-        function ShowEdibleToolsSetting() {
-            marketDataPage.style.display = 'none';
-            OpenChestDataPage.style.display = 'none';
-            EnhancementDataPage.style.display = 'none';
-            DungeonToolsPage.style.display = 'none';
-            EdibleToolsSettingPage.style.display = 'block';
-        }
+    function sortTable(column) {
+        const field = column.getAttribute('data-sort');
+        const direction = sortOrder.field === field && sortOrder.direction === 1 ? -1 : 1;// 切換排序方向
+
+        market_List_Data.sort((a, b) => {
+            if (field === 'total') {
+                return (a.price * a.filledQuantity - b.price * b.filledQuantity) * direction;
+            }
+            if (typeof a[field] === 'string') {
+                return (a[field].localeCompare(b[field])) * direction;
+            }
+            return (a[field] - b[field]) * direction;
+        });
+
+        // 更新排序狀態
+        document.querySelectorAll('th').forEach(th => {
+            th.classList.remove('sort-asc', 'sort-desc');
+        });
+        column.classList.add(direction === 1 ? 'sort-asc' : 'sort-desc');
+
+        sortOrder = { field, direction };
 
         showMarketData();
-
-        // 刪除單行
-        function attachDeleteListeners() {
-            document.querySelectorAll('.delete-btn').forEach(button => {
-                button.addEventListener('click', (event) => {
-                    const row = event.target.closest('tr');
-                    const index = parseInt(row.getAttribute('data-index'), 10);
-                    market_List_Data.splice(index, 1);
-
-                    GM_setValue('market_list', JSON.stringify(market_List_Data));
-                    showMarketData();
-                });
-            });
-        }
-
-        attachDeleteListeners();// 初始繫結刪除按鈕事件
-
-        // 排序功能
-        let sortOrder = { field: null, direction: 1 };// 1 是升序，-1 是降序
-
-        function sortTable(column) {
-            const field = column.getAttribute('data-sort');
-            const direction = sortOrder.field === field && sortOrder.direction === 1 ? -1 : 1;// 切換排序方向
-
-            market_List_Data.sort((a, b) => {
-                if (field === 'total') {
-                    return (a.price * a.filledQuantity - b.price * b.filledQuantity) * direction;
-                }
-                if (typeof a[field] === 'string') {
-                    return (a[field].localeCompare(b[field])) * direction;
-                }
-                return (a[field] - b[field]) * direction;
-            });
-
-            // 更新排序狀態
-            document.querySelectorAll('th').forEach(th => {
-                th.classList.remove('sort-asc', 'sort-desc');
-            });
-            column.classList.add(direction === 1 ? 'sort-asc' : 'sort-desc');
-
-            sortOrder = { field, direction };
-
-            showMarketData();
-            attachDeleteListeners();
-        }
-        //管理本地快取
-        function showLocalStorageStats() {
-            const overlay = document.createElement('div');
-            overlay.id = 'ls-stats-overlay';
-            overlay.style.cssText = `
+        attachDeleteListeners();
+    }
+    //管理本地快取
+    function showLocalStorageStats() {
+        const overlay = document.createElement('div');
+        overlay.id = 'ls-stats-overlay';
+        overlay.style.cssText = `
             position: fixed;
             top: 0;
             left: 0;
@@ -5260,11 +5260,11 @@
             background: rgba(0,0,0,0.5);
             z-index: 9999;
         `;
-        document.body.appendChild(overlay);
+            document.body.appendChild(overlay);
 
-        const modal = document.createElement('div');
-        modal.id = 'ls-stats-modal';
-        modal.style.cssText = `
+            const modal = document.createElement('div');
+            modal.id = 'ls-stats-modal';
+            modal.style.cssText = `
             position: fixed;
             top: 50%;
             left: 50%;
@@ -5279,52 +5279,52 @@
             font-family: Arial, sans-serif;
             color: #c8d0f0;
         `;
-        function getStringSize(str) {
-            if (!str) return 0;
-            return new Blob([str]).size;
-        }
-
-        function getLocalStorageStats() {
-            const stats = [];
-            let totalSize = 0;
-
-            for (let i = 0; i < localStorage.length; i++) {
-                const key = localStorage.key(i);
-                const value = localStorage.getItem(key);
-                const size = getStringSize(key) + getStringSize(value);
-
-                stats.push({
-                    key: key,
-                    size: size,
-                    value: value
-                });
-
-                totalSize += size;
+            function getStringSize(str) {
+                if (!str) return 0;
+                return new Blob([str]).size;
             }
 
-            stats.sort((a, b) => b.size - a.size);
+            function getLocalStorageStats() {
+                const stats = [];
+                let totalSize = 0;
 
-            return {
-                items: stats,
-                totalSize: totalSize
-            };
-        }
+                for (let i = 0; i < localStorage.length; i++) {
+                    const key = localStorage.key(i);
+                    const value = localStorage.getItem(key);
+                    const size = getStringSize(key) + getStringSize(value);
 
-        // 格式化位元組大小
-        function formatBytes(bytes, decimals = 2) {
-            if (bytes === 0) return '0 Bytes';
+                    stats.push({
+                        key: key,
+                        size: size,
+                        value: value
+                    });
 
-            const k = 1024;
-            const dm = decimals < 0 ? 0 : decimals;
-            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+                    totalSize += size;
+                }
 
-            const i = Math.floor(Math.log(bytes) / Math.log(k));
+                stats.sort((a, b) => b.size - a.size);
 
-            return parseFloat((bytes / Math.pow(k, i)).toFixed(dm)) + ' ' + sizes[i];
-        }
-        const stats = getLocalStorageStats();
+                return {
+                    items: stats,
+                    totalSize: totalSize
+                };
+            }
 
-        modal.innerHTML = `
+            // 格式化位元組大小
+            function formatBytes(bytes, decimals = 2) {
+                if (bytes === 0) return '0 Bytes';
+
+                const k = 1024;
+                const dm = decimals < 0 ? 0 : decimals;
+                const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+
+                const i = Math.floor(Math.log(bytes) / Math.log(k));
+
+                return parseFloat((bytes / Math.pow(k, i)).toFixed(dm)) + ' ' + sizes[i];
+            }
+            const stats = getLocalStorageStats();
+
+            modal.innerHTML = `
             <div id="ls-stats-header" style="background: #1e1e2f; color: #98a7e9; padding: 0.9375rem; border-radius: 0.5rem 0.5rem 0 0; display: flex; justify-content: space-between; align-items: center; border-bottom: 0.0625rem solid #2c2e45;">
                 <h3 style="margin: 0;">LocalStorage 佔用情況 - ${window.location.hostname}</h3>
                 <button id="ls-stats-close" style="background: none; border: none; color: white; font-size: 1.25rem; cursor: pointer;">&times;</button>
@@ -5363,88 +5363,88 @@
             </div>
         `;
 
-        document.body.appendChild(modal);
+            document.body.appendChild(modal);
 
-        document.getElementById('ls-stats-close').addEventListener('click', closeStats);
-        overlay.addEventListener('click', closeStats);
+            document.getElementById('ls-stats-close').addEventListener('click', closeStats);
+            overlay.addEventListener('click', closeStats);
 
-        document.querySelectorAll('.delete-btn[data-key]').forEach(btn => {
-            btn.addEventListener('click', function() {
-                const key = this.getAttribute('data-key');
-                if (confirm(`確定要刪除鍵 "${key}" 嗎？`)) {
-                    localStorage.removeItem(key);
+            document.querySelectorAll('.delete-btn[data-key]').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const key = this.getAttribute('data-key');
+                    if (confirm(`確定要刪除鍵 "${key}" 嗎？`)) {
+                        localStorage.removeItem(key);
+                        closeStats();
+                        showLocalStorageStats();
+                    }
+                });
+            });
+
+            document.getElementById('clear-all-btn').addEventListener('click', function() {
+                if (confirm('確定要清空全部 LocalStorage 資料嗎？此操作不可撤銷！')) {
+                    localStorage.clear();
                     closeStats();
                     showLocalStorageStats();
                 }
             });
-        });
 
-        document.getElementById('clear-all-btn').addEventListener('click', function() {
-            if (confirm('確定要清空全部 LocalStorage 資料嗎？此操作不可撤銷！')) {
-                localStorage.clear();
-                closeStats();
-                showLocalStorageStats();
-            }
-        });
-
-        function closeStats() {
-            if (document.getElementById('ls-stats-modal')) {
-                document.body.removeChild(document.getElementById('ls-stats-modal'));
-            }
-            if (document.getElementById('ls-stats-overlay')) {
-                document.body.removeChild(document.getElementById('ls-stats-overlay'));
+            function closeStats() {
+                if (document.getElementById('ls-stats-modal')) {
+                    document.body.removeChild(document.getElementById('ls-stats-modal'));
+                }
+                if (document.getElementById('ls-stats-overlay')) {
+                    document.body.removeChild(document.getElementById('ls-stats-overlay'));
+                }
             }
         }
-    }
-        //側邊欄顯隱按鈕
-        const sidebar = settingsContainer.querySelector('div[style*="width: 200px"]');
+    //側邊欄顯隱按鈕
+    const sidebar = settingsContainer.querySelector('div[style*="width: 200px"]');
 
-        const toggleSidebarBtn = document.createElement('button');
-        toggleSidebarBtn.textContent = '☰';
-        toggleSidebarBtn.id = 'toggleSidebarBtn';
-        toggleSidebarBtn.style.position = 'absolute';
-        toggleSidebarBtn.style.left = '0.625rem';
-        toggleSidebarBtn.style.bottom = '0.625rem';
-        toggleSidebarBtn.style.zIndex = '10001';
-        toggleSidebarBtn.style.background = '#2c2e45';
-        toggleSidebarBtn.style.color = '#98a7e9';
-        toggleSidebarBtn.style.border = 'none';
-        toggleSidebarBtn.style.borderRadius = '50%';
-        toggleSidebarBtn.style.width = '2.5rem';
-        toggleSidebarBtn.style.height = '2.5rem';
-        toggleSidebarBtn.style.fontSize = '1.375rem';
-        toggleSidebarBtn.style.boxShadow = '0 0.125rem 0.5rem rgba(0,0,0,0.2)';
-        toggleSidebarBtn.style.cursor = 'pointer';
+    const toggleSidebarBtn = document.createElement('button');
+    toggleSidebarBtn.textContent = '☰';
+    toggleSidebarBtn.id = 'toggleSidebarBtn';
+    toggleSidebarBtn.style.position = 'absolute';
+    toggleSidebarBtn.style.left = '0.625rem';
+    toggleSidebarBtn.style.bottom = '0.625rem';
+    toggleSidebarBtn.style.zIndex = '10001';
+    toggleSidebarBtn.style.background = '#2c2e45';
+    toggleSidebarBtn.style.color = '#98a7e9';
+    toggleSidebarBtn.style.border = 'none';
+    toggleSidebarBtn.style.borderRadius = '50%';
+    toggleSidebarBtn.style.width = '2.5rem';
+    toggleSidebarBtn.style.height = '2.5rem';
+    toggleSidebarBtn.style.fontSize = '1.375rem';
+    toggleSidebarBtn.style.boxShadow = '0 0.125rem 0.5rem rgba(0,0,0,0.2)';
+    toggleSidebarBtn.style.cursor = 'pointer';
 
-        let sidebarVisible = true;
+    let sidebarVisible = true;
 
-        toggleSidebarBtn.onclick = function() {
-            sidebarVisible = !sidebarVisible;
-            sidebar.style.display = sidebarVisible ? '' : 'none';
-        };
+    toggleSidebarBtn.onclick = function() {
+        sidebarVisible = !sidebarVisible;
+        sidebar.style.display = sidebarVisible ? '' : 'none';
+    };
 
-        settingsContainer.appendChild(toggleSidebarBtn);
+    settingsContainer.appendChild(toggleSidebarBtn);
 
-        document.querySelectorAll('th').forEach(th => {
-            th.addEventListener('click', () => {
-                sortTable(th);
-            });
+    document.querySelectorAll('th').forEach(th => {
+        th.addEventListener('click', () => {
+            sortTable(th);
         });
-        const MARKET_API_OPTIONS = [
-            {
-                name: isCN ? '官方API 更新間隔1小時' : 'Official API',
-                value: 'official'
-            },
-            {
-                name: isCN ? '[失效?]日均價API(GitHub) 更新間隔24小時' : '[INV?]medianmarket(24h)',
-                value: 'github1'
-            },
-            {
-                name: isCN ? '[失效?]最新價API(GitHub) 更新間隔1小時' : '[INV?]Latest Price(1h)',
-                value: 'github2'
-            }
-        ];
-        EdibleToolsSettingPage.innerHTML = `
+    });
+    const MARKET_API_OPTIONS = [
+        {
+            name: isCN ? '官方API 更新間隔1小時' : 'Official API',
+            value: 'official'
+        },
+        {
+            name: isCN ? '[失效?]日均價API(GitHub) 更新間隔24小時' : '[INV?]medianmarket(24h)',
+            value: 'github1'
+        },
+        {
+            name: isCN ? '[失效?]最新價API(GitHub) 更新間隔1小時' : '[INV?]Latest Price(1h)',
+            value: 'github2'
+        }
+    ];
+    EdibleToolsSettingPage.innerHTML = `
             <h2 style="text-align: center;">${isCN ? '外掛設定' : 'Plugin Settings'}</h2>
             <form id="edibleToolsSettingForm" style="display: flex; flex-direction: column; gap: 0.75rem; max-width: 21.875rem; margin: 0 auto;">
                 <label>
@@ -5503,258 +5503,258 @@
             <div style="text-align:center;color:#6b7ab0;font-size:0.75rem;">${isCN ? '設定會自動儲存並立即生效' : 'Settings are saved automatically and take effect immediately'}</div>
         `;
 
-        document.getElementById('edibleToolsSettingForm').addEventListener('change', function(e) {
-            const form = e.target.form;
-            Edible_Tools_Set = {
-                enableCloakPrice: form.cloakPrice.checked,
-                enableRareItemExpectPrice: form.RareItemExpectPrice.checked,
-                enableHideOldVersionChestData: form.HideOldVersionChestData.checked,
-                enableHideChestExpectation: form.HideChestExpectation.checked,
-                enableMarketTaxCalculation: form.MarketTaxCalculation.checked,
-                enablePointCombatLevel: form.PointCombatLevel.checked,
-                enableCowbellPrice: form.CowbellPrice.checked,
-                marketApiSource: form.marketApiSource.value,
-                forceLanguage: form.forceLanguage.value,
-                enableShowToast:form.ShowToast.checked,
-                foodWarningThreshold: parseInt(form.foodWarningThreshold.value) || 12
-            };
-            localStorage.setItem('Edible_Tools_Set', JSON.stringify(Edible_Tools_Set));
-            if (e.target.name === 'forceLanguage') {
-                location.reload();
-            }
-        });
+    document.getElementById('edibleToolsSettingForm').addEventListener('change', function(e) {
+        const form = e.target.form;
+        Edible_Tools_Set = {
+            enableCloakPrice: form.cloakPrice.checked,
+            enableRareItemExpectPrice: form.RareItemExpectPrice.checked,
+            enableHideOldVersionChestData: form.HideOldVersionChestData.checked,
+            enableHideChestExpectation: form.HideChestExpectation.checked,
+            enableMarketTaxCalculation: form.MarketTaxCalculation.checked,
+            enablePointCombatLevel: form.PointCombatLevel.checked,
+            enableCowbellPrice: form.CowbellPrice.checked,
+            marketApiSource: form.marketApiSource.value,
+            forceLanguage: form.forceLanguage.value,
+            enableShowToast:form.ShowToast.checked,
+            foodWarningThreshold: parseInt(form.foodWarningThreshold.value) || 12
+        };
+        localStorage.setItem('Edible_Tools_Set', JSON.stringify(Edible_Tools_Set));
+        if (e.target.name === 'forceLanguage') {
+            location.reload();
+        }
+    });
 
-        // 切換資料庫頁面
-        document.getElementById('showMarketDataBtn').addEventListener('click', showMarketData);
-        document.getElementById('showOpenChestDataBtn').addEventListener('click', ShowOpenChestData);
-        document.getElementById('showEnhancementDataBtn').addEventListener('click', ShowEnhancementData);
-        document.getElementById('showDungeonToolsBtn').addEventListener('click', showDungeonTools);
-        document.getElementById('showLocalStorageStatsBtn').addEventListener('click', showLocalStorageStats);
-        document.getElementById('showEdibleToolsSettingBtn').addEventListener('click', ShowEdibleToolsSetting);
+    // 切換資料庫頁面
+    document.getElementById('showMarketDataBtn').addEventListener('click', showMarketData);
+    document.getElementById('showOpenChestDataBtn').addEventListener('click', ShowOpenChestData);
+    document.getElementById('showEnhancementDataBtn').addEventListener('click', ShowEnhancementData);
+    document.getElementById('showDungeonToolsBtn').addEventListener('click', showDungeonTools);
+    document.getElementById('showLocalStorageStatsBtn').addEventListener('click', showLocalStorageStats);
+    document.getElementById('showEdibleToolsSettingBtn').addEventListener('click', ShowEdibleToolsSetting);
 
-        // 關閉按鈕
-        document.getElementById('closeSettingsBtn').addEventListener('click', () => {
-            document.body.removeChild(settingsContainer);
-        });
+    // 關閉按鈕
+    document.getElementById('closeSettingsBtn').addEventListener('click', () => {
+        document.body.removeChild(settingsContainer);
+    });
 
-        // 刪除過時市場資料
-        document.getElementById('deleteOldDataBtn').addEventListener('click', () => {
-            const userInput = prompt("請輸入要刪除之前的日期 (格式：YYYY-MM-DD)", "");
+    // 刪除過時市場資料
+    document.getElementById('deleteOldDataBtn').addEventListener('click', () => {
+        const userInput = prompt("請輸入要刪除之前的日期 (格式：YYYY-MM-DD)", "");
 
-            if (!userInput) return;
+        if (!userInput) return;
 
-            // 轉換使用者輸入的日期為 Date 物件
-            const userDate = new Date(userInput);
+        // 轉換使用者輸入的日期為 Date 物件
+        const userDate = new Date(userInput);
 
-            if (isNaN(userDate)) {
-                alert("無效的日期格式，請使用 YYYY-MM-DD");
-                return;
-            }
-
-            let market_list = JSON.parse(GM_getValue('market_list', '[]'));
-
-            // 過濾出所有在使用者選擇日期之前的訂單
-            const filteredMarketList = market_list.filter(order => {
-                const orderDate = new Date(order.lastUpdated);
-                return orderDate >= userDate;
-            });
-
-            // 更新並儲存新的資料
-            GM_setValue('market_list', JSON.stringify(filteredMarketList));
-
-            alert("刪除成功，已清理日期之前的資料。");
-            document.body.removeChild(settingsContainer);
-        });
-
-        document.getElementById('deleteSpecificStatusDataBtn').addEventListener('click', () => {
-            let market_list = JSON.parse(GM_getValue('market_list', '[]'));
-            const statusToDelete = ["/market_listing_status/active","進行中","/market_listing_status/cancelled","取消","/market_listing_status/expired","超時"];
-            const deleteCount = market_list.filter(order => statusToDelete.includes(order.status)).length;
-
-            if (deleteCount === 0) {
-                alert("沒有需要刪除的資料。");
-                return;
-            }
-
-            const isConfirmed = confirm(`即將刪除 ${deleteCount} 條資料，是否繼續？`);
-            if (!isConfirmed) {
-                return;
-            }
-
-            const filteredMarketList = market_list.filter(order => !statusToDelete.includes(order.status));
-
-            GM_setValue('market_list', JSON.stringify(filteredMarketList));
-
-            alert("刪除成功");
-
-            document.body.removeChild(settingsContainer);
-        });
-
-        function updateDifficultyOptions() {
-            const dungeonSelect = document.getElementById('dungeonSelect');
-            const difficultySelect = document.getElementById('difficultySelect');
-            const selectedDungeon = dungeonSelect.value;
-            const maxDifficulty = DungeonData[selectedDungeon].maxDifficulty;
-
-            difficultySelect.innerHTML = '';
-
-            for (let i = 0; i <= maxDifficulty; i++) {
-                const option = document.createElement('option');
-                option.value = i;
-                option.textContent = `T${i}`;
-                difficultySelect.appendChild(option);
-            }
+        if (isNaN(userDate)) {
+            alert("無效的日期格式，請使用 YYYY-MM-DD");
+            return;
         }
 
-        function updateKeyCosts() {
-            const dungeonSelect = document.getElementById('dungeonSelect');
-            const selectedDungeon = dungeonSelect.value;
-            const dungeonInfo = DungeonData[selectedDungeon];
+        let market_list = JSON.parse(GM_getValue('market_list', '[]'));
 
-            const entryKeyName = item_hrid_to_name[dungeonInfo.keyItemHrid];
-
-            document.getElementById('entryKeyAsk').value = marketData.market[entryKeyName]?.ask || 0;
-            document.getElementById('entryKeyBid').value = marketData.market[entryKeyName]?.bid || 0;
-
-            const firstChestHrid = dungeonInfo.rewardDropTable[0].itemHrid;
-            const chestName = item_hrid_to_name[firstChestHrid];
-            const keyName = chestName.replace(' Chest', ' Chest Key');
-
-            document.getElementById('chestKeyAsk').value = marketData.market[keyName]?.ask || 0;
-            document.getElementById('chestKeyBid').value = marketData.market[keyName]?.bid || 0;
-        }
-
-        function calculateExpectedDrops() {
-            const dungeonSelect = document.getElementById('dungeonSelect');
-            const difficultySelect = document.getElementById('difficultySelect');
-            const timeInput = document.getElementById('timeInput');
-            const buffInput = document.getElementById('buffInput');
-
-            const selectedDungeon = dungeonSelect.value;
-            const difficulty = parseInt(difficultySelect.value);
-            const timePerRun = parseInt(timeInput.value);
-            const combatBuff = parseInt(buffInput.value);
-            const buffMultiplier = 1.195 + 0.005 * combatBuff;
-
-            const dungeonInfo = DungeonData[selectedDungeon];
-            const runsPerDay = 1440 / timePerRun;
-
-            let results = {
-                chests: {},
-                entryKeys: runsPerDay * buffMultiplier,
-                chestKeys: 0
-            };
-
-            dungeonInfo.rewardDropTable.forEach(drop => {
-                const baseRate = drop.dropRate || 0;
-                const ratePerTier = drop.dropRatePerDifficultyTier || 0;
-                const minCount = drop.minCount || 1;
-                const maxCount = drop.maxCount || 1;
-
-                let dropRate = Math.max(baseRate + (difficulty * ratePerTier), 0);
-                dropRate = Math.min(dropRate * (1 + 0.2 * difficulty), 1);
-
-                const avgCount = (minCount + maxCount) / 2;
-
-                const expectedCount = dropRate * avgCount * buffMultiplier * runsPerDay;
-
-                const itemName = item_hrid_to_name[drop.itemHrid];
-                results.chests[itemName] = expectedCount;
-
-                results.chestKeys += expectedCount;
-            });
-
-            return results;
-        }
-
-        function calculateProfit(dropResults) {
-            const entryKeyAsk = parseFloat(document.getElementById('entryKeyAsk').value);
-            const entryKeyBid = parseFloat(document.getElementById('entryKeyBid').value);
-            const chestKeyAsk = parseFloat(document.getElementById('chestKeyAsk').value);
-            const chestKeyBid = parseFloat(document.getElementById('chestKeyBid').value);
-            const foodCost = parseFloat(document.getElementById('foodCost').value);
-
-            let minProfit = 0;
-            let maxProfit = 0;
-
-            Object.keys(dropResults.chests).forEach(chestName => {
-                const count = dropResults.chests[chestName];
-                const chestAsk = formattedChestDropData[chestName]?.期望產出Ask || 0;
-                const chestBid = formattedChestDropData[chestName]?.期望產出Bid || 0;
-
-                minProfit += chestBid * count;
-                maxProfit += chestAsk * count;
-            });
-
-            minProfit -= entryKeyAsk * dropResults.entryKeys;
-            minProfit -= chestKeyAsk * dropResults.chestKeys;
-
-            maxProfit -= entryKeyBid * dropResults.entryKeys;
-            maxProfit -= chestKeyBid * dropResults.chestKeys;
-
-            minProfit -= foodCost;
-            maxProfit -= foodCost;
-
-            return {
-                min: minProfit,
-                max: maxProfit
-            };
-        }
-
-        function displayResults(dropResults, profit) {
-            const resultSection = document.getElementById('resultSection');
-            const profitRange = document.getElementById('profitRange');
-            const chestResults = document.getElementById('chestResults');
-            const keyResults = document.getElementById('keyResults');
-
-            // 顯示利潤範圍
-            profitRange.textContent = `${formatPrice(profit.min)} ~ ${formatPrice(profit.max)}`;
-
-            // 顯示箱子結果
-            chestResults.innerHTML = '';
-            Object.keys(dropResults.chests).forEach(chestName => {
-                const count = dropResults.chests[chestName];
-                const div = document.createElement('div');
-                div.style.padding = '0.3125rem 0';
-                div.style.borderBottom = '0.0625rem solid #eee';
-                div.textContent = `${isCN ? e2c[chestName] : chestName}: ${count.toFixed(1)}`;
-                chestResults.appendChild(div);
-            });
-
-            // 顯示鑰匙需求
-            keyResults.innerHTML = '';
-            const entryDiv = document.createElement('div');
-            entryDiv.style.padding = '0.3125rem 0';
-            entryDiv.style.borderBottom = '0.0625rem solid #eee';
-            const entryKeyName = item_hrid_to_name[DungeonData[document.getElementById('dungeonSelect').value].keyItemHrid];
-            entryDiv.textContent = `${isCN ? e2c[entryKeyName] : entryKeyName}: ${(dropResults.entryKeys).toFixed(1)}`;
-            keyResults.appendChild(entryDiv);
-
-            const chestDiv = document.createElement('div');
-            chestDiv.style.padding = '0.3125rem 0';
-            chestDiv.textContent = `${isCN ? '開箱鑰匙' : 'Chest Keys'}: ${(dropResults.chestKeys).toFixed(1)}`;
-            keyResults.appendChild(chestDiv);
-
-            // 顯示結果區域
-            resultSection.style.display = 'block';
-        }
-
-        // 初始化地牢計算器
-        document.getElementById('dungeonSelect').addEventListener('change', function() {
-            updateDifficultyOptions();
-            updateKeyCosts();
+        // 過濾出所有在使用者選擇日期之前的訂單
+        const filteredMarketList = market_list.filter(order => {
+            const orderDate = new Date(order.lastUpdated);
+            return orderDate >= userDate;
         });
 
-        document.getElementById('calculateBtn').addEventListener('click', function() {
-            const dropResults = calculateExpectedDrops();
-            const profit = calculateProfit(dropResults);
-            displayResults(dropResults, profit);
+        // 更新並儲存新的資料
+        GM_setValue('market_list', JSON.stringify(filteredMarketList));
+
+        alert("刪除成功，已清理日期之前的資料。");
+        document.body.removeChild(settingsContainer);
+    });
+
+    document.getElementById('deleteSpecificStatusDataBtn').addEventListener('click', () => {
+        let market_list = JSON.parse(GM_getValue('market_list', '[]'));
+        const statusToDelete = ["/market_listing_status/active","進行中","/market_listing_status/cancelled","取消","/market_listing_status/expired","超時"];
+        const deleteCount = market_list.filter(order => statusToDelete.includes(order.status)).length;
+
+        if (deleteCount === 0) {
+            alert("沒有需要刪除的資料。");
+            return;
+        }
+
+        const isConfirmed = confirm(`即將刪除 ${deleteCount} 條資料，是否繼續？`);
+        if (!isConfirmed) {
+            return;
+        }
+
+        const filteredMarketList = market_list.filter(order => !statusToDelete.includes(order.status));
+
+        GM_setValue('market_list', JSON.stringify(filteredMarketList));
+
+        alert("刪除成功");
+
+        document.body.removeChild(settingsContainer);
+    });
+
+    function updateDifficultyOptions() {
+        const dungeonSelect = document.getElementById('dungeonSelect');
+        const difficultySelect = document.getElementById('difficultySelect');
+        const selectedDungeon = dungeonSelect.value;
+        const maxDifficulty = DungeonData[selectedDungeon].maxDifficulty;
+
+        difficultySelect.innerHTML = '';
+
+        for (let i = 0; i <= maxDifficulty; i++) {
+            const option = document.createElement('option');
+            option.value = i;
+            option.textContent = `T${i}`;
+            difficultySelect.appendChild(option);
+        }
+    }
+
+    function updateKeyCosts() {
+        const dungeonSelect = document.getElementById('dungeonSelect');
+        const selectedDungeon = dungeonSelect.value;
+        const dungeonInfo = DungeonData[selectedDungeon];
+
+        const entryKeyName = item_hrid_to_name[dungeonInfo.keyItemHrid];
+
+        document.getElementById('entryKeyAsk').value = marketData.market[entryKeyName]?.ask || 0;
+        document.getElementById('entryKeyBid').value = marketData.market[entryKeyName]?.bid || 0;
+
+        const firstChestHrid = dungeonInfo.rewardDropTable[0].itemHrid;
+        const chestName = item_hrid_to_name[firstChestHrid];
+        const keyName = chestName.replace(' Chest', ' Chest Key');
+
+        document.getElementById('chestKeyAsk').value = marketData.market[keyName]?.ask || 0;
+        document.getElementById('chestKeyBid').value = marketData.market[keyName]?.bid || 0;
+    }
+
+    function calculateExpectedDrops() {
+        const dungeonSelect = document.getElementById('dungeonSelect');
+        const difficultySelect = document.getElementById('difficultySelect');
+        const timeInput = document.getElementById('timeInput');
+        const buffInput = document.getElementById('buffInput');
+
+        const selectedDungeon = dungeonSelect.value;
+        const difficulty = parseInt(difficultySelect.value);
+        const timePerRun = parseInt(timeInput.value);
+        const combatBuff = parseInt(buffInput.value);
+        const buffMultiplier = 1.195 + 0.005 * combatBuff;
+
+        const dungeonInfo = DungeonData[selectedDungeon];
+        const runsPerDay = 1440 / timePerRun;
+
+        let results = {
+            chests: {},
+            entryKeys: runsPerDay * buffMultiplier,
+            chestKeys: 0
+        };
+
+        dungeonInfo.rewardDropTable.forEach(drop => {
+            const baseRate = drop.dropRate || 0;
+            const ratePerTier = drop.dropRatePerDifficultyTier || 0;
+            const minCount = drop.minCount || 1;
+            const maxCount = drop.maxCount || 1;
+
+            let dropRate = Math.max(baseRate + (difficulty * ratePerTier), 0);
+            dropRate = Math.min(dropRate * (1 + 0.2 * difficulty), 1);
+
+            const avgCount = (minCount + maxCount) / 2;
+
+            const expectedCount = dropRate * avgCount * buffMultiplier * runsPerDay;
+
+            const itemName = item_hrid_to_name[drop.itemHrid];
+            results.chests[itemName] = expectedCount;
+
+            results.chestKeys += expectedCount;
         });
+
+        return results;
+    }
+
+    function calculateProfit(dropResults) {
+        const entryKeyAsk = parseFloat(document.getElementById('entryKeyAsk').value);
+        const entryKeyBid = parseFloat(document.getElementById('entryKeyBid').value);
+        const chestKeyAsk = parseFloat(document.getElementById('chestKeyAsk').value);
+        const chestKeyBid = parseFloat(document.getElementById('chestKeyBid').value);
+        const foodCost = parseFloat(document.getElementById('foodCost').value);
+
+        let minProfit = 0;
+        let maxProfit = 0;
+
+        Object.keys(dropResults.chests).forEach(chestName => {
+            const count = dropResults.chests[chestName];
+            const chestAsk = formattedChestDropData[chestName]?.期望產出Ask || 0;
+            const chestBid = formattedChestDropData[chestName]?.期望產出Bid || 0;
+
+            minProfit += chestBid * count;
+            maxProfit += chestAsk * count;
+        });
+
+        minProfit -= entryKeyAsk * dropResults.entryKeys;
+        minProfit -= chestKeyAsk * dropResults.chestKeys;
+
+        maxProfit -= entryKeyBid * dropResults.entryKeys;
+        maxProfit -= chestKeyBid * dropResults.chestKeys;
+
+        minProfit -= foodCost;
+        maxProfit -= foodCost;
+
+        return {
+            min: minProfit,
+            max: maxProfit
+        };
+    }
+
+    function displayResults(dropResults, profit) {
+        const resultSection = document.getElementById('resultSection');
+        const profitRange = document.getElementById('profitRange');
+        const chestResults = document.getElementById('chestResults');
+        const keyResults = document.getElementById('keyResults');
+
+        // 顯示利潤範圍
+        profitRange.textContent = `${formatPrice(profit.min)} ~ ${formatPrice(profit.max)}`;
+
+        // 顯示箱子結果
+        chestResults.innerHTML = '';
+        Object.keys(dropResults.chests).forEach(chestName => {
+            const count = dropResults.chests[chestName];
+            const div = document.createElement('div');
+            div.style.padding = '0.3125rem 0';
+            div.style.borderBottom = '0.0625rem solid #eee';
+            div.textContent = `${isCN ? e2c[chestName] : chestName}: ${count.toFixed(1)}`;
+            chestResults.appendChild(div);
+        });
+
+        // 顯示鑰匙需求
+        keyResults.innerHTML = '';
+        const entryDiv = document.createElement('div');
+        entryDiv.style.padding = '0.3125rem 0';
+        entryDiv.style.borderBottom = '0.0625rem solid #eee';
+        const entryKeyName = item_hrid_to_name[DungeonData[document.getElementById('dungeonSelect').value].keyItemHrid];
+        entryDiv.textContent = `${isCN ? e2c[entryKeyName] : entryKeyName}: ${(dropResults.entryKeys).toFixed(1)}`;
+        keyResults.appendChild(entryDiv);
+
+        const chestDiv = document.createElement('div');
+        chestDiv.style.padding = '0.3125rem 0';
+        chestDiv.textContent = `${isCN ? '開箱鑰匙' : 'Chest Keys'}: ${(dropResults.chestKeys).toFixed(1)}`;
+        keyResults.appendChild(chestDiv);
+
+        // 顯示結果區域
+        resultSection.style.display = 'block';
+    }
+
+    // 初始化地牢計算器
+    document.getElementById('dungeonSelect').addEventListener('change', function() {
         updateDifficultyOptions();
         updateKeyCosts();
-        // 表格樣式
-        const style = document.createElement('style');
-        style.innerHTML = `
+    });
+
+    document.getElementById('calculateBtn').addEventListener('click', function() {
+        const dropResults = calculateExpectedDrops();
+        const profit = calculateProfit(dropResults);
+        displayResults(dropResults, profit);
+    });
+    updateDifficultyOptions();
+    updateKeyCosts();
+    // 表格樣式
+    const style = document.createElement('style');
+    style.innerHTML = `
     .marketList-table {
         width: 100%;
         border-collapse: collapse;
@@ -5783,8 +5783,8 @@
         content: ' ▼';
     }
     `;
-        document.head.appendChild(style);
-    }
+    document.head.appendChild(style);
+}
 
     function updateMarketData() {
         setInterval(() => {
