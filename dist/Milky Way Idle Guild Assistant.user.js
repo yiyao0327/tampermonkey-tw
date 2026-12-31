@@ -2,14 +2,16 @@
 // @name         公會助手
 // @name:en      Milky Way Idle Guild Assistant
 // @namespace    https://www.milkywayidle.com/
-// @version      1.2.94
+// @version      1.2.95
 // @author       柆雨
 // @license      MIT
 // @homepageURL  https://github.com/LaYuDr/milky-way-idle-guild-credit-optimizer
 // @description  銀河奶牛公會助手：比較信用點兌換成本，規劃神龕升級與公會建設，儲存歷史試煉統計。
 // @description:en Milky Way Idle Guild Assistant: compare credit exchange costs, plan shrine upgrades and guild construction, and save trial statistics.
 // @match        https://www.milkywayidle.com/*
+// @match        https://milkywayidle.com/*
 // @match        https://www.milkywayidlecn.com/*
+// @match        https://milkywayidlecn.com/*
 // @grant        GM_addElement
 // @grant        unsafeWindow
 // @sandbox      raw
@@ -19,7 +21,7 @@
 // ==/UserScript==
 
 // MWI_GUILD_CREDIT_RUNTIME
-window.MwiGuildCreditVersion = "1.2.94";
+window.MwiGuildCreditVersion = "1.2.95";
 
 // SOURCE: src/vendor/lz-string.js
 /*
